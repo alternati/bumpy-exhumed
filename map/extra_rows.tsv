@@ -13,3 +13,4 @@
 C413	routine with its own entry and ret (split by the S0C28 agent, merged; entries from the table at DS:4E37)
 C414	same
 C730	same
+AD50	lone retf after sub_1AD09 (split by the S0AB9 agent, merged)
