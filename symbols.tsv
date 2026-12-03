@@ -1,0 +1,5 @@
+# name	address	name source
+# address: DS:offset for near data, segment:offset for far code (load-relative paragraphs)
+_sub_1CDA0	0CDA:0000	provisional
+_sub_1CDE5	0CDA:0045	provisional
+_sub_1CE29	0CDA:0089	provisional
