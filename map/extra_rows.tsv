@@ -1,2 +1,5 @@
 # linear	reason
 721D	frameless function `call getdisk; ret` after sub_1712C's ret, reached by no call mapsmall follows; the listing has no proc there
+930C	routine with its own entry and ret (split by the A927C agent, merged)
+9327	same
+9340	same
