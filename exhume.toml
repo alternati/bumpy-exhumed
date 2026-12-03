@@ -30,7 +30,8 @@ home = "${EXHUME_TC:-~/Exhume/toolchain/borland-tc101/TC}"
 stage = ["${EXHUME_TC:-~/Exhume/toolchain/borland-tc101/TC}", "${EXHUME_TASM:-~/Exhume/toolchain/borland-tc101/TASM}/TASM.EXE"]
 dos = "emu2"
 # Proven (docs/MATCHING.md, stage 1): Turbo C++ 1.01, compact model, stack checking, no -1, on three
-# functions from different parts of _TEXT; each source still names its own switches.
+# functions from different parts of _TEXT (-mc and -N with negative controls; -G and -O matched
+# but are not proven either way); each source still names its own switches.
 c_opts = "-mc -G -O -N"
 # Proven on seg 0C28h's last routine: TASM 2.0, single pass, 8086 mode, case-sensitive names; the
 # modules say JUMPS (a plain forward jcc is padded with three nops). Each source names its own.
