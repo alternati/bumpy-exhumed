@@ -8,7 +8,8 @@ listing's procs in that segment, plus a row at offset 0 when the listing has non
 0AB9h starts with an instruction IDA split, so its bogus proc at +1 is dropped). Every row is
 named sub_<linear address>, the listing's convention. Sizes run to the next row; the last to the
 unit's end. map/extra_rows.tsv adds functions both missed (load-relative linear address, then
-the reason). Library and data units get no table. Tables for _TEXT units carry the unit's offset
+the reason); map/drop_rows.tsv removes rows that are not functions (the tail of another
+function that the listing or mapsmall split off), with the same columns. Library and data units get no table. Tables for _TEXT units carry the unit's offset
 in _TEXT as `org`, so that verify places their functions at paragraph 0.
 """
 import os, re, sys
@@ -31,6 +32,10 @@ def main():
     # functions neither the listing nor mapsmall found (unreached code), by hand, with evidence
     if os.path.exists('map/extra_rows.tsv'):
         procs += [int(l.split('\t')[0], 16) for l in open('map/extra_rows.tsv') if not l.startswith('#') and l.strip()]
+    # rows that are not functions (a tail split off another function), by hand, with evidence
+    drop = set()
+    if os.path.exists('map/drop_rows.tsv'):
+        drop = {int(l.split('\t')[0], 16) for l in open('map/drop_rows.tsv') if not l.startswith('#') and l.strip()}
     os.makedirs('targets', exist_ok=True)
     for name, kind, para, start, end, evidence in units:
         if kind not in ('c', 'asm'): continue
@@ -38,6 +43,7 @@ def main():
         lin0 = para * 16
         rows = {a for a in procs if lin0 + start <= a < lin0 + end}
         if para == 0: rows |= {a for a in funcs if start <= a < end}
+        rows -= drop
         rows = sorted(r - lin0 for r in rows)
         if not rows or rows[0] != start:
             rows = [start] + [r for r in rows if r != start + 1]

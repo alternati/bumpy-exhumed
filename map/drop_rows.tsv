@@ -1,0 +1,3 @@
+# linear	reason
+# rows that are not functions; tools/tables.py leaves them out (load-relative linear address)
+6272	tail of sub_16183: the source of sub_16183 compiles to 0x119 = 0xEF + 0x2A bytes with no instruction differences (T0BF9 agent)
