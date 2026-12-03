@@ -29,6 +29,8 @@ profile = "borland-tc101"
 home = "${EXHUME_TC:-~/Exhume/toolchain/borland-tc101/TC}"
 stage = ["${EXHUME_TC:-~/Exhume/toolchain/borland-tc101/TC}", "${EXHUME_TASM:-~/Exhume/toolchain/borland-tc101/TASM}/TASM.EXE"]
 dos = "emu2"
+# proven by the three fingerprint functions (docs/MATCHING.md, stage 1); each source still names its own
+c_opts = "-mc -G -O -N"
 
 [run]
 data = "${BUMPY_DATA:-~/game/data}"
