@@ -9,7 +9,7 @@ src = "src"
 targets = "targets"
 symbols = "${EXHUME_SYMBOLS:-symbols.tsv}"
 matched = "${EXHUME_MATCHED:-matched.txt}"
-map = "map"
+map = "${EXHUME_MAP:-map}"
 build = "${EXHUME_BUILD:-build}"
 queue = "queue"
 
