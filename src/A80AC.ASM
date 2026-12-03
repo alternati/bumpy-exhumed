@@ -19,6 +19,7 @@
 		extrn	_sub_1B907:far
 
 		.data
+		extrn	_g_5593:byte		; byte table indexed by channel (outside this module's data)
 _g_557A	db	000h
 _g_557B	db	000h
 _g_557C	db	001h
@@ -1753,7 +1754,7 @@ _sub_1905D	proc	near
 		mov	ds,bx
 		mov	bx,[bp+0Ah]
 		xor	bh,bh
-		mov	dl,[bx+5593h]
+		mov	dl,[bx+_g_5593]
 		add	dl,43h
 		mov	ah,dl
 		push	ds

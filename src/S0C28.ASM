@@ -49,6 +49,7 @@ _DATA		segment
 		extrn	_g_4E35:word
 		extrn	_g_4E37:word
 		extrn	_g_4E97:word
+		extrn	_g_4E5B:word		; table of big-endian words read by the chunk-header check
 _DATA		ends
 
 		extrn	_sub_1CDA0:far
@@ -1088,28 +1089,28 @@ _sub_1C730	endp
 
 		public	_sub_1CC89
 _sub_1CC89	proc	near
-		mov	ax,ds:[4E2Ah]
+		mov	ax,_g_4E2A
 		push	ax
-		mov	ax,ds:[4E28h]
+		mov	ax,_g_4E28
 		push	ax
-		mov	ax,ds:[4E0Ch]
+		mov	ax,_g_4E0C
 		push	ax
-		mov	ax,ds:[4E0Ah]
+		mov	ax,_g_4E0A
 		push	ax
-		mov	ax,ds:[4E10h]
+		mov	ax,_g_4E10
 		mov	es,ax
 		push	ax
-		mov	ax,ds:[4E0Eh]
+		mov	ax,_g_4E0E
 		mov	di,ax
 		push	ax
 		mov	ax,es:[di]
 		xchg	ah,al
 		mov	bx,es:[di+2]
 		xchg	bh,bl
-		mov	ds:[4E26h],ax
-		mov	ds:[4E24h],bx
-		mov	ds:[4E35h],ax
-		mov	ds:[4E33h],bx
+		mov	_g_4E26,ax
+		mov	_g_4E24,bx
+		mov	_g_4E35,ax
+		mov	_g_4E33,bx
 		cmp	ax,0Fh
 		ja	bad
 		cmp	ax,0Fh
@@ -1120,32 +1121,32 @@ ok1:		mov	ax,es:[di+6]
 		xchg	ah,al
 		mov	bx,es:[di+4]
 		xchg	bh,bl
-		mov	ds:[4E20h],ax
-		mov	ds:[4E1Eh],bx
+		mov	_g_4E20,ax
+		mov	_g_4E1E,bx
 		mov	ax,es:[di+8]
 		xchg	ah,al
-		mov	ds:[4E31h],ax
+		mov	_g_4E31,ax
 		mov	si,ax
 		and	si,3Fh
 		cmp	si,1Eh
 		ja	short bad
 		add	si,si
-		mov	bx,[si+4E5Bh]
+		mov	bx,[si+_g_4E5B]
 		xchg	bh,bl
 		cmp	bx,0
 		jl	short bad
 		mov	si,ax
 		and	si,7F00h
 		jne	short bad
-		mov	bx,ds:[4E26h]
-		mov	ax,ds:[4E24h]
-		mov	si,ds:[4E31h]
+		mov	bx,_g_4E26
+		mov	ax,_g_4E24
+		mov	si,_g_4E31
 		xor	si,bx
 		xor	si,ax
-		mov	ds:[4E26h],bx
-		mov	ds:[4E24h],ax
-		mov	ax,ds:[4E20h]
-		mov	bx,ds:[4E1Eh]
+		mov	_g_4E26,bx
+		mov	_g_4E24,ax
+		mov	ax,_g_4E20
+		mov	bx,_g_4E1E
 		xor	si,bx
 		xor	si,ax
 		mov	ax,es:[di+0Ah]
@@ -1154,17 +1155,17 @@ ok1:		mov	ax,es:[di+6]
 		je	short done
 bad:		stc
 done:		pop	ax
-		mov	ds:[4E0Eh],ax
+		mov	_g_4E0E,ax
 		pop	ax
-		mov	ds:[4E10h],ax
+		mov	_g_4E10,ax
 		pop	ax
-		mov	ds:[4E0Ah],ax
+		mov	_g_4E0A,ax
 		pop	ax
-		mov	ds:[4E0Ch],ax
+		mov	_g_4E0C,ax
 		pop	ax
-		mov	ds:[4E28h],ax
+		mov	_g_4E28,ax
 		pop	ax
-		mov	ds:[4E2Ah],ax
+		mov	_g_4E2A,ax
 		retn
 _sub_1CC89	endp
 
