@@ -10,3 +10,6 @@
 10383	same
 10384	same
 10385	same
+C413	routine with its own entry and ret (split by the S0C28 agent, merged; entries from the table at DS:4E37)
+C414	same
+C730	same
