@@ -1,0 +1,6325 @@
+; /* target: S0CEC */
+; /* opts: /ml */
+; Bit-plane and sound routines: the whole far code segment at paragraph 0CECh.
+; All code is decoded. The blitters patch their own code: the 'mov ax,0 / jmp ax'
+; at L051D, L08B5, L08D6, L053E, L25E1 and L2BE3 get handler offsets from the
+; tables at the end (T3217...T333B). cs: variables live at w_0DED, w_11D5 and b_320E.
+		JUMPS
+_DATA		segment word public 'DATA'
+_DATA		ends
+DGROUP		group	_DATA
+
+S0CEC_TEXT	segment para public 'CODE'
+		assume	cs:S0CEC_TEXT, ds:DGROUP
+
+_DATA		segment
+		extrn	_g_541D:word
+		extrn	_g_5415:word
+		extrn	_g_56DE:dword
+		extrn	_g_56E0:word
+		extrn	_g_56E2:word
+		extrn	_g_56E4:word
+		extrn	_g_56E6:word
+		extrn	_g_56E8:word
+		extrn	_g_56EE:word
+		extrn	_g_6809:dword
+		extrn	_g_680B:word
+		extrn	_g_680D:word
+		extrn	_g_680F:word
+		extrn	_g_6811:word
+		extrn	_g_6813:word
+		extrn	_g_6815:word
+		extrn	_g_6817:word
+		extrn	_g_6819:word
+		extrn	_g_681B:word
+		extrn	_g_681D:word
+		extrn	_g_681F:word
+		extrn	_g_6821:word
+		extrn	_g_6823:word
+		extrn	_g_6825:word
+		extrn	_g_6827:word
+		extrn	_g_682D:word
+		extrn	_g_682F:word
+		extrn	_g_6831:word
+		extrn	_g_6833:word
+		extrn	_g_6835:word
+		extrn	_g_6837:word
+		extrn	_g_683A:word
+		extrn	_g_683B:word
+		extrn	_g_683C:word
+		extrn	_g_67F0:word
+		extrn	_g_67F9:word
+		extrn	_g_56F0:word
+		extrn	_g_66F0:word
+		extrn	_g_56EC:word
+		extrn	_g_682B:word
+		extrn	_g_6829:word
+		extrn	_g_67F2:word
+_DATA		ends
+
+		public	_sub_1CEC0
+		public	_sub_1D12D
+		public	_sub_1D141
+		public	_sub_1D20C
+		public	_sub_1D2E6
+		public	_sub_1DB37
+		public	_sub_1DCF4
+		public	_sub_1DD08
+		public	_sub_1DE10
+		public	_sub_1DEFD
+		public	_sub_1DFA1
+		public	_sub_1F9B0
+		public	_sub_1FBAD
+		public	_sub_1FBD5
+		public	_sub_1FC03
+		public	_sub_1FC2D
+		public	_sub_1FC68
+		public	_sub_1FC92
+		public	_sub_1FCAD
+		public	_sub_1FFF7
+		public	_sub_20077
+
+; _sub_1CEC0: copies a rectangle of 4-plane words (cols [bp+4..6], rows [bp+8..10])
+; into the planar buffer; then plane converters and the clip setup L0228.
+; _sub_1CEC0: copies a rectangle (x [bp+4..6], y [bp+8..10]) of the 4-plane
+; buffer at _g_56E2 to video memory; L006A, L0228, L0262 are the 4-colour
+; plane converter, clip setup and list walker (dispatched through T2D09..T2DC6).
+_sub_1CEC0	label	far
+		mov	cx,[bp+6]
+		shr	cx,1
+		shr	cx,1
+		add	cx,1
+		and	cx,-2
+		mov	di,[bp+4]
+		shr	di,1
+		shr	di,1
+		and	di,-2
+		sub	cx,di
+		add	cx,1
+		shr	cx,1
+		mov	bx,[bp+8]
+		and	bx,-2
+		mov	dx,[bp+0Ah]
+		sub	dx,bx
+		shr	dx,1
+		mov	ax,0B800h
+		mov	es,ax
+		mov	al,28h
+		mul	bl
+		mov	bx,cx
+		mov	si,offset _g_56E2
+		add	si,di
+		add	di,ax
+		add	ax,ax
+		add	si,ax
+		mov	ax,bx
+		add	ax,ax
+		mov	bp,50h
+L0048:
+		mov	cx,bx
+		rep	movsw
+		sub	si,ax
+		sub	di,ax
+		add	di,1000h
+		add	si,bp
+		mov	cx,bx
+		rep	movsw
+		sub	si,ax
+		sub	di,ax
+		sub	di,1000h
+		add	di,bp
+		add	si,bp
+		dec	dx
+		jne	L0048
+		retn
+L006A:
+		mov	ax,es
+		mov	bx,es:[di]
+		xchg	bh,bl
+		ror	bx,1
+		ror	bx,1
+		ror	bx,1
+		ror	bx,1
+		add	ax,bx
+		mov	cx,bx
+		mov	bx,es:[di+2]
+		or	cx,bx
+		je	short L00A9
+		xchg	bh,bl
+		mov	cx,bx
+		and	cx,15
+		add	cx,800h
+		and	bx,-16
+		shr	bx,1
+		shr	bx,1
+		shr	bx,1
+		shr	bx,1
+		add	ax,bx
+		mov	es:[di+2],ax
+		mov	es:[di],cx
+		add	di,4
+		jmp	L006A
+L00A9:
+		retn
+		push	bp
+		mov	bp,sp
+		push	di
+		push	si
+		push	bp
+		push	ds
+		push	es
+		lds	si,[bp+4]
+		les	di,[bp+8]
+		mov	ax,[si-4]
+		mov	bx,[si-2]
+		mul	bx
+		shr	ax,1
+		shr	ax,1
+		mov	cx,ax
+L00C6:
+		push	cx
+		mov	al,es:[di]
+		mov	ah,es:[di+2]
+		mov	bl,es:[di+4]
+		mov	bh,es:[di+6]
+		mov	cx,8
+		xor	si,si
+		xor	dx,dx
+L00DD:
+		xor	bp,bp
+		shl	bh,1
+		rcl	bp,1
+		shl	bl,1
+		rcl	bp,1
+		shl	ah,1
+		rcl	bp,1
+		shl	al,1
+		rcl	bp,1
+		add	bp,offset _g_67F9
+		shl	si,1
+		shl	si,1
+		shl	dx,1
+		shl	dx,1
+		cmp	bp,offset _g_67F9
+		mov	bp,[bp]
+		je	short L010B
+		and	bp,3
+		or	si,bp
+		jmp	short L0110
+L010B:
+		and	bp,3
+		or	dx,bp
+L0110:
+		loop	L00DD
+		mov	al,es:[di+1]
+		mov	ah,es:[di+3]
+		mov	bl,es:[di+5]
+		mov	bh,es:[di+7]
+		mov	es:[di],si
+		not	dx
+		mov	es:[di+2],dx
+		mov	cx,8
+		xor	si,si
+		xor	dx,dx
+L0132:
+		xor	bp,bp
+		shl	bh,1
+		rcl	bp,1
+		shl	bl,1
+		rcl	bp,1
+		shl	ah,1
+		rcl	bp,1
+		shl	al,1
+		rcl	bp,1
+		add	bp,offset _g_67F9
+		shl	si,1
+		shl	si,1
+		shl	dx,1
+		shl	dx,1
+		cmp	bp,offset _g_67F9
+		mov	bp,[bp]
+		je	short L0160
+		and	bp,3
+		or	si,bp
+		jmp	short L0165
+L0160:
+		and	bp,3
+		or	dx,bp
+L0165:
+		loop	L0132
+		mov	es:[di+4],si
+		not	dx
+		mov	es:[di+6],dx
+		add	di,8
+		pop	cx
+		dec	cx
+		je	short L017B
+		jmp	L00C6
+L017B:
+		pop	es
+		pop	ds
+		pop	bp
+		pop	si
+		pop	di
+		pop	bp
+		retn
+		push	bp
+		mov	bp,sp
+		push	di
+		push	si
+		push	bp
+		push	ds
+		push	es
+		lds	si,[bp+4]
+		les	di,[bp+8]
+		mov	bx,si
+		mov	al,[si-4]
+		mov	ah,[si-2]
+		mul	ah
+		shr	ax,1
+		shr	ax,1
+		add	si,ax
+		mov	cx,ax
+L01A2:
+		push	cx
+		mov	ah,[bx]
+		inc	bx
+		mov	cx,8
+L01A9:
+		xor	al,al
+		shl	ah,1
+		jae	short L01B0
+		lodsb
+L01B0:
+		stosb
+		loop	L01A9
+		pop	cx
+		loop	L01A2
+		pop	es
+		pop	ds
+		pop	bp
+		pop	si
+		pop	di
+		pop	bp
+		retn
+		push	bp
+		mov	bp,sp
+		push	di
+		push	si
+		push	bp
+		push	ds
+		push	es
+		les	di,[bp+4]
+		lds	si,[bp+8]
+		mov	bx,di
+		mov	al,es:[di-4]
+		mov	ah,es:[di-2]
+		mul	ah
+		shr	ax,1
+		shr	ax,1
+		add	di,ax
+		mov	cx,ax
+L01DF:
+		push	cx
+		push	bx
+		mov	ax,[si]
+		mov	bx,[si+2]
+		mov	cx,[si+4]
+		mov	dx,[si+6]
+		mov	[si+1],cl
+		mov	[si+2],ah
+		mov	[si+3],ch
+		mov	[si+4],bl
+		mov	[si+5],dl
+		mov	[si+6],bh
+		pop	bx
+		xor	ax,ax
+		mov	cx,8
+L0204:
+		shl	ah,1
+		lodsb
+		or	al,al
+		je	short L020F
+		stosb
+		or	ah,1
+L020F:
+		loop	L0204
+		mov	es:[bx],ah
+		inc	bx
+		pop	cx
+		loop	L01DF
+		mov	si,[bp+4]
+		sub	di,si
+		mov	ax,di
+		xor	dx,dx
+		pop	es
+		pop	ds
+		pop	bp
+		pop	si
+		pop	di
+		pop	bp
+		retn
+L0228:
+		mov	cx,[bp+6]
+		shr	cx,1
+		shr	cx,1
+		add	cx,1
+		and	cx,-2
+		mov	di,[bp+4]
+		shr	di,1
+		shr	di,1
+		and	di,-2
+		mov	_g_6815,cx
+		sub	cx,di
+		mov	_g_680D,di
+		mov	_g_680F,cx
+		mov	di,[bp+8]
+		mov	_g_6811,di
+		mov	cx,[bp+0Ah]
+		mov	_g_6817,cx
+		sub	cx,di
+		mov	_g_6813,cx
+		retn
+L0262:
+		les	bx,[bp+4]
+		or	bx,bx
+		je	short L026C
+		call	near ptr _sub_1D12D
+L026C:
+		retf
+
+; _sub_1D12D (es:bx = object list): stores it in _g_6809 and draws it.
+_sub_1D12D	label	far
+		mov	word ptr _g_6809,bx
+		mov	si,es
+		mov	word ptr _g_680B,si
+		mov	ax,bx
+		or	ax,si
+		je	short L0280
+		call	near ptr _sub_1D141
+L0280:
+		retn
+
+; _sub_1D141: walks the object list at _g_6809, clips and draws each object.
+_sub_1D141	label	far
+		les	bx,dword ptr _g_6809
+L0285:
+		push	es
+		les	di,es:[bx]
+		mov	ax,es
+		or	ax,di
+		je	short L0295
+		push	bx
+		mov	si,offset _g_56E2
+		jmp	short L029B
+L0295:
+		jmp	L0313
+L0298:
+		jmp	L030B
+L029B:
+		mov	al,es:[di+0Ah]
+		test	al,80h
+		je	L0298
+		mov	ax,es:[di]
+		sub	ax,es:[di+14h]
+		mov	bx,ax
+		and	bx,3
+		add	bx,bx
+		mov	byte ptr _g_683B,bl
+		sar	ax,1
+		sar	ax,1
+		mov	word ptr _g_6821,ax
+		mov	ax,es:[di+2]
+		sub	ax,es:[di+16h]
+		mov	word ptr _g_6823,ax
+		mov	dx,word ptr _g_6817
+		mov	ax,word ptr _g_6823
+		cmp	dx,ax
+		jle	short L0309
+		mov	dx,word ptr _g_6815
+		mov	ax,word ptr _g_6821
+		cmp	dx,ax
+		jle	short L0309
+		mov	dx,ax
+		mov	ax,es:[di+10h]
+		add	dx,ax
+		js	L0298
+		mov	ax,word ptr _g_680D
+		cmp	dx,ax
+		jle	short L0309
+		mov	ax,word ptr _g_6823
+		mov	dx,ax
+		mov	ax,es:[di+12h]
+		add	dx,ax
+		js	short L0309
+		mov	ax,word ptr _g_6811
+		cmp	dx,ax
+		jle	short L0309
+		push	bx
+		push	di
+		call	near ptr _sub_1D2E6
+		pop	di
+		pop	bx
+L0309:
+		jmp	L0298
+L030B:
+		pop	bx
+		pop	es
+		add	bx,4
+		jmp	L0285
+L0313:
+		pop	es
+		retn
+		test	byte ptr es:[di+0Ah],80h
+		jne	short L031F
+L031C:
+		jmp	L0395
+L031F:
+		mov	ax,word ptr _g_6821
+		add	ax,es:[di+10h]
+		js	L031C
+		cmp	ax,word ptr _g_680D
+		jle	L031C
+		mov	ax,word ptr _g_6823
+		add	ax,es:[di+12h]
+		js	short L0395
+		cmp	ax,word ptr _g_6811
+		jle	short L0395
+		cmp	ax,word ptr _g_6821
+		jle	short L0395
+		mov	ax,word ptr _g_6817
+		cmp	ax,word ptr _g_6823
+		jle	short L0395
+
+; _sub_1D20C: computes the clipped source/destination window of one object.
+_sub_1D20C	label	far
+		mov	byte ptr _g_683C,0
+		mov	word ptr _g_6819,0
+		mov	ax,word ptr _g_680D
+		sub	ax,word ptr _g_6821
+		jns	short L0367
+		neg	ax
+		mov	word ptr _g_6819,ax
+		xor	ax,ax
+L0367:
+		mov	word ptr _g_681F,ax
+		and	ax,ax
+		je	short L0373
+		or	byte ptr _g_683C,2
+L0373:
+		mov	ax,word ptr _g_6815
+		sub	ax,word ptr _g_6821
+		js	short L0398
+		sub	ax,es:[di+10h]
+		js	short L0398
+		or	byte ptr _g_683C,1
+		mov	ax,word ptr _g_681F
+		neg	ax
+		add	ax,es:[di+10h]
+		mov	word ptr _g_6835,ax
+		jmp	short L03AA
+L0395:
+		xor	ax,ax
+		retn
+L0398:
+		or	byte ptr _g_683C,1
+		mov	ax,word ptr _g_681F
+		neg	ax
+		add	ax,word ptr _g_6815
+		sub	ax,word ptr _g_6821
+L03AA:
+		mov	word ptr _g_6835,ax
+		mov	word ptr _g_681B,0
+		mov	ax,word ptr _g_6811
+		sub	ax,word ptr _g_6823
+		jns	short L03C3
+		neg	ax
+		mov	word ptr _g_681B,ax
+		xor	ax,ax
+L03C3:
+		mov	word ptr _g_681D,ax
+		mov	ax,word ptr _g_6817
+		sub	ax,word ptr _g_6823
+		js	short L03E0
+		sub	ax,es:[di+12h]
+		js	short L03E0
+		mov	ax,word ptr _g_681D
+		neg	ax
+		add	ax,es:[di+12h]
+		jmp	short L03ED
+L03E0:
+		mov	ax,word ptr _g_681D
+		neg	ax
+		add	ax,word ptr _g_6817
+		sub	ax,word ptr _g_6823
+L03ED:
+		mov	word ptr _g_6837,ax
+		mov	ax,word ptr _g_681B
+		add	ax,word ptr _g_6811
+		test	ax,ax
+		je	short L03FF
+		mov	bl,50h
+		mul	bl
+L03FF:
+		add	ax,si
+		add	ax,word ptr _g_6819
+		add	ax,word ptr _g_680D
+		mov	word ptr _g_56E8,ax
+		cmp	word ptr _g_6835,0FFFFh
+		je	short L0423
+		js	short L0423
+		test	word ptr _g_6837,0FFFFh
+		je	short L0423
+		js	short L0423
+		or	ax,1
+		retn
+L0423:
+		jmp	L0395
+
+; _sub_1D2E6: sets up the clip window and the blit descriptor at _g_6825, then
+; L048E blits it: patches the row entry (L051D/L08B5) and the shift handlers
+; (L053E/L08D6, from T3217/T324F) for the x parity, and loops w_3213 rows.
+; L0C24 aborts to DOS (text mode, print dl, int 20h).
+_sub_1D2E6	label	far
+		call	near ptr _sub_1D20C
+		mov	ax,_g_681D
+		test	ax,ax
+		je	short L0436
+		mov	bl,es:[di+10h]
+		mul	bl
+L0436:
+		add	ax,_g_681F
+		mov	_g_56E6,ax
+		mov	ax,_g_6837
+		mov	_g_6837,ax
+		mov	ax,_g_6835
+		mov	dx,es:[di+10h]
+		mov	_g_6831,dx
+		mov	cx,50h
+		mov	_g_6833,cx
+		mov	_g_6835,ax
+		les	di,[di+0Ch]
+		mov	ax,es
+		mov	_g_6827,ax
+		sub	ax,[di+8]
+		add	ax,_g_56EC
+		mov	_g_682B,ax
+		add	di,_g_56E6
+		mov	_g_6825,di
+		mov	_g_6829,di
+		mov	si,_g_56E8
+		mov	_g_682D,si
+		mov	ax,ds
+		mov	_g_682F,ax
+		mov	si,offset _g_6825
+		push	es
+		push	di
+		call	L048E
+		pop	di
+		pop	es
+		retn
+L048E:
+		mov	ax,[si+12h]
+		dec	ax
+		mov	cs:w_3213,ax
+		mov	al,[si+17h]
+		mov	cs:b_3215,al
+		mov	bx,[si+0Ch]
+		mov	ax,[si+10h]
+		sub	bx,ax
+		mov	cs:w_3211,bx
+		mov	bx,[si+0Eh]
+		sub	bx,ax
+		mov	cs:w_320F,bx
+		test	ax,1
+		mov	bx,offset L0522
+		jne	short L04BF
+		mov	bx,offset L053E
+L04BF:
+		mov	word ptr cs:L051D+1,bx
+		test	ax,1
+		mov	bx,offset L08BA
+		jne	short L04CF
+		mov	bx,offset L08D6
+L04CF:
+		mov	word ptr cs:L08B5+1,bx
+		xchg	bx,ax
+		and	bx,-2
+		mov	ax,word ptr cs:T3217[bx]
+		mov	word ptr cs:L053E+1,ax
+		mov	ax,word ptr cs:T324F[bx]
+		mov	word ptr cs:L08D6+1,ax
+		push	word ptr cs:w_3213
+		push	ds
+		push	si
+		les	bp,[si+4]
+		mov	bl,[si+16h]
+		mov	cl,bl
+		xor	bh,bh
+		mov	di,word ptr cs:T3287[bx]
+		lds	si,[si+8]
+L0503:
+		mov	dx,di
+		not	dx
+		mov	al,cs:b_3215
+		test	al,2
+		je	short L051D
+		mov	dl,es:[bp-1]
+		mov	dh,0FFh
+		ror	dx,cl
+		not	di
+		and	dx,di
+		not	di
+L051D:
+		mov	ax,0
+		jmp	ax
+L0522:
+		mov	ah,es:[bp]
+		mov	al,0FFh
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		and	[si],ah
+		inc	si
+		inc	bp
+		not	di
+		xchg	bh,bl
+		and	bx,di
+		mov	dx,bx
+		not	di
+L053E:
+		mov	ax,0
+		jmp	ax
+L0543:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		and	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L0561:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		and	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L057F:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		and	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L059D:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		and	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L05BB:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		and	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L05D9:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		and	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L05F7:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		and	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L0615:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		and	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L0633:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		and	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L0651:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		and	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L066F:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		and	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L068D:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		and	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L06AB:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		and	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L06C9:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		and	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L06E7:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		and	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L0705:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		and	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L0723:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		and	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L0741:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		and	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L075F:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		and	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L077D:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		and	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L079B:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		and	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L07B9:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		and	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L07D7:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		and	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L07F5:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		and	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L0813:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		and	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L0831:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		and	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L084F:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		and	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+		mov	al,cs:b_3215
+		and	al,1
+		jne	short L0879
+		or	dx,di
+		and	[si],dh
+L0879:
+		dec	word ptr cs:w_3213
+		js	short L088D
+		add	bp,cs:w_3211
+		add	si,cs:w_320F
+		jmp	L0503
+L088D:
+		pop	si
+		pop	ds
+		pop	word ptr cs:w_3213
+		mov	cl,[si+16h]
+		les	bp,[si]
+		lds	si,[si+8]
+L089C:
+		mov	dx,0
+		mov	al,cs:b_3215
+		test	al,2
+		je	short L08B5
+		mov	dl,es:[bp-1]
+		xor	dh,dh
+		ror	dx,cl
+		not	di
+		and	dx,di
+		not	di
+L08B5:
+		mov	ax,0
+		jmp	ax
+L08BA:
+		mov	ah,es:[bp]
+		xor	al,al
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		or	[si],ah
+		inc	si
+		inc	bp
+		not	di
+		xchg	bh,bl
+		and	bx,di
+		mov	dx,bx
+		not	di
+L08D6:
+		mov	ax,0
+		jmp	ax
+L08DB:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		or	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L08F9:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		or	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L0917:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		or	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L0935:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		or	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L0953:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		or	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L0971:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		or	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L098F:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		or	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L09AD:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		or	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L09CB:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		or	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L09E9:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		or	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L0A07:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		or	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L0A25:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		or	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L0A43:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		or	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L0A61:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		or	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L0A7F:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		or	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L0A9D:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		or	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L0ABB:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		or	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L0AD9:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		or	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L0AF7:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		or	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L0B15:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		or	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L0B33:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		or	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L0B51:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		or	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L0B6F:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		or	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L0B8D:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		or	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L0BAB:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		or	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L0BC9:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		or	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+L0BE7:
+		mov	ax,es:[bp]
+		xchg	al,ah
+		ror	ax,cl
+		mov	bx,ax
+		and	ax,di
+		or	ax,dx
+		xchg	al,ah
+		or	[si],ax
+		inc	si
+		inc	si
+		inc	bp
+		inc	bp
+		not	di
+		and	bx,di
+		mov	dx,bx
+		not	di
+		mov	al,cs:b_3215
+		and	al,1
+		jne	short L0C0F
+		or	[si],dh
+L0C0F:
+		dec	word ptr cs:w_3213
+		js	short L0C23
+		add	bp,cs:w_3211
+		add	si,cs:w_320F
+		jmp	L089C
+L0C23:
+		retn
+L0C24:
+		push	ax
+		mov	ax,3
+		int	10h
+		pop	ax
+		mov	dl,al
+		mov	ah,2
+		int	21h
+		int	20h
+L0C33:
+		retn
+L0C34:
+		mov	ax,es
+		mov	bx,es:[di]
+		xchg	bh,bl
+		ror	bx,1
+		ror	bx,1
+		ror	bx,1
+		ror	bx,1
+		add	ax,bx
+		mov	cx,bx
+		mov	bx,es:[di+2]
+		or	cx,bx
+		je	short L0C76
+		xchg	bh,bl
+		mov	cx,bx
+		and	cx,15
+		add	cx,800h
+		and	bx,-16
+		shr	bx,1
+		shr	bx,1
+		shr	bx,1
+		shr	bx,1
+		add	ax,bx
+		mov	es:[di+2],ax
+		mov	es:[di],cx
+		call	near ptr _sub_1DB37
+		add	di,4
+		jmp	L0C34
+L0C76:
+		retn
+
+; _sub_1DB37: reorders the bytes of an image's 8-byte groups in place for the
+; video mode in _g_541D (saved in w_0DED).
+_sub_1DB37	label	far
+		push	ds
+		push	di
+		push	si
+		push	ax
+		push	cx
+		mov	ax,word ptr _g_541D
+		mov	cs:w_0DED,ax
+		lds	di,es:[di]
+		mov	cx,[di-2]
+		xchg	ch,cl
+		mov	[di-2],cx
+		and	cx,cx
+		js	short L0C96
+		je	short L0C96
+		jmp	short L0C99
+L0C96:
+		jmp	L0DE7
+L0C99:
+		mov	ax,[di-4]
+		xchg	ah,al
+		mov	[di-4],ax
+		mov	ax,[di-6]
+		xchg	ah,al
+		mov	[di-6],ax
+		mov	ax,[di-8]
+		xchg	ah,al
+		mov	[di-8],ax
+		mov	ax,[di-0Ch]
+		xchg	ah,al
+		mov	[di-0Ch],ax
+		mov	ax,[di-0Ah]
+		xchg	al,ah
+		mov	[di-0Ah],ax
+		and	al,0C0h
+		jne	L0C96
+		mov	si,di
+		mov	ax,cs:w_0DED
+		cmp	ax,0
+		jne	L0DAC
+L0CD3:
+		mov	ax,[di-4]
+		shr	ax,1
+		shr	ax,1
+		mov	dx,ax
+		and	dx,dx
+		js	L0C96
+		je	L0C96
+L0CE2:
+		mov	al,[si+2]
+		mov	ah,[si+1]
+		mov	[si+1],al
+		mov	al,[si+4]
+		mov	[si+4],ah
+		mov	[si+2],al
+		mov	al,[si+6]
+		mov	ah,[si+3]
+		mov	[si+3],al
+		mov	al,[si+5]
+		mov	[si+5],ah
+		mov	[si+6],al
+		mov	ax,[si]
+		shl	al,1
+		rcl	bx,1
+		shl	ah,1
+		rcl	bx,1
+		shl	al,1
+		rcl	bx,1
+		shl	ah,1
+		rcl	bx,1
+		shl	al,1
+		rcl	bx,1
+		shl	ah,1
+		rcl	bx,1
+		shl	al,1
+		rcl	bx,1
+		shl	ah,1
+		rcl	bx,1
+		shl	al,1
+		rcl	bx,1
+		shl	ah,1
+		rcl	bx,1
+		shl	al,1
+		rcl	bx,1
+		shl	ah,1
+		rcl	bx,1
+		shl	al,1
+		rcl	bx,1
+		shl	ah,1
+		rcl	bx,1
+		shl	al,1
+		rcl	bx,1
+		shl	ah,1
+		rcl	bx,1
+		xchg	bh,bl
+		mov	[si],bx
+		mov	ax,[si+4]
+		shl	al,1
+		rcl	bx,1
+		shl	ah,1
+		rcl	bx,1
+		shl	al,1
+		rcl	bx,1
+		shl	ah,1
+		rcl	bx,1
+		shl	al,1
+		rcl	bx,1
+		shl	ah,1
+		rcl	bx,1
+		shl	al,1
+		rcl	bx,1
+		shl	ah,1
+		rcl	bx,1
+		shl	al,1
+		rcl	bx,1
+		shl	ah,1
+		rcl	bx,1
+		shl	al,1
+		rcl	bx,1
+		shl	ah,1
+		rcl	bx,1
+		shl	al,1
+		rcl	bx,1
+		shl	ah,1
+		rcl	bx,1
+		shl	al,1
+		rcl	bx,1
+		shl	ah,1
+		rcl	bx,1
+		xchg	bh,bl
+		mov	[si+4],bx
+		xor	ax,ax
+		mov	[si+2],ax
+		mov	[si+6],ax
+		add	si,8
+		dec	dx
+		jne	short L0DA6
+		loop	short L0DA9
+		jmp	short L0DE7
+L0DA6:
+		jmp	L0CE2
+L0DA9:
+		jmp	L0CD3
+L0DAC:
+		mov	ax,[di-4]
+		shr	ax,1
+		shr	ax,1
+		mov	dx,ax
+		and	dx,dx
+		js	short L0DE7
+		je	short L0DE7
+L0DBB:
+		mov	al,[si+2]
+		mov	ah,[si+1]
+		mov	[si+1],al
+		mov	al,[si+4]
+		mov	[si+4],ah
+		mov	[si+2],al
+		mov	al,[si+6]
+		mov	ah,[si+3]
+		mov	[si+3],al
+		mov	al,[si+5]
+		mov	[si+5],ah
+		mov	[si+6],al
+		add	si,8
+		dec	dx
+		jne	L0DBB
+		loop	L0DAC
+L0DE7:
+		pop	cx
+		pop	ax
+		pop	si
+		pop	di
+		pop	ds
+		retn
+w_0DED		dw	0		; saved by _sub_1DB37 (cs: variable)
+L0DEF:
+		mov	ax,[bp+4]
+		shr	ax,1
+		shr	ax,1
+		shr	ax,1
+		and	ax,0FFFEh
+		mov	word ptr _g_680D,ax
+		mov	dx,[bp+8]
+		inc	dx
+		shr	dx,1
+		shr	dx,1
+		shr	dx,1
+		and	dx,-2
+		mov	word ptr _g_680F,dx
+		sub	dx,ax
+		mov	word ptr _g_6815,dx
+		mov	ax,[bp+6]
+		mov	word ptr _g_6811,ax
+		mov	dx,[bp+0Ah]
+		mov	word ptr _g_6813,dx
+		sub	dx,ax
+		mov	word ptr _g_6817,dx
+		retn
+L0E29:
+		les	bx,[bp+4]
+		or	bx,bx
+		je	short L0E33
+		call	near ptr _sub_1DCF4
+L0E33:
+		retn
+
+; _sub_1DCF4 (es:bx = object list): the 16-colour twin of _sub_1D12D.
+_sub_1DCF4	label	far
+		mov	word ptr _g_6809,bx
+		mov	si,es
+		mov	word ptr _g_680B,si
+		mov	ax,bx
+		or	ax,si
+		je	short L0E47
+		call	near ptr _sub_1DD08
+L0E47:
+		retn
+
+; _sub_1DD08: walks the object list at _g_6809 and clips each against the view.
+_sub_1DD08	label	far
+		les	bx,_g_6809
+L0E4C:
+		push	es
+		les	di,es:[bx]
+		mov	ax,es
+		or	ax,di
+		je	short L0E59
+		push	bx
+		jmp	short L0E5F
+L0E59:
+		jmp	L0EFF
+L0E5C:
+		jmp	L0EF7
+L0E5F:
+		mov	al,es:[di+0Ah]
+		test	al,80h
+		je	L0E5C
+		mov	ax,es:[di]
+		test	byte ptr es:[di+0Ah],20h
+		je	short L0E81
+		mov	bx,es:[di+10h]
+		shl	bx,1
+		shl	bx,1
+		sub	ax,bx
+		add	ax,es:[di+14h]
+		jmp	short L0E85
+L0E81:
+		sub	ax,es:[di+14h]
+L0E85:
+		test	byte ptr es:[di+0Ah],1
+		je	short L0E92
+		add	ax,4
+		and	ax,0FFF8h
+L0E92:
+		mov	bx,ax
+		and	bx,7
+		mov	cs:b_3216,bl
+		sar	ax,1
+		sar	ax,1
+		sar	ax,1
+		mov	_g_6821,ax
+		mov	ax,es:[di+2]
+		sub	ax,es:[di+16h]
+		mov	_g_6823,ax
+		mov	dx,_g_6813
+		mov	ax,_g_6823
+		cmp	dx,ax
+		jle	L0E5C
+		mov	dx,_g_680F
+		mov	ax,_g_6821
+		cmp	dx,ax
+		jle	L0E5C
+		mov	dx,ax
+		mov	ax,es:[di+10h]
+		shr	ax,1
+		add	dx,ax
+		js	L0E5C
+		mov	ax,_g_680D
+		cmp	dx,ax
+		jl	L0E5C
+		mov	ax,_g_6823
+		mov	dx,ax
+		mov	ax,es:[di+12h]
+		add	dx,ax
+		js	short L0EF7
+		mov	ax,_g_6811
+		cmp	dx,ax
+		jl	short L0EF7
+		push	bx
+		push	di
+		call	near ptr _sub_1DEFD
+		pop	di
+		pop	bx
+		jmp	L0E5C
+L0EF7:
+		pop	bx
+		pop	es
+		add	bx,4
+		jmp	L0E4C
+L0EFF:
+		pop	es
+		retn
+		test	byte ptr es:[di+0Ah],80h
+		jne	short L0F0B
+L0F08:
+		jmp	L0F9E
+L0F0B:
+		mov	ax,es:[di+10h]
+		shr	ax,1
+		add	ax,_g_6821
+		js	L0F08
+		cmp	ax,_g_680D
+		jle	L0F08
+		mov	ax,es:[di+12h]
+		cmp	ax,64h
+		jge	L0F08
+		add	ax,_g_6823
+		js	L0F9E
+		cmp	ax,_g_6811
+		jle	L0F9E
+		mov	ax,_g_680F
+		cmp	ax,_g_6821
+		jle	short L0F9E
+		mov	ax,_g_6811
+		add	ax,_g_6813
+		js	short L0F9E
+		cmp	ax,_g_6823
+		jle	short L0F9E
+
+; _sub_1DE10: the 16-colour twin of _sub_1D20C (clip window).
+_sub_1DE10	label	far
+		mov	byte ptr _g_683C,0
+		mov	word ptr _g_6819,0
+		mov	ax,word ptr _g_680D
+		sub	ax,word ptr _g_6821
+		jns	short L0F6B
+		neg	ax
+		mov	word ptr _g_6819,ax
+		xor	ax,ax
+L0F6B:
+		mov	word ptr _g_681F,ax
+		and	ax,ax
+		je	short L0F77
+		or	byte ptr _g_683C,2
+L0F77:
+		mov	ax,word ptr _g_680F
+		sub	ax,word ptr _g_6821
+		js	short L0FA1
+		mov	bx,es:[di+10h]
+		shr	bx,1
+		inc	bx
+		sub	ax,bx
+		js	short L0FA1
+		mov	ax,es:[di+10h]
+		shr	ax,1
+		sub	ax,word ptr _g_681F
+		jns	short L0F99
+		xor	ax,ax
+L0F99:
+		mov	word ptr _g_6835,ax
+		jmp	short L0FB3
+L0F9E:
+		xor	ax,ax
+		retn
+L0FA1:
+		mov	ax,word ptr _g_681F
+		neg	ax
+		add	ax,word ptr _g_680F
+		sub	ax,word ptr _g_6821
+		or	byte ptr _g_683C,1
+L0FB3:
+		mov	word ptr _g_6835,ax
+		mov	word ptr _g_681B,0
+		mov	ax,word ptr _g_6811
+		sub	ax,word ptr _g_6823
+		jns	short L0FCC
+		neg	ax
+		mov	word ptr _g_681B,ax
+		xor	ax,ax
+L0FCC:
+		mov	word ptr _g_681D,ax
+		mov	ax,word ptr _g_6811
+		add	ax,word ptr _g_6817
+		sub	ax,word ptr _g_6823
+		js	short L0FED
+		sub	ax,es:[di+12h]
+		js	short L0FED
+		mov	ax,word ptr _g_681D
+		neg	ax
+		add	ax,es:[di+12h]
+		jmp	short L0FFE
+L0FED:
+		mov	ax,word ptr _g_681D
+		neg	ax
+		add	ax,word ptr _g_6811
+		add	ax,word ptr _g_6817
+		sub	ax,word ptr _g_6823
+L0FFE:
+		mov	word ptr _g_6837,ax
+		mov	ax,word ptr _g_681B
+		add	ax,word ptr _g_6811
+		test	ax,ax
+		je	short L1010
+		mov	bl,28h
+		mul	bl
+L1010:
+		add	ax,word ptr _g_56E2
+		add	ax,word ptr _g_6819
+		add	ax,word ptr _g_680D
+		mov	word ptr _g_56E8,ax
+		mov	ax,word ptr _g_6835
+		and	ax,ax
+		je	short L103A
+		js	short L103A
+		mov	ax,word ptr _g_6837
+		and	ax,ax
+		je	short L103A
+		js	short L103A
+		cmp	ax,64h
+		jge	short L103A
+		or	ax,1
+		retn
+L103A:
+		jmp	L0F9E
+
+; _sub_1DEFD: sets up the blit descriptor at _g_6825 and calls _sub_1DFA1.
+_sub_1DEFD	label	far
+		call	near ptr _sub_1DE10
+		mov	ax,word ptr _g_681D
+		test	ax,ax
+		je	short L104F
+		mov	bl,es:[di+10h]
+		add	bl,bl
+		mul	bl
+L104F:
+		add	ax,word ptr _g_681F
+		add	ax,word ptr _g_681F
+		add	ax,word ptr _g_681F
+		add	ax,word ptr _g_681F
+		mov	word ptr _g_56E6,ax
+		mov	ax,word ptr _g_6835
+		mov	dx,es:[di+10h]
+		shr	dx,1
+		mov	cl,28h
+		sub	cl,al
+		xor	ch,ch
+		mov	dh,ch
+		mov	byte ptr _g_683A,0
+		jmp	short L10A6
+		mov	ax,word ptr _g_681D
+		test	ax,ax
+		je	short L1087
+		mov	bl,es:[di+10h]
+		mul	bl
+L1087:
+		add	ax,word ptr _g_681F
+		add	ax,word ptr _g_681F
+		mov	word ptr _g_56E6,ax
+		mov	ax,word ptr _g_6835
+		mov	dx,es:[di+10h]
+		shr	dx,1
+		mov	cl,28h
+		sub	cl,al
+		xor	ch,ch
+		mov	byte ptr _g_683A,1
+L10A6:
+		push	es
+		push	di
+		mov	al,cs:b_3216
+		mov	byte ptr _g_683B,al
+		les	bp,es:[di+0Ch]
+		add	bp,word ptr _g_56E6
+		mov	word ptr _g_6825,bp
+		mov	ax,es
+		mov	word ptr _g_6827,ax
+		mov	si,word ptr _g_56E8
+		mov	word ptr _g_682D,si
+		mov	ax,word ptr _g_56E4
+		mov	word ptr _g_682F,ax
+		mov	word ptr _g_6833,28h
+		mov	word ptr _g_6831,dx
+		mov	si,offset _g_6825
+		call	near ptr _sub_1DFA1
+		pop	di
+		pop	es
+		retn
+
+; _sub_1DFA1 (near, ds:si -> blit descriptor): EGA planar blit; programs the
+; graphics controller, picks a row handler from T328F by mode, patches L25E1 and
+; the plane pattern words below, then runs the row handlers (L11EA on).
+_sub_1DFA1	label	far
+		push	ds
+		mov	al,[si+17h]
+		mov	cs:b_3215,al
+		mov	al,[si+16h]
+		mov	cs:b_3216,al
+		mov	ax,[si+12h]
+		dec	ax
+		mov	cs:w_3213,ax
+		js	L2139
+L10FD:
+		mov	bx,[si+10h]
+		mov	ax,[si+0Eh]
+		sub	ax,bx
+		mov	cs:w_320F,ax
+		mov	cx,[si+0Ch]
+		sub	cx,bx
+		mov	al,[si+15h]
+		push	dx
+		push	ax
+		mov	dx,3CEh
+		mov	al,5
+		out	dx,al
+		jmp	short L111B
+L111B:
+		jmp	short L111D
+L111D:
+		inc	dx
+		mov	al,0
+		out	dx,al
+		pop	ax
+		pop	dx
+		push	dx
+		push	ax
+		mov	dx,3CEh
+		mov	al,3
+		out	dx,al
+		jmp	short L112D
+L112D:
+		jmp	short L112F
+L112F:
+		inc	dx
+		mov	al,0
+		out	dx,al
+		pop	ax
+		pop	dx
+		push	dx
+		push	ax
+		mov	dx,3C4h
+		mov	al,2
+		out	dx,al
+		jmp	short L113F
+L113F:
+		jmp	short L1141
+L1141:
+		inc	dx
+		mov	al,0Fh
+		out	dx,al
+		pop	ax
+		pop	dx
+		add	bx,bx
+		xor	ah,ah
+		add	ax,ax
+		mov	dx,ax
+		add	ax,ax
+		add	ax,dx
+		mov	bp,offset T328F
+		add	bp,ax
+		mov	dx,cs:[bp+4]
+		mov	di,cs:[bp]
+		mov	ax,cs:[bx+di]
+		mov	word ptr cs:L25E1+1,ax
+		mov	ax,cs:[bp+2]
+		push	ax
+		push	bx
+		mov	al,cs:b_320E
+		mov	bx,offset T11DA
+		and	al,40h
+		je	short L117B
+		mov	bx,offset T11E2
+L117B:
+		mov	ax,cs:[bx]
+		mov	cs:w_11D5,ax
+		mov	al,cs:[bx+2]
+		mov	cs:b_11D7,al
+		mov	al,cs:[bx+4]
+		mov	cs:b_11D8,al
+		mov	al,cs:[bx+6]
+		mov	cs:b_11D9,al
+		pop	bx
+		pop	ax
+		les	bp,[si]
+		lds	si,[si+8]
+		mov	bl,cs:b_3216
+		xor	bh,bh
+		add	bx,bx
+		mov	di,word ptr cs:T3325[bx]
+		cmp	dx,4
+		je	short L11CA
+		cmp	dx,2
+		je	short L11CC
+		cmp	dx,1
+		je	short L11C8
+		cmp	dx,3
+		je	short L11C8
+L11C3:
+		mov	ah,1
+		jmp	L0C24
+L11C8:
+		jmp	L11C3
+L11CA:
+		add	cx,cx
+L11CC:
+		add	cx,cx
+		mov	cs:w_3211,cx
+		jmp	ax
+; Patched by the setup above: the plane pattern for the current mode.
+w_11D5		dw	0
+b_11D7		db	0
+b_11D8		db	0
+b_11D9		db	0
+T11DA		dw	0102h,2,4,8		; plane patterns, mode bit 40h clear
+T11E2		dw	0102h,2,8,4		; mode bit 40h set
+L11EA:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L1249:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L12A8:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L1307:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L1366:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L13C5:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L1424:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L1483:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L14E2:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L1541:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L15A0:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L15FF:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L165E:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L16BD:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L171C:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L177B:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L17DA:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L1839:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L1898:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L18F7:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L1956:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L19B5:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L1A14:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L1A73:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L1AD2:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L1B31:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L1B90:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L1BEF:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L1C4E:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L1CAD:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L1D0C:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L1D6B:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L1DCA:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L1E29:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L1E88:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L1EE7:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L1F46:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L1FA5:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L2004:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L2063:
+		mov	ax,es:[bp]
+		mov	dx,es:[bp+2]
+		add	bp,4
+		push	cx
+		mov	cl,cs:b_3216
+		ror	ax,cl
+		ror	dx,cl
+		pop	cx
+		push	ax
+		push	dx
+		and	ax,di
+		and	dx,di
+		or	bx,ax
+		or	cx,dx
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+		inc	si
+		pop	cx
+		pop	bx
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+		mov	al,cs:b_3215
+		and	al,1
+		jne	short L20FA
+		mov	ax,bx
+		or	ax,cx
+		or	ah,al
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,cs:w_11D5
+		out	dx,ax
+		mov	al,ah
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,cs:b_11D7
+		out	dx,al
+		mov	[si],bh
+		mov	al,cs:b_11D8
+		out	dx,al
+		mov	[si],cl
+		mov	al,cs:b_11D9
+		out	dx,al
+		mov	[si],ch
+L20FA:
+		dec	word ptr cs:w_3213
+		js	short L2139
+		add	bp,cs:w_3211
+		add	si,cs:w_320F
+L210B:
+		xor	bx,bx
+		xor	cx,cx
+		mov	al,cs:b_3215
+		and	al,2
+		je	short L2136
+		mov	bx,es:[bp-4]
+		mov	ax,es:[bp-2]
+		mov	cl,cs:b_3216
+		ror	bx,cl
+		ror	ax,cl
+		mov	cx,ax
+		not	di
+		xchg	bh,bl
+		xchg	ch,cl
+		and	bx,di
+		and	cx,di
+		not	di
+L2136:
+		jmp	L25E1
+L2139:
+		mov	dx,3CEh
+		mov	ax,0FF08h
+		out	dx,ax
+		pop	ds
+		retn
+L2142:
+		mov	ax,es:[bp]
+		mov	bx,ax
+		or	ah,al
+		add	bp,2
+		push	dx
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,402h
+		out	dx,ax
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,8
+		out	dx,al
+		mov	[si],bh
+		mov	al,3
+		out	dx,al
+		mov	byte ptr [si],0
+		inc	si
+		pop	dx
+L216D:
+		mov	ax,es:[bp]
+		mov	bx,ax
+		or	ah,al
+		add	bp,2
+		push	dx
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,402h
+		out	dx,ax
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,8
+		out	dx,al
+		mov	[si],bh
+		mov	al,3
+		out	dx,al
+		mov	byte ptr [si],0
+		inc	si
+		pop	dx
+L2198:
+		mov	ax,es:[bp]
+		mov	bx,ax
+		or	ah,al
+		add	bp,2
+		push	dx
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,402h
+		out	dx,ax
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,8
+		out	dx,al
+		mov	[si],bh
+		mov	al,3
+		out	dx,al
+		mov	byte ptr [si],0
+		inc	si
+		pop	dx
+L21C3:
+		mov	ax,es:[bp]
+		mov	bx,ax
+		or	ah,al
+		add	bp,2
+		push	dx
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,402h
+		out	dx,ax
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,8
+		out	dx,al
+		mov	[si],bh
+		mov	al,3
+		out	dx,al
+		mov	byte ptr [si],0
+		inc	si
+		pop	dx
+L21EE:
+		mov	ax,es:[bp]
+		mov	bx,ax
+		or	ah,al
+		add	bp,2
+		push	dx
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,402h
+		out	dx,ax
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,8
+		out	dx,al
+		mov	[si],bh
+		mov	al,3
+		out	dx,al
+		mov	byte ptr [si],0
+		inc	si
+		pop	dx
+L2219:
+		mov	ax,es:[bp]
+		mov	bx,ax
+		or	ah,al
+		add	bp,2
+		push	dx
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,402h
+		out	dx,ax
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,8
+		out	dx,al
+		mov	[si],bh
+		mov	al,3
+		out	dx,al
+		mov	byte ptr [si],0
+		inc	si
+		pop	dx
+L2244:
+		mov	ax,es:[bp]
+		mov	bx,ax
+		or	ah,al
+		add	bp,2
+		push	dx
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,402h
+		out	dx,ax
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,8
+		out	dx,al
+		mov	[si],bh
+		mov	al,3
+		out	dx,al
+		mov	byte ptr [si],0
+		inc	si
+		pop	dx
+L226F:
+		mov	ax,es:[bp]
+		mov	bx,ax
+		or	ah,al
+		add	bp,2
+		push	dx
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,402h
+		out	dx,ax
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,8
+		out	dx,al
+		mov	[si],bh
+		mov	al,3
+		out	dx,al
+		mov	byte ptr [si],0
+		inc	si
+		pop	dx
+L229A:
+		mov	ax,es:[bp]
+		mov	bx,ax
+		or	ah,al
+		add	bp,2
+		push	dx
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,402h
+		out	dx,ax
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,8
+		out	dx,al
+		mov	[si],bh
+		mov	al,3
+		out	dx,al
+		mov	byte ptr [si],0
+		inc	si
+		pop	dx
+L22C5:
+		mov	ax,es:[bp]
+		mov	bx,ax
+		or	ah,al
+		add	bp,2
+		push	dx
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,402h
+		out	dx,ax
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,8
+		out	dx,al
+		mov	[si],bh
+		mov	al,3
+		out	dx,al
+		mov	byte ptr [si],0
+		inc	si
+		pop	dx
+L22F0:
+		mov	ax,es:[bp]
+		mov	bx,ax
+		or	ah,al
+		add	bp,2
+		push	dx
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,402h
+		out	dx,ax
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,8
+		out	dx,al
+		mov	[si],bh
+		mov	al,3
+		out	dx,al
+		mov	byte ptr [si],0
+		inc	si
+		pop	dx
+L231B:
+		mov	ax,es:[bp]
+		mov	bx,ax
+		or	ah,al
+		add	bp,2
+		push	dx
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,402h
+		out	dx,ax
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,8
+		out	dx,al
+		mov	[si],bh
+		mov	al,3
+		out	dx,al
+		mov	byte ptr [si],0
+		inc	si
+		pop	dx
+L2346:
+		mov	ax,es:[bp]
+		mov	bx,ax
+		or	ah,al
+		add	bp,2
+		push	dx
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,402h
+		out	dx,ax
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,8
+		out	dx,al
+		mov	[si],bh
+		mov	al,3
+		out	dx,al
+		mov	byte ptr [si],0
+		inc	si
+		pop	dx
+L2371:
+		mov	ax,es:[bp]
+		mov	bx,ax
+		or	ah,al
+		add	bp,2
+		push	dx
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,402h
+		out	dx,ax
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,8
+		out	dx,al
+		mov	[si],bh
+		mov	al,3
+		out	dx,al
+		mov	byte ptr [si],0
+		inc	si
+		pop	dx
+L239C:
+		mov	ax,es:[bp]
+		mov	bx,ax
+		or	ah,al
+		add	bp,2
+		push	dx
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,402h
+		out	dx,ax
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,8
+		out	dx,al
+		mov	[si],bh
+		mov	al,3
+		out	dx,al
+		mov	byte ptr [si],0
+		inc	si
+		pop	dx
+L23C7:
+		mov	ax,es:[bp]
+		mov	bx,ax
+		or	ah,al
+		add	bp,2
+		push	dx
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,402h
+		out	dx,ax
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,8
+		out	dx,al
+		mov	[si],bh
+		mov	al,3
+		out	dx,al
+		mov	byte ptr [si],0
+		inc	si
+		pop	dx
+L23F2:
+		mov	ax,es:[bp]
+		mov	bx,ax
+		or	ah,al
+		add	bp,2
+		push	dx
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,402h
+		out	dx,ax
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,8
+		out	dx,al
+		mov	[si],bh
+		mov	al,3
+		out	dx,al
+		mov	byte ptr [si],0
+		inc	si
+		pop	dx
+L241D:
+		mov	ax,es:[bp]
+		mov	bx,ax
+		or	ah,al
+		add	bp,2
+		push	dx
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,402h
+		out	dx,ax
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,8
+		out	dx,al
+		mov	[si],bh
+		mov	al,3
+		out	dx,al
+		mov	byte ptr [si],0
+		inc	si
+		pop	dx
+L2448:
+		mov	ax,es:[bp]
+		mov	bx,ax
+		or	ah,al
+		add	bp,2
+		push	dx
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,402h
+		out	dx,ax
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,8
+		out	dx,al
+		mov	[si],bh
+		mov	al,3
+		out	dx,al
+		mov	byte ptr [si],0
+		inc	si
+		pop	dx
+L2473:
+		mov	ax,es:[bp]
+		mov	bx,ax
+		or	ah,al
+		add	bp,2
+		push	dx
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,402h
+		out	dx,ax
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,8
+		out	dx,al
+		mov	[si],bh
+		mov	al,3
+		out	dx,al
+		mov	byte ptr [si],0
+		inc	si
+		pop	dx
+L249E:
+		mov	ax,es:[bp]
+		mov	bx,ax
+		or	ah,al
+		add	bp,2
+		push	dx
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,402h
+		out	dx,ax
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,8
+		out	dx,al
+		mov	[si],bh
+		mov	al,3
+		out	dx,al
+		mov	byte ptr [si],0
+		inc	si
+		pop	dx
+L24C9:
+		mov	ax,es:[bp]
+		mov	bx,ax
+		or	ah,al
+		add	bp,2
+		push	dx
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,402h
+		out	dx,ax
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,8
+		out	dx,al
+		mov	[si],bh
+		mov	al,3
+		out	dx,al
+		mov	byte ptr [si],0
+		inc	si
+		pop	dx
+L24F4:
+		mov	ax,es:[bp]
+		mov	bx,ax
+		or	ah,al
+		add	bp,2
+		push	dx
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,402h
+		out	dx,ax
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,8
+		out	dx,al
+		mov	[si],bh
+		mov	al,3
+		out	dx,al
+		mov	byte ptr [si],0
+		inc	si
+		pop	dx
+L251F:
+		mov	ax,es:[bp]
+		mov	bx,ax
+		or	ah,al
+		add	bp,2
+		push	dx
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,402h
+		out	dx,ax
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,8
+		out	dx,al
+		mov	[si],bh
+		mov	al,3
+		out	dx,al
+		mov	byte ptr [si],0
+		inc	si
+		pop	dx
+L254A:
+		mov	ax,es:[bp]
+		mov	bx,ax
+		or	ah,al
+		add	bp,2
+		push	dx
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,402h
+		out	dx,ax
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,8
+		out	dx,al
+		mov	[si],bh
+		mov	al,3
+		out	dx,al
+		mov	byte ptr [si],0
+		inc	si
+		pop	dx
+L2575:
+		mov	ax,es:[bp]
+		mov	bx,ax
+		or	ah,al
+		add	bp,2
+		push	dx
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,402h
+		out	dx,ax
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,8
+		out	dx,al
+		mov	[si],bh
+		mov	al,3
+		out	dx,al
+		mov	byte ptr [si],0
+		inc	si
+		pop	dx
+L25A0:
+		mov	ax,es:[bp]
+		mov	bx,ax
+		or	ah,al
+		add	bp,2
+		push	dx
+		mov	dx,3CEh
+		mov	al,8
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,402h
+		out	dx,ax
+		inc	dx
+		mov	ah,[si]
+		mov	[si],bl
+		mov	al,8
+		out	dx,al
+		mov	[si],bh
+		mov	al,3
+		out	dx,al
+		mov	byte ptr [si],0
+		inc	si
+		pop	dx
+L25CB:
+		dec	word ptr cs:w_3213
+		js	short L25DE
+		add	bp,cs:w_3211
+		add	si,cs:w_320F
+L25DC:
+		jmp	short L25E1
+L25DE:
+		jmp	L2139
+L25E1:
+		mov	ax,0
+		jmp	ax
+
+; L25E6: copies a CGA-interleaved rectangle; L266A converts planar words;
+; L27F2/L283D/L286B: the 16-colour variants of L006A, L0228, L0262 and _sub_1DD08.
+L25E6:
+		mov	cx,[bp+6]
+		shr	cx,1
+		add	cx,1
+		and	cx,-2
+		mov	di,[bp+4]
+		shr	di,1
+		and	di,-2
+		sub	cx,di
+		add	cx,1
+		shr	cx,1
+		mov	bx,[bp+8]
+		and	bx,-4
+		mov	dx,[bp+0Ah]
+		sub	dx,bx
+		shr	dx,1
+		shr	dx,1
+		mov	ax,0B800h
+		mov	es,ax
+		mov	al,28h
+		mul	bl
+		mov	bx,cx
+		mov	si,offset _g_56E2
+		add	si,di
+		add	di,ax
+		add	ax,ax
+		add	si,ax
+		mov	ax,bx
+		add	ax,ax
+		mov	bp,0A0h
+L262C:
+		mov	cx,bx
+		rep	movsw
+		sub	si,ax
+		sub	di,ax
+		add	di,2000h
+		add	si,bp
+		mov	cx,bx
+		rep	movsw
+		sub	si,ax
+		sub	di,ax
+		add	di,2000h
+		add	si,bp
+		mov	cx,bx
+		rep	movsw
+		sub	si,ax
+		sub	di,ax
+		add	di,2000h
+		add	si,bp
+		mov	cx,bx
+		rep	movsw
+		sub	si,ax
+		sub	di,ax
+		sub	di,6000h
+		add	di,bp
+		add	si,bp
+		dec	dx
+		jne	L262C
+		retn
+L266A:
+		push	ds
+		push	di
+		push	si
+		push	ax
+		push	bx
+		push	cx
+		push	dx
+		lds	di,es:[di]
+		mov	cx,[di-24h]
+		xchg	ch,cl
+		and	cx,cx
+		js	short L2683
+		je	short L2683
+		mov	si,di
+		jmp	short L2686
+L2683:
+		jmp	L27EE
+L2686:
+		mov	ax,[di-22h]
+		xchg	ah,al
+		shr	ax,1
+		shr	ax,1
+		mov	dx,ax
+		and	dx,dx
+		js	L2683
+		je	L2683
+		mov	ax,[di-16h]
+		xchg	ah,al
+		cmp	ax,3
+		jne	L27F0
+L26A4:
+		push	cx
+		push	dx
+		push	di
+		mov	ax,[si]
+		mov	bx,[si+2]
+		mov	cx,[si+4]
+		mov	dx,[si+6]
+		xchg	al,ah
+		xchg	bl,bh
+		xchg	cl,ch
+		xchg	dl,dh
+		rcl	dx,1
+		rcl	di,1
+		rcl	cx,1
+		rcl	di,1
+		rcl	bx,1
+		rcl	di,1
+		rcl	ax,1
+		rcl	di,1
+		rcl	dx,1
+		rcl	di,1
+		rcl	cx,1
+		rcl	di,1
+		rcl	bx,1
+		rcl	di,1
+		rcl	ax,1
+		rcl	di,1
+		rcl	dx,1
+		rcl	di,1
+		rcl	cx,1
+		rcl	di,1
+		rcl	bx,1
+		rcl	di,1
+		rcl	ax,1
+		rcl	di,1
+		rcl	dx,1
+		rcl	di,1
+		rcl	cx,1
+		rcl	di,1
+		rcl	bx,1
+		rcl	di,1
+		rcl	ax,1
+		rcl	di,1
+		xchg	di,ax
+		xchg	al,ah
+		mov	[si],ax
+		xchg	di,ax
+		rcl	dx,1
+		rcl	di,1
+		rcl	cx,1
+		rcl	di,1
+		rcl	bx,1
+		rcl	di,1
+		rcl	ax,1
+		rcl	di,1
+		rcl	dx,1
+		rcl	di,1
+		rcl	cx,1
+		rcl	di,1
+		rcl	bx,1
+		rcl	di,1
+		rcl	ax,1
+		rcl	di,1
+		rcl	dx,1
+		rcl	di,1
+		rcl	cx,1
+		rcl	di,1
+		rcl	bx,1
+		rcl	di,1
+		rcl	ax,1
+		rcl	di,1
+		rcl	dx,1
+		rcl	di,1
+		rcl	cx,1
+		rcl	di,1
+		rcl	bx,1
+		rcl	di,1
+		rcl	ax,1
+		rcl	di,1
+		xchg	di,ax
+		xchg	al,ah
+		mov	[si+2],ax
+		xchg	di,ax
+		rcl	dx,1
+		rcl	di,1
+		rcl	cx,1
+		rcl	di,1
+		rcl	bx,1
+		rcl	di,1
+		rcl	ax,1
+		rcl	di,1
+		rcl	dx,1
+		rcl	di,1
+		rcl	cx,1
+		rcl	di,1
+		rcl	bx,1
+		rcl	di,1
+		rcl	ax,1
+		rcl	di,1
+		rcl	dx,1
+		rcl	di,1
+		rcl	cx,1
+		rcl	di,1
+		rcl	bx,1
+		rcl	di,1
+		rcl	ax,1
+		rcl	di,1
+		rcl	dx,1
+		rcl	di,1
+		rcl	cx,1
+		rcl	di,1
+		rcl	bx,1
+		rcl	di,1
+		rcl	ax,1
+		rcl	di,1
+		xchg	di,ax
+		xchg	al,ah
+		mov	[si+4],ax
+		xchg	di,ax
+		rcl	dx,1
+		rcl	di,1
+		rcl	cx,1
+		rcl	di,1
+		rcl	bx,1
+		rcl	di,1
+		rcl	ax,1
+		rcl	di,1
+		rcl	dx,1
+		rcl	di,1
+		rcl	cx,1
+		rcl	di,1
+		rcl	bx,1
+		rcl	di,1
+		rcl	ax,1
+		rcl	di,1
+		rcl	dx,1
+		rcl	di,1
+		rcl	cx,1
+		rcl	di,1
+		rcl	bx,1
+		rcl	di,1
+		rcl	ax,1
+		rcl	di,1
+		rcl	dx,1
+		rcl	di,1
+		rcl	cx,1
+		rcl	di,1
+		rcl	bx,1
+		rcl	di,1
+		rcl	ax,1
+		rcl	di,1
+		xchg	di,ax
+		xchg	al,ah
+		mov	[si+6],ax
+		xchg	di,ax
+		pop	di
+		pop	dx
+		pop	cx
+		add	si,8
+		dec	dx
+		jne	short L27EB
+		loop	short L27E8
+L27E0:
+		pop	dx
+		pop	cx
+		pop	bx
+		pop	ax
+		pop	si
+		pop	di
+		pop	ds
+		retn
+L27E8:
+		jmp	L2686
+L27EB:
+		jmp	L26A4
+L27EE:
+		jmp	L27E0
+L27F0:
+		jmp	L27E0
+L27F2:
+		les	di,[bp+4]
+L27F5:
+		mov	ax,es
+		mov	bx,es:[di]
+		cmp	bx,-1
+		je	short L2837
+		xchg	bh,bl
+		ror	bx,1
+		ror	bx,1
+		ror	bx,1
+		ror	bx,1
+		add	ax,bx
+		mov	cx,bx
+		mov	bx,es:[di+2]
+		or	cx,bx
+		je	short L283C
+		xchg	bh,bl
+		mov	cx,bx
+		and	cx,15
+		add	cx,800h
+		and	bx,-16
+		shr	bx,1
+		shr	bx,1
+		shr	bx,1
+		shr	bx,1
+		add	ax,bx
+		mov	es:[di+2],ax
+		mov	es:[di],cx
+		call	L266A
+L2837:
+		add	di,4
+		jmp	L27F5
+L283C:
+		retn
+L283D:
+		mov	cx,[bp+6]
+		shr	cx,1
+		add	cx,1
+		and	cx,-2
+		mov	di,[bp+4]
+		shr	di,1
+		and	di,-2
+		sub	cx,di
+		mov	_g_680D,di
+		mov	_g_680F,cx
+		mov	di,[bp+8]
+		mov	_g_6811,di
+		mov	cx,[bp+0Ah]
+		sub	cx,di
+		mov	_g_6813,cx
+		retn
+L286B:
+		les	bx,[bp+4]
+		or	bx,bx
+		je	short L2875
+		call	L2876
+L2875:
+		retn
+L2876:
+		mov	word ptr _g_6809,bx
+		mov	si,es
+		mov	_g_680B,si
+		mov	ax,bx
+		or	ax,si
+		je	short L2889
+		call	L288A
+L2889:
+		retn
+L288A:
+		les	bx,_g_6809
+L288E:
+		push	es
+		les	di,es:[bx]
+		mov	ax,es
+		or	ax,di
+		je	short L289B
+		push	bx
+		jmp	short L28A1
+L289B:
+		jmp	L292D
+L289E:
+		jmp	L2925
+L28A1:
+		mov	al,es:[di+0Ah]
+		test	al,80h
+		je	L289E
+		mov	ax,es:[di]
+		sub	ax,es:[di+14h]
+		mov	bx,ax
+		and	bl,1
+		add	bl,bl
+		add	bl,bl
+		mov	cs:b_3216,bl
+		sar	ax,1
+		mov	_g_6821,ax
+		mov	ax,es:[di+2]
+		sub	ax,es:[di+16h]
+		mov	_g_6823,ax
+		mov	ax,es:[di+10h]
+		shr	ax,1
+		je	L289E
+		mov	ax,es:[di+12h]
+		and	ax,ax
+		je	L289E
+		mov	dx,_g_6817
+		mov	ax,_g_6823
+		cmp	dx,ax
+		jle	L289E
+		mov	dx,_g_6815
+		mov	ax,_g_6821
+		cmp	dx,ax
+		jle	L289E
+		mov	dx,ax
+		mov	ax,es:[di+10h]
+		shr	ax,1
+		add	dx,ax
+		js	L289E
+		mov	ax,_g_680D
+		cmp	dx,ax
+		jle	L289E
+		mov	ax,_g_6823
+		mov	dx,ax
+		mov	ax,es:[di+12h]
+		add	dx,ax
+		js	short L2925
+		mov	ax,_g_6811
+		cmp	dx,ax
+		jle	short L2925
+		push	bx
+		push	di
+		call	L2A59
+		pop	di
+		pop	bx
+		jmp	L289E
+L2925:
+		pop	bx
+		pop	es
+		add	bx,4
+		jmp	L288E
+L292D:
+		pop	es
+		retn
+		test	byte ptr es:[di+0Ah],80h
+		jne	short L2939
+L2936:
+		jmp	L29C3
+L2939:
+		mov	ax,es:[di+10h]
+		shr	ax,1
+		add	ax,_g_6821
+		js	L2936
+		cmp	ax,_g_680D
+		jle	L2936
+		mov	ax,es:[di+12h]
+		cmp	ax,64h
+		jge	L2936
+		add	ax,_g_6823
+		js	L29C3
+		cmp	ax,_g_6811
+		jle	short L29C3
+		mov	ax,_g_6815
+		cmp	ax,_g_6821
+		jle	short L29C3
+		mov	ax,_g_6817
+		cmp	ax,_g_6823
+		jle	short L29C3
+L2975:
+		mov	byte ptr _g_683C,0
+		mov	word ptr _g_6819,0
+		mov	ax,_g_680D
+		sub	ax,_g_6821
+		jns	short L2990
+		neg	ax
+		mov	_g_6819,ax
+		xor	ax,ax
+L2990:
+		mov	_g_681F,ax
+		and	ax,ax
+		je	short L299C
+		or	byte ptr _g_683C,2
+L299C:
+		mov	ax,_g_6815
+		sub	ax,_g_6821
+		js	short L29C6
+		mov	bx,es:[di+10h]
+		shr	bx,1
+		inc	bx
+		sub	ax,bx
+		js	short L29C6
+		mov	ax,es:[di+10h]
+		shr	ax,1
+		sub	ax,_g_681F
+		jns	short L29BE
+		xor	ax,ax
+L29BE:
+		mov	_g_6835,ax
+		jmp	short L29D8
+L29C3:
+		xor	ax,ax
+		retn
+L29C6:
+		mov	ax,_g_681F
+		neg	ax
+		add	ax,_g_6815
+		sub	ax,_g_6821
+		or	byte ptr _g_683C,1
+L29D8:
+		mov	_g_6835,ax
+		mov	word ptr _g_681B,0
+		mov	ax,_g_6811
+		sub	ax,_g_6823
+		jns	short L29F1
+		neg	ax
+		mov	_g_681B,ax
+		xor	ax,ax
+L29F1:
+		mov	_g_681D,ax
+		mov	ax,_g_6817
+		sub	ax,_g_6823
+		js	short L2A0E
+		sub	ax,es:[di+12h]
+		js	short L2A0E
+		mov	ax,_g_681D
+		neg	ax
+		add	ax,es:[di+12h]
+		jmp	short L2A1B
+L2A0E:
+		mov	ax,_g_681D
+		neg	ax
+		add	ax,_g_6817
+		sub	ax,_g_6823
+L2A1B:
+		mov	_g_6837,ax
+		mov	ax,_g_681B
+		add	ax,_g_6811
+		test	ax,ax
+		je	short L2A2D
+		mov	bl,0A0h
+		mul	bl
+L2A2D:
+		add	ax,offset _g_56E2
+		add	ax,_g_6819
+		add	ax,_g_680D
+		mov	_g_56E8,ax
+		mov	ax,_g_6835
+		and	ax,ax
+		je	short L2A56
+		js	short L2A56
+		mov	ax,_g_6837
+		and	ax,ax
+		je	short L2A56
+		js	short L2A56
+		cmp	ax,64h
+		jge	short L2A56
+		or	ax,1
+		retn
+L2A56:
+		jmp	L29C3
+L2A59:
+		call	L2975
+		mov	ax,_g_681D
+		test	ax,ax
+		je	short L2A6B
+		mov	bl,es:[di+10h]
+		shr	bl,1
+		mul	bl
+L2A6B:
+		add	ax,_g_681F
+		mov	_g_56E6,ax
+		mov	ax,_g_6835
+		mov	dx,es:[di+10h]
+		shr	dx,1
+		mov	cl,0A0h
+		sub	cl,al
+		xor	ch,ch
+		mov	dh,ch
+		mov	byte ptr _g_683A,0
+		jmp	short L2AB6
+		mov	ax,_g_681D
+		test	ax,ax
+		je	short L2A97
+		mov	bl,es:[di+10h]
+		mul	bl
+L2A97:
+		add	ax,_g_681F
+		add	ax,_g_681F
+		mov	_g_56E6,ax
+		mov	ax,_g_6835
+		mov	dx,es:[di+10h]
+		shr	dx,1
+		mov	cl,0A0h
+		sub	cl,al
+		xor	ch,ch
+		mov	byte ptr _g_683A,1
+L2AB6:
+		push	es
+		push	di
+		mov	al,cs:b_3216
+		mov	byte ptr _g_683B,al
+		les	bp,[di+0Ch]
+		add	bp,_g_56E6
+		mov	_g_6825,bp
+		mov	ax,es
+		mov	_g_6827,ax
+		mov	si,_g_56E8
+		mov	_g_682D,si
+		mov	ax,DGROUP
+		mov	_g_682F,ax
+		mov	word ptr _g_6833,0A0h
+		mov	_g_6831,dx
+		mov	si,offset _g_6825
+		call	near ptr _sub_1F9B0
+		pop	di
+		pop	es
+		retn
+
+; _sub_1F9B0 (near, ds:si -> blit descriptor): draws a byte-plane image row by row;
+; selects a row routine from T3335 by mode [si+15h], patches the mov ax at L2BE3
+; with the per-row handler, and loops w_3213 rows.
+_sub_1F9B0	label	far
+		push	ds
+		mov	al,[si+17h]
+		mov	cs:b_3215,al
+		mov	al,[si+16h]
+		mov	cs:b_3216,al
+		mov	ax,[si+12h]
+		dec	ax
+		mov	cs:w_3213,ax
+		js	L2BDF
+L2B0C:
+		mov	bx,[si+10h]
+		mov	ax,[si+0Eh]
+		sub	ax,bx
+		mov	cs:w_320F,ax
+		mov	cx,[si+0Ch]
+		sub	cx,bx
+		mov	al,[si+15h]
+		mov	dh,bl
+		add	bx,bx
+		xor	ah,ah
+		add	ax,ax
+		mov	di,ax
+		add	ax,ax
+		add	ax,di
+		mov	bp,offset T3335
+		add	bp,ax
+		mov	di,cs:[bp]
+		mov	ax,cs:[bx+di]
+		mov	word ptr cs:L2BE3+1,ax
+		mov	ax,cs:[bp+2]
+		les	bp,[si]
+		lds	si,[si+8]
+		mov	bl,cs:b_3216
+		xor	bh,bh
+		sar	bx,1
+		sar	bx,1
+		mov	dl,byte ptr cs:T33FB[bx]
+		mov	cs:w_3211,cx
+		jmp	ax
+L2B5E:
+		push	dx
+		and	cl,cl
+		jne	short L2B7B
+L2B63:
+		mov	bl,es:[bp]
+		inc	bp
+		xor	bh,bh
+		mov	al,cs:[bx+di]
+		and	al,[si]
+		or	al,bl
+		mov	[si],al
+		inc	si
+		dec	dh
+		jne	L2B63
+		pop	dx
+		jmp	short L2BAE
+L2B7B:
+		mov	al,es:[bp]
+		inc	bp
+		mov	cl,cs:b_3216
+		ror	al,cl
+		mov	ah,al
+		and	al,dl
+		or	bl,al
+		xor	bh,bh
+		mov	al,[si]
+		and	al,cs:[bx+di]
+		or	al,bl
+		mov	[si],al
+		inc	si
+		mov	bl,ah
+		not	dl
+		and	bl,dl
+		not	dl
+		dec	dh
+		jne	L2B7B
+		pop	dx
+		mov	al,cs:b_3215
+		and	al,1
+		jne	short L2BAE
+L2BAE:
+		dec	word ptr cs:w_3213
+		js	short L2BDF
+		add	bp,cs:w_3211
+		add	si,cs:w_320F
+L2BBF:
+		mov	cl,cs:b_3216
+		mov	di,offset T2BE8
+		xor	bl,bl
+		mov	al,cs:b_3215
+		and	al,2
+		je	short L2BDD
+		mov	bl,es:[bp-1]
+		ror	bl,cl
+		not	dl
+		and	bl,dl
+		not	dl
+L2BDD:
+		jmp	short L2BE3
+L2BDF:
+		pop	ds
+		retn
+		jmp	L2BDF
+L2BE3:
+		mov	ax,0
+		jmp	ax
+T2BE8		db	0FFh,15 dup (0F0h)	; 16x16 nibble mask table for _sub_1F9B0
+		db	0Fh,15 dup (0)
+		db	0Fh,15 dup (0)
+		db	0Fh,15 dup (0)
+		db	0Fh,15 dup (0)
+		db	0Fh,15 dup (0)
+		db	0Fh,15 dup (0)
+		db	0Fh,15 dup (0)
+		db	0Fh,15 dup (0)
+		db	0Fh,15 dup (0)
+		db	0Fh,15 dup (0)
+		db	0Fh,15 dup (0)
+		db	0Fh,15 dup (0)
+		db	0Fh,15 dup (0)
+		db	0Fh,15 dup (0)
+		db	0Fh,15 dup (0)
+L2CE8:
+		retn
+L2CE9:
+		retn
+L2CEA:
+		retn
+L2CEB:
+		retn
+L2CEC:
+		retn
+
+; _sub_1FBAD..._sub_1FC92: far entries that dispatch by video mode (_g_541D)
+; through T2D09/T2D61/T2DC6.
+_sub_1FBAD	label	far
+		push	di
+		push	si
+		push	bp
+		push	ds
+		push	es
+		mov	bx,offset T2D09
+		mov	di,word ptr _g_541D
+		add	di,di
+		mov	ax,cs:[bx+di]
+		les	di,[bp+4]
+		call	ax
+		pop	es
+		pop	ds
+		pop	bp
+		pop	si
+		pop	di
+		retf
+T2D09	dw	L006A,L0C34,L0C34,L27F2,L0C24,L2CE8
+
+_sub_1FBD5	label	far
+		push	di
+		push	si
+		push	bp
+		push	ds
+		push	es
+		mov	bx,DGROUP
+		mov	ds,bx
+		mov	ds,dx
+		mov	si,ax
+		mov	bx,offset T2D37
+		mov	di,word ptr _g_541D
+		add	di,di
+		mov	ax,cs:[bx+di]
+		call	ax
+		pop	es
+		pop	ds
+		pop	bp
+		pop	si
+		pop	di
+		retf
+T2D37	dw	L048E,_sub_1DFA1,_sub_1DFA1,_sub_1F9B0,L0C24,L2CE9
+
+_sub_1FC03	label	far
+		push	di
+		push	si
+		push	bp
+		push	ds
+		push	es
+		mov	ax,DGROUP
+		mov	ds,ax
+		mov	bx,offset T2D61
+		mov	di,word ptr _g_541D
+		add	di,di
+		mov	ax,cs:[bx+di]
+		call	ax
+		pop	es
+		pop	ds
+		pop	bp
+		pop	si
+		pop	di
+		retf
+T2D61	dw	_sub_1CEC0,L0C33,L0C33,L25E6,L0C24,L2CEA
+
+_sub_1FC2D	label	far
+		push	di
+		push	si
+		push	bp
+		push	ds
+		push	es
+		mov	ax,DGROUP
+		mov	ds,ax
+		push	ds
+		lds	si,dword ptr _g_56DE
+		lds	si,[si]
+		mov	ax,ds
+		pop	ds
+		mov	word ptr _g_56E2,si
+		mov	word ptr _g_56E4,ax
+		mov	bx,offset T2D9C
+		mov	di,word ptr _g_541D
+		add	di,di
+		mov	ax,cs:[bx+di]
+		call	ax
+		pop	es
+		pop	ds
+		pop	bp
+		pop	si
+		pop	di
+		retf
+T2D9C	dw	L0262,L0E29,L0E29,L286B,L0C24,L2CEB
+
+_sub_1FC68	label	far
+		push	di
+		push	si
+		push	bp
+		push	ds
+		push	es
+		mov	ax,DGROUP
+		mov	ds,ax
+		mov	bx,offset T2DC6
+		mov	di,word ptr _g_541D
+		add	di,di
+		mov	ax,cs:[bx+di]
+		call	ax
+		pop	es
+		pop	ds
+		pop	bp
+		pop	si
+		pop	di
+		retf
+T2DC6	dw	L0228,L0DEF,L0DEF,L283D,L0C24,L2CEC
+
+_sub_1FC92	label	far
+		push	ds
+		mov	ax,DGROUP
+		mov	ds,ax
+		mov	ax,[bp+4]
+		shl	ax,1
+		shl	ax,1
+		add	ax,offset _g_5415	; table of far pointers
+		mov	word ptr _g_56DE,ax
+		mov	ax,DGROUP
+		mov	word ptr _g_56E0,ax
+		pop	ds
+		retf
+
+; _sub_1FCAD (far ptr at [bp+4]): points _g_56EE at the buffer _g_56F0 and
+; fills it from the descriptor (called by _sub_20077).
+_sub_1FCAD	label	far
+		push	di
+		push	si
+		push	bp
+		push	ds
+		push	es
+		mov	ax,DGROUP
+		mov	ds,ax
+		les	si,[bp+4]
+		mov	word ptr _g_56EE,offset _g_56F0
+L2E00:
+		push	es
+		les	bx,es:[si]
+		mov	ax,es
+		or	ax,bx
+		jne	short L2E11
+		pop	es
+		pop	es
+		pop	ds
+		pop	bp
+		pop	si
+		pop	di
+		retf
+L2E11:
+		mov	ax,es:[bx+4]
+		shl	ax,1
+		shl	ax,1
+		mov	di,DGROUP
+		mov	ds,di
+		lds	di,es:[bx+6]
+		add	di,ax
+		lds	di,[di]
+		mov	es:[bx+0Ch],di
+		mov	ax,ds
+		mov	es:[bx+0Eh],ax
+		or	ax,di
+		jne	short L2E3A
+		mov	word ptr es:[bx+0Ah],0
+L2E3A:
+		mov	ax,[di-2]
+		mov	es:[bx+12h],ax
+		mov	ax,[di-4]
+		mov	es:[bx+10h],ax
+		mov	ax,[di-6]
+		mov	es:[bx+14h],ax
+		mov	ax,[di-8]
+		mov	es:[bx+16h],ax
+		mov	ax,[di-0Ch]
+		mov	es:[bx+18h],ax
+		cmp	ax,3
+		jb	short L2E65
+		mov	ax,3
+L2E65:
+		mov	es:[bx+18h],ax
+		or	ax,ax
+		je	short L2E90
+		push	ds
+		push	di
+		push	es
+		push	si
+		push	cx
+		mov	cx,ax
+		lea	si,[di-0Ch]
+		lea	di,[bx+1Ah]
+L2E7A:
+		dec	si
+		dec	si
+		movsw
+		dec	si
+		dec	si
+		dec	si
+		dec	si
+		movsw
+		dec	si
+		dec	si
+		dec	si
+		dec	si
+		movsw
+		dec	si
+		dec	si
+		loop	L2E7A
+		pop	cx
+		pop	si
+		pop	es
+		pop	di
+		pop	ds
+L2E90:
+		mov	al,[di-0Ah]
+		mov	es:[bx+0Bh],al
+		and	al,0C0h
+		jne	short L2EA2
+L2E9B:
+		add	si,4
+		pop	es
+		jmp	L2E00
+L2EA2:
+		test	al,40h
+		je	L3068
+L2EA9:
+		push	si
+		push	di
+		mov	dh,es:[bx+0Ah]
+		mov	ax,es:_g_56EE
+		mov	si,di
+		sub	si,12
+		mov	di,ax
+		add	ax,0Ch
+		mov	es:[bx+0Ch],ax
+		mov	ax,DGROUP
+		mov	es:[bx+0Eh],ax
+		mov	es,ax
+		mov	cx,6
+		rep	movsw
+		mov	bx,si
+		mov	al,[si-4]
+		shr	al,1
+		shr	al,1
+		mov	ah,[si-2]
+		mul	ah
+		add	si,ax
+		mov	cx,ax
+		test	dh,20h
+		je	L3003
+L2EE9:
+		mov	cx,[bx-4]
+		mov	bp,cx
+		shl	cx,1
+		sub	di,cx
+		sub	di,8
+		mov	cx,[bx-2]
+L2EF8:
+		push	cx
+		mov	cx,bp
+		shl	cx,1
+		shl	cx,1
+		add	di,cx
+		mov	cx,bp
+		shr	cx,1
+		shr	cx,1
+L2F07:
+		push	cx
+		mov	cl,[bx]
+		inc	bx
+		push	bx
+		xor	ah,ah
+		xor	al,al
+		test	cl,80h
+		je	short L2F20
+		mov	al,[si]
+		mov	bx,offset _g_66F0
+		add	bx,ax
+		mov	al,es:[bx]
+		inc	si
+L2F20:
+		mov	ch,al
+		xor	al,al
+		test	cl,40h
+		je	short L2F34
+		mov	al,[si]
+		mov	bx,offset _g_66F0
+		add	bx,ax
+		mov	al,es:[bx]
+		inc	si
+L2F34:
+		stosb
+		xor	al,al
+		test	cl,20h
+		je	short L2F47
+		mov	al,[si]
+		mov	bx,offset _g_66F0
+		add	bx,ax
+		mov	al,es:[bx]
+		inc	si
+L2F47:
+		mov	dl,al
+		xor	al,al
+		test	cl,10h
+		je	short L2F5B
+		mov	al,[si]
+		mov	bx,offset _g_66F0
+		add	bx,ax
+		mov	al,es:[bx]
+		inc	si
+L2F5B:
+		stosb
+		xor	al,al
+		test	cl,8
+		je	short L2F6E
+		mov	al,[si]
+		mov	bx,offset _g_66F0
+		add	bx,ax
+		mov	al,es:[bx]
+		inc	si
+L2F6E:
+		mov	dh,al
+		xor	al,al
+		test	cl,4
+		je	short L2F82
+		mov	al,[si]
+		mov	bx,offset _g_66F0
+		add	bx,ax
+		mov	al,es:[bx]
+		inc	si
+L2F82:
+		stosb
+		xor	al,al
+		test	cl,2
+		je	short L2F95
+		mov	al,[si]
+		mov	bx,offset _g_66F0
+		add	bx,ax
+		mov	al,es:[bx]
+		inc	si
+L2F95:
+		mov	ah,al
+		xor	al,al
+		test	cl,1
+		je	short L2FAC
+		mov	al,[si]
+		mov	bx,offset _g_66F0
+		add	bl,al
+		adc	bh,0
+		mov	al,es:[bx]
+		inc	si
+L2FAC:
+		stosb
+		mov	cl,ah
+		mov	ax,cs:w_0DED
+		cmp	ax,0
+		jne	short L2FD0
+		mov	ax,es:[di-2]
+		xchg	ah,al
+		mov	es:[di-2],ax
+		mov	ax,es:[di-4]
+		xchg	ah,al
+		mov	es:[di-4],ax
+		xchg	ch,dl
+		xchg	dh,cl
+L2FD0:
+		mov	al,ch
+		stosb
+		mov	al,dl
+		stosb
+		mov	al,dh
+		stosb
+		mov	al,cl
+		stosb
+		sub	di,16
+		pop	bx
+		pop	cx
+		dec	cx
+		or	cx,cx
+		je	short L2FE9
+		jmp	L2F07
+L2FE9:
+		pop	cx
+		dec	cx
+		or	cx,cx
+		je	short L2FF2
+		jmp	L2EF8
+L2FF2:
+		shl	bp,1
+		add	di,bp
+		add	di,8
+		mov	es:_g_56EE,di
+		pop	di
+		pop	si
+		jmp	L2E9B
+L3003:
+		push	cx
+		mov	cl,[bx]
+		inc	bx
+		xor	ax,ax
+		shl	cx,1
+		jae	short L3010
+		mov	al,[si]
+		inc	si
+L3010:
+		stosb
+		shl	cx,1
+		jae	short L3018
+		mov	ah,[si]
+		inc	si
+L3018:
+		xor	al,al
+		shl	cx,1
+		jae	short L3021
+		mov	al,[si]
+		inc	si
+L3021:
+		stosb
+		xor	ch,ch
+		shl	cx,1
+		jae	short L302B
+		mov	ch,[si]
+		inc	si
+L302B:
+		xor	al,al
+		shl	cx,1
+		jae	short L3034
+		mov	al,[si]
+		inc	si
+L3034:
+		stosb
+		xor	dl,dl
+		shl	cx,1
+		jae	short L303E
+		mov	dl,[si]
+		inc	si
+L303E:
+		xor	al,al
+		shl	cx,1
+		jae	short L3047
+		mov	al,[si]
+		inc	si
+L3047:
+		stosb
+		mov	al,ah
+		stosb
+		mov	al,ch
+		stosb
+		mov	al,dl
+		stosb
+		xor	al,al
+		shl	cx,1
+		jae	short L305A
+		mov	al,[si]
+		inc	si
+L305A:
+		stosb
+		pop	cx
+		loop	L3003
+		mov	es:_g_56EE,di
+		pop	di
+		pop	si
+		jmp	L2E9B
+L3068:
+		jmp	L2E9B
+		push	si
+		push	di
+		mov	ax,es:_g_56EE
+		mov	si,di
+		sub	si,12
+		mov	di,ax
+		add	ax,0Ch
+		mov	es:[bx+0Ch],ax
+		mov	ax,DGROUP
+		mov	es:[bx+0Eh],ax
+		mov	es,ax
+		mov	cx,6
+		rep	movsw
+		mov	cx,[si-4]
+		mov	bp,cx
+		shl	cx,1
+		sub	di,cx
+		sub	di,8
+		mov	cx,[si-2]
+		mov	ax,es
+		mov	dx,ds
+		mov	es,dx
+		mov	ds,ax
+		mov	bx,offset _g_66F0
+L30A7:
+		push	cx
+		mov	cx,bp
+		shl	cx,1
+		shl	cx,1
+		add	di,cx
+		mov	cx,bp
+		shr	cx,1
+		shr	cx,1
+L30B6:
+		push	cx
+		mov	al,es:[si]
+		inc	si
+		xlatb
+		mov	cl,al
+		mov	al,es:[si]
+		inc	si
+		xlatb
+		mov	ch,al
+		mov	al,es:[si]
+		inc	si
+		xlatb
+		mov	dl,al
+		mov	al,es:[si]
+		inc	si
+		xlatb
+		mov	dh,al
+		mov	al,es:[si]
+		inc	si
+		xlatb
+		mov	[di],al
+		inc	di
+		mov	al,es:[si]
+		inc	si
+		xlatb
+		mov	[di],al
+		inc	di
+		mov	al,es:[si]
+		inc	si
+		xlatb
+		mov	[di],al
+		inc	di
+		mov	al,es:[si]
+		inc	si
+		xlatb
+		mov	[di],al
+		inc	di
+		mov	ax,cs:w_0DED
+		cmp	ax,0
+		jne	short L3110
+		mov	ax,[di-2]
+		xchg	ah,al
+		mov	[di-2],ax
+		mov	ax,[di-4]
+		xchg	ah,al
+		mov	[di-4],ax
+		xchg	dh,dl
+		xchg	ch,cl
+L3110:
+		mov	[di],cx
+		mov	[di+2],dx
+		sub	di,12
+		pop	cx
+		loop	L30B6
+		pop	cx
+		loop	L30A7
+		mov	ax,es
+		mov	dx,ds
+		mov	es,dx
+		mov	ds,ax
+		shl	bp,1
+		add	di,bp
+		add	di,8
+		mov	es:_g_56EE,di
+		pop	di
+		pop	si
+		jmp	L2E9B
+
+; _sub_1FFF7: works through the table at _g_66F0.
+_sub_1FFF7	label	far
+		push	di
+		push	si
+		push	bp
+		push	ds
+		push	es
+		mov	ax,DGROUP
+		mov	ds,ax
+		mov	bx,offset _g_66F0
+		mov	cx,0
+		mov	ax,word ptr _g_541D
+		cmp	ax,0
+		jne	short L3185
+L314F:
+		mov	dl,cl
+		shr	dl,1
+		rcr	al,1
+		shr	dl,1
+		rcl	ah,1
+		shl	ax,1
+		shr	dl,1
+		rcr	al,1
+		shr	dl,1
+		rcl	ah,1
+		shl	ax,1
+		shr	dl,1
+		rcr	al,1
+		shr	dl,1
+		rcl	ah,1
+		shl	ax,1
+		shr	dl,1
+		rcr	al,1
+		shr	dl,1
+		rcl	ah,1
+		shl	ax,1
+		mov	[bx],ah
+		inc	bx
+		inc	cx
+		cmp	cx,0FFh
+		jle	L314F
+		jmp	short L31B1
+L3185:
+		mov	ah,cl
+		shr	ah,1
+		rcl	al,1
+		shr	ah,1
+		rcl	al,1
+		shr	ah,1
+		rcl	al,1
+		shr	ah,1
+		rcl	al,1
+		shr	ah,1
+		rcl	al,1
+		shr	ah,1
+		rcl	al,1
+		shr	ah,1
+		rcl	al,1
+		shr	ah,1
+		rcl	al,1
+		mov	[bx],al
+		inc	bx
+		inc	cx
+		cmp	cx,0FFh
+		jle	L3185
+L31B1:
+		pop	es
+		pop	ds
+		pop	bp
+		pop	si
+		pop	di
+		retf
+
+; _sub_20077(far ptr p): saves p in _g_67F0, its mode byte p[10] in b_320E,
+; then calls _sub_1FCAD and _sub_1FC2D with &_g_67F0.
+_sub_20077	label	far
+		push	di
+		push	si
+		push	bp
+		push	ds
+		push	es
+		mov	ax,DGROUP
+		mov	ds,ax
+		mov	ax,[bp+4]
+		mov	_g_67F0,ax
+		mov	dx,[bp+6]
+		mov	_g_67F2,dx
+		mov	es,dx
+		mov	di,ax
+		mov	al,es:[di+0Ah]
+		mov	cs:b_320E,al
+		mov	bp,sp
+		mov	ax,DGROUP
+		push	ax
+		mov	ax,offset _g_67F0
+		push	ax
+		push	bp
+		mov	bp,sp
+		sub	bp,2
+		call	far ptr _sub_1FCAD
+		pop	bp
+		mov	sp,bp
+		mov	bp,sp
+		mov	ax,DGROUP
+		push	ax
+		mov	ax,offset _g_67F0
+		push	ax
+		push	bp
+		mov	bp,sp
+		sub	bp,2
+		call	far ptr _sub_1FC2D
+		pop	bp
+		mov	sp,bp
+		pop	es
+		pop	ds
+		pop	bp
+		pop	si
+		pop	di
+		retf
+b_320E		db	0		; mode byte (p[10]) from _sub_20077
+w_320F		dw	0
+w_3211		dw	0
+w_3213		dw	0
+b_3215		db	0
+b_3216		db	0		; bit shift (x & 7)
+
+; Tables: T3217/T324F/T3287 are code offsets into _sub_1D2E6's blitter (patched in),
+; T3335 holds (table, entry) pairs per blit mode for _sub_1F9B0, T33FB the edge masks.
+T3217		dw	L0879,L084F,L0831,L0813,L07F5,L07D7,L07B9,L079B	; shift handlers in L048E, even x
+		dw	L077D,L075F,L0741,L0723,L0705,L06E7,L06C9,L06AB
+		dw	L068D,L066F,L0651,L0633,L0615,L05F7,L05D9,L05BB
+		dw	L059D,L057F,L0561,L0543
+T324F		dw	L0C0F,L0BE7,L0BC9,L0BAB,L0B8D,L0B6F,L0B51,L0B33	; odd x
+		dw	L0B15,L0AF7,L0AD9,L0ABB,L0A9D,L0A7F,L0A61,L0A43
+		dw	L0A25,L0A07,L09E9,L09CB,L09AD,L098F,L0971,L0953
+		dw	L0935,L0917,L08F9,L08DB
+T3287		dw	0FFFFh,3FFFh,0FFFh,03FFh	; edge masks
+T328F		dw	offset T329B,L210B,4	; per mode: handler list, entry, step
+		dw	offset T32ED,L25DC,2
+T329B		dw	L20FA,L2063,L2004,L1FA5,L1F46,L1EE7,L1E88,L1E29
+		dw	L1DCA,L1D6B,L1D0C,L1CAD,L1C4E,L1BEF,L1B90,L1B31
+		dw	L1AD2,L1A73,L1A14,L19B5,L1956,L18F7,L1898,L1839
+		dw	L17DA,L177B,L171C,L16BD,L165E,L15FF,L15A0,L1541
+		dw	L14E2,L1483,L1424,L13C5,L1366,L1307,L12A8,L1249
+		dw	L11EA
+T32ED		dw	L25CB,L25A0,L2575,L254A,L251F,L24F4,L24C9,L249E
+		dw	L2473,L2448,L241D,L23F2,L23C7,L239C,L2371,L2346
+		dw	L231B,L22F0,L22C5,L229A,L226F,L2244,L2219,L21EE
+		dw	L21C3,L2198,L216D,L2142
+T3325		dw	0FFFFh,7F7Fh,3F3Fh,1F1Fh,0F0Fh,0707h,0303h,0101h	; edge masks
+T3335		dw	offset T333B,L2BBF,4	; _sub_1F9B0: handler list, entry, step
+T333B		dw	L2BAE,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E
+		dw	L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E
+		dw	L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E
+		dw	L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E
+		dw	L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E
+		dw	L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E
+		dw	L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E
+		dw	L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E
+		dw	L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E
+		dw	L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E
+		dw	L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E
+		dw	L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E
+T33FB		dw	0FFFh
+
+S0CEC_TEXT	ends
+		end
