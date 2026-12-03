@@ -1,10 +1,41 @@
 # name	address	name source
 # address: DS:offset for near data, segment:offset for far code (load-relative paragraphs)
+_chdir	0000:9F6D	provisional
+_close	0000:988E	provisional
+_filelength	0000:A033	provisional
+_findfirst	0000:9FD3	provisional
+_findnext	0000:A006	provisional
+_g_4CE6	DS:4CE6	provisional
+_g_4CE7	DS:4CE7	provisional
 _g_5674	DS:5674	provisional
 _g_6840	DS:6840	provisional
 _g_6858	DS:6858	provisional
 _g_689C	DS:689C	provisional
 _g_689E	DS:689E	provisional
+_g_A1B4	DS:A1B4	provisional
+_g_A1B8	DS:A1B8	provisional
+_g_A1BA	DS:A1BA	provisional
+_getcurdir	0000:A074	provisional
+_getdisk	0000:9F85	provisional
+_harderr	0000:A0E9	provisional
+_open	0000:A21C	provisional
+_read	0000:A3AE	library
+_setdisk	0000:9F8B	provisional
+_sub_17120	0000:7120	provisional
+_sub_1712C	0000:712C	provisional
+_sub_1721D	0000:721D	provisional
+_sub_17221	0000:7221	provisional
+_sub_17235	0000:7235	provisional
+_sub_172EF	0000:72EF	provisional
+_sub_17307	0000:7307	provisional
+_sub_17319	0000:7319	provisional
+_sub_1732A	0000:732A	provisional
+_sub_1736F	0000:736F	provisional
+_sub_1745E	0000:745E	provisional
+_sub_1748A	0000:748A	provisional
+_sub_174B6	0000:74B6	provisional
+_sub_174C3	0000:74C3	provisional
+_sub_174D5	0000:74D5	provisional
 _sub_1927C	0000:927C	provisional
 _sub_192B4	0000:92B4	provisional
 _sub_192E1	0000:92E1	provisional
@@ -24,3 +55,4 @@ _sub_1CE29	0CDA:0089	provisional
 _sub_1CE50	0CE5:0000	provisional
 _sub_1CE6F	0CE5:001F	provisional
 _sub_202C0	102C:0000	provisional
+_write	0000:9DFE	library
