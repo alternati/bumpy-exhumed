@@ -1,3 +1,3 @@
-# segment T5025 base 0x6225 size 0x1A org 0x0
+# segment T5025 base 0x6225 size 0x1A org 0x5025
 # _TEXT:5025 (compact model: every C file shares _TEXT; this table covers one function)
 sub_15025	sub_15025	0x0	0x1A
