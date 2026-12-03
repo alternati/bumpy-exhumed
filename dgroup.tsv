@@ -1,3 +1,4 @@
 # near data of each verified file (verify.py --update): file, segment, DS offset, length
 T7120	_DATA	4CE6	B
+A7532	_DATA	4CF2	DA
 T7120	_BSS	A1B4	A
