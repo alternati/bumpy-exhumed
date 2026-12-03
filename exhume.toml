@@ -29,8 +29,12 @@ profile = "borland-tc101"
 home = "${EXHUME_TC:-~/Exhume/toolchain/borland-tc101/TC}"
 stage = ["${EXHUME_TC:-~/Exhume/toolchain/borland-tc101/TC}", "${EXHUME_TASM:-~/Exhume/toolchain/borland-tc101/TASM}/TASM.EXE"]
 dos = "emu2"
-# proven by the three fingerprint functions (docs/MATCHING.md, stage 1); each source still names its own
+# Proven (docs/MATCHING.md, stage 1): Turbo C++ 1.01, compact model, stack checking, no -1, on three
+# functions from different parts of _TEXT; each source still names its own switches.
 c_opts = "-mc -G -O -N"
+# Proven on seg 0C28h's last routine: TASM 2.0, single pass, 8086 mode, case-sensitive names; the
+# modules say JUMPS (a plain forward jcc is padded with three nops). Each source names its own.
+asm_opts = "/ml"
 
 [run]
 data = "${BUMPY_DATA:-~/game/data}"
