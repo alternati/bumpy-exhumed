@@ -1,0 +1,35 @@
+# Exhume project configuration for BUMPY.EXE (DOS).
+# The game, its data, the IDA listing and the toolchain are supplied by the user and never
+# committed; every path to them can be overridden from the environment.
+
+[project]
+name = "BUMPY"
+root = "."
+src = "src"
+targets = "targets"
+symbols = "symbols.tsv"
+matched = "matched.txt"
+map = "map"
+build = "${EXHUME_BUILD:-build}"
+queue = "queue"
+
+[binary]
+# sha1 e874cb1a1355b53d2aa4e4d704fb35777b5a3407
+exe = "${BUMPY_EXE:-~/game/BUMPY.EXE}"
+# DGROUP's load paragraph: DS:0 is at file 0x1200 + 0x103B * 16 = 0x115B0, where C0's _DATA
+# starts (4 zero bytes, then "Turbo C++ - Copyright 1990 Borland Intl."); 923 of the EXE's
+# 1050 relocations hold 0x103B. Confirmed by a string the code references (see docs/MATCHING.md).
+dgroup_para = 0x103B
+# IDA Pro 9.3 listing (auto-analysis); its segment names carry no load paragraphs
+listing = "${BUMPY_ASM:-~/game/BUMPY.asm}"
+
+[toolchain]
+profile = "borland-tc101"
+# Turbo C++ 1.01 and TASM 2.0, unpacked by profiles/borland-tc101/setup-tc.sh and setup-tasm.sh
+home = "${EXHUME_TC:-~/Exhume/toolchain/borland-tc101/TC}"
+stage = ["${EXHUME_TC:-~/Exhume/toolchain/borland-tc101/TC}", "${EXHUME_TASM:-~/Exhume/toolchain/borland-tc101/TASM}/TASM.EXE"]
+dos = "emu2"
+
+[run]
+data = "${BUMPY_DATA:-~/game/data}"
+exe_name = "BUMPY.EXE"

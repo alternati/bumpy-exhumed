@@ -1,0 +1,11 @@
+# build outputs and scratch
+/build/
+/scratch/
+*.local.md
+# never commit the game, its data, the listing or the toolchain
+*.EXE
+*.exe
+*.asm
+!src/**/*.asm
+!src/**/*.ASM
+__pycache__/
