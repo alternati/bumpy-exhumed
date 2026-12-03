@@ -1,0 +1,882 @@
+; /* target: A7B4A */
+; /* opts: /ml */
+; Linked into the C code's _TEXT (0x7B4A-0x808C):
+;  - C-callable stubs: stack arguments loaded into registers, then a far call
+;    into segment 0AB9h (and one into 0C28h);
+;  - a PIT timer driver: an int 8 handler that runs six tick channels
+;    (0: chain to the old int 8, 1: the 16-word counter table and four
+;    timeout slots, 2-5: set by callers with _sub_17DF9/_sub_17E1F);
+;  - an int 0Fh handler used while the PIT is reprogrammed.
+; DS is loaded with DGROUP by hand; the handlers keep their registers in cs: words.
+		JUMPS
+		LOCALS
+		.model	compact
+
+		extrn	_sub_17ABB:near
+		extrn	_sub_17B01:near
+		extrn	_sub_1AD09:far
+		extrn	_sub_1AD50:far
+		extrn	_sub_1AD51:far
+		extrn	_sub_1AD71:far
+		extrn	_sub_1AD8F:far
+		extrn	_sub_1ADAB:far
+		extrn	_sub_1ADC2:far
+		extrn	_sub_1AE41:far
+		extrn	_sub_1AE5E:far
+		extrn	_sub_1AEE1:far
+		extrn	_sub_1AF14:far
+		extrn	_sub_1C280:far
+
+		.data
+		extrn	_g_549C:byte		; 6 tick channels of 8 bytes: count, rate, handler (far)
+		extrn	_g_5516:byte		; 4 timeout slots of 8 bytes: count (-1 off), limit, callback (far)
+_g_54CC	dd	_g_549C		; far pointer to the channel table
+_g_54D0	dw	0000h	; old int 8 vector (offset, segment)
+_g_54D2	dw	0000h
+_g_54D4	db	00h	; nonzero while the timer driver is installed
+_g_54D5	db	00h	; int 8 reentry depth
+_g_54D6	dw	0000h	; PIT divisor measured at install
+_g_54D8	dw	0000h	; old int 0Fh vector (offset, segment)
+_g_54DA	dw	0000h
+_g_54DC	dw	0000h	; PIT divisor in use
+_g_54DE	dw	00EFh	; PIT divisors by rate index
+_g_54E0	dw	009Fh
+_g_54E2	dw	0077h
+_g_54E4	dw	0050h
+_g_54E6	dw	003Eh
+_g_54E8	dw	003Eh
+_g_54EA	dw	003Eh
+_g_54EC	dw	003Eh
+_g_54EE	dw	003Eh
+_g_54F0	dw	003Ch
+_g_54F2	dw	003Ch
+_g_54F4	dw	003Ch
+_g_54F6	dw	0000h	; tick counter 0 (of the 16-word counter table)
+_g_54F8	dw	0000h	; tick counter 1
+
+		.code
+; Stubs: C arguments into registers, then the 0AB9h (or 0C28h) routine.
+		public	_sub_17B4A
+_sub_17B4A	proc	near
+		push	bp
+		mov	bp,sp
+		mov	dx,[bp+6]
+		mov	ax,[bp+4]
+		pop	bp
+		call	far ptr _sub_1AD09
+		ret
+_sub_17B4A	endp
+
+		public	_sub_17B5A
+_sub_17B5A	proc	near
+		push	bp
+		mov	bp,sp
+		mov	di,[bp+6]
+		mov	si,[bp+4]
+		mov	bx,[bp+0Ah]
+		mov	ax,[bp+8]
+		mov	dx,[bp+0Eh]
+		mov	cx,[bp+0Ch]
+		pop	bp
+		call	far ptr _sub_1C280
+		ret
+_sub_17B5A	endp
+
+		public	_sub_17B76
+_sub_17B76	proc	near
+		push	bp
+		mov	bp,sp
+		mov	dx,[bp+6]
+		mov	ax,[bp+4]
+		pop	bp
+		call	far ptr _sub_1AD50
+		ret
+_sub_17B76	endp
+
+		public	_sub_17B86
+_sub_17B86	proc	near
+		push	bp
+		mov	bp,sp
+		mov	bx,[bp+4]
+		pop	bp
+		call	far ptr _sub_1AD51
+		ret
+_sub_17B86	endp
+
+		public	_sub_17B93
+_sub_17B93	proc	near
+		push	bp
+		mov	bp,sp
+		mov	dx,[bp+6]
+		mov	ax,[bp+4]
+		mov	bx,[bp+8]
+		pop	bp
+		call	far ptr _sub_1AD71
+		ret
+		ret
+_sub_17B93	endp
+
+		public	_sub_17BA7
+_sub_17BA7	proc	near
+		call	far ptr _sub_1AD8F
+		ret
+_sub_17BA7	endp
+
+		public	_sub_17BAD
+_sub_17BAD	proc	near
+		push	bp
+		mov	bp,sp
+		mov	dx,[bp+6]
+		mov	ax,[bp+4]
+		pop	bp
+		call	far ptr _sub_1ADAB
+		ret
+_sub_17BAD	endp
+
+		public	_sub_17BBD
+_sub_17BBD	proc	near
+		push	bp
+		mov	bp,sp
+		mov	cl,[bp+4]
+		pop	bp
+		call	far ptr _sub_1ADC2
+		ret
+_sub_17BBD	endp
+
+		public	_sub_17BCA
+_sub_17BCA	proc	near
+		push	bp
+		mov	bp,sp
+		mov	bx,[bp+4]
+		pop	bp
+		call	far ptr _sub_1AE41
+		ret
+_sub_17BCA	endp
+
+		public	_sub_17BD7
+_sub_17BD7	proc	near
+		call	far ptr _sub_1AE5E
+		ret
+_sub_17BD7	endp
+
+		public	_sub_17BDD
+_sub_17BDD	proc	near
+		push	bp
+		mov	bp,sp
+		mov	bx,[bp+4]
+		pop	bp
+		call	far ptr _sub_1AEE1
+		ret
+_sub_17BDD	endp
+
+		public	_sub_17BEA
+_sub_17BEA	proc	near
+		push	bp
+		mov	bp,sp
+		mov	dx,[bp+6]
+		mov	ax,[bp+4]
+		pop	bp
+		call	far ptr _sub_1AF14
+		ret
+_sub_17BEA	endp
+
+; Far entries for the keyboard routines of A7532.
+		public	_sub_17BFA
+_sub_17BFA	proc	near
+		call	_sub_17ABB
+		retf
+_sub_17BFA	endp
+
+		public	_sub_17BFE
+_sub_17BFE	proc	near
+		call	_sub_17B01
+		retf
+; int 8 handler: advance the six tick channels; a channel whose count passes
+; 500 queues its handler as a far return; then EOI and return through them.
+L7C02:
+		pop	word ptr cs:v_7CDA
+		pop	word ptr cs:v_7CDC
+		pop	word ptr cs:v_7CD8
+		push	word ptr cs:v_7CDC
+		push	word ptr cs:v_7CDA
+		mov	cs:v_7CCE,ax
+		mov	cs:v_7CD0,bx
+		mov	cs:v_7CD2,cx
+		mov	cs:v_7CD4,dx
+		mov	ax,ds
+		mov	cs:v_7CD6,ax
+		mov	ax,DGROUP
+		mov	ds,ax
+		lds	bx,dword ptr _g_54CC
+		mov	cx,6
+L7C40:
+		mov	ax,[bx]
+		add	ax,[bx+2]
+		cmp	ax,1F4h
+		jl	short L7C5B
+		sub	ax,1F4h
+		push	word ptr [bx+4]
+		push	word ptr [bx+6]
+		mov	dx,_TEXT
+		push	dx
+		mov	dx,offset L7C87
+		push	dx
+L7C5B:
+		mov	[bx+2],ax
+		add	bx,8
+		loop	L7C40
+		mov	ax,cs:v_7CD6
+		mov	ds,ax
+		mov	bx,cs:v_7CD0
+		mov	cx,cs:v_7CD2
+		mov	dx,cs:v_7CD4
+		mov	al,20h
+		out	20h,al
+		mov	ax,cs:v_7CD8
+		push	ax
+		popf
+		mov	ax,cs:v_7CCE
+		retf
+; Tick-channel handlers return here: save everything and re-enter with DS = DGROUP.
+L7C87:
+		cli
+		pop	word ptr cs:v_7CDA
+		pop	word ptr cs:v_7CDC
+		pushf
+		push	di
+		push	si
+		push	bp
+		push	ds
+		push	es
+		push	ax
+		push	bx
+		push	cx
+		push	dx
+		mov	dx,_TEXT
+		push	dx
+		mov	dx,offset L7CB9
+		push	dx
+		push	word ptr cs:v_7CDC
+		push	word ptr cs:v_7CDA
+		mov	ax,DGROUP
+		mov	ds,ax
+		sti
+		inc	byte ptr _g_54D5
+		retf
+; After the channel handler: restore and fall back into the interrupted code.
+L7CB9:
+		mov	ax,DGROUP
+		mov	ds,ax
+		dec	byte ptr _g_54D5
+		pop	dx
+		pop	cx
+		pop	bx
+		pop	ax
+		pop	es
+		pop	ds
+		pop	bp
+		pop	si
+		pop	di
+		popf
+		sti
+		retf
+; cs: save area of the int 8 handler
+v_7CCE	dw	0000h
+v_7CD0	dw	0000h
+v_7CD2	dw	0000h
+v_7CD4	dw	0000h
+v_7CD6	dw	0000h
+v_7CD8	dw	0000h
+v_7CDA	dw	0000h
+v_7CDC	dw	0000h
+_sub_17BFE	endp
+
+; Install the timer driver: measure the PIT, clear the channels, set the
+; old-int-8 chain (channel 0) and the counter tick (channel 1), hook int 8.
+		public	_sub_17CDE
+_sub_17CDE	proc	near
+		mov	al,_g_54D4
+		xor	ah,ah
+		and	al,al
+		je	short L7CEA
+		jmp	L7DB1
+L7CEA:
+		call	_sub_17FB0
+		mov	_g_54D6,ax
+		mov	cx,6
+L7CF3:
+		push	cx
+		mov	ax,0
+		mov	bx,cx
+		dec	bx
+		call	_sub_17E62
+		pop	cx
+		loop	L7CF3
+		mov	bx,offset DGROUP:_g_54F6
+		mov	cx,10h
+		xor	ax,ax
+L7D08:
+		mov	[bx],ax
+		add	bx,2
+		loop	L7D08
+		mov	bx,offset DGROUP:_g_5516
+		mov	cx,10h
+		mov	ax,0FFFFh
+L7D18:
+		mov	[bx],ax
+		add	bx,2
+		loop	L7D18
+		mov	cx,12h
+		mov	ax,_g_54D6
+		and	ax,ax
+		je	short L7D52
+		cmp	ax,0F800h
+		jae	short L7D52
+		cmp	ax,951h
+		jb	short L7D52
+		mov	cx,ax
+		shr	cx,1
+		shr	cx,1
+		mov	ax,0FFFFh
+		xor	dx,dx
+		div	cx
+		add	ax,ax
+		mov	cx,ax
+		add	ax,ax
+		add	ax,ax
+		add	ax,ax
+		add	ax,cx
+		shr	ax,1
+		shr	ax,1
+		mov	cx,ax
+L7D52:
+		mov	ax,cx
+		mov	bx,0
+		mov	dx,_TEXT
+		mov	cx,offset L7E7A
+		call	_sub_17E62
+		mov	ax,32h
+		mov	bx,1
+		mov	dx,_TEXT
+		mov	cx,offset L7E80
+		call	_sub_17E62
+		push	es
+		mov	ah,35h
+		mov	al,8
+		int	21h
+		mov	_g_54D0,bx
+		mov	bx,es
+		mov	_g_54D2,bx
+		pop	es
+		mov	ax,1
+		mov	_g_54D4,al
+		pushf
+		cli
+		push	ds
+		mov	ax,_TEXT
+		mov	ds,ax
+		mov	dx,offset L7C02
+		mov	ah,25h
+		mov	al,8
+		int	21h
+		pop	ds
+		popf
+		call	_sub_17DB2
+		push	es
+		mov	ax,350Fh
+		int	21h
+		mov	_g_54D8,bx
+		mov	bx,es
+		mov	_g_54DA,bx
+		pop	es
+		mov	ax,1
+L7DB1:
+		ret
+_sub_17CDE	endp
+
+; Program PIT channel 0 with divisor 0951h.
+		public	_sub_17DB2
+_sub_17DB2	proc	near
+		mov	ax,951h
+		call	_sub_17F9A
+		ret
+_sub_17DB2	endp
+
+; Remove the timer driver: restore int 0Fh (note: the original never issues
+; the int 21h for it), the PIT divisor and int 8.
+		public	_sub_17DB9
+_sub_17DB9	proc	near
+		mov	al,_g_54D4
+		xor	ah,ah
+		and	al,al
+		je	short L7DE7
+		push	ds
+		lds	dx,dword ptr _g_54D8
+		mov	ah,25h
+		mov	al,0Fh
+		pop	ds
+		mov	ax,_g_54D6
+		call	_sub_17F9A
+		push	ds
+		lds	dx,dword ptr _g_54D0
+		mov	ah,25h
+		mov	al,8
+		int	21h
+		pop	ds
+		mov	ax,0
+		mov	_g_54D4,al
+		mov	ax,1
+L7DE7:
+		ret
+_sub_17DB9	endp
+
+; C entry of _sub_17DF9: (channel, rate, far handler).
+		public	_sub_17DE8
+_sub_17DE8	proc	near
+		push	bp
+		mov	bp,sp
+		mov	bx,[bp+4]
+		mov	ax,[bp+6]
+		push	ds
+		lds	cx,[bp+8]
+		mov	dx,ds
+		pop	ds
+		pop	bp
+_sub_17DE8	endp
+
+; Start channel bx (0-3, as 2-5) at rate ax (<500) with handler dx:cx.
+		public	_sub_17DF9
+_sub_17DF9	proc	near
+		and	bx,bx
+		js	short L7E15
+		cmp	bx,4
+		jge	short L7E15
+		add	bx,2
+		and	ax,ax
+		js	short L7E15
+		cmp	ax,1F4h
+		jge	short L7E15
+		call	_sub_17E62
+		mov	ax,1
+		ret
+L7E15:
+		xor	ax,ax
+		ret
+_sub_17DF9	endp
+
+; C entry of _sub_17E1F.
+		public	_sub_17E18
+_sub_17E18	proc	near
+		push	bp
+		mov	bp,sp
+		mov	ax,[bp+4]
+		pop	bp
+_sub_17E18	endp
+
+; Stop channel ax (0-3).
+		public	_sub_17E1F
+_sub_17E1F	proc	near
+		mov	bx,ax
+		and	bx,bx
+		js	short L7E3A
+		cmp	bx,4
+		jge	short L7E3A
+		add	bx,2
+		xor	ax,ax
+		mov	cx,ax
+		mov	dx,ax
+		call	_sub_17E62
+		mov	ax,1
+		ret
+L7E3A:
+		xor	ax,ax
+		ret
+_sub_17E1F	endp
+
+; Rate of channel (arg) 0-3.
+		public	_sub_17E3D
+_sub_17E3D	proc	near
+		push	bp
+		mov	bp,sp
+		mov	ax,[bp+4]
+		pop	bp
+		mov	bx,ax
+		and	bx,bx
+		js	short L7E5F
+		cmp	bx,4
+		jge	short L7E5F
+		add	bx,2
+		add	bx,bx
+		add	bx,bx
+		add	bx,bx
+		add	bx,offset DGROUP:_g_549C
+		mov	ax,[bx]
+		ret
+L7E5F:
+		xor	ax,ax
+		ret
+_sub_17E3D	endp
+
+; Set channel bx: rate ax, count 0, handler dx:cx.
+		public	_sub_17E62
+_sub_17E62	proc	near
+		add	bx,bx
+		add	bx,bx
+		add	bx,bx
+		add	bx,offset DGROUP:_g_549C
+		mov	[bx],ax
+		xor	ax,ax
+		mov	[bx+2],ax
+		mov	[bx+6],cx
+		mov	[bx+4],dx
+		ret
+; Channel 0 handler: chain to the old int 8.
+L7E7A:
+		pushf
+		call	dword ptr _g_54D0
+		retf
+; Channel 1 handler: bump the 16 counters and run the timeout slots.
+L7E80:
+		mov	bx,offset DGROUP:_g_54F6
+		mov	cx,10h
+L7E86:
+		inc	word ptr [bx]
+		add	bx,2
+		loop	L7E86
+		mov	cx,4
+		mov	bx,offset DGROUP:_g_5516
+L7E93:
+		mov	ax,[bx]
+		cmp	ax,0FFFFh
+		je	short L7EA1
+		inc	word ptr [bx]
+		cmp	ax,[bx+2]
+		jge	short L7EA7
+L7EA1:
+		add	bx,8
+		loop	L7E93
+		retf
+L7EA7:
+		mov	ax,0FFFFh
+		mov	[bx],ax
+		push	cx
+		push	bx
+		call	dword ptr [bx+4]
+		pop	bx
+		pop	cx
+		jmp	L7EA1
+_sub_17E62	endp
+
+; Set counter (arg) 0-13 (as 2-15) to value.
+		public	_sub_17EB5
+_sub_17EB5	proc	near
+		push	bp
+		mov	bp,sp
+		mov	ax,[bp+4]
+		mov	cx,[bp+6]
+		pop	bp
+		and	ax,ax
+		js	short L7EDB
+		cmp	ax,0Eh
+		jge	short L7EDB
+		add	ax,2
+		add	ax,ax
+		mov	bx,offset DGROUP:_g_54F6
+		add	bx,ax
+		mov	ax,[bp+6]
+		mov	[bx],cx
+		mov	ax,1
+		ret
+L7EDB:
+		xor	ax,ax
+		ret
+_sub_17EB5	endp
+
+; Read counter (arg) 0-13.
+		public	_sub_17EDE
+_sub_17EDE	proc	near
+		push	bp
+		mov	bp,sp
+		mov	ax,[bp+4]
+		pop	bp
+		and	ax,ax
+		js	short L7EFB
+		cmp	ax,0Eh
+		jge	short L7EFB
+		add	ax,2
+		add	ax,ax
+		mov	bx,offset DGROUP:_g_54F6
+		add	bx,ax
+		mov	ax,[bx]
+		ret
+L7EFB:
+		xor	ax,ax
+		ret
+_sub_17EDE	endp
+
+; Wait until counter 0 reaches (arg), then clear it.
+		public	_sub_17EFE
+_sub_17EFE	proc	near
+		push	bp
+		mov	bp,sp
+		mov	ax,[bp+4]
+		pop	bp
+L7F05:
+		mov	bx,_g_54F6
+		cmp	ax,bx
+		jae	L7F05
+		xor	ax,ax
+		mov	_g_54F6,ax
+		ret
+		mov	ax,_g_54F6
+		ret
+_sub_17EFE	endp
+
+; Clear counter 1 and wait until it exceeds (arg).
+		public	_sub_17F17
+_sub_17F17	proc	near
+		push	bp
+		mov	bp,sp
+		mov	ax,[bp+4]
+		pop	bp
+		xor	bx,bx
+		mov	_g_54F8,bx
+L7F24:
+		cmp	ax,_g_54F8
+		jg	L7F24
+		ret
+_sub_17F17	endp
+
+; Arm timeout slot (arg) 0-3 with a limit and a far callback.
+		public	_sub_17F2B
+_sub_17F2B	proc	near
+		push	bp
+		mov	bp,sp
+		mov	bx,offset DGROUP:_g_5516
+		mov	ax,[bp+4]
+		and	ax,ax
+		js	short L7F61
+		cmp	ax,4
+		jge	short L7F61
+		add	ax,ax
+		add	ax,ax
+		add	ax,ax
+		add	bx,ax
+		mov	ax,[bp+6]
+		mov	[bx+2],ax
+		xor	ax,ax
+		mov	[bx],ax
+		push	es
+		les	ax,[bp+8]
+		mov	[bx+4],ax
+		mov	ax,es
+		mov	[bx+6],ax
+		pop	es
+		mov	ax,1
+		pop	bp
+		ret
+L7F61:
+		xor	ax,ax
+		pop	bp
+		ret
+_sub_17F2B	endp
+
+; Disarm timeout slot (arg).
+		public	_sub_17F65
+_sub_17F65	proc	near
+		push	bp
+		mov	bp,sp
+		mov	bx,offset DGROUP:_g_5516
+		mov	ax,[bp+4]
+		and	ax,ax
+		js	short L7F8C
+		cmp	ax,4
+		jge	short L7F8C
+		add	ax,ax
+		add	ax,ax
+		add	ax,ax
+		add	bx,ax
+		mov	ax,0FFFFh
+		mov	[bx+2],ax
+		mov	[bx],ax
+		mov	ax,1
+		pop	bp
+		ret
+L7F8C:
+		xor	ax,ax
+		pop	bp
+		ret
+_sub_17F65	endp
+
+; I/O delay: nested calls.
+		public	_sub_17F90
+_sub_17F90	proc	near
+		call	_sub_17F93
+_sub_17F90	endp
+
+		public	_sub_17F93
+_sub_17F93	proc	near
+		call	_sub_17F96
+_sub_17F93	endp
+
+		public	_sub_17F96
+_sub_17F96	proc	near
+		call	_sub_17F99
+_sub_17F96	endp
+
+		public	_sub_17F99
+_sub_17F99	proc	near
+		ret
+_sub_17F99	endp
+
+; Program PIT channel 0, mode 3, with divisor ax.
+		public	_sub_17F9A
+_sub_17F9A	proc	near
+		push	ax
+		mov	al,36h
+		out	43h,al
+		call	_sub_17F90
+		pop	ax
+		out	40h,al
+		call	_sub_17F90
+		mov	al,ah
+		out	40h,al
+		call	_sub_17F90
+		ret
+_sub_17F9A	endp
+
+; Measure PIT channel 0: highest count seen over 25 reads.
+		public	_sub_17FB0
+_sub_17FB0	proc	near
+		push	bx
+		push	cx
+		mov	cx,19h
+		xor	bx,bx
+		mov	al,6
+		out	43h,al
+		call	_sub_17F90
+L7FBE:
+		cli
+		in	al,40h
+		mov	ah,al
+		call	_sub_17F90
+		in	al,40h
+		sti
+		cmp	al,bh
+		jb	L7FBE
+		jne	short L7FD3
+		cmp	bl,ah
+		jae	short L7FD5
+L7FD3:
+		mov	bl,ah
+L7FD5:
+		mov	bh,al
+		loop	L7FBE
+		mov	ax,bx
+		pop	cx
+		pop	bx
+		ret
+_sub_17FB0	endp
+
+; C entry of _sub_17FEF: (rate index, far int 8 handler).
+		public	_sub_17FDE
+_sub_17FDE	proc	near
+		push	bp
+		mov	bp,sp
+		mov	ax,[bp+4]
+		mov	dx,[bp+8]
+		mov	cx,[bp+6]
+		call	_sub_17FEF
+		pop	bp
+		ret
+_sub_17FDE	endp
+
+; Replace int 8 with dx:cx and run the PIT at rate index ax
+; (int 0Fh hooked meanwhile).
+		public	_sub_17FEF
+_sub_17FEF	proc	near
+		push	es
+		push	ds
+		push	ax
+		mov	ax,DGROUP
+		mov	ds,ax
+		mov	al,_g_54D4
+		and	al,al
+		pop	ax
+		je	short L8045
+		pushf
+		cli
+		push	ax
+		push	ds
+		mov	ds,dx
+		mov	dx,cx
+		mov	ah,25h
+		mov	al,8
+		int	21h
+		pop	ds
+		mov	ax,350Fh
+		int	21h
+		mov	_g_54D8,bx
+		mov	bx,es
+		mov	_g_54DA,bx
+		push	ds
+		mov	ax,_TEXT
+		mov	ds,ax
+		mov	dx,offset L8086
+		mov	ah,25h
+		mov	al,0Fh
+		int	21h
+		pop	ds
+		pop	ax
+		mov	bx,offset DGROUP:_g_54DE
+		add	ax,ax
+		add	bx,ax
+		push	ds
+		mov	ax,DGROUP
+		mov	ds,ax
+		mov	ax,[bx]
+		pop	ds
+		mov	_g_54DC,ax
+		call	_sub_17F9A
+		popf
+L8045:
+		pop	ds
+		pop	es
+		ret
+		pushf
+		cli
+		push	ds
+		mov	ax,DGROUP
+		mov	ds,ax
+		call	_sub_17DB2
+		xor	bx,bx
+		mov	ds,bx
+		mov	ax,_TEXT
+		mov	[bx+22h],ax
+		mov	ax,offset L7C02
+		mov	[bx+20h],ax
+		mov	ax,DGROUP
+		mov	ds,ax
+		mov	ax,_g_54D8
+		xor	bx,bx
+		mov	ds,bx
+		mov	[bx+3Ch],ax
+		mov	ax,DGROUP
+		mov	ds,ax
+		mov	ax,_g_54DA
+		xor	bx,bx
+		mov	ds,bx
+		mov	[bx+3Eh],ax
+		xor	bx,bx
+		pop	ds
+		popf
+		ret
+; int 0Fh handler: EOI only.
+L8086:
+		push	ax
+		mov	al,20h
+		out	20h,al
+		pop	ax
+		iret
+_sub_17FEF	endp
+		end
