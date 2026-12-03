@@ -1,0 +1,71 @@
+; /* target: S0CD5 */
+; /* opts: /ml */
+; DOS memory blocks for the C code: the whole far code segment at paragraph 0CD5h.
+; The routines save DI, SI, BP, DS and ES; none touches data.
+		JUMPS
+
+_DATA		segment word public 'DATA'
+_DATA		ends
+DGROUP		group	_DATA
+
+S0CD5_TEXT	segment para public 'CODE'
+		assume	cs:S0CD5_TEXT, ds:DGROUP
+
+; Allocate DX:AX bytes from DOS (rounded up to paragraphs).
+; Returns DX:AX = segment:0 of the block, or 0:0 on failure.
+		public	_sub_1CD50
+_sub_1CD50	proc	far
+		push	di
+		push	si
+		push	bp
+		push	ds
+		push	es
+		add	ax,0Fh			; round up to a whole paragraph
+		jae	short alloc_shift
+		inc	dx
+alloc_shift:	shr	dx,1			; DX:AX >>= 4: paragraphs wanted
+		rcr	ax,1
+		shr	dx,1
+		rcr	ax,1
+		shr	dx,1
+		rcr	ax,1
+		shr	dx,1
+		rcr	ax,1
+		mov	bx,ax
+		mov	ah,48h			; DOS allocate memory
+		int	21h
+		jc	short alloc_fail
+		xor	dx,dx			; DX = segment, AX = 0
+		xchg	ax,dx
+		jmp	short alloc_done
+alloc_fail:	xor	dx,dx			; null pointer
+		xor	ax,ax
+alloc_done:	pop	es
+		pop	ds
+		pop	bp
+		pop	si
+		pop	di
+		ret
+_sub_1CD50	endp
+
+; Free the DOS memory block whose segment is in AX.
+		public	_sub_1CD82
+_sub_1CD82	proc	far
+		push	di
+		push	si
+		push	bp
+		push	ds
+		push	es
+		mov	es,ax
+		mov	ah,49h			; DOS free memory
+		int	21h
+		pop	es
+		pop	ds
+		pop	bp
+		pop	si
+		pop	di
+		ret
+_sub_1CD82	endp
+
+S0CD5_TEXT	ends
+		end
