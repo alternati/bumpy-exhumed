@@ -7,6 +7,7 @@ _findfirst	0000:9FD3	provisional
 _findnext	0000:A006	provisional
 _g_4CE6	DS:4CE6	provisional
 _g_4CE7	DS:4CE7	provisional
+_g_541D	DS:541D	provisional
 _g_5674	DS:5674	provisional
 _g_5676	DS:5676	provisional
 _g_5678	DS:5678	provisional
@@ -16,6 +17,7 @@ _g_6840	DS:6840	provisional
 _g_6858	DS:6858	provisional
 _g_689C	DS:689C	provisional
 _g_689E	DS:689E	provisional
+_g_6976	DS:6976	provisional
 _g_A1B4	DS:A1B4	provisional
 _g_A1B8	DS:A1B8	provisional
 _g_A1BA	DS:A1BA	provisional
@@ -144,4 +146,8 @@ _sub_1FFF7	0CEC:3137	provisional
 _sub_20077	0CEC:31B7	provisional
 _sub_202C0	102C:0000	provisional
 _sub_20360	1036:0000	provisional
+_sub_20375	1036:0015	provisional
+_sub_20383	1036:0023	provisional
+_sub_20384	1036:0024	provisional
+_sub_20385	1036:0025	provisional
 _write	0000:9DFE	library

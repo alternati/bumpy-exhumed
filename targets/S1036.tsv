@@ -1,3 +1,7 @@
 # segment S1036 base 0x11560 size 0x33 org 0x0
 # asm unit at 1036:0000-0032 (map/units.tsv); names are listing-style placeholders
-sub_20360	sub_20360	0x0	0x33
+sub_20360	sub_20360	0x0	0x15
+sub_20375	sub_20375	0x15	0xE
+sub_20383	sub_20383	0x23	0x1
+sub_20384	sub_20384	0x24	0x1
+sub_20385	sub_20385	0x25	0xE
