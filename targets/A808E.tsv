@@ -1,0 +1,4 @@
+# segment A808E base 0x928E size 0x1D org 0x808E
+# asm unit at 0000:808E-80AA (map/units.tsv); names are listing-style placeholders
+sub_1808E	sub_1808E	0x0	0x10
+sub_1809E	sub_1809E	0x10	0xD

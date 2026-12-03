@@ -1,0 +1,3 @@
+# segment S102C base 0x114C0 size 0x99 org 0x0
+# asm unit at 102C:0000-0098 (map/units.tsv); names are listing-style placeholders
+sub_202C0	sub_202C0	0x0	0x99

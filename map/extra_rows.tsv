@@ -1,0 +1,2 @@
+# linear	reason
+721D	frameless function `call getdisk; ret` after sub_1712C's ret, reached by no call mapsmall follows; the listing has no proc there

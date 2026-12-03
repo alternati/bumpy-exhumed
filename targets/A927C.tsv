@@ -1,0 +1,10 @@
+# segment A927C base 0xA47C size 0x13B org 0x927C
+# asm unit at 0000:927C-93B6 (map/units.tsv); names are listing-style placeholders
+sub_1927C	sub_1927C	0x0	0x38
+sub_192B4	sub_192B4	0x38	0x2D
+sub_192E1	sub_192E1	0x65	0x7B
+sub_1935C	sub_1935C	0xE0	0x1A
+sub_19376	sub_19376	0xFA	0x1A
+sub_19390	sub_19390	0x114	0x14
+sub_193A4	sub_193A4	0x128	0xD
+sub_193B1	sub_193B1	0x135	0x6

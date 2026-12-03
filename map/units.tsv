@@ -1,0 +1,29 @@
+# Units of BUMPY.EXE in link order: one original source file (or library module) each.
+# unit	kind	para	start	end	evidence
+# para: the load paragraph of the code segment; start/end: offsets in it (end exclusive), hex.
+# kind: c, asm, library (no table: the link takes it from the toolchain), data (no code).
+C0C	library	0000	0000	0203	C0C.OBJ byte for byte (mapsmall); DS:0000-008F is its _DATA
+T0203	c	0000	0203	0BF9	file A: -N C. _DATA DS:0090-0639 (tables, then its literal pool, strings used by 0x06A9 and 0x0816); BSS DS:6BBA-~75ED, referenced only from 0x0203-0x0BF8 apart from shared globals. Ends where 0x0BF9 and 0x0C18 switch to B's BSS (0x0A90 and 0x0B88 still use A's DS:6FA6, DS:0574)
+T0BF9	c	0000	0BF9	711F	file B: -N C. _DATA DS:063A-1359 (tables, then its pool, 'Enter the platform number' used by 0x4015; message tables DS:119E-11AE each used by one function, 0x0D9D 0x0F7A 0x11EB); BSS ~DS:7800-A1B3. One file as far as DGROUP shows; code-only files inside it would leave no trace (no strings, data or BSS of their own)
+DATA135A	data	-	-	-	data-only C file (provisional): _DATA DS:135A-25AD, far-pointer tables into itself and a string pool 'ACCESS'...'AAAAAA' at its end; no code, no BSS
+DATA25AE	data	-	-	-	data-only C file(s) (provisional): _DATA DS:25AE-~37BD, far-pointer tables DS:281C-32B9 into DS:2811-3250
+DATA37BE	data	-	-	-	data-only C file(s) (provisional): _DATA DS:37BE-4C3F, far-pointer tables DS:3D6E-4251 into DS:37BE-3C76
+DATA4C40	data	-	-	-	data-only C file (provisional): _DATA DS:4C40-4CE5, far-pointer table DS:4C70-4CCF into DS:4C40-4CB0
+T7120	c	0000	7120	7531	file N: C without -N (TCC idioms: ffblk on the stack, dec sp x2 frames); word-aligned start after a pad byte at 0x711F, so its _TEXT is word-aligned (-a); 0x721D has no frame (-k-?). _DATA DS:4CE6- ('aQUELDISK'), BSS DS:A1B4-A1BD, both after every game file's
+A7532	asm	0000	7532	7B49	assembly (pushf/cli, DS loaded with DGROUP by hand); pad byte at 0x7531 before it and at 0x7B49 after it; data DS:4D32-4DCB, cs: variables 0x7A6D-0x7A75
+A7B4A	asm	0000	7B4A	808D	assembly: C-callable wrappers for seg 0AB9h, timer and keyboard handlers; pad bytes at 0x7B49 and 0x808D; data DS:54CC-54F8, cs: variables 0x7CCE-0x7CDC
+A808E	asm	0000	808E	80AB	assembly: two wrappers for seg 0CD5h; pad bytes at 0x808D and 0x80AB
+A80AC	asm	0000	80AC	927C	assembly: MIDI/AdLib player (ports 331h, 388h) with a 1.2 KB buffer in code at 0x80CC; pad at 0x80AB before it; ends with zeros 0x9272-0x927B before the next word-aligned module; data DS:557A-5586
+A927C	asm	0000	927C	93B7	assembly: mouse (int 33h), data DS:5674; pad byte at 0x93B7
+A93B8	asm	0000	93B8	97A4	assembly: wrappers for seg 0CECh and 0CE5h, speaker (port 61h, DS:683E), routines with cs: data at 0x9788-0x97A1; pad at 0x93B7 before it, zeros 0x97A2-0x97A3 after
+A97A4	asm	0000	97A4	986A	assembly: far-call stubs for seg 102Ch and wrappers for seg 0AB9h, up to CC.LIB
+CCLIB	library	0000	986A	AB90	CC.LIB modules ATEXIT..STACK, contiguous and byte for byte (mapsmall)
+S0AB9	asm	0AB9	0000	16E3	assembly: own paragraph-aligned segment (graphics: EGA sequencer); 13 zero bytes of paragraph padding at its end
+S0C28	asm	0C28	0000	0AD0	assembly: own segment; TASM 2.0 proven on its last routine (src/TA0C28.ASM)
+S0CD5	asm	0CD5	0000	0043	assembly: own segment
+S0CDA	asm	0CDA	0000	00A9	assembly: own segment
+S0CE5	asm	0CE5	0000	006E	assembly: own segment
+S0CEC	asm	0CEC	0000	33FD	assembly: own segment (13 KB, bit-plane and sound routines)
+S102C	asm	102C	0000	0099	assembly: own segment (video mode setup, int 10h)
+S1036	asm	1036	0000	0033	assembly: own segment (dispatch through a near table)
+SEG103A	data	103A	0000	0010	16-byte segment between the code and DGROUP: data (IDA: class UNK), no code
