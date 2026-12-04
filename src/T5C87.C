@@ -1,5 +1,6 @@
 /* target: T5C87 */
 /* opts: -mc -G -O -N -Z */
+#include "bumpy.h"
 
 struct s_pt { int x, y; };
 struct s_ab { unsigned char a, b; };
@@ -40,7 +41,6 @@ void sub_16C14(void);
 void sub_16D26(void);
 void sub_16E11(unsigned char);
 void sub_16E30(unsigned char);
-
 
 void sub_11349(void);
 void sub_14906(void);
@@ -189,7 +189,6 @@ void sub_180AC(void *);
 extern unsigned char g_063A[];
 void sub_130DD(void);
 extern int g_541D;
-struct s_pal { char pad[0x23]; unsigned char map[16]; };
 extern unsigned char g_071E[];
 void sub_157E1(void);
 void sub_19864(void);
@@ -251,7 +250,6 @@ extern unsigned char g_35FE[];
 extern unsigned char g_361E[];
 extern unsigned char g_377E[];
 extern unsigned char g_3CDA[];
-struct s_obj { int f0; void *p2; int f6, f8, fA, fC, fE; void *p10; int f14, f16, f18, f1A, f1C, f1E, f20; unsigned char b22, b23, b24, b25; };
 extern struct s_obj *g_0574;
 extern unsigned char g_42D6[], g_42F6[], g_374E[];
 extern struct s_2520 *g_2252[];
@@ -1648,7 +1646,6 @@ int g_2548[17] = {
     0x01DB, 0x01DF, 0x01E3, 0x01E7, 0x01EB, 0x01EF, 0x01F3, 0x01F7,
     0x01FB
 };
-
 
 unsigned char sub_15C87(unsigned char row, unsigned char col)
 {

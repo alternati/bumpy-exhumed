@@ -1,5 +1,6 @@
 /* target: T0203 */
 /* opts: -mc -G -O -N -Z */
+#include "bumpy.h"
 #include <stdlib.h>
 
 struct s32C { unsigned w[16]; unsigned char m[20][13][3]; };
@@ -9,19 +10,6 @@ extern unsigned char glk0, gvr0, gva0;
 extern void *gvu0;
 extern char g_4CD0[];
 
-struct blk {
-    int f0;
-    void *f2;
-    int f6, f8, fA, fC, fE;
-    void *f10;
-    int f14, f16, f18, f1A, f1C, f1E, f20;
-    unsigned char f22, f23, f24, f25;
-};
-struct palinfo {
-    char pad[0x23];
-    unsigned char map[16];
-    unsigned char rgb[16][3];
-};
 struct fileent {
     char *name;
     int mode;
@@ -125,8 +113,8 @@ struct s_pt g_03F4[96] = {
     0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000
 };
 
-extern struct blk blitdesc;
-struct blk *g_0574 = &blitdesc;
+extern struct s_obj blitdesc;
+struct s_obj *g_0574 = &blitdesc;
 unsigned g_0578[16] = {
     0x0000, 0x0300, 0x0006, 0x0420, 0x0444, 0x0066, 0x0606, 0x0440, 0x0660, 0x0404, 0x0044, 0x0222, 0x0040, 0x0004, 0x0050, 0x0777
 };
@@ -177,7 +165,7 @@ unsigned char flagv0;                   /* DS:6C34, name chosen */
 char gapa0[9];                          /* DS:6C35, name chosen */
 int numa0;                              /* DS:6C3E, name chosen */
 int numb0;                              /* DS:6C40, name chosen */
-struct palinfo pals;                    /* DS:6C42, name chosen */
+struct s_pal pals;                    /* DS:6C42, name chosen */
 char gapf0[0x301];                      /* DS:6CA5, name chosen */
 void *pave0;                        /* DS:6FA6, name chosen */
 unsigned char stateu0;                  /* DS:6FAA, name chosen */
@@ -191,7 +179,7 @@ int limit;                              /* DS:7316, name chosen */
 char unused00[3];                       /* DS:7318, name chosen */
 unsigned char flagaz0;                  /* DS:731B, name chosen */
 char gapj0[0x34];                       /* DS:731C, name chosen */
-struct blk blitdesc;                    /* DS:7350, name chosen */
+struct s_obj blitdesc;                    /* DS:7350, name chosen */
 char unused10[0x154];                   /* DS:7376, name chosen */
 char gapk0[0x2A];                       /* DS:74CA, name chosen */
 char gapk1[0xD2];                       /* DS:74F4, name chosen */
@@ -380,7 +368,7 @@ void sub_10604(void)
 }
 
 extern unsigned char gvar00;
-void sub_193B8(struct blk *), sub_180BC(struct blk *);
+void sub_193B8(struct s_obj *), sub_180BC(struct s_obj *);
 void sub_11DDE(void);
 void sub_19837(int, int), sub_19804(char *);
 void sub_107AD(char *, unsigned char, unsigned char);
@@ -411,7 +399,7 @@ void sub_106A9(void)
     g_0574->f0 = 0;
     g_0574->f6 = 0;
     g_0574->f8 = 20;
-    g_0574->f10 = blitbuf0;
+    g_0574->p10 = blitbuf0;
     g_0574->f14 = 0;
     g_0574->f16 = 0;
     g_0574->f18 = 20;
@@ -424,7 +412,7 @@ void sub_106A9(void)
     gvar00 = 0;
     while (!gvar00)
         sub_11DDE();
-    g_0574->f2 = blitbuf0;
+    g_0574->p2 = blitbuf0;
     g_0574->f6 = 0;
     g_0574->f8 = 0;
     g_0574->fA = 20;
@@ -483,15 +471,15 @@ void sub_10816(unsigned long n, unsigned char digits, int x, int y)
 }
 
 extern int g_541D;
-extern struct palinfo *gvi0;
+extern struct s_pal *gvi0;
 extern unsigned char g_070E[];
-void sub_17B93(struct palinfo *, int);
+void sub_17B93(struct s_pal *, int);
 void sub_17BCA(int);
 
 /* Set the palette from 16 0x0RGB words (r, g, b nibbles). */
 void sub_108D1(unsigned *pal)
 {
-    struct palinfo *p = &pals;
+    struct s_pal *p = &pals;
     unsigned char j, i, r, g, b;
 
     if (g_541D == 1) {
@@ -517,7 +505,7 @@ int sub_1736F(int, int);
 void sub_1745E(int, void *, long, int);
 void sub_17319(int);
 void sub_197D5(void *), sub_193D8(void *);
-void sub_17B4A(struct blk *);
+void sub_17B4A(struct s_obj *);
 
 /* Load DDFNT2.CAR and FLECHE.BIN (file table entries 4 and 9). */
 void sub_10A07(void)
@@ -540,7 +528,7 @@ void sub_10A90(unsigned char a, int b, int c, int d)
     unsigned char end, k;
     int row, col;
 
-    g_0574->f2 = (char *)pave0 + 6;
+    g_0574->p2 = (char *)pave0 + 6;
     g_0574->fA = 20;
     g_0574->fC = 24;
     g_0574->fE = d;
@@ -581,9 +569,9 @@ void sub_10B88(int x, int y, int d)
         g_0574->f20 = 1;
     else
         g_0574->f20 = 2;
-    g_0574->f22 = 0;
-    g_0574->f23 = 0;
-    g_0574->f24 = 0;
-    g_0574->f25 = 0;
+    g_0574->b22 = 0;
+    g_0574->b23 = 0;
+    g_0574->b24 = 0;
+    g_0574->b25 = 0;
     sub_17B4A(g_0574);
 }
