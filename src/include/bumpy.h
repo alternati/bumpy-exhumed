@@ -10,4 +10,11 @@ struct s_obj { int f0; void *p2; int f6, f8, fA, fC, fE; void *p10; int f14, f16
 /* palette information (T0203's pals): a header, the 16-colour map, then 16 RGB triples */
 struct s_pal { char pad[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; };
 
+/* a 0xC2-byte record (the array at DS:A0D8, T0203's bumtab80 and cur_bum point into such records) */
+struct s_A0D8 { unsigned char a[0x30], b[0x30], c[0x30], f90, f91, f92, f93, f94, f95, f96, pad[0x2B]; };
+
+/* a level record (boardsr0 points to the levels, curlvl10 to the current one): 16 words, then a
+   20 x 13 grid of 3-byte cells; 0x32C bytes */
+struct s_32C { unsigned w[16]; unsigned char m[20][13][3]; };
+
 #endif

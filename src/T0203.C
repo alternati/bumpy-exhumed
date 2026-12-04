@@ -3,9 +3,6 @@
 #include "bumpy.h"
 #include <stdlib.h>
 
-struct s32C { unsigned w[16]; unsigned char m[20][13][3]; };
-struct sC2 { char pad[0xC2]; };
-
 extern unsigned char glk0, gvr0, gva0;
 extern void *gvu0;
 extern char g_4CD0[];
@@ -137,10 +134,10 @@ unsigned char flag1;                    /* DS:6BC6, name chosen */
 unsigned char ncolsv0;                  /* DS:6BC7, name chosen */
 unsigned char flag2;                    /* DS:6BC8, name chosen */
 unsigned char flgh0;                    /* DS:6BC9, name chosen */
-struct s32C *curlvl10;              /* DS:6BCA, name chosen */
+struct s_32C *curlvl10;              /* DS:6BCA, name chosen */
 int county0;                            /* DS:6BCE, name chosen */
 int value70;                            /* DS:6BD0, name chosen */
-struct s32C *boardsr0;              /* DS:6BD2, name chosen */
+struct s_32C *boardsr0;              /* DS:6BD2, name chosen */
 int ctr0;                               /* DS:6BD6, name chosen */
 int value80;                            /* DS:6BD8, name chosen */
 int value90;                            /* DS:6BDA, name chosen */
@@ -153,7 +150,7 @@ char *cmdarg60;                     /* DS:6BE4, name chosen */
 void *decbuf60;                     /* DS:6BE8, name chosen */
 unsigned char state0;                   /* DS:6BEC, name chosen */
 char spare0[5];                         /* DS:6BED, name chosen */
-struct sC2 *bumtab80;               /* DS:6BF2, name chosen */
+struct s_A0D8 *bumtab80;               /* DS:6BF2, name chosen */
 unsigned char flagh0;                   /* DS:6BF6, name chosen */
 int ctrq0;                              /* DS:6BF8, name chosen */
 char sparea0[44];                       /* DS:6BFA, name chosen */
@@ -188,7 +185,7 @@ int value0;                             /* DS:75C8, name chosen */
 char gapo0[4];                          /* DS:75CA, name chosen */
 unsigned char stateav0;                 /* DS:75CE, name chosen */
 unsigned char levdone;                  /* DS:75CF, name chosen */
-struct sC2 *cur_bum;                /* DS:75D0, name chosen */
+struct s_A0D8 *cur_bum;                /* DS:75D0, name chosen */
 char areaa0[6];                         /* DS:75D4, name chosen */
 void *fntmem;                       /* DS:75DA, name chosen */
 void *bumbufv0;                     /* DS:75DE, name chosen */
@@ -320,7 +317,7 @@ unsigned char sub_10416(void)
         if ((decbuf60 = sub_1808E(12182L, 1)) == 0)
             err = 0xFF;
         else
-            boardsr0 = (struct s32C *)((char *)decbuf60 + 2);
+            boardsr0 = (struct s_32C *)((char *)decbuf60 + 2);
     }
     if (!err)
         if ((blitbuf0 = sub_1808E(1280L, 1)) == 0)
@@ -332,7 +329,7 @@ unsigned char sub_10416(void)
         if ((bumbufv0 = sub_1808E(2912L, 1)) == 0)
             err = 0xFF;
         else
-            bumtab80 = (struct sC2 *)((char *)bumbufv0 + 2);
+            bumtab80 = (struct s_A0D8 *)((char *)bumbufv0 + 2);
     }
     return err;
 }

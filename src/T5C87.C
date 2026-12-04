@@ -305,8 +305,6 @@ extern unsigned char g_36BE[];
 extern unsigned char g_36EE[];
 extern unsigned char g_371E[];
 extern int g_689C;
-struct s_A0D8 { unsigned char a[0x30], b[0x30], c[0x30], f90, f91, f92, f93, f94, f95, f96, pad[0x2B]; };
-struct s_32C { char x[0x32C]; };
 extern struct s_A0D8 *cur_bum, *bumtab80;
 extern struct s_32C *boardsr0;
 extern int lvlno80;
