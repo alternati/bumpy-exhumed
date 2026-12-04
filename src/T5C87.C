@@ -772,7 +772,7 @@ unsigned char g_224C[2] = {
 void * g_224E[1] = {
     (void *)(char *)g_21F8
 };
-struct s_path * g_2252[5] = {
+struct s_path * ballpaths[5] = {
     (struct s_path *)(char *)g_13D0,
     (struct s_path *)(char *)g_1424,
     (struct s_path *)(char *)g_1478,
@@ -956,7 +956,7 @@ unsigned char g_251A[2] = {
 void * g_251C[1] = {
     (void *)(char *)g_24C6
 };
-struct s_path *g_2520[10] = {
+struct s_path *monpaths[10] = {
     0,
     (struct s_path *)(char *)g_2382,
     (struct s_path *)(char *)g_23B8,
@@ -968,7 +968,7 @@ struct s_path *g_2520[10] = {
     (struct s_path *)(char *)g_24C0,
     (struct s_path *)(char *)g_251A
 };
-int g_2548[17] = {
+int monsprbase[17] = {
     0x015A, 0x015E, 0x0162, 0x0166, 0x016A, 0x016E, 0x0172, 0x0176,
     0x01DB, 0x01DF, 0x01E3, 0x01E7, 0x01EB, 0x01EF, 0x01F3, 0x01F7,
     0x01FB
@@ -1456,7 +1456,7 @@ void sub_169AA(unsigned char a)
     struct s_animslot *p;
     register unsigned char i;
 
-    q = g_2EDE[a];
+    q = tileanims[a];
     i = 0;
 again:    /* goto kept: copies the original's jumps (the parameter is reused as a loop variable in crossing loops); no structured form tried matched */
     p = g_4C70[i];
@@ -1493,7 +1493,7 @@ void sub_16A89(unsigned char a)
         c = g_689C != 4 ? g_274E[a] : g_272E[a];
         if (c)
             sub_16E11(c);
-        q = g_3256[a];
+        q = wallanims[a];
         i = 0;
 again:    /* goto kept: as in sub_169AA */
         p = (struct s_animslot *)g_4CBC[i];
@@ -1559,8 +1559,8 @@ void sub_16C14(void)
 void sub_16C95(void)
 {
     bfz2 = 2;
-    w6 = g_0274[bfb0].x >> 4;
-    cntc0 = g_0274[bfb0].y >> 3;
+    w6 = cellxy[bfb0].x >> 4;
+    cntc0 = cellxy[bfb0].y >> 3;
     g_08E4->cw = (bfb0 & 1) ? 1 : 2;
     lvv0 += 0xFA;
     if (st5 == 0x23)
@@ -1630,7 +1630,7 @@ void sub_16E11(unsigned char a)
 void sub_16E30(unsigned char a)
 {
     if (g_689C == 4)
-        sub_18A07(g_27AE[a].note, g_27AE[a].vel);
+        sub_18A07(drums[a].note, drums[a].vel);
     else
         switch (a) {
         case 1:

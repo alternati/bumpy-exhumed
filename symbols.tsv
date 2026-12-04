@@ -3,11 +3,13 @@
 __stklen	DS:6B4C	provisional
 _a1	DS:79BA	provisional
 _a5	DS:79BC	provisional
+_animframes	DS:3D6A	provisional
 _area0	DS:9294	provisional
 _area1	DS:9694	provisional
 _areaa0	DS:75D4	provisional
 _arr0	DS:9BAF	provisional
 _arrr0	DS:A0E4	provisional
+_ballpaths	DS:2252	provisional
 _bf0	DS:8562	provisional
 _bf1	DS:8563	provisional
 _bf2	DS:8564	provisional
@@ -47,6 +49,7 @@ _blt_savel3	DS:08B8	provisional
 _boardsr0	DS:6BD2	provisional
 _bumbufv0	DS:75DE	provisional
 _bumtab80	DS:6BF2	provisional
+_cellxy	DS:0274	provisional
 _chdir	0000:9F6D	provisional
 _close	0000:988E	provisional
 _cmdarg60	DS:6BE4	provisional
@@ -80,6 +83,7 @@ _dn1	DS:8579	provisional
 _dn2	DS:8E8A	provisional
 _dn3	DS:8E8B	provisional
 _dn4	DS:8E8C	provisional
+_drums	DS:27AE	provisional
 _exit	0000:98BA	provisional
 _filelength	0000:A033	provisional
 _fill40	DS:792B	provisional
@@ -105,7 +109,6 @@ _flga0	DS:6BBB	provisional
 _flgh0	DS:6BC9	provisional
 _fntmem	DS:75DA	provisional
 _g_00F4	DS:00F4	provisional
-_g_0274	DS:0274	provisional
 _g_03F4	DS:03F4	provisional
 _g_0574	DS:0574	provisional
 _g_0578	DS:0578	provisional
@@ -118,7 +121,6 @@ _g_071E	DS:071E	provisional
 _g_072E	DS:072E	provisional
 _g_073E	DS:073E	provisional
 _g_075E	DS:075E	provisional
-_g_076A	DS:076A	provisional
 _g_07CA	DS:07CA	provisional
 _g_084C	DS:084C	provisional
 _g_084E	DS:084E	provisional
@@ -327,7 +329,6 @@ _g_21F4	DS:21F4	provisional
 _g_21F8	DS:21F8	provisional
 _g_224C	DS:224C	provisional
 _g_224E	DS:224E	provisional
-_g_2252	DS:2252	provisional
 _g_2266	DS:2266	provisional
 _g_226A	DS:226A	provisional
 _g_227E	DS:227E	provisional
@@ -361,8 +362,6 @@ _g_24C2	DS:24C2	provisional
 _g_24C6	DS:24C6	provisional
 _g_251A	DS:251A	provisional
 _g_251C	DS:251C	provisional
-_g_2520	DS:2520	provisional
-_g_2548	DS:2548	provisional
 _g_25AE	DS:25AE	provisional
 _g_25DE	DS:25DE	provisional
 _g_260E	DS:260E	provisional
@@ -375,7 +374,6 @@ _g_272E	DS:272E	provisional
 _g_274E	DS:274E	provisional
 _g_276E	DS:276E	provisional
 _g_278E	DS:278E	provisional
-_g_27AE	DS:27AE	provisional
 _g_2810	DS:2810	provisional
 _g_2811	DS:2811	provisional
 _g_281A	DS:281A	provisional
@@ -567,7 +565,6 @@ _g_2EBC	DS:2EBC	provisional
 _g_2ECA	DS:2ECA	provisional
 _g_2ED0	DS:2ED0	provisional
 _g_2ED8	DS:2ED8	provisional
-_g_2EDE	DS:2EDE	provisional
 _g_3062	DS:3062	provisional
 _g_306A	DS:306A	provisional
 _g_3070	DS:3070	provisional
@@ -616,10 +613,7 @@ _g_322C	DS:322C	provisional
 _g_323C	DS:323C	provisional
 _g_3242	DS:3242	provisional
 _g_3250	DS:3250	provisional
-_g_3256	DS:3256	provisional
 _g_32BA	DS:32BA	provisional
-_g_32BE	DS:32BE	provisional
-_g_343E	DS:343E	provisional
 _g_35BE	DS:35BE	provisional
 _g_35DE	DS:35DE	provisional
 _g_35FE	DS:35FE	provisional
@@ -639,7 +633,6 @@ _g_3CAA	DS:3CAA	provisional
 _g_3CDA	DS:3CDA	provisional
 _g_3D0A	DS:3D0A	provisional
 _g_3D3A	DS:3D3A	provisional
-_g_3D6A	DS:3D6A	provisional
 _g_4086	DS:4086	provisional
 _g_40A6	DS:40A6	provisional
 _g_4256	DS:4256	provisional
@@ -868,6 +861,8 @@ _md2	DS:7922	provisional
 _md3	DS:7923	provisional
 _md4	DS:7924	provisional
 _monodds	DS:7920	provisional
+_monpaths	DS:2520	provisional
+_monsprbase	DS:2548	provisional
 _ncolsv0	DS:6BC7	provisional
 _numa0	DS:6C3E	provisional
 _numb0	DS:6C40	provisional
@@ -1463,6 +1458,9 @@ _tablez1	DS:9EBA	provisional
 _tablez2	DS:9FBA	provisional
 _tb	DS:8882	provisional
 _tf	DS:8E88	provisional
+_tileanims	DS:2EDE	provisional
+_tilefx	DS:076A	provisional
+_tilexy	DS:32BE	provisional
 _unused0	DS:75E3	provisional
 _unused00	DS:7318	provisional
 _unused10	DS:7376	provisional
@@ -1478,6 +1476,8 @@ _vb	DS:9292	provisional
 _w1	DS:824A	provisional
 _w2	DS:9B94	provisional
 _w6	DS:9B9A	provisional
+_wallanims	DS:3256	provisional
+_wallxy	DS:343E	provisional
 _wb	DS:9B9C	provisional
 _write	0000:9DFE	library
 _x1	DS:824C	provisional

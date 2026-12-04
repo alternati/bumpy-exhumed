@@ -147,7 +147,7 @@ long lvv0;                              /* DS:A0D4, name chosen */
 struct s_A0D8 *pp60;                    /* DS:A0D8, name chosen */
 unsigned char bfx0;                     /* DS:A0DC, name chosen */
 char pd70[1];                           /* DS:A0DD, name chosen */
-int h3;                                 /* DS:A0DE: the monster's first sprite (g_2548[monkind - 1]); keys 808-809 only, no readable name fits (bssorder.py --fit) */
+int h3;                                 /* DS:A0DE: the monster's first sprite (monsprbase[monkind - 1]); keys 808-809 only, no readable name fits (bssorder.py --fit) */
 unsigned char bfy0;                     /* DS:A0E0, name chosen */
 unsigned char bfy1;                     /* DS:A0E1, name chosen */
 unsigned char bfy2;                     /* DS:A0E2, name chosen */
@@ -217,7 +217,7 @@ int g_073E[16] = {
     0x3006, 0x2100, 0x3200, 0x2700, 0x3702, 0x1304, 0x4304, 0x0100
 };
 unsigned char *g_075E[3] = { tablel2, taba0, tablel0 };
-struct s_tilefx g_076A[48] = {
+struct s_tilefx tilefx[48] = {
     { 3, 0 }, { 6, 64 }, { 6, 65 }, { 6, 66 }, { 0, 0 }, { 43, 67 }, { 43, 68 }, { 6, 69 },
     { 6, 70 }, { 6, 71 }, { 6, 72 }, { 7, 0 }, { 6, 73 }, { 6, 74 }, { 10, 36 }, { 6, 39 },
     { 3, 51 }, { 6, 76 }, { 44, 0 }, { 6, 77 }, { 43, 87 }, { 43, 88 }, { 6, 78 }, { 6, 79 },
@@ -854,7 +854,7 @@ void sub_114E4(void)
             if (dn0 == 0xFF)
                 p->state = 0;
             else if (dn0) {
-                q = g_3D6A[dn0];
+                q = animframes[dn0];
                 p->dy = q[0];
                 p->spr = q[1];
             }
@@ -902,8 +902,8 @@ void sub_1165E(void)
         c = p->state;
         if (c != 0 && c != 0xFF) {
             k = p->cell;
-            x = g_32BE[k].x;
-            y = g_32BE[k].y;
+            x = tilexy[k].x;
+            y = tilexy[k].y;
             g_08D4->mode = BLT_COPY;
             if (k & 1)
                 g_08D4->mode = g_08D4->mode | BLT_SXHALF | BLT_DXHALF;
@@ -942,8 +942,8 @@ void sub_117C7(void)
         c = p->state;
         if (c != 0 && c != 0xFF) {
             k = p->cell;
-            x = g_343E[k].x;
-            y = g_343E[k].y;
+            x = wallxy[k].x;
+            y = wallxy[k].y;
             g_08C8->sx = x;
             g_08C8->sy = y;
             sub_180AC(g_08C8);
@@ -1027,8 +1027,8 @@ void sub_11A67(void)
         if (c != 0 && c != 0xFF) {
             k = p[1];
             blt_rest70->img = table70[i];
-            blt_rest70->x = g_32BE[k].x;
-            blt_rest70->y = g_32BE[k].y;
+            blt_rest70->x = tilexy[k].x;
+            blt_rest70->y = tilexy[k].y;
             blt_rest70->mode = BLT_COPY;
             if (k & 1)
                 blt_rest70->mode = blt_rest70->mode | BLT_DXHALF;
@@ -1050,8 +1050,8 @@ void sub_11B2B(void)
         if (c != 0 && c != 0xFF) {
             k = p[1];
             blt_rest71->img = table71[i];
-            blt_rest71->x = g_343E[k].x;
-            blt_rest71->y = g_343E[k].y;
+            blt_rest71->x = wallxy[k].x;
+            blt_rest71->y = wallxy[k].y;
             sub_180BC(blt_rest71);
         }
         i++;
@@ -1640,8 +1640,8 @@ void sub_12810(void)
         sub_14263(6);
     else {
         st6 = t = pp60->tile[bfb1 = bfb0 - 8];
-        a = g_076A[t].bounce;
-        b = g_076A[t].anim;
+        a = tilefx[t].bounce;
+        b = tilefx[t].anim;
         sub_14263(a);
         if (fl1 == 0x0A)
             sub_16E11(g_689C != 4 ? 0x14 : 9);
@@ -1752,14 +1752,14 @@ void sub_12A78(void)
     bfb3 = cur_bum->moncell - 1;
     monodds = cur_bum->monturn;
     bf0 = cur_bum->path;
-    h3 = g_2548[cur_bum->monkind - 1];   /* the table counts from 1 */
+    h3 = monsprbase[cur_bum->monkind - 1];   /* the table counts from 1 */
     sub_1483C();
     for (y = 0; y < 6; y++)
         for (x = 0; x < 8; x++) {
             idx = (y << 3) + x;
             if ((v = pp60->tile[(y << 3) + x]) != 0) {
                 v = g_3D3A[v];
-                q1 = g_3D6A[v];
+                q1 = animframes[v];
                 p1->cell = idx;
                 p1->dy = q1[0];
                 p1->spr = q1[1];
@@ -1776,8 +1776,8 @@ void sub_12A78(void)
                 sub_11B2B();
             }
             if ((v = *(pp60->item + (y << 3) + x)) != 0) {
-                linku1->x = ((int *)g_0274)[(x << 1) + (y << 3 << 1)];
-                linku1->y = ((int *)g_0274)[(x << 1) + (y << 3 << 1) + 1];
+                linku1->x = ((int *)cellxy)[(x << 1) + (y << 3 << 1)];
+                linku1->y = ((int *)cellxy)[(x << 1) + (y << 3 << 1) + 1];
                 linku1->spr = v + 0x179;
                 sub_1942A(blk0);
             }
@@ -2500,7 +2500,7 @@ void sub_14263(unsigned char a)
         fl1 = a;
         if (fl1 != 5 && fl1 != 0x0B && fl1 != 0x1C) {
             bfx0 = 0;
-            q = g_2252[fl1];
+            q = ballpaths[fl1];
             x5 = q->n;
             bfp0 = q->flip;
             ptr10 = q->steps;
@@ -2817,16 +2817,16 @@ void sub_148A9(void)
 {
     if (bfb3 != 0xFF) {
         bf2 = bfb3 - ((bf3 = bfb3 >> 3) << 3);
-        a1 = g_0274[bfb3].x + 7;
-        a5 = g_0274[bfb3].y + 7;
+        a1 = cellxy[bfb3].x + 7;
+        a5 = cellxy[bfb3].y + 7;
     }
 }
 
 void sub_14906(void)
 {
     kb = bfb0 - ((k2 = bfb0 >> 3) << 3);
-    v6 = g_0274[bfb0].x + 7;
-    vb = g_0274[bfb0].y + 0x0F;
+    v6 = cellxy[bfb0].x + 7;
+    vb = cellxy[bfb0].y + 0x0F;
 }
 
 void sub_1495C(unsigned char a, unsigned char b, int *p)
@@ -2911,7 +2911,7 @@ void sub_14BC6(unsigned char a)
 {
     struct s_path *q;
 
-    q = g_2520[bf0 = a];
+    q = monpaths[bf0 = a];
     k3 = q->n;
     bfr0 = q->flip;
     pp30 = q->steps;

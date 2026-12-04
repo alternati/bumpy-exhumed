@@ -34,10 +34,10 @@ struct s_pal { char pad[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
 /* a 0xC2-byte record (the array at DS:A0D8, T0203's bumtab80 and cur_bum point into such records):
    the 6 x 8 board. moncell is the monster's start cell + 1 (0: no monster; bfb3 = moncell - 1,
    0xFF tested as absent); it is drawn with pathspr (blk1), walks cell to cell on the path
-   scripts g_2520[bf0] (sub_14BC6, sub_14C14), path being its first one, and kills the ball on
+   scripts monpaths[bf0] (sub_14BC6, sub_14C14), path being its first one, and kills the ball on
    contact (sub_150FB: bfz4, sub_1228D). monturn (monodds): where it could go on, a random byte
    (st0, sub_193B1) below it makes it turn instead (sub_14DFA..sub_14F89). monkind picks its
-   sprites (h3 = g_2548[monkind - 1], counted from 1). */
+   sprites (h3 = monsprbase[monkind - 1], counted from 1). */
 struct s_A0D8 { unsigned char tile[0x30], wall[0x30], item[0x30], startcell, exitcell, nitems, moncell, path, monturn, monkind, pad[0x2B]; };
 
 /* a level record (boardsr0 points to the levels, curlvl10 to the current one): 16 words, then a
@@ -46,14 +46,14 @@ struct s_32C { unsigned w[16]; unsigned char m[20][13][3]; };
 
 /* The small records every file defined alike (copies were textually identical) */
 struct s_pt { int x, y; };                      /* a screen point */
-/* what bouncing on a tile does, per tile type (g_076A, sub_12810): bounce is the ball's
-   movement script (sub_14263: fl1, g_2252[bounce]), anim the tile's animation (sub_169AA:
-   g_2EDE[anim]; 0 none) */
+/* what bouncing on a tile does, per tile type (tilefx, sub_12810): bounce is the ball's
+   movement script (sub_14263: fl1, ballpaths[bounce]), anim the tile's animation (sub_169AA:
+   tileanims[anim]; 0 none) */
 struct s_tilefx { unsigned char bounce, anim; };
-/* a sound effect on a MIDI device (g_27AE, sub_16E30): sub_18A07 sends note-on 99h (channel
+/* a sound effect on a MIDI device (drums, sub_16E30): sub_18A07 sends note-on 99h (channel
    10, General MIDI percussion) with this note number and velocity */
 struct s_drum { unsigned char note, vel; };
-struct s_anim { unsigned char newval, pad; unsigned char *script; };      /* an animation (g_2EDE: tile grid, g_3256: wall grid): the value the cell takes, the frame script */
+struct s_anim { unsigned char newval, pad; unsigned char *script; };      /* an animation (tileanims: tile grid, wallanims: wall grid): the value the cell takes, the frame script */
 struct fileent { char *name; unsigned char drive; char pad; long size; };   /* a data file: name, its drive letter ('z': none), size */
 struct s_path { unsigned char n, flip; void *steps; };     /* a movement script: n steps of 3 bytes (frame, dx, dy); flip negates dx */
 /* a sprite to draw (linku1, pathspr, hud_icons; S0CEC's sub_1FCAD): at (x, y), sprite spr of the far

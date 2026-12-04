@@ -28,7 +28,7 @@ int sub_10698(void);
 void sub_10A90(unsigned char a, int b, int c, int d);
 extern struct fileent levelfiles[10];
 extern struct s_pt g_00F4[96];
-extern struct s_pt g_0274[96];
+extern struct s_pt cellxy[96];
 extern struct s_pt g_03F4[96];
 extern struct s_obj *g_0574;
 extern unsigned g_0578[16];
@@ -341,7 +341,7 @@ extern long lvv0;  /* DS:A0D4, name chosen */
 extern struct s_A0D8 *pp60;  /* DS:A0D8, name chosen */
 extern unsigned char bfx0;  /* DS:A0DC, name chosen */
 extern char pd70[1];  /* DS:A0DD, name chosen */
-extern int h3;  /* DS:A0DE: the monster's first sprite (g_2548[monkind - 1]); keys 808-809 only, no readable name fits (bssorder.py --fit) */
+extern int h3;  /* DS:A0DE: the monster's first sprite (monsprbase[monkind - 1]); keys 808-809 only, no readable name fits (bssorder.py --fit) */
 extern unsigned char bfy0;  /* DS:A0E0, name chosen */
 extern unsigned char bfy1;  /* DS:A0E1, name chosen */
 extern unsigned char bfy2;  /* DS:A0E2, name chosen */
@@ -386,7 +386,7 @@ extern unsigned char g_109C[44];
 extern char g_119B;
 extern char gapz0[1];  /* DS:8573, name chosen */
 extern unsigned char g_072E[16];
-extern struct s_tilefx g_076A[48];  /* per tile type: the ball's bounce and the tile's animation (sub_12810) */
+extern struct s_tilefx tilefx[48];  /* per tile type: the ball's bounce and the tile's animation (sub_12810) */
 extern struct s_hs g_08F0[7];
 extern struct fileent gamefiles[19];
 extern unsigned char g_0C2C[60];
@@ -410,7 +410,7 @@ void sub_1695E(unsigned char a);
 void sub_16987(unsigned char a);
 void sub_16BB5(unsigned char i);
 void sub_16D94(unsigned char a);
-extern struct s_path *g_2520[10];
+extern struct s_path *monpaths[10];
 extern char * g_135C[8];
 void sub_15FDB(unsigned char a, unsigned char b, int c, unsigned char d);
 unsigned char sub_15C87(unsigned char row, unsigned char col);
@@ -420,7 +420,7 @@ void sub_16130(void);
 extern int g_1394[30];
 extern int g_140C[12];
 extern int g_1B70[22];
-extern struct s_path * g_2252[5];
+extern struct s_path * ballpaths[5];
 void sub_16C95(void);
 void sub_163BE(void);
 void sub_16BD4(unsigned char i);
@@ -466,7 +466,7 @@ void sub_168E6(void);
 void sub_16922(void);
 void sub_16DB1(void);
 void sub_16DCA(void);
-extern int g_2548[17];  /* DS:2548, defined in T5C87 */
+extern int monsprbase[17];  /* DS:2548, defined in T5C87 */
 
 /* T7120.C */
 void sub_172EF(int (*handler)(), void (*cb)());
@@ -490,11 +490,11 @@ extern unsigned char g_274E[32];
 extern unsigned char g_276E[32];
 extern unsigned char g_278E[32];
 extern unsigned char g_2810;
-extern struct s_drum g_27AE[49];  /* sound effect n on a MIDI device (g_689C == 4): a drum note (sub_16E30) */
-extern struct s_anim *g_2EDE[97];
-extern struct s_anim *g_3256[25];
-extern struct s_pt g_32BE[96];
-extern struct s_pt g_343E[96];
+extern struct s_drum drums[49];  /* sound effect n on a MIDI device (g_689C == 4): a drum note (sub_16E30) */
+extern struct s_anim *tileanims[97];
+extern struct s_anim *wallanims[25];
+extern struct s_pt tilexy[96];
+extern struct s_pt wallxy[96];
 extern unsigned char g_35BE[32];
 extern unsigned char g_35DE[32];
 extern unsigned char g_35FE[32];
@@ -515,7 +515,7 @@ extern unsigned char g_3CAA[48];
 extern unsigned char g_3CDA[48];
 extern unsigned char g_3D0A[48];
 extern unsigned char g_3D3A[48];
-extern int *g_3D6A[199];
+extern int *animframes[199];
 extern unsigned char g_4086[32];
 extern int *g_40A6[108];
 extern unsigned char g_4256[32];
