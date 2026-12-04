@@ -8,6 +8,8 @@
 #include "disk.h"
 #include "game.h"
 #include "start.h"
+void step_wall_left_kill(void);
+void step_keys_fire_only(void);
 
 /* (was game.h) */
 /* game.h: the game: the C files' functions and data. */
@@ -38,12 +40,8 @@ extern struct s_tilefx tilefx[48];  /* per tile type: the ball's bounce and the 
 extern struct s_hs g_08F0[7];
 extern struct fileent gamefiles[19];
 
-/* T5C87.C */
-void sub_16372(void);
-void sub_1647E(void);
-
 /* DATA25AE.C */
-extern struct s_drum drums[49];  /* sound effect n on a MIDI device (g_689C == 4): a drum note (sub_16E30) */
+extern struct s_drum drums[49];  /* sound effect n on a MIDI device (g_689C == 4): a drum note (sfx_out) */
 extern struct s_pt tilexy[96];
 extern struct s_pt wallxy[96];
 extern unsigned char wasel_01[32];
@@ -58,16 +56,16 @@ struct fileent *g_A1B4;
 void (*g_A1B8)();
 unsigned char g_A1BA[4];
 
-static void sub_174D4(void);
+static void disk_swap_none(void);
 
-void sub_17120(unsigned char mode)
+void video_mode_set(unsigned char mode)
 {
     _AL = mode;
     _AH = 0;
     geninterrupt(0x10);
 }
 
-int sub_1712C(char *pattern, char *out)
+int dir_list(char *pattern, char *out)
 {
     struct ffblk ff;
     unsigned char i;
@@ -97,17 +95,17 @@ int sub_1712C(char *pattern, char *out)
     return 0;
 }
 
-int sub_1721D(void)
+int disk_get_drive(void)
 {
     return getdisk();
 }
 
-int sub_17221(int drive, char *dir)
+int disk_get_curdir(int drive, char *dir)
 {
     return getcurdir(drive, dir);
 }
 
-long sub_17235(int (*fn)(int, void *, unsigned), int fd, char *buf, long count)
+long file_io_chunked(int (*fn)(int, void *, unsigned), int fd, char *buf, long count)
 {
     unsigned char err = 0;
     unsigned got = 0;
@@ -136,25 +134,25 @@ long sub_17235(int (*fn)(int, void *, unsigned), int fd, char *buf, long count)
     return total;
 }
 
-void sub_172EF(int (*handler)(), void (*cb)())
+void disk_err_install(int (*handler)(), void (*cb)())
 {
     g_A1B8 = cb;
     harderr(handler);
     g_4CE6 = 1;
 }
 
-void sub_17307(struct fileent *table)
+void file_table_set(struct fileent *table)
 {
     g_A1B4 = table;
 }
 
-void sub_17319(int fd)
+void file_close(int fd)
 {
     register int r;
     r = close(fd);
 }
 
-long sub_1732A(int idx)
+long file_size(int idx)
 {
     int fd;
     long len;
@@ -165,16 +163,16 @@ long sub_1732A(int idx)
     return len;
 }
 
-int sub_1736F(int idx, int mode)
+int file_open(int idx, int mode)
 {
     unsigned char tries = 0;
     int r;
 
     if (!g_4CE6)
-        g_A1B8 = sub_174D4;
+        g_A1B8 = disk_swap_none;
     if (g_A1B4[idx].drive != 'z') {
         do {
-            if ((r = sub_174D5(g_A1B4[idx].drive, mode)) != 0)
+            if ((r = disk_check(g_A1B4[idx].drive, mode)) != 0)
                 g_A1B8(g_A1B4[idx].drive);
         } while (r && tries++ < 10);
     }
@@ -188,42 +186,42 @@ int sub_1736F(int idx, int mode)
     return r;
 }
 
-long sub_1745E(int fd, void *buf, long n, int unused)
+long file_read(int fd, void *buf, long n, int unused)
 {
     long r;
-    r = sub_17235(read, fd, buf, n);
+    r = file_io_chunked(read, fd, buf, n);
     return r;
 }
 
-int sub_1748A(int fd, void *buf, long n, int unused)
+int file_write(int fd, void *buf, long n, int unused)
 {
     long r;
-    r = sub_17235(write, fd, buf, n);
+    r = file_io_chunked(write, fd, buf, n);
     return r;
 }
 
-void sub_174B6(int drive)
+void disk_set_drive(int drive)
 {
     setdisk(drive);
 }
 
-int sub_174C3(char *path)
+int disk_chdir(char *path)
 {
     return chdir(path);
 }
 
-static void sub_174D4(void)
+static void disk_swap_none(void)
 {
 }
 
-int sub_174D5(unsigned char drive, int mode)
+int disk_check(unsigned char drive, int mode)
 {
     int fd;
 
     fd = open("QUELDISK", mode | 0x8004, 0x180);
     if (fd > 0) {
-        sub_1745E(fd, g_A1BA, 4L, 0);
-        sub_17319(fd);
+        file_read(fd, g_A1BA, 4L, 0);
+        file_close(fd);
         fd = g_A1BA[0] - drive;
         if (g_A1BA[0] == 'z' || drive == 'z')
             fd = 0;

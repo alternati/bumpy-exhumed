@@ -11,6 +11,8 @@
 #include "music.h"
 #include "start.h"
 #include "sys.h"
+void step_wall_left_kill(void);
+void step_keys_fire_only(void);
 
 /* (was asmsyms.h) */
 /* asmsyms.h: declarations. */
@@ -46,12 +48,8 @@ extern struct s_tilefx tilefx[48];  /* per tile type: the ball's bounce and the 
 extern struct s_hs g_08F0[7];
 extern struct fileent gamefiles[19];
 
-/* T5C87.C */
-void sub_16372(void);
-void sub_1647E(void);
-
 /* DATA25AE.C */
-extern struct s_drum drums[49];  /* sound effect n on a MIDI device (g_689C == 4): a drum note (sub_16E30) */
+extern struct s_drum drums[49];  /* sound effect n on a MIDI device (g_689C == 4): a drum note (sfx_out) */
 extern struct s_pt tilexy[96];
 extern struct s_pt wallxy[96];
 extern unsigned char wasel_01[32];
@@ -240,69 +238,61 @@ unsigned char col_g;                    /* DS:75EC, name chosen */
 unsigned char col_b;                    /* DS:75ED, name chosen */
 unsigned char unusedea[0x32C];               /* DS:75EE-7919: nothing references it, but the space is there (the first link); owner T0203 by convention, could equally be the start of T0BF9; name chosen to sort last (bssnames.py) */
 
-void sub_17120();
-void blit_setup(void), sub_16DE3(void), game_run(void);
-void sub_17BA7(void), sub_17A77(void), sub_17DB9(void);
-void sub_17CDE(void), sub_1798A(void), sub_17532(void), sub_1927C(void);
-void sub_17BD7(void), sub_197A4(void), sub_197F1(void);
-void sub_19424(void), sub_19406(int, int, int, int), sub_19410(int);
-/* Disk-check callback for sub_172EF: always ready. */
- void sub_106A9(void);
-void sub_108D1(unsigned *);
-void sub_107F0(char *, int, int);
-/* Copy the level's palette words into g_0578, swapping their bytes. */
-void sub_1063B(void);
-/* Allocate the game buffers; returns 0xFF if any allocation fails. */
-unsigned char sub_10416(void);
+void video_mode_set();
+void blit_setup(void), sound_dev_setup(void), game_run(void);
+void gfx_mode_set(void), kb_remove(void), timer_remove(void);
+void timer_install(void), kb_install(void), joy_init(void), mouse_init(void);
+void video_menu(void), sound_menu(void), text_reset(void);
+void flip_table_init(void), clip_rect_set(int, int, int, int), draw_page_set(int);
 /* One-time start-up: graphics, input, file table, then zero the game state
    and point curlvl10/cur_bum at the first level. */
-void sub_10282(void), sub_10A07(void), sub_10258(void), sub_10569(void), sub_103EA(void);
+void game_startup(void), font_arrow_load(void), game_loop(void), buffers_free(void), clip_full(void);
 
 /* main: allocate, initialise, load fonts, run the game, free and exit. */
 void main(char argc, char * *argv)
 {
-    if (argc == 1 && !sub_10416()) {
+    if (argc == 1 && !buffers_alloc()) {
         cmdarg60 = argv[1];
-        sub_10282();
-        sub_17BA7();
-        sub_10A07();
-        sub_10258();
-        sub_10569();
-        sub_17A77();
-        sub_17DB9();
-        sub_17120(3);
+        game_startup();
+        gfx_mode_set();
+        font_arrow_load();
+        game_loop();
+        buffers_free();
+        kb_remove();
+        timer_remove();
+        video_mode_set(3);
         exit(0);
     }
 }
 
 /* Game loop: run game_run until both gvr0 and balldead are clear. */
-void sub_10258(void)
+void game_loop(void)
 {
     world_id = 1;
     blit_setup();
-    sub_16DE3();
+    sound_dev_setup();
     do {
         game_run();
     } while (gvr0 != 0 || balldead != 0);
 }
 
-void sub_10282(void)
+void game_startup(void)
 {
-    sub_172EF(sub_10698, sub_106A9);
-    sub_17BAD(glyphsp0);
-    sub_17CDE();
-    sub_1798A();
-    sub_17532();
-    sub_1927C();
-    sub_17563(0, g_4CD0);
-    sub_17BD7();
-    sub_197A4();
-    sub_17BBD(2);
-    sub_197F1();
-    sub_19821(0, 0, 319, 199);
-    sub_19814(1);
-    sub_197C5(14, 1);
-    sub_17307(levelfiles);
+    disk_err_install(disk_err_retry, disk_swap_prompt);
+    palette_table_set(glyphsp0);
+    timer_install();
+    kb_install();
+    joy_init();
+    mouse_init();
+    joy_define(0, g_4CD0);
+    video_menu();
+    sound_menu();
+    screen_pages_init(2);
+    text_reset();
+    text_window_set(0, 0, 319, 199);
+    text_page_set(1);
+    text_colors_set(14, 1);
+    file_table_set(levelfiles);
     statex1 = flgh0 = statex0 = lvlno80 = state0 = 0;
     stateav0 = col_r = col_g = col_b = flg0 = flagaz0 = 0;
     value0 = numa0 = numb0 = countt0 = countu0 = flag2 = flagv0 = 0;
@@ -322,42 +312,42 @@ void sub_10282(void)
     flag00 = 0;
     curlvl10 = &boardsr0[lvlno80];
     cur_bum = &bumtab80[lvlno80];
-    sub_103EA();
+    clip_full();
 }
 
 /* Set the full-screen clip window. */
-void sub_103EA(void)
+void clip_full(void)
 {
-    sub_19424();
-    sub_19406(0, 0, 319, 199);
-    sub_19410(1);
+    flip_table_init();
+    clip_rect_set(0, 0, 319, 199);
+    draw_page_set(1);
 }
 
-unsigned char sub_10416(void)
+unsigned char buffers_alloc(void)
 {
     unsigned char err = 0;
 
-    fntmem = sub_1808E(1987L, 1);
-    fleche0 = sub_1808E(2200L, 1);
-    if ((pave0 = sub_1808E(30726L, 1)) == 0)
+    fntmem = dosmem_alloc(1987L, 1);
+    fleche0 = dosmem_alloc(2200L, 1);
+    if ((pave0 = dosmem_alloc(30726L, 1)) == 0)
         err = 0xFF;
     if (!err)
-        if ((gvu0 = sub_1808E(0x15C70L, 1)) == 0)
+        if ((gvu0 = dosmem_alloc(0x15C70L, 1)) == 0)
             err = 0xFF;
     if (!err) {
-        if ((decbuf60 = sub_1808E(12182L, 1)) == 0)
+        if ((decbuf60 = dosmem_alloc(12182L, 1)) == 0)
             err = 0xFF;
         else
             boardsr0 = (struct s_32C *)((char *)decbuf60 + 2);
     }
     if (!err)
-        if ((blitbuf0 = sub_1808E(1280L, 1)) == 0)
+        if ((blitbuf0 = dosmem_alloc(1280L, 1)) == 0)
             err = 0xFF;
     if (!err)
-        if ((iobuf = sub_1808E(32099L, 1)) == 0)
+        if ((iobuf = dosmem_alloc(32099L, 1)) == 0)
             err = 0xFF;
     if (!err) {
-        if ((bumbufv0 = sub_1808E(2912L, 1)) == 0)
+        if ((bumbufv0 = dosmem_alloc(2912L, 1)) == 0)
             err = 0xFF;
         else
             bumtab80 = (struct s_A0D8 *)((char *)bumbufv0 + 2);
@@ -365,41 +355,40 @@ unsigned char sub_10416(void)
     return err;
 }
 
-/* Free the buffers sub_10416 allocated. */
-void sub_10569(void)
+/* Free the buffers buffers_alloc allocated. */
+void buffers_free(void)
 {
-    sub_1809E(bumbufv0);
-    sub_1809E(iobuf);
-    sub_1809E(blitbuf0);
-    sub_1809E(decbuf60);
-    sub_1809E(gvu0);
-    sub_1809E(pave0);
-    sub_1809E(fleche0);
-    sub_1809E(fntmem);
+    dosmem_free(bumbufv0);
+    dosmem_free(iobuf);
+    dosmem_free(blitbuf0);
+    dosmem_free(decbuf60);
+    dosmem_free(gvu0);
+    dosmem_free(pave0);
+    dosmem_free(fleche0);
+    dosmem_free(fntmem);
 }
 
-/* Call sub_19864 n times. */
-void sub_105E7(unsigned char n)
+/* Call vsync_wait n times. */
+void frames_wait(unsigned char n)
 {
     while (n--)
-        sub_19864();
+        vsync_wait();
 }
 
 /* Load the current level's 16-colour palette once, then apply g_0578. */
-void sub_10604(void)
+void pal_level_apply(void)
 {
     if (!levdone && curlvl10->w[14] != 0)
-        sub_1063B();
+        pal_from_level();
     else
         levdone = 1;
-    sub_108D1(g_0578);
+    pal_set(g_0578);
 }
 
-void sub_193B8(void *), sub_180BC(void *);
-void sub_19837(int, int), sub_19804(char *);
-void sub_107AD(char *, unsigned char, unsigned char);
+void blit_page_to_mem(void *), blit_mem_to_page(void *);
+void text_goto(int, int), text_print(char *);
 
-void sub_1063B(void)
+void pal_from_level(void)
 {
     unsigned char i;
     unsigned v, lo, hi;
@@ -412,16 +401,16 @@ void sub_1063B(void)
     }
 }
 
-int sub_10698(void)
+int disk_err_retry(void)
 {
     return 1;
 }
 
 /* Disk-swap prompt: save 20 lines to blitbuf0, show the message, wait for
    a key, restore the lines and wait for the key to be released. */
-void sub_106A9(void)
+void disk_swap_prompt(void)
 {
-    sub_19814(0);
+    text_page_set(0);
     g_0574->spage = 0;
     g_0574->sx = 0;
     g_0574->sy = 20;
@@ -433,8 +422,8 @@ void sub_106A9(void)
     g_0574->mode = BLT_COPY;
     g_0574->cw = 20;
     g_0574->ch = 1;
-    sub_193B8(g_0574);
-    sub_107AD("INSERT THE OTHER DISK AND PRESS A KEY !", 3, 20);
+    blit_page_to_mem(g_0574);
+    text_at_cell("INSERT THE OTHER DISK AND PRESS A KEY !", 3, 20);
     cmd = 0;
     while (!cmd)
         input_poll();
@@ -449,7 +438,7 @@ void sub_106A9(void)
     g_0574->mode = BLT_COPY;
     g_0574->cw = 20;
     g_0574->ch = 1;
-    sub_180BC(g_0574);
+    blit_mem_to_page(g_0574);
     while (cmd != 0) {
         cmd = 0;
         input_poll();
@@ -457,25 +446,25 @@ void sub_106A9(void)
 }
 
 /* Draw s at text cell (x, y), 8x8 cells. */
-void sub_107AD(char *s, unsigned char x, unsigned char y)
+void text_at_cell(char *s, unsigned char x, unsigned char y)
 {
     int px, py;
 
     px = x * 8;
     py = y * 8 + 7;
-    sub_19837(px, py);
-    sub_19804(s);
+    text_goto(px, py);
+    text_print(s);
 }
 
 /* Draw s at pixel (x, y). */
-void sub_107F0(char *s, int x, int y)
+void text_at(char *s, int x, int y)
 {
-    sub_19837(x, y);
-    sub_19804(s);
+    text_goto(x, y);
+    text_print(s);
 }
 
 /* Draw n right-aligned in `digits` columns at (x, y); at most 7 digits. */
-void sub_10816(unsigned long n, unsigned char digits, int x, int y)
+void num_text_draw(unsigned long n, unsigned char digits, int x, int y)
 {
     char c;
     char buf[9];
@@ -490,14 +479,14 @@ void sub_10816(unsigned long n, unsigned char digits, int x, int y)
             c -= (n /= 10) * 10;
             buf[digits] = c + '0';
         }
-        sub_107F0(buf, x, y);
+        text_at(buf, x, y);
     } else {
-        sub_107F0("OVER FLOW !", x, y);
+        text_at("OVER FLOW !", x, y);
     }
 }
 
 /* Set the palette from 16 0x0RGB words (r, g, b nibbles). */
-void sub_108D1(unsigned *pal)
+void pal_set(unsigned *pal)
 {
     struct s_pal *p = &pals;
     unsigned char j, i, r, g, b;
@@ -516,30 +505,30 @@ void sub_108D1(unsigned *pal)
             p->rgb[j][2] = b << 3;
         }
     }
-    sub_17B93(&pals, 0);
-    sub_17BCA(0);
-    sub_19864();
+    palette_store(&pals, 0);
+    palette_apply(0);
+    vsync_wait();
 }
 
-void sub_197D5(void *), sub_193D8(void *);
+void font_set(void *), sprite_bank_fixup(void *);
 
 /* Load DDFNT2.CAR and FLECHE.BIN (file table entries 4 and 9). */
-void sub_10A07(void)
+void font_arrow_load(void)
 {
     int h;
 
-    h = sub_1736F(4, 4);
-    sub_1745E(h, fntmem, levelfiles[4].size, 0);
-    sub_17319(h);
-    sub_197D5(fntmem);
-    h = sub_1736F(9, 4);
-    sub_1745E(h, fleche0, levelfiles[9].size, 0);
-    sub_17319(h);
-    sub_193D8(fleche0);
+    h = file_open(4, 4);
+    file_read(h, fntmem, levelfiles[4].size, 0);
+    file_close(h);
+    font_set(fntmem);
+    h = file_open(9, 4);
+    file_read(h, fleche0, levelfiles[9].size, 0);
+    file_close(h);
+    sprite_bank_fixup(fleche0);
 }
 
 /* Draw the tile(s) of level cell (b, c) from the D1.PAV tile sheet. */
-void sub_10A90(unsigned char a, int b, int c, int d)
+void bgcell_draw(unsigned char a, int b, int c, int d)
 {
     unsigned char end, k;
     int row, col;
@@ -569,12 +558,12 @@ void sub_10A90(unsigned char a, int b, int c, int d)
         g_0574->sy = row;
         g_0574->x = b;
         g_0574->y = c;
-        sub_180BC(g_0574);
+        blit_mem_to_page(g_0574);
     }
 }
 
-/* Blit through g_0574 at (x, y), f0E = d (sub_17B4A). */
-void sub_10B88(int x, int y, int d)
+/* Blit through g_0574 at (x, y), f0E = d (rect_fill). */
+void bgcell_clear(int x, int y, int d)
 {
     g_0574->dpage = d;
     g_0574->x = x;
@@ -589,5 +578,5 @@ void sub_10B88(int x, int y, int d)
     g_0574->c1 = 0;
     g_0574->c2 = 0;
     g_0574->c3 = 0;
-    sub_17B4A(g_0574);
+    rect_fill(g_0574);
 }

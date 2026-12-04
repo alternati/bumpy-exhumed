@@ -7,10 +7,10 @@
 extern int g_541D;
 
 /* A93B8.ASM */
-void sub_193C8(void *);
-void sub_1942A(void *);
-void sub_1946E(void);
-void sub_19488(int, int, int, int, int, int, int, int);
-void sub_19502(int, int, int, int, int, int);
+void blit_page_to_page(void *);
+void snd_noise_sweep(int, int, int, int, int, int);
+void snd_silence(void);
+void snd_tone_sweep(int, int, int, int, int, int, int, int);
+void sprite_draw(void *);
 
 #endif

@@ -58,8 +58,8 @@ semitonetab	label	byte
 
 		.code
 
-		public	_sub_180AC
-_sub_180AC	proc	near
+		public	_blit_mem_to_mem
+_blit_mem_to_mem	proc	near
 		push	bp
 		mov	bp,sp
 		mov	dx,[bp+6]
@@ -67,10 +67,10 @@ _sub_180AC	proc	near
 		pop	bp
 		call	far ptr _sub_1B603
 		retn
-_sub_180AC	endp
+_blit_mem_to_mem	endp
 
-		public	_sub_180BC
-_sub_180BC	proc	near
+		public	_blit_mem_to_page
+_blit_mem_to_page	proc	near
 		push	bp
 		mov	bp,sp
 		mov	dx,[bp+6]
@@ -78,7 +78,7 @@ _sub_180BC	proc	near
 		pop	bp
 		call	far ptr _sub_1B907
 		retn
-_sub_180BC	endp
+_blit_mem_to_page	endp
 
 ; work area in the code segment
 L80CC	label	byte
@@ -618,8 +618,8 @@ L88DE:
 		retn
 _sub_18891	endp
 
-		public	_sub_188E5
-_sub_188E5	proc	near
+		public	_music_detect
+_music_detect	proc	near
 		mov	cx,0FFFFh
 		mov	ax,word ptr _g_557A
 		and	ax,ax
@@ -648,17 +648,17 @@ L8919:
 		mov	ax,cx
 		and	ax,ax
 		retn
-_sub_188E5	endp
+_music_detect	endp
 
-		public	_sub_1891E
-_sub_1891E	proc	near
+		public	_music_set_device
+_music_set_device	proc	near
 		mov	cx,0FFFFh
 		mov	ax,word ptr _g_557A
 		cmp	ax,1
 		jne	short L8957
 		mov	ax,2
 		mov	word ptr _g_557A,ax
-_sub_1891E	endp
+_music_set_device	endp
 
 		public	_sub_1892F
 _sub_1892F	proc	near
@@ -699,8 +699,8 @@ L895C:
 		jmp	L894E
 _sub_1892F	endp
 
-		public	_sub_18977
-_sub_18977	proc	near
+		public	_music_play
+_music_play	proc	near
 		push	ds
 		mov	ax,DGROUP
 		mov	ds,ax
@@ -717,10 +717,10 @@ L8995:
 		pop	ds
 		and	ax,ax
 		retn
-_sub_18977	endp
+_music_play	endp
 
-		public	_sub_18999
-_sub_18999	proc	near
+		public	_music_playing
+_music_playing	proc	near
 		mov	ax,word ptr cs:L85A1
 		and	ax,ax
 		jne	short L89A7
@@ -728,10 +728,10 @@ _sub_18999	proc	near
 		and	ax,ax
 L89A7:
 		retn
-_sub_18999	endp
+_music_playing	endp
 
-		public	_sub_189A8
-_sub_189A8	proc	near
+		public	_music_stop
+_music_stop	proc	near
 		push	ds
 		mov	ax,DGROUP
 		mov	ds,ax
@@ -760,7 +760,7 @@ _sub_189A8	proc	near
 L89E0:
 		pop	ds
 		retn
-_sub_189A8	endp
+_music_stop	endp
 
 		public	_sub_189E2
 _sub_189E2	proc	near
@@ -788,12 +788,12 @@ L89F5:
 		jmp	L89F3
 _sub_189E2	endp
 
-		public	_sub_18A07
-_sub_18A07	proc	near
+		public	_midi_drum_on
+_midi_drum_on	proc	near
 		mov	ah,99h
 		jmp	short _sub_18A0D
 		mov	ah,89h
-_sub_18A07	endp
+_midi_drum_on	endp
 
 		public	_sub_18A0D
 _sub_18A0D	proc	near

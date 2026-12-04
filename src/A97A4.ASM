@@ -35,11 +35,11 @@
 		extrn	_sub_17B01:near
 
 ; Near entry to the far start-up screen at 102C:0000.
-		public	_sub_197A4
-_sub_197A4	proc	near
+		public	_sound_menu
+_sound_menu	proc	near
 		call	_sub_202C0
 		ret
-_sub_197A4	endp
+_sound_menu	endp
 
 ; Far entries to the near keyboard routines, for the far segment 102Ch.
 		public	_sub_197AA
@@ -72,8 +72,8 @@ _sub_197BF	proc	near
 		ret
 _sub_197BF	endp
 
-		public	_sub_197C5
-_sub_197C5	proc	near
+		public	_text_colors_set
+_text_colors_set	proc	near
 		push	bp
 		mov	bp,sp
 		mov	ax,[bp+4]
@@ -81,10 +81,10 @@ _sub_197C5	proc	near
 		pop	bp
 		call	_sub_1BEA1
 		ret
-_sub_197C5	endp
+_text_colors_set	endp
 
-		public	_sub_197D5
-_sub_197D5	proc	near
+		public	_font_set
+_font_set	proc	near
 		push	bp
 		mov	bp,sp
 		mov	dx,[bp+6]
@@ -92,7 +92,7 @@ _sub_197D5	proc	near
 		pop	bp
 		call	_sub_1BEBB
 		ret
-_sub_197D5	endp
+_font_set	endp
 
 		public	_sub_197E5
 _sub_197E5	proc	near
@@ -106,11 +106,11 @@ _sub_197EB	proc	near
 		ret
 _sub_197EB	endp
 
-		public	_sub_197F1
-_sub_197F1	proc	near
+		public	_text_reset
+_text_reset	proc	near
 		call	_sub_1BF0B
 		ret
-_sub_197F1	endp
+_text_reset	endp
 
 		public	_sub_197F7
 _sub_197F7	proc	near
@@ -122,8 +122,8 @@ _sub_197F7	proc	near
 		ret
 _sub_197F7	endp
 
-		public	_sub_19804
-_sub_19804	proc	near
+		public	_text_print
+_text_print	proc	near
 		push	bp
 		mov	bp,sp
 		mov	dx,[bp+6]
@@ -131,20 +131,20 @@ _sub_19804	proc	near
 		pop	bp
 		call	_sub_1BF7C
 		ret
-_sub_19804	endp
+_text_print	endp
 
-		public	_sub_19814
-_sub_19814	proc	near
+		public	_text_page_set
+_text_page_set	proc	near
 		push	bp
 		mov	bp,sp
 		mov	bx,[bp+4]
 		pop	bp
 		call	_sub_1BF99
 		ret
-_sub_19814	endp
+_text_page_set	endp
 
-		public	_sub_19821
-_sub_19821	proc	near
+		public	_text_window_set
+_text_window_set	proc	near
 		push	bp
 		mov	bp,sp
 		mov	ax,[bp+4]
@@ -154,10 +154,10 @@ _sub_19821	proc	near
 		pop	bp
 		call	_sub_1BFB2
 		ret
-_sub_19821	endp
+_text_window_set	endp
 
-		public	_sub_19837
-_sub_19837	proc	near
+		public	_text_goto
+_text_goto	proc	near
 		push	bp
 		mov	bp,sp
 		mov	ax,[bp+4]
@@ -165,7 +165,7 @@ _sub_19837	proc	near
 		pop	bp
 		call	_sub_1BFD1
 		ret
-_sub_19837	endp
+_text_goto	endp
 
 		public	_sub_19847
 _sub_19847	proc	near
@@ -189,10 +189,10 @@ _sub_19854	proc	near
 _sub_19854	endp
 
 ; Near entry to the far routine at 1036:0000.
-		public	_sub_19864
-_sub_19864	proc	near
+		public	_vsync_wait
+_vsync_wait	proc	near
 		call	_sub_20360
 		ret
-_sub_19864	endp
+_vsync_wait	endp
 
 		end

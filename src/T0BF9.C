@@ -10,6 +10,8 @@
 #include "music.h"
 #include "start.h"
 #include "sys.h"
+void step_wall_left_kill(void);
+void step_keys_fire_only(void);
 
 /* (was asmsyms.h) */
 /* asmsyms.h: declarations. */
@@ -45,12 +47,8 @@ extern struct s_tilefx tilefx[48];  /* per tile type: the ball's bounce and the 
 extern struct s_hs g_08F0[7];
 extern struct fileent gamefiles[19];
 
-/* T5C87.C */
-void sub_16372(void);
-void sub_1647E(void);
-
 /* DATA25AE.C */
-extern struct s_drum drums[49];  /* sound effect n on a MIDI device (g_689C == 4): a drum note (sub_16E30) */
+extern struct s_drum drums[49];  /* sound effect n on a MIDI device (g_689C == 4): a drum note (sfx_out) */
 extern struct s_pt tilexy[96];
 extern struct s_pt wallxy[96];
 extern unsigned char wasel_01[32];
@@ -58,24 +56,13 @@ extern unsigned char wasel_02[32];
 extern unsigned char wasel_08[32];
 extern unsigned char wasel_09[32];
 
-void sub_105E7(unsigned char);
-
-void sub_180BC(void *);
-
 #define OBJ(p) ((struct s_obj *)(p))
-void sub_108D1(unsigned *);
-void sub_107F0(char *, int, int);
-void sub_1063B(void);
-void sub_10604(void);
 
-void sub_10816(unsigned long, unsigned char, int, int);
-void sub_19410(int);
-void sub_193D8(void *);
-void sub_10B88(int, int, int);
+void sprite_bank_fixup(void *);
 
-void sub_193B8(void *);
+void blit_page_to_mem(void *);
 
-void sub_16DE3(void);
+void sound_dev_setup(void);
 /* _BSS, DS:791A-A1B3, in address order (names chosen with bssnames.py). */
 unsigned char x90;                      /* DS:791A, name chosen */
 char skipb0[1];                         /* DS:791B, name chosen */
@@ -96,7 +83,7 @@ unsigned char blk0[44];                 /* DS:792E, name chosen */
 unsigned char blk1[44];                 /* DS:795A, name chosen */
 unsigned char blk2[44];                 /* DS:7986, name chosen */
 unsigned char world_id;                     /* DS:79B2, name chosen */
-unsigned char st0;                      /* DS:79B3: a random byte (sub_193B1), drawn every frame; keys 192-211 keep its place, no readable name found (bssorder.py --fit) */
+unsigned char st0;                      /* DS:79B3: a random byte (rnd_word), drawn every frame; keys 192-211 keep its place, no readable name found (bssorder.py --fit) */
 unsigned char st1;                      /* DS:79B4, name chosen */
 unsigned char st2;                      /* DS:79B5, name chosen */
 unsigned char st3;                      /* DS:79B6, name chosen */
@@ -110,7 +97,7 @@ unsigned char table71[4][256];          /* DS:7E3E, name chosen */
 char xx0[4];                            /* DS:823E, name chosen */
 unsigned char k1;                       /* DS:8242, name chosen */
 unsigned char phase;                       /* DS:8243: flips every frame; the monster moves on every other frame (likely); fitted with bssorder.py --fit */
-unsigned char cmd;                   /* DS:8244: the player's input bits (sub_175A2) (likely); fitted with bssorder.py --fit */
+unsigned char cmd;                   /* DS:8244: the player's input bits (joy_test) (likely); fitted with bssorder.py --fit */
 char pad0[1];                           /* DS:8245, name chosen */
 unsigned char *ref0;                    /* DS:8246, name chosen */
 int w1;                                 /* DS:824A, name chosen */
@@ -302,8 +289,8 @@ int g_0854 = 0x0000;
 int g_0856 = 0x0000;
 int g_0858 = 0x0000;
 int g_085A = 0x0000;
-void (*g_085C[10])(void) = { sub_17111, mon_cell_up, mon_cell_down, mon_cell_left, mon_cell_right, sub_17111, sub_17111, sub_17111, sub_17111, sub_17111 };
-void (*g_0870[11])(void) = { sub_17111, mon_after_up, mon_after_down, mon_after_left, mon_after_right, mon_after_up, mon_after_up, mon_after_up, mon_after_up, mon_after_up, sub_17111 };
+void (*g_085C[10])(void) = { step_none, mon_cell_up, mon_cell_down, mon_cell_left, mon_cell_right, step_none, step_none, step_none, step_none, step_none };
+void (*g_0870[11])(void) = { step_none, mon_after_up, mon_after_down, mon_after_left, mon_after_right, mon_after_up, mon_after_up, mon_after_up, mon_after_up, mon_after_up, step_none };
 unsigned char g_0886[50] = {
     0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -611,9 +598,9 @@ restart:    /* goto kept: the original jumps back here from inside the loop belo
         page_copy(1, 0);
         ball_draw();
         mon_draw();
-        sub_10604();
-        sub_17BDD(1);
-        sub_105E7(1);
+        pal_level_apply();
+        page_flip(1);
+        frames_wait(1);
         key_wait();
         ball_calc_rect();
         mon_calc_rect();
@@ -628,7 +615,7 @@ restart:    /* goto kept: the original jumps back here from inside the loop belo
         ball_calc_rect();
         mon_calc_rect();
         while (gameend == 0 && balldead == 0 && gvr0 == 0) {
-            st0 = sub_193B1();
+            st0 = rnd_word();
             ball_keep_rect();
             mon_keep_rect();
             ball_path_step();
@@ -650,14 +637,14 @@ restart:    /* goto kept: the original jumps back here from inside the loop belo
             mon_save_bg();
             ball_draw();
             mon_draw();
-            sub_17BDD(1);
+            page_flip(1);
             speed_wait();
-            sub_1629C();
+            wall_open_step();
             game_keys();
             mon_think();
             mon_check_catch();
             exit_blink_tick();
-            if (sub_17AB4(0x19))
+            if (key_down(0x19))
                 game_pause();
         }
         if (gameend == 0xFF) {
@@ -682,21 +669,21 @@ void password_show(void)
     unsigned char col, row, ch, j, i;
     register int fd;
 
-    sub_17307(gamefiles);
-    sub_19410(0);
+    file_table_set(gamefiles);
+    draw_page_set(0);
     linku0 = iobuf;
-    fd = sub_1736F(3, 4);
-    sub_1745E(fd, linku0, 0x63L, 0);
-    sub_17319(fd);
+    fd = file_open(3, 4);
+    file_read(fd, linku0, 0x63L, 0);
+    file_close(fd);
     if (g_541D == 1) {
         gvi0 = (struct s_pal *)linku0;
         for (i = 0; i < 16; i++)
             gvi0->map[i] = g_071E[i];
     }
     screen_wipe();
-    sub_17B93(linku0, 0);
-    sub_17BCA(0);
-    sub_19864();
+    palette_store(linku0, 0);
+    palette_apply(0);
+    vsync_wait();
     col = 4;
     row = 5;
     p = msg[0];
@@ -706,7 +693,7 @@ void password_show(void)
         linku1->spr = ch + 0x175;
         linku1->x = col << 4;
         if (ch != ' ')
-            sub_1942A(blk0);
+            sprite_draw(blk0);
         col++;
     }
     col = 7;
@@ -717,13 +704,13 @@ void password_show(void)
         ch = p[j];
         linku1->spr = ch + 0x175;
         linku1->x = col << 4;
-        sub_1942A(blk0);
+        sprite_draw(blk0);
         col++;
     }
-    while (!(sub_175A2(0) & 0x10))
+    while (!(joy_test(0) & 0x10))
         ;
-    sub_19410(1);
-    sub_17307(levelfiles);
+    draw_page_set(1);
+    file_table_set(levelfiles);
 }
 
 void password_enter(void)
@@ -735,21 +722,21 @@ void password_enter(void)
     unsigned char col, row, ch, j, r, i;
     register int fd;
 
-    sub_17307(gamefiles);
-    sub_19410(0);
+    file_table_set(gamefiles);
+    draw_page_set(0);
     linku0 = iobuf;
-    fd = sub_1736F(3, 4);
-    sub_1745E(fd, linku0, 0x63L, 0);
-    sub_17319(fd);
+    fd = file_open(3, 4);
+    file_read(fd, linku0, 0x63L, 0);
+    file_close(fd);
     if (g_541D == 1) {
         gvi0 = (struct s_pal *)linku0;
         for (i = 0; i < 16; i++)
             gvi0->map[i] = g_071E[i];
     }
     screen_wipe();
-    sub_17B93(linku0, 0);
-    sub_17BCA(0);
-    sub_19864();
+    palette_store(linku0, 0);
+    palette_apply(0);
+    vsync_wait();
     col = 0;
     row = 1;
     p = m1[0];
@@ -759,7 +746,7 @@ void password_enter(void)
         linku1->spr = ch + 0x175;
         linku1->x = col << 4;
         if (ch != ' ')
-            sub_1942A(blk0);
+            sprite_draw(blk0);
         col++;
     }
     col = 7;
@@ -769,10 +756,10 @@ void password_enter(void)
         ch = 'A';
         linku1->spr = ch + 0x175;
         linku1->x = col << 4;
-        sub_1942A(blk0);
+        sprite_draw(blk0);
         col++;
     }
-    if ((r = sub_15C87(0x0A, 7)) != 0) {
+    if ((r = password_input(0x0A, 7)) != 0) {
         p = m2[0];
         world_id = r;
     } else {
@@ -787,12 +774,12 @@ void password_enter(void)
         linku1->spr = ch + 0x175;
         linku1->x = col << 4;
         if (ch != ' ')
-            sub_1942A(blk0);
+            sprite_draw(blk0);
         col++;
     }
     for (j = 0; j < 3; j++)
         pause_50();
-    sub_19410(1);
+    draw_page_set(1);
 }
 
 void gameover_show(void)
@@ -802,21 +789,21 @@ void gameover_show(void)
     unsigned char col, row, ch, j, i;
     register int fd;
 
-    sub_17307(gamefiles);
-    sub_19410(0);
+    file_table_set(gamefiles);
+    draw_page_set(0);
     linku0 = iobuf;
-    fd = sub_1736F(3, 4);
-    sub_1745E(fd, linku0, 0x63L, 0);
-    sub_17319(fd);
+    fd = file_open(3, 4);
+    file_read(fd, linku0, 0x63L, 0);
+    file_close(fd);
     if (g_541D == 1) {
         gvi0 = (struct s_pal *)linku0;
         for (i = 0; i < 16; i++)
             gvi0->map[i] = g_071E[i];
     }
     screen_wipe();
-    sub_17B93(linku0, 0);
-    sub_17BCA(0);
-    sub_19864();
+    palette_store(linku0, 0);
+    palette_apply(0);
+    vsync_wait();
     col = row = 6;
     p = msg[0];
     linku1->y = row << 4;
@@ -825,12 +812,12 @@ void gameover_show(void)
         linku1->spr = ch + 0x175;
         linku1->x = col << 4;
         if (ch != ' ')
-            sub_1942A(blk0);
+            sprite_draw(blk0);
         col++;
     }
     for (j = 0; j < 2; j++)
         pause_50();
-    sub_19410(1);
+    draw_page_set(1);
 }
 
 void speed_wait(void)
@@ -841,7 +828,7 @@ void speed_wait(void)
     if ((b = (sel1 & 1) ? 0x80 : 0) != 0)
         n++;
     sel1 = (sel1 >> 1) | b;
-    sub_105E7(n);
+    frames_wait(n);
 }
 
 void ball_keep_rect(void)
@@ -963,21 +950,21 @@ void tileanim_render(void)
                 g_08D4->mode = g_08D4->mode | BLT_SXHALF | BLT_DXHALF;
             g_08D4->sx = g_08D4->x = x;
             g_08D4->sy = g_08D4->y = y;
-            sub_180BC(g_08D4);
+            blit_mem_to_page(g_08D4);
             ox = g_00F4[k].x;
             oy = g_00F4[k].y;
             linku1->x = ox;
             linku1->y = oy + p->dy;
             linku1->spr = p->spr;
             if (!(p->spr & 0x200))
-                sub_1942A(blk0);
+                sprite_draw(blk0);
             blt_save70->sx = x;
             blt_save70->sy = y;
             blt_save70->dst = table70[i];
             blt_save70->mode = BLT_COPY;
             if (k & 1)
                 blt_save70->mode = blt_save70->mode | BLT_SXHALF;
-            sub_193B8(blt_save70);
+            blit_page_to_mem(blt_save70);
         }
         i++;
     } while (c != 0xFF);
@@ -1000,38 +987,38 @@ void wallanim_render(void)
             y = wallxy[k].y;
             g_08C8->sx = x;
             g_08C8->sy = y;
-            sub_180AC(g_08C8);
+            blit_mem_to_mem(g_08C8);
             g_08CC->w = 1;
             g_08CC->x = g_08CC->y = 0;
             g_08CC->mode = BLT_AND;
             if (k & 1) {
                 g_08CC->img = tablez2;
-                sub_180AC(g_08CC);
+                blit_mem_to_mem(g_08CC);
                 g_08CC->img = tablez1;
             } else {
                 g_08CC->img = tablez1;
-                sub_180AC(g_08CC);
+                blit_mem_to_mem(g_08CC);
                 g_08CC->img = tablez2;
             }
             g_08CC->x = x;
             g_08CC->y = y;
-            sub_180BC(g_08CC);
+            blit_mem_to_page(g_08CC);
             g_08CC->img = tablel1;
             g_08CC->w = 3;
             g_08CC->mode = BLT_OR;
-            sub_180BC(g_08CC);
+            blit_mem_to_page(g_08CC);
             ox = g_03F4[k].x;
             oy = g_03F4[k].y;
             linku1->x = ox;
             linku1->y = oy + p->dy;
             if (!(p->spr & 0x200)) {
                 linku1->spr = p->spr + 0xF1;
-                sub_1942A(blk0);
+                sprite_draw(blk0);
             }
             blt_save71->sx = x;
             blt_save71->sy = y;
             blt_save71->dst = table71[i];
-            sub_193B8(blt_save71);
+            blit_page_to_mem(blt_save71);
         }
         i++;
     } while (c != 0xFF);
@@ -1044,7 +1031,7 @@ void mon_restore_bg(void)
         blt_restarea->y = w2;
         blt_restarea->cw = cnt1;
         blt_restarea->ch = cnt0;
-        sub_180BC(blt_restarea);
+        blit_mem_to_page(blt_restarea);
     }
 }
 
@@ -1054,7 +1041,7 @@ void ball_restore_bg(void)
     blt_restl3->y = tf;
     blt_restl3->cw = cntc1;
     blt_restl3->ch = wb;
-    sub_180BC(blt_restl3);
+    blit_mem_to_page(blt_restl3);
 }
 
 void cell_refresh(void)
@@ -1065,7 +1052,7 @@ void cell_refresh(void)
         g_08E4->sy = cntc0;
         g_08E4->x = w6;
         g_08E4->y = cntc0;
-        sub_180BC(g_08E4);
+        blit_mem_to_page(g_08E4);
     }
 }
 
@@ -1086,7 +1073,7 @@ void tileanim_show(void)
             blt_rest70->mode = BLT_COPY;
             if (k & 1)
                 blt_rest70->mode = blt_rest70->mode | BLT_DXHALF;
-            sub_180BC(blt_rest70);
+            blit_mem_to_page(blt_rest70);
         }
         i++;
     } while (c != 0xFF);
@@ -1106,7 +1093,7 @@ void wallanim_show(void)
             blt_rest71->img = table71[i];
             blt_rest71->x = wallxy[k].x;
             blt_rest71->y = wallxy[k].y;
-            sub_180BC(blt_rest71);
+            blit_mem_to_page(blt_rest71);
         }
         i++;
     } while (c != 0xFF);
@@ -1124,7 +1111,7 @@ void ball_save_bg(void)
     blt_savel3->sy = t6;
     blt_savel3->cw = cntc1;
     blt_savel3->ch = wb;
-    sub_193B8(blt_savel3);
+    blit_page_to_mem(blt_savel3);
 }
 
 void mon_save_bg(void)
@@ -1140,7 +1127,7 @@ void mon_save_bg(void)
         blt_savearea->sy = d6;
         blt_savearea->cw = cnt1;
         blt_savearea->ch = cnt0;
-        sub_193B8(blt_savearea);
+        blit_page_to_mem(blt_savearea);
     }
 }
 
@@ -1150,7 +1137,7 @@ void ball_draw(void)
         linku1->spr = w1;
         linku1->x = v6;
         linku1->y = vb;
-        sub_1942A(blk0);
+        sprite_draw(blk0);
     }
 }
 
@@ -1160,25 +1147,25 @@ void mon_draw(void)
         pathspr->spr = h3 + monster_spr_idx;
         pathspr->x = mon_xpos;
         pathspr->y = mon_ypos;
-        sub_1942A(blk1);
+        sprite_draw(blk1);
     }
 }
 
 void game_keys(void)
 {
-    if (sub_17AB4(0x3B))
+    if (key_down(0x3B))
         sel1 = 0;
-    else if (sub_17AB4(0x3C))
+    else if (key_down(0x3C))
         sel1 = 0x88;
-    else if (sub_17AB4(0x3D))
+    else if (key_down(0x3D))
         sel1 = 0xAA;
-    else if (sub_17AB4(0x3E))
+    else if (key_down(0x3E))
         sel1 = 0xEE;
-    else if (sub_17AB4(0x3F))
+    else if (key_down(0x3F))
         sel1 = 0xFF;
-    else if (sub_17AB4(1))
+    else if (key_down(1))
         life_lose();
-    else if (sub_17AB4(0x44)) {
+    else if (key_down(0x44)) {
         gameend = 1;
         balldead = gvr0 = 0;
     }
@@ -1198,7 +1185,7 @@ void input_poll(void)
 {
     char c;
 
-    if ((c = sub_175A2(0)) != 0)
+    if ((c = joy_test(0)) != 0)
         cmd = c;
 }
 
@@ -1222,7 +1209,7 @@ void ball_end_30(void)
 void ball_end_21(void)
 {
     if (sel3 == 8) {
-        sub_16E11(g_689C != 4 ? 0x0F : 0x2B);
+        sfx_play(g_689C != 4 ? 0x0F : 0x2B);
         ball_end_26();
     } else
         fl1 = 0x24;
@@ -1231,7 +1218,7 @@ void ball_end_21(void)
 void ball_end_22(void)
 {
     if (sel3 == 8) {
-        sub_16E11(g_689C != 4 ? 0x0F : 0x2B);
+        sfx_play(g_689C != 4 ? 0x0F : 0x2B);
         ball_end_25();
     } else
         fl1 = 0x23;
@@ -1257,7 +1244,7 @@ void ball_resume_left(void)
     x5 = 4;
     fl0 = bflip = 9;
     bfb2 = bfb0;
-    sub_16A89(0x16);
+    wallanim_start(0x16);
     ball_path_handler();
 }
 
@@ -1282,34 +1269,34 @@ void ball_resume_right(void)
     fl0 = 9;
     bflip = 0;
     bfb2 = bfb0 - 1;
-    sub_16A89(0x16);
+    wallanim_start(0x16);
     ball_path_handler();
 }
 
 void ball_longhop_left(void)
 {
     sel3 = 0;
-    sub_16E11(g_689C != 4 ? 2 : 0x26);
+    sfx_play(g_689C != 4 ? 2 : 0x26);
     if (!kb) {
         sel3 = 0x1F;
         ball_set_path(0x38);
     } else {
-        sub_16BD4(bfb2 = bfb0 - 1);
+        cell_get_wall(bfb2 = bfb0 - 1);
         if (wallpath_1a1[sel3] == 0x38)
             ball_set_path(0x38);
         else {
-            sub_16BB5(bfb0 - 1);
+            cell_get_tile(bfb0 - 1);
             if (md1 == 0x0B)
                 ball_set_path(0x3A);
             else if (kb == 1) {
                 sel3 = 0x1F;
                 ball_set_path(0x34);
             } else {
-                sub_16BD4(bfb2 = bfb0 - 2);
+                cell_get_wall(bfb2 = bfb0 - 2);
                 if (wallpath_1a2[sel3] == 0x34)
                     ball_set_path(0x34);
                 else {
-                    sub_16BB5(bfb0 - 2);
+                    cell_get_tile(bfb0 - 2);
                     ball_set_path(md1 == 0x0B ? 0x36 : 0x1A);
                 }
             }
@@ -1321,27 +1308,27 @@ void ball_longhop_left(void)
 void ball_longhop_right(void)
 {
     sel3 = 0;
-    sub_16E11(g_689C != 4 ? 2 : 0x26);
+    sfx_play(g_689C != 4 ? 2 : 0x26);
     if (kb == 7) {
         sel3 = 0x1F;
         ball_set_path(0x39);
     } else {
-        sub_16BD4(bfb2 = bfb0);
+        cell_get_wall(bfb2 = bfb0);
         if (wallpath_1b1[sel3] == 0x39)
             ball_set_path(0x39);
         else {
-            sub_16BB5(bfb0 + 1);
+            cell_get_tile(bfb0 + 1);
             if (md1 == 0x0B)
                 ball_set_path(0x3B);
             else if (kb == 6) {
                 sel3 = 0x1F;
                 ball_set_path(0x35);
             } else {
-                sub_16BD4(bfb2 = bfb0 + 1);
+                cell_get_wall(bfb2 = bfb0 + 1);
                 if (wallpath_1b2[sel3] == 0x35)
                     ball_set_path(0x35);
                 else {
-                    sub_16BB5(bfb0 + 2);
+                    cell_get_tile(bfb0 + 2);
                     ball_set_path(md1 == 0x0B ? 0x37 : 0x1B);
                 }
             }
@@ -1356,13 +1343,13 @@ void ball_end_25(void)
 
     sel3 = 0;
     if (cmd & 0x12) {
-        sub_16E11(g_689C != 4 ? 0x15 : 0x2A);
+        sfx_play(g_689C != 4 ? 0x15 : 0x2A);
         ball_set_path(0x32);
     } else if (!kb) {
         sel3 = 0x1F;
         ball_set_path(0x27);
     } else {
-        sub_16BD4(bfb2 = bfb0 - 1);
+        cell_get_wall(bfb2 = bfb0 - 1);
         c = wallpath_25[sel3];
         if (c != 0x25)
             ball_set_path(c);
@@ -1374,7 +1361,7 @@ void ball_end_25(void)
 
 void ball_left_25(void)
 {
-    sub_16BB5(bfb0 - 1);
+    cell_get_tile(bfb0 - 1);
     ball_set_path(md1 == 0x0B ? 0x29 : 0x25);
 }
 
@@ -1383,13 +1370,13 @@ void ball_end_26(void)
     unsigned char c;
 
     if (cmd & 0x12) {
-        sub_16E11(g_689C != 4 ? 0x15 : 0x2A);
+        sfx_play(g_689C != 4 ? 0x15 : 0x2A);
         ball_set_path(0x33);
     } else if (kb == 7) {
         sel3 = 0x1F;
         ball_set_path(0x28);
     } else {
-        sub_16BD4(bfb2 = bfb0);
+        cell_get_wall(bfb2 = bfb0);
         c = wallpath_26[sel3];
         if (c != 0x26)
             ball_set_path(c);
@@ -1401,7 +1388,7 @@ void ball_end_26(void)
 
 void ball_right_26(void)
 {
-    sub_16BB5(bfb0 + 1);
+    cell_get_tile(bfb0 + 1);
     ball_set_path(md1 == 0x0B ? 0x2A : 0x26);
 }
 
@@ -1456,7 +1443,7 @@ void exit_blink_tick(void)
         else {
             sel2 = 0;
             bfb1 = exitsquare;
-            sub_169AA(0x5A);
+            tileanim_start(0x5A);
         }
     }
 }
@@ -1482,9 +1469,9 @@ void ball_end_03(void)
     else if (cmd & 2) {
         ball_bounce();
         if (g_689C != 4)
-            sub_16E11(0x14);
+            sfx_play(0x14);
         else
-            sub_16E11(0x2A);
+            sfx_play(0x2A);
     } else
         ball_go_up();
 }
@@ -1554,12 +1541,12 @@ void ball_climb(void)
         ball_kill();
     else if (md4 == 0x1F)
         ball_kill();
-    sub_165FB();
-    sub_16E11(g_689C != 4 ? 0x14 : 9);
+    step_keys_no_down();
+    sfx_play(g_689C != 4 ? 0x14 : 9);
     x1++;
     if (x1 == 9) {
         bfb1 = bfb0 - 8;
-        sub_169AA(0x24);
+        tileanim_start(0x24);
         x1 = 0;
     }
     ball_set_path(0x0D);
@@ -1579,8 +1566,8 @@ void ball_teleport(void)
             bfb0 = bfb1 = i;
             ball_place();
             vb = vb + 0x0D;
-            sub_169AA(0x27);
-            sub_16E11(g_689C != 4 ? 3 : 0x28);
+            tileanim_start(0x27);
+            sfx_play(g_689C != 4 ? 3 : 0x28);
             ball_set_path(0x0F);
             ball_path_handler();
             done = 1;
@@ -1593,16 +1580,16 @@ void ball_hop_left(void)
     unsigned char c;
 
     sel3 = 0;
-    sub_163BE();
+    ball_hop_sound();
     if (!kb) {
         sel3 = 0x1F;
         ball_set_path(0x12);
     } else {
-        sub_16BD4(bfb2 = bfb0 - 1);
+        cell_get_wall(bfb2 = bfb0 - 1);
         if ((c = wallpath_01[sel3]) != 1)
             ball_set_path(c);
         else {
-            sub_16BB5(bfb2);
+            cell_get_tile(bfb2);
             ball_set_path(md1 == 0x0B ? 0x16 : 1);
         }
     }
@@ -1614,16 +1601,16 @@ void ball_hop_right(void)
     unsigned char c;
 
     sel3 = 0;
-    sub_163BE();
+    ball_hop_sound();
     if (kb == 7) {
         sel3 = 0x1F;
         ball_set_path(0x13);
     } else {
-        sub_16BD4(bfb2 = bfb0);
+        cell_get_wall(bfb2 = bfb0);
         if ((c = wallpath_02[sel3]) != 2)
             ball_set_path(c);
         else {
-            sub_16BB5(bfb0 + 1);
+            cell_get_tile(bfb0 + 1);
             ball_set_path(md1 == 0x0B ? 0x17 : 2);
         }
     }
@@ -1639,11 +1626,11 @@ void ball_hop_left_8(void)
         sel3 = 0x1F;
         ball_set_path(0x14);
     } else {
-        sub_16BD4(bfb2 = bfb0 - 1);
+        cell_get_wall(bfb2 = bfb0 - 1);
         if ((c = wallpath_08[sel3]) != 8)
             ball_set_path(c);
         else {
-            sub_16BB5(bfb2);
+            cell_get_tile(bfb2);
             ball_set_path(md1 == 0x0B ? 0x18 : 8);
         }
     }
@@ -1659,11 +1646,11 @@ void ball_hop_right_9(void)
         sel3 = 0x1F;
         ball_set_path(0x15);
     } else {
-        sub_16BD4(bfb2 = bfb0);
+        cell_get_wall(bfb2 = bfb0);
         if ((c = wallpath_09[sel3]) != 9)
             ball_set_path(c);
         else {
-            sub_16BB5(bfb0 + 1);
+            cell_get_tile(bfb0 + 1);
             ball_set_path(md1 == 0x0B ? 0x19 : 9);
         }
     }
@@ -1688,7 +1675,7 @@ void ball_up_bounce(void)
     if (sel4 != 3 && sel4 != 0x0D && sel4 != 0x10) {
         c = g_689C != 4 ? upsnd_spk[md2] : upsnd_midi[md2];
         if (c)
-            sub_16E11(c);
+            sfx_play(c);
     }
     if (bfb0 < 8)
         ball_set_path(6);
@@ -1698,9 +1685,9 @@ void ball_up_bounce(void)
         b = tilefx[t].anim;
         ball_set_path(a);
         if (fl1 == 0x0A)
-            sub_16E11(g_689C != 4 ? 0x14 : 9);
+            sfx_play(g_689C != 4 ? 0x14 : 9);
         if (b)
-            sub_169AA(b);
+            tileanim_start(b);
     }
 }
 
@@ -1721,7 +1708,7 @@ void ball_land(void)
             ball_fall_out();
     } else {
         if (md4 == 0x20)
-            sub_16E11(g_689C != 4 ? 3 : 0x28);
+            sfx_play(g_689C != 4 ? 3 : 0x28);
         if (md4 == 0x16)
             ball_float_start();
         else if (md4 == 3)
@@ -1754,8 +1741,8 @@ void ball_land_nokey(void)
     else if (cmd & 2)
         ball_climb();
     else {
-        sub_16E11(g_689C != 4 ? 0x14 : 9);
-        sub_169AA(0x24);
+        sfx_play(g_689C != 4 ? 0x14 : 9);
+        tileanim_start(0x24);
         ball_set_path(0x0A);
     }
 }
@@ -1767,9 +1754,9 @@ void board_draw_bg(void)
 
     for (y = 0; y < 0x1A; y = y + 2)
         for (x = 0; x < 0x14; x++) {
-            sub_10B88(x, y, 1);
+            bgcell_clear(x, y, 1);
             if ((c = curlvl10->m[x][y >> 1][0]) != 0)
-                sub_10A90(c, x, y, 1);
+                bgcell_draw(c, x, y, 1);
         }
 }
 #pragma option -a  /* from here to the end: menu_run's switch-table pad and the word-aligned local initialisers of copy_protect need it; board_draw_bg must stay outside */
@@ -1833,7 +1820,7 @@ void board_draw(void)
                 linku1->x = ((int *)cellxy)[(x << 1) + (y << 3 << 1)];
                 linku1->y = ((int *)cellxy)[(x << 1) + (y << 3 << 1) + 1];
                 linku1->spr = v + 0x179;
-                sub_1942A(blk0);
+                sprite_draw(blk0);
             }
         }
     p1->state = p1->frame = 0;
@@ -1861,22 +1848,22 @@ void world_load(void)
         ref0[i * 9] = 0;
         i++;
     }
-    sub_17307(levelfiles);
+    file_table_set(levelfiles);
     levelfiles[0].name[1] = world_id + '0';
     levelfiles[1].name[1] = world_id + '0';
     levelfiles[8].name[1] = world_id + '0';
-    fd = sub_1736F(0, 4);
-    n = sub_1745E(fd, pave0, levelfiles[0].size, 0);
-    sub_17319(fd);
-    sub_17B5A(pave0, n, levelfiles[0].size);
-    fd = sub_1736F(1, 4);
-    n = sub_1745E(fd, decbuf60, levelfiles[1].size, 0);
-    sub_17319(fd);
-    sub_17B5A(decbuf60, n, levelfiles[1].size);
-    fd = sub_1736F(8, 4);
-    n = sub_1745E(fd, bumbufv0, levelfiles[8].size, 0);
-    sub_17319(fd);
-    sub_17B5A(bumbufv0, n, levelfiles[8].size);
+    fd = file_open(0, 4);
+    n = file_read(fd, pave0, levelfiles[0].size, 0);
+    file_close(fd);
+    unpack_chunks(pave0, n, levelfiles[0].size);
+    fd = file_open(1, 4);
+    n = file_read(fd, decbuf60, levelfiles[1].size, 0);
+    file_close(fd);
+    unpack_chunks(decbuf60, n, levelfiles[1].size);
+    fd = file_open(8, 4);
+    n = file_read(fd, bumbufv0, levelfiles[8].size, 0);
+    file_close(fd);
+    unpack_chunks(bumbufv0, n, levelfiles[8].size);
 }
 
 void files_load_game(void)
@@ -1884,16 +1871,16 @@ void files_load_game(void)
     long n;
     register int fd;
 
-    sub_17307(gamefiles);
+    file_table_set(gamefiles);
     title_show();
-    fd = sub_1736F(0, 4);
-    sub_1745E(fd, gvu0, gamefiles[0].size, 0);
-    sub_17319(fd);
-    sub_193D8(gvu0);
-    fd = sub_1736F(1, 4);
-    n = sub_1745E(fd, iobuf, gamefiles[1].size, 0);
-    sub_17319(fd);
-    sub_17B5A(iobuf, n, 0x7D63L);
+    fd = file_open(0, 4);
+    file_read(fd, gvu0, gamefiles[0].size, 0);
+    file_close(fd);
+    sprite_bank_fixup(gvu0);
+    fd = file_open(1, 4);
+    n = file_read(fd, iobuf, gamefiles[1].size, 0);
+    file_close(fd);
+    unpack_chunks(iobuf, n, 0x7D63L);
     tiles_cut();
 }
 
@@ -1903,10 +1890,10 @@ void title_show(void)
     unsigned char i;
     register int fd;
 
-    fd = sub_1736F(2, 4);
-    n = sub_1745E(fd, iobuf, gamefiles[2].size, 0);
-    sub_17319(fd);
-    sub_17B5A(iobuf, n, 0x7D63L);
+    fd = file_open(2, 4);
+    n = file_read(fd, iobuf, gamefiles[2].size, 0);
+    file_close(fd);
+    unpack_chunks(iobuf, n, 0x7D63L);
     if (g_541D == 1) {
         gvi0 = (struct s_pal *)iobuf;
         for (i = 0; i < 16; i++)
@@ -1924,11 +1911,11 @@ void title_show(void)
     g_0574->mode = BLT_COPY;
     g_0574->cw = 0x14;
     g_0574->ch = 0x19;
-    sub_180BC(g_0574);
-    sub_17B93(iobuf, 0);
-    sub_17BCA(0);
-    sub_17BDD(1);
-    sub_19864();
+    blit_mem_to_page(g_0574);
+    palette_store(iobuf, 0);
+    palette_apply(0);
+    page_flip(1);
+    vsync_wait();
     title_music();
 }
 
@@ -1938,25 +1925,25 @@ void title_music(void)
     register int fd;
 
     done = 0;
-    fd = sub_1736F(4, 4);
-    sub_1745E(fd, iobuf, gamefiles[4].size, 0);
-    sub_17319(fd);
-    fd = sub_1736F(5, 4);
-    sub_1745E(fd, gvu0, gamefiles[5].size, 0);
-    sub_17319(fd);
+    fd = file_open(4, 4);
+    file_read(fd, iobuf, gamefiles[4].size, 0);
+    file_close(fd);
+    fd = file_open(5, 4);
+    file_read(fd, gvu0, gamefiles[5].size, 0);
+    file_close(fd);
     if (g_689C != 0x8000) {
         while (!done) {
-            sub_18977(gvu0, iobuf, 1);
-            while (sub_18999() && !done) {
+            music_play(gvu0, iobuf, 1);
+            while (music_playing() && !done) {
                 g_119C = g_119C + 7;
-                if (sub_175A2(0) & 0x10)
+                if (joy_test(0) & 0x10)
                     done = 1;
             }
         }
-        sub_189A8();
+        music_stop();
         if (!g_689C) {
-            sub_17E18(1);
-            sub_1946E();
+            timer_chan_stop(1);
+            snd_silence();
         }
     } else {
         cmd = 0;
@@ -2070,27 +2057,27 @@ void screen_wipe(void)
         g_0574->y = i;
         g_0574->cw = w;
         g_0574->ch = 1;
-        sub_17B4A(g_0574);
-        sub_19864();
+        rect_fill(g_0574);
+        vsync_wait();
         g_0574->y = 0x18 - i;
-        sub_17B4A(g_0574);
-        sub_19864();
+        rect_fill(g_0574);
+        vsync_wait();
         w -= 2;
         g_0574->y = i;
         g_0574->cw = 1;
         g_0574->ch = h;
-        sub_17B4A(g_0574);
-        sub_19864();
+        rect_fill(g_0574);
+        vsync_wait();
         g_0574->x = 0x13 - i;
-        sub_17B4A(g_0574);
-        sub_19864();
+        rect_fill(g_0574);
+        vsync_wait();
         h -= 2;
     }
     for (j = 0; j < 50; j++)
         buf[j] = 0;
-    sub_17B93(buf, 0);
-    sub_17BCA(0);
-    sub_19864();
+    palette_store(buf, 0);
+    palette_apply(0);
+    vsync_wait();
 }
 
 unsigned char menu_run(void)
@@ -2102,16 +2089,16 @@ unsigned char menu_run(void)
     unsigned char i;
     register int fd;
 
-    fd = sub_1736F(0x12, 4);
-    n = sub_1745E(fd, iobuf, gamefiles[18].size, 0);
-    sub_17319(fd);
-    sub_17B5A(iobuf, n, 0x7D63L);
+    fd = file_open(0x12, 4);
+    n = file_read(fd, iobuf, gamefiles[18].size, 0);
+    file_close(fd);
+    unpack_chunks(iobuf, n, 0x7D63L);
     if (g_541D == 1) {
         gvi0 = (struct s_pal *)iobuf;
         for (i = 0; i < 16; i++)
             gvi0->map[i] = g_064A[i];
     }
-    sub_19410(0);
+    draw_page_set(0);
     linku1->bank = fleche0;
     cmd = sel1 = 0;
     screen_wipe();
@@ -2126,9 +2113,9 @@ unsigned char menu_run(void)
     g_0574->mode = BLT_COPY;
     g_0574->cw = 0x14;
     g_0574->ch = 0x19;
-    sub_180BC(g_0574);
-    sub_17B93(iobuf, 0);
-    sub_17BCA(0);
+    blit_mem_to_page(g_0574);
+    palette_store(iobuf, 0);
+    palette_apply(0);
     while (res == 0xFF) {
         g_0574->img = g_075E[st2];
         g_0574->sx = 0;
@@ -2139,14 +2126,14 @@ unsigned char menu_run(void)
         g_0574->y = 0x12;
         g_0574->cw = 6;
         g_0574->ch = 2;
-        sub_180BC(g_0574);
-        sub_17BDD(1);
+        blit_mem_to_page(g_0574);
+        page_flip(1);
         page_copy(0, 1);
         linku1->spr = 0;
         linku1->x = 0x30;
         linku1->y = (sel << 4) + 0x70;
-        sub_1942A(blk0);
-        sub_19864();
+        sprite_draw(blk0);
+        vsync_wait();
         input_poll();
         if ((cmd & 1) && sel != 0)
             sel--;
@@ -2167,12 +2154,12 @@ unsigned char menu_run(void)
             }
         }
         cmd = 0;
-        while (sub_175A2(0))
+        while (joy_test(0))
             ;
     }
     sel1 = tab[st2];
     linku1->bank = gvu0;
-    sub_19410(1);
+    draw_page_set(1);
     return res;
 }
 
@@ -2187,11 +2174,11 @@ void map_run(void)
     dn2 = sel1;
     sel1 = 0;
     cmd = 0;
-    sub_17307(gamefiles);
-    fd = sub_1736F(world_id + 7, 4);
-    n = sub_1745E(fd, iobuf, gamefiles[world_id + 7].size, 0);
-    sub_17319(fd);
-    sub_17B5A(iobuf, n, 0x7D63L);
+    file_table_set(gamefiles);
+    fd = file_open(world_id + 7, 4);
+    n = file_read(fd, iobuf, gamefiles[world_id + 7].size, 0);
+    file_close(fd);
+    unpack_chunks(iobuf, n, 0x7D63L);
     if (g_541D == 1) {
         gvi0 = (struct s_pal *)iobuf;
         pal = g_06E6[world_id];
@@ -2210,20 +2197,20 @@ void map_run(void)
     g_0574->mode = BLT_COPY;
     g_0574->cw = 0x14;
     g_0574->ch = 0x19;
-    sub_180BC(g_0574);
-    sub_10816(lvv0, 7, 1, 8);
-    sub_16130();
+    blit_mem_to_page(g_0574);
+    num_text_draw(lvv0, 7, 1, 8);
+    lives_draw();
     map_marks_draw();
     choiceno = st3;
-    sub_17B93(iobuf, 0);
+    palette_store(iobuf, 0);
     v6 = pos0;
     vb = pos1;
     w1 = 0x21;
     page_copy(1, 0);
     ball_draw();
-    sub_17BCA(0);
-    sub_17BDD(1);
-    sub_19864();
+    palette_apply(0);
+    page_flip(1);
+    vsync_wait();
     ball_calc_rect();
     ball_keep_rect();
     ball_save_bg();
@@ -2241,7 +2228,7 @@ void map_run(void)
             map_go_right();
         else if (cmd & 0x10)
             done = map_enter_level();
-        else if (sub_17AB4(1))
+        else if (key_down(1))
             done = gameend = 0xFF;
         cmd = 0;
     }
@@ -2328,7 +2315,7 @@ void map_ball_frame(void)
     ball_restore_bg();
     ball_save_bg();
     ball_draw();
-    sub_17BDD(1);
+    page_flip(1);
     speed_wait();
 }
 
@@ -2354,7 +2341,7 @@ void map_mark_draw(void)
     linku1->spr = 0x1DA;
     linku1->x = link0[(choiceno - 1) * 2] - 1;
     linku1->y = link0[(choiceno - 1) * 2 + 1];
-    sub_1942A(blk0);
+    sprite_draw(blk0);
 }
 
 unsigned char map_enter_level(void)
@@ -2369,7 +2356,7 @@ unsigned char map_enter_level(void)
     map_entry_set();
     p = pbuf1;
     if (!*p) {
-        sub_16E11(g_689C != 4 ? 3 : 0x28);
+        sfx_play(g_689C != 4 ? 3 : 0x28);
         sel1 = 0xAA;
         pos1 = vb;
         pos0 = v6;
@@ -2387,12 +2374,12 @@ unsigned char map_enter_level(void)
         ball_keep_rect();
         map_ball_rect();
         ball_draw();
-        sub_17BDD(1);
+        page_flip(1);
         speed_wait();
         ball_restore_bg();
         ball_save_bg();
         ball_draw();
-        sub_17BDD(1);
+        page_flip(1);
         speed_wait();
         do {
             ball_keep_rect();
@@ -2401,7 +2388,7 @@ unsigned char map_enter_level(void)
             ball_restore_bg();
             ball_save_bg();
             ball_draw();
-            sub_17BDD(1);
+            page_flip(1);
             speed_wait();
         } while (x5);
         pause_50();
@@ -2430,7 +2417,7 @@ void map_ball_rect(void)
 
 void pause_50(void)
 {
-    sub_105E7(0x32);
+    frames_wait(0x32);
 }
 
 unsigned char world_all_done(void)
@@ -2450,10 +2437,10 @@ void game_won_show(void)
     register int fd;
 
     hiscore_show();
-    fd = sub_1736F(0x11, 4);
-    n = sub_1745E(fd, iobuf, gamefiles[17].size, 0);
-    sub_17319(fd);
-    sub_17B5A(iobuf, n, 0x7D63L);
+    fd = file_open(0x11, 4);
+    n = file_read(fd, iobuf, gamefiles[17].size, 0);
+    file_close(fd);
+    unpack_chunks(iobuf, n, 0x7D63L);
     if (g_541D == 1) {
         gvi0 = (struct s_pal *)iobuf;
         for (i = 0; i < 16; i++)
@@ -2471,11 +2458,11 @@ void game_won_show(void)
     g_0574->mode = BLT_COPY;
     g_0574->cw = 0x14;
     g_0574->ch = 0x19;
-    sub_180BC(g_0574);
-    sub_17B93(iobuf, 0);
-    sub_17BCA(0);
-    sub_17BDD(1);
-    sub_19864();
+    blit_mem_to_page(g_0574);
+    palette_store(iobuf, 0);
+    palette_apply(0);
+    page_flip(1);
+    vsync_wait();
     cmd = 0;
     key_wait();
     gameend = world_id = 1;
@@ -2489,13 +2476,13 @@ void copy_protect(void)
     unsigned char tab2[16] = { 0, 0, 4, 6, 7, 5, 15, 16, 24, 19, 28, 26, 25, 27, 17, 18 };
     register int fd, k;
 
-    sub_19410(0);
-    sub_19814(0);
-    sub_17307(levelfiles);
-    sub_193A4(g_119C);
-    fd = sub_1736F(1, 4);
-    sub_1745E(fd, decbuf60, 0x63L, 0);
-    sub_17319(fd);
+    draw_page_set(0);
+    text_page_set(0);
+    file_table_set(levelfiles);
+    rnd_seed(g_119C);
+    fd = file_open(1, 4);
+    file_read(fd, decbuf60, 0x63L, 0);
+    file_close(fd);
     if (g_541D == 1) {
         gvi0 = (struct s_pal *)decbuf60;
         for (i = 0; i < 16; i++)
@@ -2503,22 +2490,22 @@ void copy_protect(void)
     }
     for (i = 0; i < 16; i++)
         curlvl10->w[i] = g_073E[i];
-    sub_1063B();
+    pal_from_level();
     tries = 0;
     while (tries < 3) {
-        while ((k = sub_193B1() & 0x0F) < 2)
+        while ((k = rnd_word() & 0x0F) < 2)
             ;
         want = tab2[k];
         val = done = 0;
         g_119A = 1;
         screen_wipe();
-        sub_108D1(g_0578);
+        pal_set(g_0578);
         linku1->spr = tab1[k];
         linku1->x = 0x90;
         linku1->y = 0x64;
-        sub_1942A(blk0);
-        sub_107F0("Enter the platform number", 0x54, 0x87);
-        sub_10816(val, 2, 0x98, 0x96);
+        sprite_draw(blk0);
+        text_at("Enter the platform number", 0x54, 0x87);
+        num_text_draw(val, 2, 0x98, 0x96);
         while (!done) {
             cmd = 0;
             input_poll();
@@ -2526,23 +2513,23 @@ void copy_protect(void)
                 done = 1;
             else if ((cmd & 4) && val != 0) {
                 val--;
-                sub_107F0("    ", 0x98, 0x96);
+                text_at("    ", 0x98, 0x96);
             } else if ((cmd & 8) && val < 0x63) {
                 val++;
-                sub_107F0("    ", 0x98, 0x96);
+                text_at("    ", 0x98, 0x96);
             }
-            sub_10816(val, 2, 0x98, 0x96);
-            sub_105E7(4);
+            num_text_draw(val, 2, 0x98, 0x96);
+            frames_wait(4);
         }
         if (val != want) {
-            sub_107F0("ERROR", 0x8C, 0xA8);
+            text_at("ERROR", 0x8C, 0xA8);
             g_119A = 0xFF;
             tries++;
         } else
             tries = 0xFF;
     }
-    sub_19814(1);
-    sub_19410(1);
+    text_page_set(1);
+    draw_page_set(1);
 }
 
 void ball_set_path(unsigned char a)
@@ -2564,7 +2551,7 @@ void ball_set_path(unsigned char a)
 
 void ball_fall_out(void)
 {
-    sub_16E11(g_689C != 4 ? 3 : 0x0D);
+    sfx_play(g_689C != 4 ? 3 : 0x0D);
     ball_set_path(0x2D);
     ball_path_handler();
 }
@@ -2643,7 +2630,7 @@ void ball_float_stop(void)
     if (md4 == 0x16)
         ball_float_start();
     else
-        sub_16D94(0x2F);
+        tileanim_at_ball(0x2F);
 }
 
 void ball_end_1d(void)
@@ -2690,7 +2677,7 @@ void ball_float_hop_l(void)
 {
     if (md4 != 0x16) {
         bfb1 = bfb0;
-        sub_16D94(0x2F);
+        tileanim_at_ball(0x2F);
     }
     ball_hop_left();
 }
@@ -2711,7 +2698,7 @@ void ball_float_hop_r(void)
 {
     if (md4 != 0x16) {
         bfb1 = bfb0;
-        sub_16D94(0x2F);
+        tileanim_at_ball(0x2F);
     }
     ball_hop_right();
 }
@@ -2721,7 +2708,7 @@ void ball_float_go(unsigned char a)
     ball_set_path(a);
     if (md4) {
         bfb1 = bfb0;
-        sub_16D94(0x30);
+        tileanim_at_ball(0x30);
     }
     ball_path_handler();
 }
@@ -2843,9 +2830,9 @@ void ball_end_tile0a(void)
 
 void ball_enter_teleport(void)
 {
-    sub_16E11(g_689C != 4 ? 3 : 0x28);
+    sfx_play(g_689C != 4 ? 3 : 0x28);
     bfb1 = bfb0;
-    sub_169AA(0x27);
+    tileanim_start(0x27);
     ball_set_path(0x0E);
     ball_path_handler();
 }
@@ -2864,7 +2851,7 @@ void board_draw_save(void)
     g_0574->mode = BLT_COPY;
     g_0574->cw = 0x14;
     g_0574->ch = 0x19;
-    sub_193B8(g_0574);
+    blit_page_to_mem(g_0574);
 }
 
 void mon_place(void)
@@ -2914,21 +2901,21 @@ void game_pause(void)
     g_0574->mode = BLT_COPY;
     g_0574->cw = 0x14;
     g_0574->ch = 1;
-    sub_193B8(g_0574);
-    sub_19814(0);
-    sub_19410(0);
-    sub_10816(lvv0, 7, 0, 7);
-    sub_16130();
-    sub_19410(1);
-    sub_19814(1);
-    while (sub_17AB4(0x19))
+    blit_page_to_mem(g_0574);
+    text_page_set(0);
+    draw_page_set(0);
+    num_text_draw(lvv0, 7, 0, 7);
+    lives_draw();
+    draw_page_set(1);
+    text_page_set(1);
+    while (key_down(0x19))
         ;
-    while (!sub_17AB4(0x19) && !sub_175A2(0)) {
-        if (sub_17AB4(0x1D) && sub_17AB4(0x21))
+    while (!key_down(0x19) && !joy_test(0)) {
+        if (key_down(0x1D) && key_down(0x21))
             for (i = 1; ref0[i * 9] != 0xFF; i++)
                 ref0[i * 9] = 1;
     }
-    while (sub_17AB4(0x19) || sub_175A2(0))
+    while (key_down(0x19) || joy_test(0))
         ;
     g_0574->img = area1;
     g_0574->sx = 0;
@@ -2938,7 +2925,7 @@ void game_pause(void)
     g_0574->dpage = 0;
     g_0574->x = 0;
     g_0574->y = 0;
-    sub_180BC(g_0574);
+    blit_mem_to_page(g_0574);
 }
 
 void mon_calc_rect(void)
@@ -3093,7 +3080,7 @@ void mon_boxed_in(void)
     unsigned char c, t;
 
     t = st0 & 3;
-    c = ((st0 = sub_193B1()) & 1) + t + 5;
+    c = ((st0 = rnd_word()) & 1) + t + 5;
     mon_set_path(c);
 }
 
@@ -3160,7 +3147,7 @@ void mon_check_catch(void)
             monster_caught_flag = 0;
         else {
             monster_caught_flag = 1;
-            sub_16E11(g_689C != 4 ? 3 : 0x0D);
+            sfx_play(g_689C != 4 ? 3 : 0x0D);
         }
     }
 }
@@ -3176,7 +3163,7 @@ void page_copy(int a, int b)
     g_0574->mode = BLT_COPY;
     g_0574->cw = 0x14;
     g_0574->ch = 0x19;
-    sub_193C8(g_0574);
+    blit_page_to_page(g_0574);
 }
 
 void tiles_cut(void)
@@ -3194,10 +3181,10 @@ void tiles_cut(void)
     g_0574->mode = BLT_COPY;
     g_0574->cw = 3;
     g_0574->ch = 2;
-    sub_180AC(g_0574);
+    blit_mem_to_mem(g_0574);
     g_0574->sx = 4;
     g_0574->dst = arr0;
-    sub_180AC(g_0574);
+    blit_mem_to_mem(g_0574);
     g_0574->sx = 0;
     g_0574->sy = 8;
     g_0574->dst = tablez1;
@@ -3205,10 +3192,10 @@ void tiles_cut(void)
     g_0574->dsth = 4;
     g_0574->cw = 1;
     g_0574->ch = 4;
-    sub_180AC(g_0574);
+    blit_mem_to_mem(g_0574);
     g_0574->sy = 3;
     g_0574->dst = tablez2;
-    sub_180AC(g_0574);
+    blit_mem_to_mem(g_0574);
     g_0574->sx = 0;
     g_0574->sy = 0x0D;
     g_0574->dst = tablel2;
@@ -3216,13 +3203,13 @@ void tiles_cut(void)
     g_0574->dsth = 2;
     g_0574->cw = 6;
     g_0574->ch = 2;
-    sub_180AC(g_0574);
+    blit_mem_to_mem(g_0574);
     g_0574->sy = 0x11;
     g_0574->dst = taba0;
-    sub_180AC(g_0574);
+    blit_mem_to_mem(g_0574);
     g_0574->sy = 0x15;
     g_0574->dst = tablel0;
-    sub_180AC(g_0574);
+    blit_mem_to_mem(g_0574);
 }
 
 void blit_setup(void)
@@ -3350,12 +3337,12 @@ void hiscore_show(void)
     unsigned char i;
     register int fd;
 
-    sub_17307(gamefiles);
+    file_table_set(gamefiles);
     linku0 = iobuf;
-    fd = sub_1736F(3, 4);
-    n = sub_1745E(fd, linku0, gamefiles[3].size, 0);
-    sub_17319(fd);
-    sub_17B5A(linku0, n, 0x7D63L);
+    fd = file_open(3, 4);
+    n = file_read(fd, linku0, gamefiles[3].size, 0);
+    file_close(fd);
+    unpack_chunks(linku0, n, 0x7D63L);
     if (g_541D == 1) {
         gvi0 = (struct s_pal *)linku0;
         for (i = 0; i < 16; i++)
@@ -3373,11 +3360,11 @@ void hiscore_show(void)
     g_0574->mode = BLT_COPY;
     g_0574->cw = 0x14;
     g_0574->ch = 0x19;
-    sub_180BC(g_0574);
-    sub_17B93(linku0, 0);
-    sub_17BCA(0);
-    sub_17BDD(1);
-    sub_19864();
+    blit_mem_to_page(g_0574);
+    palette_store(linku0, 0);
+    palette_apply(0);
+    page_flip(1);
+    vsync_wait();
     g_0574->dpage = 0;
     g_0574->cw = 1;
     g_0574->ch = 2;
@@ -3390,7 +3377,7 @@ void hiscore_list(void)
     char *save;
     unsigned char j, ch, found, k;
 
-    sub_19410(0);
+    draw_page_set(0);
     found = 0;
     for (i = 0; i < 7; i++) {
         recptr = &g_08F0[i];
@@ -3414,15 +3401,15 @@ void hiscore_list(void)
             linku1->spr = ch + 0x175;
             linku1->x = j << 4;
             if (ch != ' ')
-                sub_1942A(blk0);
+                sprite_draw(blk0);
         }
-        sub_1603D(recptr->score, 7, 0xB0, (i << 4) + 0x41);
+        num_sprite_draw(recptr->score, 7, 0xB0, (i << 4) + 0x41);
     }
     if (found)
         hiscore_name_enter(pos);
     else
         key_wait();
-    sub_19410(1);
+    draw_page_set(1);
 }
 
 void hiscore_name_enter(unsigned char row)
@@ -3436,8 +3423,8 @@ void hiscore_name_enter(unsigned char row)
     recptr->name[pos] = 'A';
     g_0574->x = pos;
     g_0574->y = (row << 1) + 8;
-    sub_15FDB((row << 4) + 0x41, pos, ch, 1);
-    while (((key = sub_175A2(0)) & 0x10) != 0x10) {
+    letter_entry_draw((row << 4) + 0x41, pos, ch, 1);
+    while (((key = joy_test(0)) & 0x10) != 0x10) {
         if ((key & 1) && ch > 0x1AC) {
             ch--;
             if (ch == 0x1D0)
@@ -3447,7 +3434,7 @@ void hiscore_name_enter(unsigned char row)
             if (ch == '.')
                 ch = '[';
             ch = ch + 0x175;
-            sub_15FDB((row << 4) + 0x41, pos, ch, 1);
+            letter_entry_draw((row << 4) + 0x41, pos, ch, 1);
         } else if ((key & 2) && ch < 0x1D0) {
             ch++;
             if (ch == 0x1D0)
@@ -3457,7 +3444,7 @@ void hiscore_name_enter(unsigned char row)
             if (ch == '.')
                 ch = '[';
             ch = ch + 0x175;
-            sub_15FDB((row << 4) + 0x41, pos, ch, 1);
+            letter_entry_draw((row << 4) + 0x41, pos, ch, 1);
         } else if ((key & 4) && pos != 0) {
             if (ch == 0x1D0)
                 ch = 0x1A3;
@@ -3468,8 +3455,8 @@ void hiscore_name_enter(unsigned char row)
             if (ch == '.')
                 ch = '[';
             ch = ch + 0x175;
-            sub_1942A(blk0);
-            sub_15FDB((row << 4) + 0x41, pos, ch, 0);
+            sprite_draw(blk0);
+            letter_entry_draw((row << 4) + 0x41, pos, ch, 0);
         } else if ((key & 8) && pos < 7) {
             if (ch == 0x1D0)
                 ch = 0x1A3;
@@ -3480,16 +3467,16 @@ void hiscore_name_enter(unsigned char row)
             if (ch == '.')
                 ch = '[';
             ch = ch + 0x175;
-            sub_1942A(blk0);
-            sub_15FDB((row << 4) + 0x41, pos, ch, 0);
+            sprite_draw(blk0);
+            letter_entry_draw((row << 4) + 0x41, pos, ch, 0);
         } else {
             blink++;
             if (blink & 8)
-                sub_17B4A(g_0574);
+                rect_fill(g_0574);
             else
-                sub_1942A(blk0);
-            sub_105E7(1);
+                sprite_draw(blk0);
+            frames_wait(1);
         }
     }
-    sub_1942A(blk0);
+    sprite_draw(blk0);
 }

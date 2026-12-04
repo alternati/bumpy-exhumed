@@ -10,6 +10,8 @@
 #include "music.h"
 #include "start.h"
 #include "sys.h"
+void step_wall_left_kill(void);
+void step_keys_fire_only(void);
 
 /* (was asmsyms.h) */
 /* asmsyms.h: declarations. */
@@ -45,12 +47,8 @@ extern struct s_tilefx tilefx[48];  /* per tile type: the ball's bounce and the 
 extern struct s_hs g_08F0[7];
 extern struct fileent gamefiles[19];
 
-/* T5C87.C */
-void sub_16372(void);
-void sub_1647E(void);
-
 /* DATA25AE.C */
-extern struct s_drum drums[49];  /* sound effect n on a MIDI device (g_689C == 4): a drum note (sub_16E30) */
+extern struct s_drum drums[49];  /* sound effect n on a MIDI device (g_689C == 4): a drum note (sfx_out) */
 extern struct s_pt tilexy[96];
 extern struct s_pt wallxy[96];
 extern unsigned char wasel_01[32];
@@ -58,22 +56,11 @@ extern unsigned char wasel_02[32];
 extern unsigned char wasel_08[32];
 extern unsigned char wasel_09[32];
 
-void sub_105E7(unsigned char);
-
-void sub_180BC(void *);
-
 #define OBJ(p) ((struct s_obj *)(p))
-void sub_108D1(unsigned *);
-void sub_107F0(char *, int, int);
-void sub_1063B(void);
-void sub_10604(void);
 
-void sub_10816(unsigned long, unsigned char, int, int);
-void sub_19410(int);
-void sub_193D8(void *);
-void sub_10B88(int, int, int);
+void sprite_bank_fixup(void *);
 
-void sub_193B8(void *);
+void blit_page_to_mem(void *);
 
 /* @@DATA_END */
 
@@ -1028,7 +1015,7 @@ int monsprbase[17] = {
     0x01FB
 };
 
-unsigned char sub_15C87(unsigned char row, unsigned char col)
+unsigned char password_input(unsigned char row, unsigned char col)
 {
     unsigned char key, k, pos, found, diff, blink;
     char *msg[1] = { "AAAAAA" };
@@ -1048,8 +1035,8 @@ unsigned char sub_15C87(unsigned char row, unsigned char col)
     p[pos] = 'A';
     g_0574->x = col;
     g_0574->y = row << 1;
-    sub_15FDB(row << 4, col, ch, 1);
-    while (((key = sub_175A2(0)) & 0x10) != 0x10) {
+    letter_entry_draw(row << 4, col, ch, 1);
+    while (((key = joy_test(0)) & 0x10) != 0x10) {
         if ((key & 1) && ch > 0x1AC) {
             ch--;
             if (ch == 0x1D0)
@@ -1059,7 +1046,7 @@ unsigned char sub_15C87(unsigned char row, unsigned char col)
             if (ch == '.')
                 ch = '[';
             ch = ch + 0x175;
-            sub_15FDB(row << 4, col, ch, 1);
+            letter_entry_draw(row << 4, col, ch, 1);
         } else if ((key & 2) && ch < 0x1D0) {
             ch++;
             if (ch == 0x1D0)
@@ -1069,7 +1056,7 @@ unsigned char sub_15C87(unsigned char row, unsigned char col)
             if (ch == '.')
                 ch = '[';
             ch = ch + 0x175;
-            sub_15FDB(row << 4, col, ch, 1);
+            letter_entry_draw(row << 4, col, ch, 1);
         } else if ((key & 4) && pos != 0) {
             if (ch == 0x1D0)
                 ch = 0x1A3;
@@ -1081,8 +1068,8 @@ unsigned char sub_15C87(unsigned char row, unsigned char col)
             if (ch == '.')
                 ch = '[';
             ch = ch + 0x175;
-            sub_1942A(blk0);
-            sub_15FDB(row << 4, col, ch, 0);
+            sprite_draw(blk0);
+            letter_entry_draw(row << 4, col, ch, 0);
         } else if ((key & 8) && pos < 5) {
             if (ch == 0x1D0)
                 ch = 0x1A3;
@@ -1094,18 +1081,18 @@ unsigned char sub_15C87(unsigned char row, unsigned char col)
             if (ch == '.')
                 ch = '[';
             ch = ch + 0x175;
-            sub_1942A(blk0);
-            sub_15FDB(row << 4, col, ch, 0);
+            sprite_draw(blk0);
+            letter_entry_draw(row << 4, col, ch, 0);
         } else {
             blink++;
             if (blink & 8)
-                sub_17B4A(g_0574);
+                rect_fill(g_0574);
             else
-                sub_1942A(blk0);
-            sub_105E7(1);
+                sprite_draw(blk0);
+            frames_wait(1);
         }
     }
-    sub_1942A(blk0);
+    sprite_draw(blk0);
     k = found = 0;
     for (; k < 8 && !found; k++) {
         q = passwords[k];
@@ -1119,19 +1106,19 @@ unsigned char sub_15C87(unsigned char row, unsigned char col)
     return found;
 }
 
-void sub_15FDB(unsigned char a, unsigned char b, int c, unsigned char d)
+void letter_entry_draw(unsigned char a, unsigned char b, int c, unsigned char d)
 {
     g_0574->x = b;
-    sub_17B4A(g_0574);
+    rect_fill(g_0574);
     linku1->spr = c;
     linku1->x = b << 4;
     linku1->y = a;
     if (d)
-        sub_1942A(blk0);
-    sub_105E7(8);
+        sprite_draw(blk0);
+    frames_wait(8);
 }
 
-void sub_1603D(unsigned long n, unsigned char digits, register int x, int y)
+void num_sprite_draw(unsigned long n, unsigned char digits, register int x, int y)
 {
     unsigned char d;
     unsigned char buf[9];
@@ -1150,11 +1137,11 @@ void sub_1603D(unsigned long n, unsigned char digits, register int x, int y)
     for (i = 0; i < len; i++) {
         linku1->spr = buf[i] + 0x17C;
         linku1->x = x + (i << 4);
-        sub_1942A(blk0);
+        sprite_draw(blk0);
     }
 }
 
-void sub_16130(void)
+void lives_draw(void)
 {
     unsigned char c;
 
@@ -1162,11 +1149,11 @@ void sub_16130(void)
     hud_icons->y = 0;
     for (c = x90; c; c--) {
         hud_icons->x = (c << 3) + 0x50;
-        sub_1942A(blk2);
+        sprite_draw(blk2);
     }
 }
 
-void sub_16183(void)
+void wall_match_check(void)
 {
     unsigned char found, n;
     register unsigned char i, c;
@@ -1201,7 +1188,7 @@ void sub_16183(void)
     }
 }
 
-void sub_1629C(void)
+void wall_open_step(void)
 {
     if (*pbuf0 == 0xFF) {
         pbuf0 = g_0886;
@@ -1209,302 +1196,302 @@ void sub_1629C(void)
     } else if (!st4) {
         st4 = 0x0A;
         bfb2 = *pbuf0;
-        sub_16A89(0x18);
-        sub_16E11(g_689C != 4 ? 0x11 : 0x0E);
+        wallanim_start(0x18);
+        sfx_play(g_689C != 4 ? 0x11 : 0x0E);
         pbuf0++;
     } else
         st4--;
 }
 
-void sub_16305(void)
+void step_kill_sound(void)
 {
-    sub_16E11(g_689C != 4 ? 3 : 0x0D);
+    sfx_play(g_689C != 4 ? 3 : 0x0D);
 }
 
-void sub_16326(void)
+void step_wall_left_kill(void)
 {
     if (kb && *(pp60->tile + bfb0 + 0x2F) == 0x0C) {
         fl0 = 0;
         dying_cnt = 1;
         ball_set_path(0x2E);
-        sub_16E11(g_689C != 4 ? 3 : 0x0D);
+        sfx_play(g_689C != 4 ? 3 : 0x0D);
     }
 }
 
-void sub_16372(void)
+void step_wall_right_kill(void)
 {
     if (kb != 7 && pp60->wall[bfb0] == 0x0C) {
         fl0 = 0;
         dying_cnt = 1;
         ball_set_path(0x2E);
-        sub_16E11(g_689C != 4 ? 3 : 0x0D);
+        sfx_play(g_689C != 4 ? 3 : 0x0D);
     }
 }
 
-void sub_163BE(void)
+void ball_hop_sound(void)
 {
     unsigned char c;
 
     if (sel4 != 3 && sel4 != 0x0F) {
         c = g_689C != 4 ? hopsnd_spk[md4] : hopsnd_midi[md4];
         if (c)
-            sub_16E11(c);
+            sfx_play(c);
     }
 }
 
-void sub_1640C(void)
+void step_wall_hit(void)
 {
     unsigned char c;
 
     c = g_689C != 4 ? wallsnd_spk[sel3] : wallsnd_midi[sel3];
     if (c)
-        sub_16E11(c);
+        sfx_play(c);
     if (sel3 >= 0x0E && sel3 < 0x12)
-        sub_16183();
+        wall_match_check();
 }
 
-void sub_1645D(void)
+void step_sound_b(void)
 {
-    sub_16E11(g_689C != 4 ? 0x0B : 0x2C);
+    sfx_play(g_689C != 4 ? 0x0B : 0x2C);
 }
 
-void sub_1647E(void)
+void step_above_sound(void)
 {
     unsigned char c;
 
     c = g_689C != 4 ? abovesnd_spk[st6] : abovesnd_midi[st6];
     if (c)
-        sub_16E11(c);
-    sub_1654E();
+        sfx_play(c);
+    step_jump_key();
 }
 
-void sub_164C1(void)
+void step_sound_e(void)
 {
-    sub_16E11(g_689C != 4 ? 0x0E : 0x21);
+    sfx_play(g_689C != 4 ? 0x0E : 0x21);
 }
 
-void sub_164E2(void)
+void step_move_up(void)
 {
-    sub_16611();
+    step_keys_no_fire();
     bfb0 -= 8;
     k2--;
 }
 
-void sub_164FF(void)
+void step_move_down(void)
 {
-    sub_16611();
+    step_keys_no_fire();
     bfb0 += 8;
     k2++;
 }
 
-void sub_1651C(void)
+void step_move_left(void)
 {
-    sub_16611();
+    step_keys_no_fire();
     bfb0--;
     kb--;
 }
 
-void sub_16535(void)
+void step_move_right(void)
 {
-    sub_16611();
+    step_keys_no_fire();
     bfb0++;
     kb++;
 }
 
-void sub_1654E(void)
+void step_jump_key(void)
 {
     if (!md3 && ((cmd & 0x10) || (cmd & 1)))
-        sub_1695E(g_3CDA[md2 = md4]);
+        tileanim_jump(g_3CDA[md2 = md4]);
 }
 
-void sub_16587(void)
+void step_down_key(void)
 {
     if (!bfz1 && md4 == 2 && (cmd & 2)) {
-        sub_16E11(g_689C != 4 ? 4 : 9);
+        sfx_play(g_689C != 4 ? 4 : 9);
         bfb1 = bfb0;
         st1 = 0x34;
-        sub_169AA(0x34);
+        tileanim_start(0x34);
     }
 }
 
-void sub_165D2(void)
+void step_keys_clear(void)
 {
     cmd = 0;
 }
 
-void sub_165E5(void)
+void step_keys_fire_only(void)
 {
     cmd &= 0x10;
 }
 
-void sub_165FB(void)
+void step_keys_no_down(void)
 {
     cmd &= 0x1D;
 }
 
-void sub_16611(void)
+void step_keys_no_fire(void)
 {
     cmd &= 0x0F;
 }
 
-void sub_16627(void)
+void step_item_check(void)
 {
-    sub_16BF4(bfb0);
+    cell_get_item(bfb0);
     if (st5)
-        sub_16C14();
+        item_collect();
 }
 
-void sub_16648(void)
+void step_bounce(void)
 {
     unsigned char c;
 
     c = g_689C != 4 ? bouncesnd_spk[md4] : bouncesnd_midi[md4];
     if (c)
-        sub_16E11(c);
-    sub_16987(tasel_bounce[md4]);
+        sfx_play(c);
+    tileanim_at_ball_nz(tasel_bounce[md4]);
 }
 
-void sub_16699(void)
+void step_hop_left(void)
 {
     if (sel4 != 3 && sel4 != 0x0F)
-        sub_16D6A(tasel_01);
+        tileanim_ball_sel(tasel_01);
     if (kb)
-        sub_16A89(wasel_01[sel3]);
+        wallanim_start(wasel_01[sel3]);
 }
 
-void sub_166D8(void)
+void step_hop_right(void)
 {
     if (sel4 != 3 && sel4 != 0x0F)
-        sub_16D6A(tasel_02);
+        tileanim_ball_sel(tasel_02);
     if (kb != 7)
-        sub_16A89(wasel_02[sel3]);
+        wallanim_start(wasel_02[sel3]);
 }
 
-void sub_16717(void)
+void step_tile_enter(void)
 {
     bfb1 = bfb0;
-    sub_16D26();
+    ball_tile_enter();
     if (bf5 == 0x5B)
         k7 = 0;
 }
 
-void sub_1673A(void)
+void step_empty(void)
 {
 }
 
-void sub_16748(void)
+void step_hop_left_8(void)
 {
-    sub_16E11(g_689C != 4 ? 8 : 0x2F);
-    sub_16D94(0x18);
+    sfx_play(g_689C != 4 ? 8 : 0x2F);
+    tileanim_at_ball(0x18);
     if (kb)
-        sub_16A89(wasel_08[sel3]);
+        wallanim_start(wasel_08[sel3]);
 }
 
-void sub_16789(void)
+void step_hop_right_9(void)
 {
-    sub_16E11(g_689C != 4 ? 8 : 0x2F);
-    sub_16D94(0x19);
+    sfx_play(g_689C != 4 ? 8 : 0x2F);
+    tileanim_at_ball(0x19);
     if (kb != 7)
-        sub_16A89(wasel_09[sel3]);
+        wallanim_start(wasel_09[sel3]);
 }
 
-void sub_167CA(void)
+void step_wall_27(void)
 {
     if (kb)
-        sub_167E2();
+        step_wall_25();
 }
 
-void sub_167E2(void)
+void step_wall_25(void)
 {
-    sub_1686A(wasel_27);
+    wallanim_by_wall(wasel_27);
 }
 
-void sub_167FB(void)
+void step_wall_28(void)
 {
     if (kb != 7)
-        sub_16813();
+        step_wall_26();
 }
 
-void sub_16813(void)
+void step_wall_26(void)
 {
     bfb2 = bfb0;
-    sub_1686A(wasel_28);
+    wallanim_by_wall(wasel_28);
 }
 
-void sub_16832(void)
+void step_wall_29(void)
 {
-    sub_1686A(wasel_27);
+    wallanim_by_wall(wasel_27);
 }
 
-void sub_1684B(void)
+void step_wall_2a(void)
 {
     bfb2 = bfb0;
-    sub_1686A(wasel_28);
+    wallanim_by_wall(wasel_28);
 }
 
-void sub_1686A(unsigned char *p)
+void wallanim_by_wall(unsigned char *p)
 {
-    sub_16A89(p[sel3]);
+    wallanim_start(p[sel3]);
     cmd = 0;
 }
 
-void sub_16890(void)
+void step_wall_38(void)
 {
     if (kb) {
-        sub_16A89(wasel_08[sel3]);
+        wallanim_start(wasel_08[sel3]);
         cmd = 0;
     }
 }
 
-void sub_168BB(void)
+void step_wall_39(void)
 {
     if (kb != 7) {
-        sub_16A89(wasel_09[sel3]);
+        wallanim_start(wasel_09[sel3]);
         cmd = 0;
     }
 }
 
-void sub_168E6(void)
+void step_wall_34(void)
 {
     if (kb)
-        sub_168FE();
+        step_wall_1a();
 }
 
-void sub_168FE(void)
+void step_wall_1a(void)
 {
-    sub_16A89(wasel_34[sel3]);
+    wallanim_start(wasel_34[sel3]);
     cmd = 0;
 }
 
-void sub_16922(void)
+void step_wall_35(void)
 {
     if (kb != 7)
-        sub_1693A();
+        step_wall_1b();
 }
 
-void sub_1693A(void)
+void step_wall_1b(void)
 {
-    sub_16A89(wasel_35[sel3]);
+    wallanim_start(wasel_35[sel3]);
     cmd = 0;
 }
 
-void sub_1695E(unsigned char a)
+void tileanim_jump(unsigned char a)
 {
     bfb1 = bfb0;
     if (a) {
         bfz1 = a;
-        sub_169AA(a);
+        tileanim_start(a);
     }
 }
 
-void sub_16987(unsigned char a)
+void tileanim_at_ball_nz(unsigned char a)
 {
     bfb1 = bfb0;
     if (a)
-        sub_169AA(a);
+        tileanim_start(a);
 }
 
-void sub_169AA(unsigned char a)
+void tileanim_start(unsigned char a)
 {
     struct s_anim *q;
     struct s_animslot *p;
@@ -1537,7 +1524,7 @@ assign:    /* goto target kept, see again: above */
     p->state = 1;
 }
 
-void sub_16A89(unsigned char a)
+void wallanim_start(unsigned char a)
 {
     struct s_anim *q;
     struct s_animslot *p;
@@ -1546,10 +1533,10 @@ void sub_16A89(unsigned char a)
     if ((bf4 = a) != 0) {
         c = g_689C != 4 ? wanimsnd_spk[a] : wanimsnd_midi[a];
         if (c)
-            sub_16E11(c);
+            sfx_play(c);
         q = wallanims[a];
         i = 0;
-again:    /* goto kept: as in sub_169AA */
+again:    /* goto kept: as in tileanim_start */
         p = (struct s_animslot *)g_4CBC[i];
         a = p->state;
         i++;
@@ -1577,40 +1564,40 @@ assign:    /* goto target kept, see again: above */
     }
 }
 
-void sub_16BB5(unsigned char i)
+void cell_get_tile(unsigned char i)
 {
     md1 = pp60->tile[i];
 }
 
-void sub_16BD4(unsigned char i)
+void cell_get_wall(unsigned char i)
 {
     sel3 = pp60->wall[i];
 }
 
-void sub_16BF4(unsigned char i)
+void cell_get_item(unsigned char i)
 {
     st5 = pp60->item[i];
 }
 
-void sub_16C14(void)
+void item_collect(void)
 {
     g_2810 = 0x0F;
-    sub_16C95();
+    item_score();
     pp60->item[bfb0] = 0;
     if (st5 != 1 && st5 != 0x23) {
         num_items--;
         if (!num_items) {
-            sub_16E11(g_689C != 4 ? 0x0B : 0x2C);
+            sfx_play(g_689C != 4 ? 0x0B : 0x2C);
             bfb1 = exitsquare;
-            sub_169AA(0x59);
+            tileanim_start(0x59);
             k7 = 1;
             sel2 = 0xF2;
         } else
-            sub_16E11(g_689C != 4 ? 0x0E : 0x21);
+            sfx_play(g_689C != 4 ? 0x0E : 0x21);
     }
 }
 
-void sub_16C95(void)
+void item_score(void)
 {
     bfz2 = 2;
     w6 = cellxy[bfb0].x >> 4;
@@ -1625,134 +1612,134 @@ void sub_16C95(void)
         lvv0 += 0xC256;
 }
 
-void sub_16D26(void)
+void ball_tile_enter(void)
 {
     unsigned char c;
 
-    sub_16BB5(bfb0);
+    cell_get_tile(bfb0);
     c = tasel_enter[md1];
     if (c) {
         md2 = md4;
         md3 = c;
-        sub_16D94(c);
+        tileanim_at_ball(c);
     }
 }
 
-void sub_16D6A(unsigned char *p)
+void tileanim_ball_sel(unsigned char *p)
 {
     if (!k1)
-        sub_16987(p[md4]);
+        tileanim_at_ball_nz(p[md4]);
 }
 
-void sub_16D94(unsigned char a)
+void tileanim_at_ball(unsigned char a)
 {
     bfb1 = bfb0;
-    sub_169AA(a);
+    tileanim_start(a);
 }
 
-void sub_16DB1(void)
+void ball_left_enter(void)
 {
     bfb0--;
     kb--;
-    sub_16D26();
+    ball_tile_enter();
 }
 
-void sub_16DCA(void)
+void ball_right_enter(void)
 {
     bfb0++;
     kb++;
-    sub_16D26();
+    ball_tile_enter();
 }
 
-void sub_16DE3(void)
+void sound_dev_setup(void)
 {
     register int m;
 
     if (g_689C != 0x8000) {
-        m = sub_188E5();
+        m = music_detect();
         g_689C = g_689C & m;
-        sub_1891E(g_689C);
+        music_set_device(g_689C);
     }
 }
 
-void sub_16E11(unsigned char a)
+void sfx_play(unsigned char a)
 {
     if (g_689C != 0x8000)
-        sub_16E30(a);
+        sfx_out(a);
 }
 
-void sub_16E30(unsigned char a)
+void sfx_out(unsigned char a)
 {
     if (g_689C == 4)
-        sub_18A07(drums[a].note, drums[a].vel);
+        midi_drum_on(drums[a].note, drums[a].vel);
     else
         switch (a) {
         case 1:
-            sub_19488(2, 30, 1000, 1, 10, 450, 1, 1);
+            snd_tone_sweep(2, 30, 1000, 1, 10, 450, 1, 1);
             break;
         case 2:
-            sub_19488(2, 40, 800, 1, -10, 450, 1, 1);
+            snd_tone_sweep(2, 40, 800, 1, -10, 450, 1, 1);
             break;
         case 3:
-            sub_19488(2, 400, 440, 1, -1, 499, 4, -1);
+            snd_tone_sweep(2, 400, 440, 1, -1, 499, 4, -1);
             break;
         case 4:
-            sub_19488(2, 90, 220, 1, -1, 100, 1, 4);
+            snd_tone_sweep(2, 90, 220, 1, -1, 100, 1, 4);
             break;
         case 5:
-            sub_19488(2, 25, 1000, 1, 10, 440, 1, 2);
+            snd_tone_sweep(2, 25, 1000, 1, 10, 440, 1, 2);
             break;
         case 6:
-            sub_19488(2, 20, 1100, 1, 10, 440, 2, 5);
+            snd_tone_sweep(2, 20, 1100, 1, 10, 440, 2, 5);
             break;
         case 7:
-            sub_19488(2, 15, 1200, 1, 10, 440, 1, 3);
+            snd_tone_sweep(2, 15, 1200, 1, 10, 440, 1, 3);
             break;
         case 8:
-            sub_19488(2, 40, 220, 1, -5, 100, 1, 5);
+            snd_tone_sweep(2, 40, 220, 1, -5, 100, 1, 5);
             break;
         case 9:
-            sub_19488(2, 30, 50, 1, 20, 450, 1, 1);
+            snd_tone_sweep(2, 30, 50, 1, 20, 450, 1, 1);
             break;
         case 10:
-            sub_19488(2, 15, 200, 1, 50, 349, 1, 10);
+            snd_tone_sweep(2, 15, 200, 1, 50, 349, 1, 10);
             break;
         case 11:
-            sub_19502(2, 40, 20, 499, 1, -4);
+            snd_noise_sweep(2, 40, 20, 499, 1, -4);
             break;
         case 12:
-            sub_19488(2, 30, 1200, 1, 10, 420, 1, 2);
+            snd_tone_sweep(2, 30, 1200, 1, 10, 420, 1, 2);
             break;
         case 13:
-            sub_19488(2, 20, 200, 1, 50, 349, 2, 15);
+            snd_tone_sweep(2, 20, 200, 1, 50, 349, 2, 15);
             break;
         case 14:
-            sub_19488(2, 50, 10, 1, 4, 200, 10, 0);
+            snd_tone_sweep(2, 50, 10, 1, 4, 200, 10, 0);
             break;
         case 15:
-            sub_19488(2, 400, 300, 1, 2, 100, 2, 1);
+            snd_tone_sweep(2, 400, 300, 1, 2, 100, 2, 1);
             break;
         case 16:
-            sub_19488(2, 30, 1200, 1, 10, 420, 1, 2);
+            snd_tone_sweep(2, 30, 1200, 1, 10, 420, 1, 2);
             break;
         case 17:
-            sub_19502(2, 40, 20, 499, 1, -4);
+            snd_noise_sweep(2, 40, 20, 499, 1, -4);
             break;
         case 18:
-            sub_19502(2, 80, 30, 499, 2, -4);
+            snd_noise_sweep(2, 80, 30, 499, 2, -4);
             break;
         case 19:
-            sub_19488(2, 800, 300, 1, 1, 100, 2, 1);
+            snd_tone_sweep(2, 800, 300, 1, 1, 100, 2, 1);
             break;
         case 20:
-            sub_19488(2, 50, 10, 1, 4, 200, 10, 0);
+            snd_tone_sweep(2, 50, 10, 1, 4, 200, 10, 0);
             break;
         case 21:
-            sub_19488(2, 30, 600, 1, 10, 450, 1, 1);
+            snd_tone_sweep(2, 30, 600, 1, 10, 450, 1, 1);
             break;
         }
 }
 
-void sub_17111(void)
+void step_none(void)
 {
 }

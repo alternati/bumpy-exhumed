@@ -33,8 +33,8 @@ _g_683E		dw	0		; nonzero: sound switched off
 		extrn	_sub_17E1F:near		; ax = 2: stop the tick handler
 
 ; Wrappers: pass a far pointer (two words) in dx:ax, or nothing.
-		public	_sub_193B8
-_sub_193B8	proc	near
+		public	_blit_page_to_mem
+_blit_page_to_mem	proc	near
 		push	bp
 		mov	bp,sp
 		mov	dx,[bp+6]
@@ -42,10 +42,10 @@ _sub_193B8	proc	near
 		pop	bp
 		call	_sub_1BBB8
 		ret
-_sub_193B8	endp
+_blit_page_to_mem	endp
 
-		public	_sub_193C8
-_sub_193C8	proc	near
+		public	_blit_page_to_page
+_blit_page_to_page	proc	near
 		push	bp
 		mov	bp,sp
 		mov	dx,[bp+6]
@@ -53,16 +53,16 @@ _sub_193C8	proc	near
 		pop	bp
 		call	_sub_1BDFE
 		ret
-_sub_193C8	endp
+_blit_page_to_page	endp
 
-		public	_sub_193D8
-_sub_193D8	proc	near
+		public	_sprite_bank_fixup
+_sprite_bank_fixup	proc	near
 		push	bp
 		mov	bp,sp
 		call	_sub_1FBAD
 		pop	bp
 		ret
-_sub_193D8	endp
+_sprite_bank_fixup	endp
 
 		public	_sub_193E2
 _sub_193E2	proc	near
@@ -93,23 +93,23 @@ _sub_193FC	proc	near
 		ret
 _sub_193FC	endp
 
-		public	_sub_19406
-_sub_19406	proc	near
+		public	_clip_rect_set
+_clip_rect_set	proc	near
 		push	bp
 		mov	bp,sp
 		call	_sub_1FC68
 		pop	bp
 		ret
-_sub_19406	endp
+_clip_rect_set	endp
 
-		public	_sub_19410
-_sub_19410	proc	near
+		public	_draw_page_set
+_draw_page_set	proc	near
 		push	bp
 		mov	bp,sp
 		call	_sub_1FC92
 		pop	bp
 		ret
-_sub_19410	endp
+_draw_page_set	endp
 
 		public	_sub_1941A
 _sub_1941A	proc	near
@@ -120,20 +120,20 @@ _sub_1941A	proc	near
 		ret
 _sub_1941A	endp
 
-		public	_sub_19424
-_sub_19424	proc	near
+		public	_flip_table_init
+_flip_table_init	proc	near
 		call	_sub_1FFF7
 		ret
-_sub_19424	endp
+_flip_table_init	endp
 
-		public	_sub_1942A
-_sub_1942A	proc	near
+		public	_sprite_draw
+_sprite_draw	proc	near
 		push	bp
 		mov	bp,sp
 		call	_sub_20077
 		pop	bp
 		ret
-_sub_1942A	endp
+_sprite_draw	endp
 
 ; I/O delay between port accesses.
 		public	_sub_19434
@@ -187,8 +187,8 @@ priority	dw	0FFh
 _sub_1945B	endp
 
 ; Silence: reset the priority, and switch the speaker off if sound is on.
-		public	_sub_1946E
-_sub_1946E	proc	near
+		public	_snd_silence
+_snd_silence	proc	near
 		mov	ax,_g_683E
 		cmp	ax,0
 		mov	ax,0FFh
@@ -199,12 +199,12 @@ _sub_1946E	proc	near
 @@off:		call	_sub_1945B
 		call	_sub_19451
 @@done:		ret
-_sub_1946E	endp
+_snd_silence	endp
 
 ; Start a tone sweep: (priority, count, freq, steps, fstep, rate, period, rstep).
 ; Returns 0, or -1 when a sound of higher priority is playing.
-		public	_sub_19488
-_sub_19488	proc	near
+		public	_snd_tone_sweep
+_snd_tone_sweep	proc	near
 		push	bp
 		mov	bp,sp
 		push	di
@@ -237,7 +237,7 @@ _sub_19488	proc	near
 		mov	byte ptr cs:tick,0Fh
 		mov	cx,offset sweep_isr
 		mov	cs:isr_off,cx
-		mov	dx,seg _sub_19488
+		mov	dx,seg _snd_tone_sweep
 		mov	cs:isr_seg,dx
 		mov	ax,[bp+0Eh]
 		mov	bx,2
@@ -252,11 +252,11 @@ _sub_19488	proc	near
 		pop	di
 		pop	bp
 		ret
-_sub_19488	endp
+_snd_tone_sweep	endp
 
 ; Start a noise sweep: (priority, count, freq, rate, period, rstep).
-		public	_sub_19502
-_sub_19502	proc	near
+		public	_snd_noise_sweep
+_snd_noise_sweep	proc	near
 		push	bp
 		mov	bp,sp
 		push	di
@@ -285,7 +285,7 @@ _sub_19502	proc	near
 		mov	byte ptr cs:tick,0Fh
 		mov	cx,offset nsweep_isr
 		mov	cs:isr_off,cx
-		mov	dx,seg _sub_19502
+		mov	dx,seg _snd_noise_sweep
 		mov	cs:isr_seg,dx
 		mov	ax,[bp+0Ah]
 		mov	bx,2
@@ -300,7 +300,7 @@ _sub_19502	proc	near
 		pop	di
 		pop	bp
 		ret
-_sub_19502	endp
+_snd_noise_sweep	endp
 
 ; Start noise: (priority, freq, rate). The tick handlers follow.
 		public	_sub_1956D

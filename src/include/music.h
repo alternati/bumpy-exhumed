@@ -3,12 +3,12 @@
 #define MUSIC_H
 
 /* A80AC.ASM */
-void sub_180AC(void *);
-int sub_188E5(void);
-void sub_1891E(int);
-void sub_18977(void *, void *, int);
-int sub_18999(void);
-void sub_189A8(void);
-void sub_18A07(int, int);
+void blit_mem_to_mem(void *);
+void midi_drum_on(int, int);
+int music_detect(void);
+void music_play(void *, void *, int);
+int music_playing(void);
+void music_set_device(int);
+void music_stop(void);
 
 #endif

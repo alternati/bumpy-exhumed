@@ -5,20 +5,20 @@
 struct s_obj;
 
 /* A7B4A.ASM */
-void sub_17B4A(struct s_obj *);
-void sub_17B5A(void *, long, long);
-void sub_17B93(void *, int);
-void sub_17BAD(char *);
-void sub_17BBD(char);
-void sub_17BCA(int);
-void sub_17BDD(int);
-void sub_17E18(int);
+void page_flip(int);
+void palette_apply(int);
+void palette_store(void *, int);
+void palette_table_set(char *);
+void rect_fill(struct s_obj *);
+void screen_pages_init(char);
+void timer_chan_stop(int);
+void unpack_chunks(void *, long, long);
 
 /* A97A4.ASM */
-void sub_197C5(int, int);
-void sub_19814(int);
-void sub_19821(int, int, int, int);
-void sub_19864(void);
+void text_colors_set(int, int);
+void text_page_set(int);
+void text_window_set(int, int, int, int);
+void vsync_wait(void);
 
 /* S102C.ASM */
 extern int g_689C;

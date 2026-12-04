@@ -9,6 +9,7 @@
 #   make fast          compile, match and verify the changed sources only (not a proof)
 #   make boot          boot the modding build and screenshot it
 #   make ties          record declinv's order ties ([gate] ties) after the exact link proved a change
+#   make rename R=F    apply a TSV of renames and prove it (Exhume's tools/rename.py, [rename])
 #   make hooks         install the git pre-push hook that runs make check (make test once
 #                      there is a port: HOOK="make test")
 #
@@ -89,6 +90,10 @@ boot:
 
 ties:
 	@$(GATE) ties --write
+
+rename:
+	@test -n "$(R)" || { echo 'make rename R=RENAMES.tsv (old<TAB>new[<TAB>evidence])'; exit 2; }
+	@$(PY) $(EXHUME)/tools/rename.py --config exhume.toml $(R)
 
 hooks:
 	@sh $(EXHUME)/tools/install-hooks.sh . "$(HOOK)"

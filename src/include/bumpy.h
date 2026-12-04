@@ -7,8 +7,8 @@
 /* a blit descriptor (T0203's blitdesc), 0x26 bytes, read by sub_1AFB7/sub_1B0BD (S0AB9B.ASM). It copies
    a cw x ch rectangle, in cells of 16 x 8 pixels, from (sx, sy) of the source to (x, y) of the
    destination. The four entry points pick the ends:
-     sub_180AC  memory img -> memory dst        sub_180BC  memory img -> screen page dpage
-     sub_193B8  screen page spage -> memory dst  sub_193C8  screen page spage -> page dpage
+     blit_mem_to_mem  memory img -> memory dst        blit_mem_to_page  memory img -> screen page dpage
+     blit_page_to_mem  screen page spage -> memory dst  blit_page_to_page  screen page spage -> page dpage
    w/h and dstw/dsth are the source and destination sizes (strides; 0x14 x 0x19 for the screen).
    mode: the low byte picks the raster operation (0 copy, 2 and 6 masked copies, 3 OR, 4 AND, 5 XOR).
    The high flags are cleared after use: 0x200 source x + 1 byte, 0x400 destination x + 1 byte,
@@ -36,7 +36,7 @@ struct s_pal { char pad[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
    0xFF tested as absent); it is drawn with pathspr (blk1), walks cell to cell on the path
    scripts monpaths[bf0] (mon_set_path, mon_path_step), path being its first one, and kills the ball on
    contact (mon_check_catch: monster_caught_flag, ball_caught). monturn (monodds): where it could go on, a random byte
-   (st0, sub_193B1) below it makes it turn instead (mon_try_up..mon_try_right). monkind picks its
+   (st0, rnd_word) below it makes it turn instead (mon_try_up..mon_try_right). monkind picks its
    sprites (h3 = monsprbase[monkind - 1], counted from 1). */
 struct s_A0D8 { unsigned char tile[0x30], wall[0x30], item[0x30], startcell, exitcell, nitems, moncell, path, monturn, monkind, pad[0x2B]; };
 
@@ -47,10 +47,10 @@ struct s_32C { unsigned w[16]; unsigned char m[20][13][3]; };
 /* The small records every file defined alike (copies were textually identical) */
 struct s_pt { int x, y; };                      /* a screen point */
 /* what bouncing on a tile does, per tile type (tilefx, ball_up_bounce): bounce is the ball's
-   movement script (ball_set_path: fl1, ballpaths[bounce]), anim the tile's animation (sub_169AA:
+   movement script (ball_set_path: fl1, ballpaths[bounce]), anim the tile's animation (tileanim_start:
    tileanims[anim]; 0 none) */
 struct s_tilefx { unsigned char bounce, anim; };
-/* a sound effect on a MIDI device (drums, sub_16E30): sub_18A07 sends note-on 99h (channel
+/* a sound effect on a MIDI device (drums, sfx_out): midi_drum_on sends note-on 99h (channel
    10, General MIDI percussion) with this note number and velocity */
 struct s_drum { unsigned char note, vel; };
 struct s_anim { unsigned char newval, pad; unsigned char *script; };      /* an animation (tileanims: tile grid, wallanims: wall grid): the value the cell takes, the frame script */

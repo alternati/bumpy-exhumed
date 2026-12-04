@@ -5,11 +5,11 @@
 struct fileent;
 
 /* T7120.C */
-void sub_172EF(int (*handler)(), void (*cb)());
-int sub_174D5(unsigned char drive, int mode);
-int sub_1736F(int idx, int mode);
-void sub_17307(struct fileent *table);
-void sub_17319(int fd);
-long sub_1745E(int fd, void *buf, long n, int unused);
+void disk_err_install(int (*handler)(), void (*cb)());
+int disk_check(unsigned char drive, int mode);
+int file_open(int idx, int mode);
+void file_table_set(struct fileent *table);
+void file_close(int fd);
+long file_read(int fd, void *buf, long n, int unused);
 
 #endif

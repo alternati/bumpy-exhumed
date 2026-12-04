@@ -61,8 +61,8 @@ _g_5516		dw	16 dup (0)	; 4 timeout slots of 8 bytes: count (-1 off), limit, call
 
 		.code
 ; Stubs: C arguments into registers, then the 0AB9h (or 0C28h) routine.
-		public	_sub_17B4A
-_sub_17B4A	proc	near
+		public	_rect_fill
+_rect_fill	proc	near
 		push	bp
 		mov	bp,sp
 		mov	dx,[bp+6]
@@ -70,10 +70,10 @@ _sub_17B4A	proc	near
 		pop	bp
 		call	far ptr _sub_1AD09
 		ret
-_sub_17B4A	endp
+_rect_fill	endp
 
-		public	_sub_17B5A
-_sub_17B5A	proc	near
+		public	_unpack_chunks
+_unpack_chunks	proc	near
 		push	bp
 		mov	bp,sp
 		mov	di,[bp+6]
@@ -85,7 +85,7 @@ _sub_17B5A	proc	near
 		pop	bp
 		call	far ptr _sub_1C280
 		ret
-_sub_17B5A	endp
+_unpack_chunks	endp
 
 		public	_sub_17B76
 _sub_17B76	proc	near
@@ -108,8 +108,8 @@ _sub_17B86	proc	near
 		ret
 _sub_17B86	endp
 
-		public	_sub_17B93
-_sub_17B93	proc	near
+		public	_palette_store
+_palette_store	proc	near
 		push	bp
 		mov	bp,sp
 		mov	dx,[bp+6]
@@ -119,16 +119,16 @@ _sub_17B93	proc	near
 		call	far ptr _sub_1AD71
 		ret
 		ret
-_sub_17B93	endp
+_palette_store	endp
 
-		public	_sub_17BA7
-_sub_17BA7	proc	near
+		public	_gfx_mode_set
+_gfx_mode_set	proc	near
 		call	far ptr _sub_1AD8F
 		ret
-_sub_17BA7	endp
+_gfx_mode_set	endp
 
-		public	_sub_17BAD
-_sub_17BAD	proc	near
+		public	_palette_table_set
+_palette_table_set	proc	near
 		push	bp
 		mov	bp,sp
 		mov	dx,[bp+6]
@@ -136,43 +136,43 @@ _sub_17BAD	proc	near
 		pop	bp
 		call	far ptr _sub_1ADAB
 		ret
-_sub_17BAD	endp
+_palette_table_set	endp
 
-		public	_sub_17BBD
-_sub_17BBD	proc	near
+		public	_screen_pages_init
+_screen_pages_init	proc	near
 		push	bp
 		mov	bp,sp
 		mov	cl,[bp+4]
 		pop	bp
 		call	far ptr _sub_1ADC2
 		ret
-_sub_17BBD	endp
+_screen_pages_init	endp
 
-		public	_sub_17BCA
-_sub_17BCA	proc	near
+		public	_palette_apply
+_palette_apply	proc	near
 		push	bp
 		mov	bp,sp
 		mov	bx,[bp+4]
 		pop	bp
 		call	far ptr _sub_1AE41
 		ret
-_sub_17BCA	endp
+_palette_apply	endp
 
-		public	_sub_17BD7
-_sub_17BD7	proc	near
+		public	_video_menu
+_video_menu	proc	near
 		call	far ptr _sub_1AE5E
 		ret
-_sub_17BD7	endp
+_video_menu	endp
 
-		public	_sub_17BDD
-_sub_17BDD	proc	near
+		public	_page_flip
+_page_flip	proc	near
 		push	bp
 		mov	bp,sp
 		mov	bx,[bp+4]
 		pop	bp
 		call	far ptr _sub_1AEE1
 		ret
-_sub_17BDD	endp
+_page_flip	endp
 
 		public	_sub_17BEA
 _sub_17BEA	proc	near
@@ -298,8 +298,8 @@ _sub_17BFE	endp
 
 ; Install the timer driver: measure the PIT, clear the channels, set the
 ; old-int-8 chain (channel 0) and the counter tick (channel 1), hook int 8.
-		public	_sub_17CDE
-_sub_17CDE	proc	near
+		public	_timer_install
+_timer_install	proc	near
 		mov	al,_g_54D4
 		xor	ah,ah
 		and	al,al
@@ -397,7 +397,7 @@ L7D52:
 		mov	ax,1
 L7DB1:
 		ret
-_sub_17CDE	endp
+_timer_install	endp
 
 ; Program PIT channel 0 with divisor 0951h.
 		public	_sub_17DB2
@@ -409,8 +409,8 @@ _sub_17DB2	endp
 
 ; Remove the timer driver: restore int 0Fh (note: the original never issues
 ; the int 21h for it), the PIT divisor and int 8.
-		public	_sub_17DB9
-_sub_17DB9	proc	near
+		public	_timer_remove
+_timer_remove	proc	near
 		mov	al,_g_54D4
 		xor	ah,ah
 		and	al,al
@@ -433,7 +433,7 @@ _sub_17DB9	proc	near
 		mov	ax,1
 L7DE7:
 		ret
-_sub_17DB9	endp
+_timer_remove	endp
 
 ; C entry of _sub_17DF9: (channel, rate, far handler).
 		public	_sub_17DE8
@@ -470,13 +470,13 @@ L7E15:
 _sub_17DF9	endp
 
 ; C entry of _sub_17E1F.
-		public	_sub_17E18
-_sub_17E18	proc	near
+		public	_timer_chan_stop
+_timer_chan_stop	proc	near
 		push	bp
 		mov	bp,sp
 		mov	ax,[bp+4]
 		pop	bp
-_sub_17E18	endp
+_timer_chan_stop	endp
 
 ; Stop channel ax (0-3).
 		public	_sub_17E1F

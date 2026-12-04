@@ -23,8 +23,8 @@ _g_5674		db	0		; nonzero when a mouse driver is present (al of int 33h fn 0)
 
 ; Reset the mouse driver, remember whether one is present, park the pointer
 ; at (0,0) and confine it to 640x200. Returns 0 with a mouse, -1 without.
-		public	_sub_1927C
-_sub_1927C	proc	near
+		public	_mouse_init
+_mouse_init	proc	near
 		push	di
 		push	si
 		push	bp
@@ -54,7 +54,7 @@ _sub_1927C	proc	near
 		pop	si
 		pop	di
 		ret
-_sub_1927C	endp
+_mouse_init	endp
 
 ; Move the pointer's x to 2*arg (keeping y).
 		public	_sub_192B4
@@ -243,20 +243,20 @@ _sub_19390	proc	near
 _sub_19390	endp
 
 ; Pass the int argument in AX.
-		public	_sub_193A4
-_sub_193A4	proc	near
+		public	_rnd_seed
+_rnd_seed	proc	near
 		push	bp
 		mov	bp,sp
 		mov	ax,[bp+4]
 		pop	bp
 		call	_sub_1CE50
 		ret
-_sub_193A4	endp
+_rnd_seed	endp
 
-		public	_sub_193B1
-_sub_193B1	proc	near
+		public	_rnd_word
+_rnd_word	proc	near
 		call	_sub_1CE6F
 		ret
-_sub_193B1	endp
+_rnd_word	endp
 
 		end

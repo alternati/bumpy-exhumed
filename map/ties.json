@@ -4,15 +4,11 @@
   "publics",
   [
    [
-    "s_animslot",
-    "bumpy.h"
+    "curlvl10",
+    "start.h"
    ],
    [
-    "sub_17A77",
-    ""
-   ],
-   [
-    "sub_1927C",
+    "county0",
     ""
    ]
   ]
@@ -22,29 +18,11 @@
   "publics",
   [
    [
-    "curlvl10",
+    "blit_page_to_mem",
     "start.h"
    ],
    [
-    "county0",
-    ""
-   ]
-  ]
- ],
- [
-  "T0203.C",
-  "_BSS",
-  [
-   [
-    "s_animslot",
-    "bumpy.h"
-   ],
-   [
-    "sub_17A77",
-    ""
-   ],
-   [
-    "sub_1927C",
+    "buffers_free",
     ""
    ]
   ]
@@ -59,6 +37,20 @@
    ],
    [
     "county0",
+    ""
+   ]
+  ]
+ ],
+ [
+  "T0203.C",
+  "_BSS",
+  [
+   [
+    "blit_page_to_mem",
+    "start.h"
+   ],
+   [
+    "buffers_free",
     ""
    ]
   ]
@@ -204,15 +196,15 @@
   "publics",
   [
    [
-    "s_animslot",
+    "s_path",
     "bumpy.h"
    ],
    [
-    "sub_16372",
+    "step_wall_left_kill",
     ""
    ],
    [
-    "sub_1647E",
+    "step_keys_fire_only",
     ""
    ]
   ]
@@ -222,23 +214,67 @@
   "publics",
   [
    [
-    "sub_167E2",
+    "ball_hop_sound",
     "anim.h"
    ],
    [
-    "sub_164E2",
+    "bpath_06p",
+    ""
+   ],
+   [
+    "bpath_16p",
+    ""
+   ],
+   [
+    "bpath_26p",
+    ""
+   ],
+   [
+    "bpath_36p",
+    ""
+   ]
+  ]
+ ],
+ [
+  "T5C87.C",
+  "publics",
+  [
+   [
+    "ball_tile_enter",
     "anim.h"
    ],
    [
-    "sub_165E5",
+    "ball_left_enter",
     "anim.h"
    ],
    [
-    "sub_168E6",
+    "bpath_15p",
+    ""
+   ],
+   [
+    "bpath_25p",
+    ""
+   ],
+   [
+    "bpath_35p",
+    ""
+   ]
+  ]
+ ],
+ [
+  "T5C87.C",
+  "publics",
+  [
+   [
+    "step_jump_key",
     "anim.h"
    ],
    [
-    "sub_16DE3",
+    "step_down_key",
+    "anim.h"
+   ],
+   [
+    "sound_dev_setup",
     ""
    ]
   ]
@@ -248,11 +284,11 @@
   "publics",
   [
    [
-    "sub_17319",
+    "disk_check",
     "disk.h"
    ],
    [
-    "sub_1721D",
+    "dir_list",
     ""
    ]
   ]

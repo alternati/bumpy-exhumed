@@ -28,8 +28,8 @@ joy1_mode	db	0
 		.code
 
 ; Clear the logical joystick table and calibrate both joysticks.
-		public	_sub_17532
-_sub_17532	proc	near
+		public	_joy_init
+_joy_init	proc	near
 		pushf
 		push	ax
 		push	bx
@@ -61,11 +61,11 @@ _sub_17532	proc	near
 		pop	ax
 		popf
 		ret
-_sub_17532	endp
+_joy_init	endp
 
 ; DefJoy(int n, void far *def): C entry of _sub_1757B.
-		public	_sub_17563
-_sub_17563	proc	near
+		public	_joy_define
+_joy_define	proc	near
 		push	bp
 		mov	bp,sp
 		push	ds
@@ -82,7 +82,7 @@ _sub_17563	proc	near
 		pop	ds
 		pop	bp
 		ret
-_sub_17563	endp
+_joy_define	endp
 
 ; DefJoy: store ES:SI as logical joystick AL (0-15).
 		public	_sub_1757B
@@ -110,8 +110,8 @@ _sub_1757B	endp
 ; TstJoy(int n): test logical joystick n. Its definition is a list of
 ; physical tests (bytes below FDh, see _sub_1773C) and key lists; returns
 ; the OR of the matching bits.
-		public	_sub_175A2
-_sub_175A2	proc	near
+		public	_joy_test
+_joy_test	proc	near
 		push	bp
 		mov	bp,sp
 		mov	ax,[bp+4]
@@ -194,7 +194,7 @@ fatal:		mov	ax,cs
 msg_tstjoy_undef db	"Erreur dans TstJoy: utilisation d'un joystick logique non defini.$"
 msg_defjoy_range db	"Erreur dans DefJoy: tentative d'initialisation d'un joystick logique hors limite.$"
 msg_tstjoy_range db	"Erreur dans TstJoy: tentative d'utilisation d'un joystick logique hors limite.$"
-_sub_175A2	endp
+_joy_test	endp
 
 ; Returns the mode byte of joystick (arg & 1), negative values as 0.
 		public	_sub_17717
@@ -508,8 +508,8 @@ joy_probe1:	mov	dx,201h
 _sub_17861	endp
 
 ; Clear the key table and install the int 9 handler (once).
-		public	_sub_1798A
-_sub_1798A	proc	near
+		public	_kb_install
+_kb_install	proc	near
 		push	si
 		push	di
 		push	ds
@@ -632,11 +632,11 @@ no_hook:	retf				; default kb_hook
 old_int9	dd	0			; previous int 9 vector
 kb_tail		dw	0			; BIOS buffer tail last seen
 kb_hook		dd	no_hook			; called on each key event
-_sub_1798A	endp
+_kb_install	endp
 
 ; Restore the int 9 vector and flush the keyboard.
-		public	_sub_17A77
-_sub_17A77	proc	near
+		public	_kb_remove
+_kb_remove	proc	near
 		push	si
 		push	di
 		push	ds
@@ -669,16 +669,16 @@ _sub_17A77	proc	near
 		pop	di
 		pop	si
 		ret
-_sub_17A77	endp
+_kb_remove	endp
 
 ; Is key (scan code arg) down? C entry of _sub_17ABB.
-		public	_sub_17AB4
-_sub_17AB4	proc	near
+		public	_key_down
+_key_down	proc	near
 		push	bp
 		mov	bp,sp
 		mov	ax,[bp+4]
 		pop	bp
-_sub_17AB4	endp
+_key_down	endp
 
 ; keytab[AL & 7Fh] in AX, flags set.
 		public	_sub_17ABB

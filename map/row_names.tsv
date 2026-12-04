@@ -155,3 +155,149 @@
 5681	hiscore_show	high score screen (sure)
 57E1	hiscore_list	shows the table, inserts a new score (sure)
 59D3	hiscore_name_enter	edits a name (sure)
+0258	game_loop	sets world 1, blit and sound setup, runs game_run until neither restart flag is set src/T0203.C:279 sure
+0282	game_startup	harderr hook, graphics, input, timer, clip, file table, zeroes the game state, first level src/T0203.C:289 sure
+03EA	clip_full	sets the full-screen clip window (0,0)-(319,199) src/T0203.C:329 likely
+0416	buffers_alloc	allocates the font, arrow, D1.PAV, level, I/O and .BUM buffers; 0xFF on failure src/T0203.C:336 sure
+0569	buffers_free	frees the buffers buffers_alloc allocated src/T0203.C:369 sure
+05E7	frames_wait	waits n vertical retraces (sub_19864 -> S1036 retrace wait); pause_50 is frames_wait(50) src/T0203.C:382 sure
+0604	pal_level_apply	takes the level's palette once (pal_from_level) then sets the palette from g_0578; called by game_run src/T0203.C:389 likely
+063B	pal_from_level	copies the level's 16 palette words (curlvl10->w) into g_0578, bytes swapped src/T0203.C:402 sure
+0698	disk_err_retry	harderr handler: returns 1 (retry); passed to disk_err_install by game_startup src/T0203.C:415 likely
+06A9	disk_swap_prompt	saves a screen strip, shows INSERT THE OTHER DISK AND PRESS A KEY !, waits for a key, restores src/T0203.C:422 sure
+07AD	text_at_cell	draws a string at 8x8 text cell (x, y) src/T0203.C:460 sure
+07F0	text_at	draws a string at pixel (x, y) src/T0203.C:471 sure
+0816	num_text_draw	draws a number right-aligned in n font columns (OVER FLOW ! past 7 digits); score line src/T0203.C:478 sure
+08D1	pal_set	sets the 16-colour palette from 0x0RGB words (or the EGA map when g_541D == 1) src/T0203.C:500 sure
+0A07	font_arrow_load	loads DDFNT2.CAR (font) and FLECHE.BIN (arrow) from file table entries 4 and 9 src/T0203.C:527 sure
+0A90	bgcell_draw	draws the level's background-map tile(s) of a cell from the D1.PAV sheet; board_draw_bg src/T0203.C:542 likely
+0B88	bgcell_clear	fills a background cell with colour 0 (sub_17B4A rect fill) before bgcell_draw; board_draw_bg src/T0203.C:577 likely
+7120	video_mode_set	int 10h AH=0: sets the video mode (main sets text mode 3 at exit) src/T7120.C:63 sure
+712C	dir_list	findfirst/findnext listing of a pattern into a buffer, dirs starred, ESC-L separated; no caller src/T7120.C:70 likely
+721D	disk_get_drive	returns getdisk(); no caller src/T7120.C:100 sure
+7221	disk_get_curdir	returns getcurdir(drive, dir); no caller src/T7120.C:105 sure
+7235	file_io_chunked	calls a read/write function in 0xFA00-byte chunks, advancing a huge pointer; returns the total src/T7120.C:110 sure
+72EF	disk_err_install	stores the disk-swap callback and installs the harderr handler src/T7120.C:139 sure
+7307	file_table_set	sets the file table (levelfiles, gamefiles) that file_open indexes src/T7120.C:146 sure
+7319	file_close	closes a file handle src/T7120.C:151 sure
+732A	file_size	opens table entry idx, returns filelength; no caller src/T7120.C:157 sure
+736F	file_open	opens file table entry idx, checking the disk (disk_check) and calling the swap callback, up to 10 tries src/T7120.C:168 sure
+745E	file_read	reads n bytes (long) through file_io_chunked(read) src/T7120.C:191 sure
+748A	file_write	writes n bytes (long) through file_io_chunked(write); no caller src/T7120.C:198 sure
+74B6	disk_set_drive	setdisk(drive); no caller src/T7120.C:205 sure
+74C3	disk_chdir	chdir(path); no caller src/T7120.C:210 sure
+74D4	disk_swap_none	static empty default swap callback when none was installed src/T7120.C:215 sure
+74D5	disk_check	reads QUELDISK and compares its disk letter with the wanted one ('z' = any); 0 when right src/T7120.C:219 sure
+5C87	password_input	edits a 6-letter password with the arrows, then returns 2+index of the matching password or 0; password_enter src/T5C87.C:1031 sure
+5FDB	letter_entry_draw	clears the entry cell, draws a letter sprite there, waits 8 frames; password_input, hiscore_name_enter src/T5C87.C:1122 sure
+603D	num_sprite_draw	draws a number in sprite digits (0x17C+), n columns 16 px apart; hiscore_list scores src/T5C87.C:1134 sure
+6130	lives_draw	draws x90 (lives, 5 at start, life_lose decrements) icons along the top src/T5C87.C:1157 sure
+6183	wall_match_check	after a 0x0E-0x11 wall changes: if only one such type is left, lists the wall-5 cells in g_0886 for wall_open_step src/T5C87.C:1169 likely
+629C	wall_open_step	per frame (game_run): every 10 frames starts wall anim 0x18 with a sound on the next listed cell src/T5C87.C:1204 likely
+6305	step_kill_sound	path step: plays the death sound (3 / MIDI 0x0D); paths 0x10, 0x2C src/T5C87.C:1219 likely
+6326	step_wall_left_kill	path step: if the wall left of the ball is 0x0C, path 0x2E and the death sound src/T5C87.C:1224 sure
+6372	step_wall_right_kill	path step: if the wall right of the ball is 0x0C, path 0x2E and the death sound src/T5C87.C:1234 sure
+63BE	ball_hop_sound	plays the hop sound of the ball's tile (hopsnd by md4); ball_hop_left/right src/T0BF9.C:1595 sure
+640C	step_wall_hit	path step: the wall's sound (wallsnd by sel3), wall_match_check for walls 0x0E-0x11 src/T5C87.C:1255 sure
+645D	step_sound_b	path step: plays sound 0x0B (MIDI 0x2C), the all-items sound src/T5C87.C:1266 likely
+647E	step_above_sound	path step: sound of the tile above (abovesnd by st6), then step_jump_key src/T5C87.C:1271 sure
+64C1	step_sound_e	path step: plays sound 0x0E (MIDI 0x21), the item sound; paths 0x21, 0x22 src/T5C87.C:1281 likely
+64E2	step_move_up	path step: drops the fire key, ball cell one row up src/T5C87.C:1286 sure
+64FF	step_move_down	path step: drops the fire key, ball cell one row down src/T5C87.C:1293 sure
+651C	step_move_left	path step: drops the fire key, ball cell one column left src/T5C87.C:1300 sure
+6535	step_move_right	path step: drops the fire key, ball cell one column right src/T5C87.C:1307 sure
+654E	step_jump_key	path step: on fire or up, starts the tile's jump anim (g_3CDA by md4) via tileanim_jump src/T5C87.C:1314 likely
+6587	step_down_key	path step: on down over tile 2, a sound and tile anim 0x34 (st1) src/T5C87.C:1320 likely
+65D2	step_keys_clear	path step: cmd = 0 src/T5C87.C:1330 sure
+65E5	step_keys_fire_only	path step: keeps only the fire key (cmd &= 0x10) src/T5C87.C:1335 sure
+65FB	step_keys_no_down	path step: drops the down key (cmd &= 0x1D); also ball_end_tile0a src/T5C87.C:1340 sure
+6611	step_keys_no_fire	path step: drops the fire key (cmd &= 0x0F) src/T5C87.C:1345 sure
+6627	step_item_check	path step: reads the item at the ball's cell and collects it if any src/T5C87.C:1350 sure
+6648	step_bounce	path step 0 of paths 0, 0x11: bounce sound and bounce anim of the ball's tile src/T5C87.C:1357 sure
+6699	step_hop_left	path step 0 of the left hops: tile anim tasel_01, wall anim wasel_01 if not at column 0 src/T5C87.C:1367 sure
+66D8	step_hop_right	path step 0 of the right hops: tile anim tasel_02, wall anim wasel_02 if not at column 7 src/T5C87.C:1375 sure
+6717	step_tile_enter	path step: ball_tile_enter on the ball's cell; clears k7 when bf5 == 0x5B src/T5C87.C:1383 likely
+673A	step_empty	path step 0 of the up paths (3, 6, 7, 0x2B): does nothing src/T5C87.C:1391 sure
+6748	step_hop_left_8	path step 0 of paths 8, 0x14: sound 8, tile anim 0x18, wall anim wasel_08 if not at column 0 src/T5C87.C:1395 sure
+6789	step_hop_right_9	path step 0 of paths 9, 0x15: sound 8, tile anim 0x19, wall anim wasel_09 if not at column 7 src/T5C87.C:1403 sure
+67CA	step_wall_27	path 0x27 step 0: step_wall_25 if not at column 0 src/T5C87.C:1411 likely
+67E2	step_wall_25	path 0x25 step 0: wall anim wasel_27 on the left wall, keys cleared src/T5C87.C:1417 likely
+67FB	step_wall_28	path 0x28 step 0: step_wall_26 if not at column 7 src/T5C87.C:1422 likely
+6813	step_wall_26	path 0x26 step 0: wall anim wasel_28 on the right wall, keys cleared src/T5C87.C:1428 likely
+6832	step_wall_29	path 0x29 step 0: wall anim wasel_27, keys cleared src/T5C87.C:1434 likely
+684B	step_wall_2a	path 0x2A step 0: wall anim wasel_28 on the right wall, keys cleared src/T5C87.C:1439 likely
+686A	wallanim_by_wall	starts the wall anim p[sel3] and clears the keys src/T5C87.C:1445 sure
+6890	step_wall_38	paths 0x38, 0x3A step 0: wall anim wasel_08 if not at column 0, keys cleared src/T5C87.C:1451 likely
+68BB	step_wall_39	paths 0x39, 0x3B step 0: wall anim wasel_09 if not at column 7, keys cleared src/T5C87.C:1459 likely
+68E6	step_wall_34	paths 0x34, 0x36 step 3: step_wall_1a if not at column 0 src/T5C87.C:1467 likely
+68FE	step_wall_1a	path 0x1A step 3: wall anim wasel_34, keys cleared src/T5C87.C:1473 likely
+6922	step_wall_35	paths 0x35, 0x37 step 3: step_wall_1b if not at column 7 src/T5C87.C:1479 likely
+693A	step_wall_1b	path 0x1B step 3: wall anim wasel_35, keys cleared src/T5C87.C:1485 likely
+695E	tileanim_jump	tile anim a at the ball's cell, marking the jump (bfz1: ball_path_end then goes up) src/T5C87.C:1491 likely
+6987	tileanim_at_ball_nz	tile anim a at the ball's cell if a != 0 src/T5C87.C:1500 sure
+69AA	tileanim_start	starts tile anim a on cell bfb1 in a free (or the cell's) slot of g_4C70, sets the new tile src/T5C87.C:1507 sure
+6A89	wallanim_start	starts wall anim a with its sound on wall bfb2 in a slot of g_4CBC, sets the new wall src/T5C87.C:1540 sure
+6BB5	cell_get_tile	md1 = the tile of cell i src/T5C87.C:1580 sure
+6BD4	cell_get_wall	sel3 = the wall of cell i src/T5C87.C:1585 sure
+6BF4	cell_get_item	st5 = the item of cell i src/T5C87.C:1590 sure
+6C14	item_collect	removes the ball's item, scores it; last item: exit anim 0x59, exit blink (k7) src/T5C87.C:1595 sure
+6C95	item_score	erases the item's cell, +250, item 0x23 a life, 0x2F +9750, 0x30 +49750 src/T5C87.C:1613 sure
+6D26	ball_tile_enter	tile anim tasel_enter of the tile the ball enters (md3) src/T5C87.C:1628 likely
+6D6A	tileanim_ball_sel	unless k1, tile anim p[md4] at the ball's cell src/T5C87.C:1641 likely
+6D94	tileanim_at_ball	tile anim a at the ball's cell src/T5C87.C:1647 sure
+6DB1	ball_left_enter	ball one column left, then ball_tile_enter; no caller src/T5C87.C:1653 likely
+6DCA	ball_right_enter	ball one column right, then ball_tile_enter; no caller src/T5C87.C:1660 likely
+6DE3	sound_dev_setup	unless sound is off (0x8000), masks the chosen device with the detected ones and starts it (sub_188E5, sub_1891E) src/T5C87.C:1667 likely
+6E11	sfx_play	plays sound effect a unless sound is off src/T5C87.C:1678 sure
+6E30	sfx_out	sound effect a: a MIDI drum note (g_689C == 4) or a PC-speaker sweep src/T5C87.C:1684 sure
+7111	step_none	empty: the do-nothing path step and monster-path handler (pathsteps, g_085C, g_0870) src/T5C87.C:1756 sure
+7532	joy_init	clears the 16 logical joystick slots and calibrates game-port joysticks 0 and 1 A7532.ASM:32 (calls _sub_177D9 twice); T0203.C:295 sure
+7563	joy_define	DefJoy: stores a far pointer as logical joystick n (0-15) definition A7532.ASM:68 (-> _sub_1757B, 'DefJoy' error text); T0203.C:297 sure
+75A2	joy_test	TstJoy: returns the OR of the direction/button bits (1 L,2 R,4 U,8 D,10h/20h fire) of logical joystick n from stick and key tests A7532.ASM:114 ('TstJoy' error text); T0BF9.C:723 sure
+798A	kb_install	clears the key-down table and installs the int 9 keyboard handler once A7532.ASM:512 (int 21h 35h/25h vector 9); T0203.C:294 sure
+7A77	kb_remove	restores the old int 9 vector and flushes the keyboard A7532.ASM:639; T0203.C:271 (exit path) sure
+7AB4	key_down	nonzero while the key with the given scan code is held (keytab lookup) A7532.ASM:676 (falls into _sub_17ABB); T0BF9.C:660 sure
+7B4A	rect_fill	fills a cw x ch cell rectangle of a screen page (s_obj x,y,dpage) with the c0-c3 plane pattern; sets dst size 14h x 19h A7B4A.ASM:65 -> S0AB9.ASM:253 _sub_1AD09 -> _g_4DDA handler (_sub_1AB90 map-mask loop, stosw); T0203.C:592 sub_10B88 likely
+7B5A	unpack_chunks	unpacks a loaded chunked/packed file in place (buffer, packed length, unpacked size) A7B4A.ASM:76 -> S0C28.ASM:81 _sub_1C280; T0BF9.C:1871 sure
+7B93	palette_store	copies a palette record (EGA 16-colour map at +35, VGA RGB at +51) into slot n of the palette table A7B4A.ASM:112 -> S0AB9B.ASM:103 _g_5435 -> _sub_1B196/_sub_1B1B0; T0203.C:519 sure
+7BA7	gfx_mode_set	sets the graphics mode of the chosen adapter (int 10h mode 0Dh for EGA/VGA) A7B4A.ASM:125 -> S0AB9B.ASM:125 _sub_1AD8F (_g_545D -> mov ax,0Dh/int 10h); T0203.C:267 sure
+7BAD	palette_table_set	sets the far pointer (_g_5311) of the palette table the palette routines use A7B4A.ASM:131 -> S0AB9B.ASM:147 _sub_1ADAB; read by _sub_1B196/_sub_1B1F2; T0203.C:292 sure
+7BBD	screen_pages_init	sets up n (1-2) screen pages in the page table _g_5415 (A000h/A200h on EGA/VGA, DOS blocks on others) A7B4A.ASM:142 -> S0AB9B.ASM:166 _sub_1ADC2; T0203.C:300 (n=2) sure
+7BCA	palette_apply	loads palette-table slot n into the hardware (int 10h 1002h on EGA, DAC 3C8h/3C9h on VGA) A7B4A.ASM:152 -> S0AB9B.ASM:228 _sub_1AE41 (_g_5441 -> _sub_1B1F2/_sub_1B207); T0203.C:520 sure
+7BD7	video_menu	start-up text menu choosing the video adapter (F2 EGA / F3 VGA) into _g_541D A7B4A.ASM:162 -> S0AB9B.ASM:249 _sub_1AE5E ('< F1 >: CGA' ... strings, keys 3Ch/3Dh); T0203.C:298 sure
+7BDD	page_flip	shows the other screen page (CRTC start high ^ 20h) and swaps page-table entries 0 and n A7B4A.ASM:168 -> S0AB9B.ASM:314 _sub_1AEE1 (_g_5475 -> _sub_1B251); T0BF9.C:615 (n=1) sure
+7CDE	timer_install	installs the PIT/int 8 timer driver (measures the PIT, clears the tick channels, hooks int 8) A7B4A.ASM:302; T0203.C:293 sure
+7DB9	timer_remove	removes the timer driver: restores the PIT divisor and int 8 A7B4A.ASM:413; T0203.C:272 (exit path) sure
+7E18	timer_chan_stop	stops timer tick channel n (0-3; channel 1 is the PC-speaker music tick) A7B4A.ASM:474 (falls into _sub_17E1F); T0BF9.C:1958 sure
+808E	dosmem_alloc	allocates a block of DOS memory (long size), returns block:0 or null A808E.ASM:21 -> _sub_1CD50; T0203.C:340 sure
+809E	dosmem_free	gives a DOS memory block back (its segment) A808E.ASM:34 -> _sub_1CD82; T0203.C:371 sure
+80AC	blit_mem_to_mem	blits an s_obj rectangle from a memory image to a memory buffer A80AC.ASM:62 -> _sub_1B603; bumpy.h:9; T0BF9.C:1003 sure
+80BC	blit_mem_to_page	blits an s_obj rectangle from a memory image to a screen page A80AC.ASM:73 -> _sub_1B907; bumpy.h:9; T0203.C:452 sure
+88E5	music_detect	detects the music devices once (MPU-401 4, AdLib 1) and returns the mask of those found A80AC.ASM:622 (_sub_18A75 MPU, _sub_18B2A OPL); T5C87.C:1672 likely
+891E	music_set_device	selects the music device from a mask (lowest set bit; 0: PC speaker on timer channel 1) A80AC.ASM:654 (falls into _sub_1892F, L895C _sub_17DF9 bx=1); T5C87.C:1674 likely
+8977	music_play	stops any tune and starts playing a song (song, work buffer, flag) A80AC.ASM:703 (_sub_17E1F, _sub_185B5, jmp _sub_187CD); T0BF9.C:1949 likely
+8999	music_playing	nonzero while a tune is playing A80AC.ASM:723; T0BF9.C:1950 (while loop) likely
+89A8	music_stop	stops the tune: timer channel 0 off, device silenced A80AC.ASM:734 (_sub_17E1F ax=0, _sub_185B5); T0BF9.C:1956 sure
+8A07	midi_drum_on	MIDI note-on 99h (channel 10, percussion): note, velocity A80AC.ASM:792 (mov ah,99h -> _sub_18A0D); bumpy.h s_drum; T5C87.C:1687 sure
+927C	mouse_init	resets the int 33h mouse driver, parks the pointer, sets 640x200 range; 0 with a mouse, -1 without A927C.ASM:27; T0203.C:296 sure
+93A4	rnd_seed	seeds the random generator (S0CE5) with a word A927C.ASM:247 -> S0CE5.ASM:23 _sub_1CE50; T0BF9.C:2495 sure
+93B1	rnd_word	next pseudo-random word from the generator A927C.ASM:257 -> S0CE5.ASM:44 _sub_1CE6F; T0BF9.C:631 sure
+93B8	blit_page_to_mem	blits an s_obj rectangle from a screen page to a memory buffer A93B8.ASM:37 -> _sub_1BBB8; bumpy.h:10; T0203.C:436 sure
+93C8	blit_page_to_page	blits an s_obj rectangle from one screen page to another A93B8.ASM:48 -> _sub_1BDFE; bumpy.h:10; T0BF9.C:3179 sure
+93D8	sprite_bank_fixup	converts a loaded sprite bank's offset table to far pointers and byte-swaps each image for the video mode A93B8.ASM:59 -> S0CEC.ASM:5603 _sub_1FBAD (T2D09 -> L0C34, _sub_1DB37); T0203.C:538 (fleche0 after load) likely
+9406	clip_rect_set	sets the sprite clipping rectangle (x0, y0, x1, y1) A93B8.ASM:97 -> S0CEC.ASM:5695 _sub_1FC68 (T2DC6 -> L0DEF, _g_680D.._g_6817); T0203.C:332 (0,0,319,199) likely
+9410	draw_page_set	selects screen page n (in _g_5415) as the sprite drawing target (_g_56DE) A93B8.ASM:106 -> S0CEC.ASM _sub_1FC92; T0203.C:333 sure
+9424	flip_table_init	builds the 256-byte bit-reversal table _g_66F0 used for mirrored sprites A93B8.ASM:124 -> S0CEC.ASM:6173 _sub_1FFF7; T0203.C:331 sure
+942A	sprite_draw	draws an s_xyz sprite on the drawing page A93B8.ASM:130 -> S0CEC.ASM:6247 _sub_20077 (_sub_1FCAD, _sub_1FC2D); T0BF9.C:709 sure
+946E	snd_silence	resets the sound priority and switches the PC speaker off A93B8.ASM:191; T0BF9.C:1959 sure
+9488	snd_tone_sweep	PC-speaker tone sweep (priority, count, freq, steps, fstep, rate, period, rstep); -1 if refused A93B8.ASM:207 (sweep_isr); T5C87.C:1691 sure
+9502	snd_noise_sweep	PC-speaker noise sweep (priority, count, freq, rate, period, rstep); -1 if refused A93B8.ASM:259 (nsweep_isr); T5C87.C:1721 sure
+97A4	sound_menu	start-up text menu choosing the sound device (F5 none, F6 PC, F7 AdLib, F8 MT32) into _g_689C A97A4.ASM:39 -> S102C.ASM _sub_202C0; T0203.C:299 sure
+97C5	text_colors_set	sets the text foreground and background colours (plane masks _g_68A6/_g_68AE) A97A4.ASM:76 -> S0AB9G.ASM:120 _sub_1BEA1 (_g_6946 -> _sub_1C07F); T0203.C:304 (14,1) likely
+97D5	font_set	sets the text font (far pointer _g_68A2; char height from byte 3) A97A4.ASM:87 -> S0AB9G.ASM:140 _sub_1BEBB; T0203.C:534 (fntmem) sure
+97F1	text_reset	text defaults: cursor 10,10, window 0,0-319,199, page 0, colours 15/0 A97A4.ASM:110 -> S0AB9G.ASM:202 _sub_1BF0B; T0203.C:301 sure
+9804	text_print	prints a NUL-terminated string at the text cursor A97A4.ASM:126 -> S0AB9G.ASM:269 _sub_1BF7C (_sub_1BF4C per char); T0203.C:467 sure
+9814	text_page_set	selects the screen page (0/1) text is drawn on (_g_6940) A97A4.ASM:137 -> S0AB9G.ASM:296 _sub_1BF99; T0203.C:303 sure
+9821	text_window_set	sets the text window (x0, y0, x1, y1) A97A4.ASM:147 -> S0AB9G.ASM:317 _sub_1BFB2; T0203.C:302 (0,0,319,199) sure
+9837	text_goto	moves the text cursor to pixel (x, y) A97A4.ASM:160 -> S0AB9G.ASM:338 _sub_1BFD1; T0203.C:466 sure
+9864	vsync_wait	waits for a vertical retrace (per-adapter routine) A97A4.ASM:193 -> S1036.ASM _sub_20360; T0203.C:385 sure

@@ -15,10 +15,10 @@
 
 		.code
 
-; void far *sub_1808E(long size): allocate size bytes from DOS.
+; void far *dosmem_alloc(long size): allocate size bytes from DOS.
 ; Returns DX:AX = block:0, or a null pointer.
-		public	_sub_1808E
-_sub_1808E	proc	near
+		public	_dosmem_alloc
+_dosmem_alloc	proc	near
 		push	bp
 		mov	bp,sp
 		mov	dx,[bp+6]		; size, high word
@@ -26,18 +26,18 @@ _sub_1808E	proc	near
 		pop	bp
 		call	_sub_1CD50
 		ret
-_sub_1808E	endp
+_dosmem_alloc	endp
 
-; void sub_1809E(void far *block): give a block back to DOS (only its
+; void dosmem_free(void far *block): give a block back to DOS (only its
 ; segment is passed on).
-		public	_sub_1809E
-_sub_1809E	proc	near
+		public	_dosmem_free
+_dosmem_free	proc	near
 		push	bp
 		mov	bp,sp
 		mov	ax,[bp+6]		; segment of the block
 		pop	bp
 		call	_sub_1CD82
 		ret
-_sub_1809E	endp
+_dosmem_free	endp
 
 		end

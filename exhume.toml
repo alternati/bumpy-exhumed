@@ -61,3 +61,11 @@ bss_layout = "map/bss.tsv"
 ties = "map/ties.json"
 boot = ["w:10000", "s:menu", "k:F3", "w:5000", "k:F5", "w:15000", "s:title", "k:Space", "w:10000", "s:k1",
         "k:Enter", "w:10000", "s:k2", "k:Space", "w:10000", "s:k3"]
+
+[rename]
+# Exhume's tools/rename.py: function names go into map/row_names.tsv and the target
+# tables are regenerated from it; the subsystem headers are regenerated with map/headers.toml
+rows = "map/row_names.tsv"
+tables = "python3 tools/tables.py"
+headers_plan = "map/headers.toml"
+headers_keep = ["bumpy.h"]
