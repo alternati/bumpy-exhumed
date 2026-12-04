@@ -9,7 +9,8 @@
 		LOCALS
 		.model	compact
 
-		.data
+; far routines of other segments: declared outside any segment, so each fixup takes
+; its frame from the target (inside .data they took DGROUP and overflowed at link time)
 		extrn	_sub_202C0:far		; 102C:0000 text-mode title and menu
 		extrn	_sub_20360:far		; 1036:0000
 		extrn	_sub_1BE40:far		; 0AB9:12B0
@@ -26,6 +27,8 @@
 		extrn	_sub_1BFD1:far		; 0AB9:1441
 		extrn	_sub_1BFE8:far		; 0AB9:1458
 		extrn	_sub_1BFFB:far		; 0AB9:146B
+
+		.data
 
 		.code
 		extrn	_sub_17ABB:near		; AL = scan code; ZF clear when that key is down

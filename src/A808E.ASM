@@ -6,9 +6,12 @@
 		LOCALS
 		.model	compact
 
-		.data
+; far routines of other segments: declared outside any segment, so each fixup takes
+; its frame from the target (inside .data they took DGROUP and overflowed at link time)
 		extrn	_sub_1CD50:far		; 0CD5:0000 allocate DX:AX bytes
 		extrn	_sub_1CD82:far		; 0CD5:0032 free block at segment AX
+
+		.data
 
 		.code
 

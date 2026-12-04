@@ -164,7 +164,6 @@ _g_1114	DS:1114	provisional
 _g_119A	DS:119A	provisional
 _g_119B	DS:119B	provisional
 _g_119C	DS:119C	provisional
-_g_135B	DS:135B	provisional
 _g_135C	DS:135C	provisional
 _g_137C	DS:137C	provisional
 _g_1394	DS:1394	provisional
@@ -862,6 +861,7 @@ _linku1	DS:8884	provisional
 _linky0	DS:9B9E	provisional
 _lvlno80	DS:7310	provisional
 _lvv0	DS:A0D4	provisional
+_main	0000:0203	provisional
 _md0	DS:7920	provisional
 _md1	DS:7921	provisional
 _md2	DS:7922	provisional
@@ -921,7 +921,6 @@ _stateu0	DS:6FAA	provisional
 _statex0	DS:7312	provisional
 _statex1	DS:7314	provisional
 _statez0	DS:75C6	provisional
-_sub_10203	0000:0203	provisional
 _sub_10258	0000:0258	provisional
 _sub_10282	0000:0282	provisional
 _sub_103EA	0000:03EA	provisional

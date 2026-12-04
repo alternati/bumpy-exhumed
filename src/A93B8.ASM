@@ -9,9 +9,8 @@
 		LOCALS
 		.model	compact
 
-		.data
-		extrn	_g_683E:word		; nonzero: sound switched off
-
+; far routines of other segments: declared outside any segment, so each fixup takes
+; its frame from the target (inside .data they took DGROUP and overflowed at link time)
 		extrn	_sub_1BBB8:far
 		extrn	_sub_1BDFE:far
 		extrn	_sub_1FBAD:far
@@ -23,6 +22,10 @@
 		extrn	_sub_1FCAD:far
 		extrn	_sub_1FFF7:far
 		extrn	_sub_20077:far
+
+		.data
+		extrn	_g_683E:word		; nonzero: sound switched off
+
 
 		.code
 		extrn	_sub_17DF9:near		; ax = rate, bx = 2, dx:cx = tick handler

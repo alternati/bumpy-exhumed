@@ -701,10 +701,8 @@ void sub_15681(void);
 void sub_157E1(void);
 void sub_159D3(unsigned char row);
 
-/* _DATA, DS:135B-2569, in address order. */
-unsigned char g_135B[1] = {
-    0x00
-};
+/* _DATA, DS:135C-2569, in address order. (DS:135B is the linker's pad: this file's _DATA is
+   word-aligned and T0BF9's ends at an odd address; the first link showed it.) */
 char * g_135C[8] = {
     "ACCESS",
     "BUTTON",

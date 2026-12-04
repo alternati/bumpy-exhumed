@@ -1,6 +1,6 @@
 # segment T0203 base 0x1403 size 0x9F6 org 0x203
 # c unit at 0000:0203-0BF8 (map/units.tsv); names are listing-style placeholders
-sub_10203	sub_10203	0x0	0x55
+main	sub_10203	0x0	0x55
 sub_10258	sub_10258	0x55	0x2A
 sub_10282	sub_10282	0x7F	0x168
 sub_103EA	sub_103EA	0x1E7	0x2C

@@ -6,14 +6,17 @@
 		LOCALS
 		.model	compact
 
-		.data
-		extrn	_g_5674:byte		; nonzero when a mouse driver is present
-
+; far routines of other segments: declared outside any segment, so each fixup takes
+; its frame from the target (inside .data they took DGROUP and overflowed at link time)
 		extrn	_sub_1CDA0:far
 		extrn	_sub_1CDE5:far
 		extrn	_sub_1CE29:far
 		extrn	_sub_1CE50:far
 		extrn	_sub_1CE6F:far
+
+		.data
+		extrn	_g_5674:byte		; nonzero when a mouse driver is present
+
 
 		.code
 
