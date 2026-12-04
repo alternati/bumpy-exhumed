@@ -1,0 +1,12 @@
+# headergen plan: one header for the game's C files, one for names only assembly defines
+default_header = "asmsyms.h"
+allow_divergent = true
+[force]
+# assembly-defined; T0203 passes object records, T0BF9 several record kinds (s_08BC, s_08C0, s_08C4, ...): void *
+sub_193B8 = "void sub_193B8(void *);"
+sub_180BC = "void sub_180BC(void *);"
+
+[[header]]
+name = "game.h"
+desc = "the game: the C files' functions and data"
+stems = ["T0203", "T0BF9", "T5C87", "T7120", "DATA25AE", "DATA37BE", "DATA4C40"]

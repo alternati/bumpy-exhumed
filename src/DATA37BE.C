@@ -1,44 +1,7 @@
 /* target: DATA37BE */
 /* opts: -mc -G -O -N */
 
-void sub_16305(void);
-void sub_16326(void);
-void sub_16372(void);
-void sub_1640C(void);
-void sub_1645D(void);
-void sub_1647E(void);
-void sub_164C1(void);
-void sub_164E2(void);
-void sub_164FF(void);
-void sub_1651C(void);
-void sub_16535(void);
-void sub_1654E(void);
-void sub_16587(void);
-void sub_165D2(void);
-void sub_165E5(void);
-void sub_165FB(void);
-void sub_16611(void);
-void sub_16627(void);
-void sub_16648(void);
-void sub_16699(void);
-void sub_166D8(void);
-void sub_16717(void);
-void sub_1673A(void);
-void sub_16748(void);
-void sub_16789(void);
-void sub_167CA(void);
-void sub_167E2(void);
-void sub_167FB(void);
-void sub_16813(void);
-void sub_16832(void);
-void sub_1684B(void);
-void sub_16890(void);
-void sub_168BB(void);
-void sub_168E6(void);
-void sub_168FE(void);
-void sub_16922(void);
-void sub_1693A(void);
-void sub_17111(void);
+#include "game.h"
 
 int g_37BE[303][2] = {
     0x0005, 0x0040, 0x0005, 0x0041, 0x0004, 0x0042, 0x0002, 0x0043,

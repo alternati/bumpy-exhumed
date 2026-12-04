@@ -2,11 +2,8 @@
 /* opts: -mc -G -O -N -Z */
 #include "bumpy.h"
 #include <stdlib.h>
-
-extern unsigned char glk0, gvr0, gva0;
-extern void *gvu0;
-extern char g_4CD0[];
-
+#include "asmsyms.h"
+#include "game.h"
 
 struct fileent g_0090[10] = {
     { "D1.PAV", 'b', 0x7806L },
@@ -20,7 +17,6 @@ struct fileent g_0090[10] = {
     { "D1.BUM", 'b', 0xB60L },
     { "FLECHE.BIN", 'a', 0x898L }
 };
-
 
 /* three tables of 96 (x, y) points: T0BF9 reads g_0274 and g_03F4 by name (the first link) */
 struct s_pt g_00F4[96] = {
@@ -190,27 +186,16 @@ unsigned char col_r;                    /* DS:75EB, name chosen */
 unsigned char col_g;                    /* DS:75EC, name chosen */
 unsigned char col_b;                    /* DS:75ED, name chosen */
 unsigned char unusedea[0x32C];               /* DS:75EE-7919: nothing references it, but the space is there (the first link); owner T0203 by convention, could equally be the start of T0BF9; name chosen to sort last (bssnames.py) */
-extern void *glb0;
 
 void sub_17120();
 void sub_1535E(void), sub_16DE3(void), sub_10C18(void);
 void sub_17BA7(void), sub_17A77(void), sub_17DB9(void);
-void sub_172EF(int (*)(), void (*)());
-void sub_17BAD(char *);
 void sub_17CDE(void), sub_1798A(void), sub_17532(void), sub_1927C(void);
-void sub_17563(char, char *);
 void sub_17BD7(void), sub_197A4(void), sub_197F1(void);
-void sub_17BBD(char);
-void sub_19821(int, int, int, int);
-void sub_19814(int);
-void sub_197C5(int, int);
 void sub_17307(struct fileent *);
 void sub_19424(void), sub_19406(int, int, int, int), sub_19410(int);
-void *sub_1808E(long, char);
-void sub_1809E(void *);
-void sub_19864(void);
 /* Disk-check callback for sub_172EF: always ready. */
-int sub_10698(void); void sub_106A9(void);
+ void sub_106A9(void);
 void sub_108D1(unsigned *);
 void sub_107F0(char *, int, int);
 /* Copy the level's palette words into g_0578, swapping their bytes. */
@@ -358,9 +343,7 @@ void sub_10604(void)
     sub_108D1(g_0578);
 }
 
-extern unsigned char gvar00;
-void sub_193B8(struct s_obj *), sub_180BC(struct s_obj *);
-void sub_11DDE(void);
+void sub_193B8(void *), sub_180BC(void *);
 void sub_19837(int, int), sub_19804(char *);
 void sub_107AD(char *, unsigned char, unsigned char);
 
@@ -461,11 +444,7 @@ void sub_10816(unsigned long n, unsigned char digits, int x, int y)
     }
 }
 
-extern int g_541D;
-extern struct s_pal *gvi0;
-extern unsigned char g_070E[];
 void sub_17B93(struct s_pal *, int);
-void sub_17BCA(int);
 
 /* Set the palette from 16 0x0RGB words (r, g, b nibbles). */
 void sub_108D1(unsigned *pal)
@@ -492,11 +471,9 @@ void sub_108D1(unsigned *pal)
     sub_19864();
 }
 
-int sub_1736F(int, int);
 void sub_1745E(int, void *, long, int);
 void sub_17319(int);
 void sub_197D5(void *), sub_193D8(void *);
-void sub_17B4A(struct s_obj *);
 
 /* Load DDFNT2.CAR and FLECHE.BIN (file table entries 4 and 9). */
 void sub_10A07(void)

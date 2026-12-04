@@ -1,8 +1,10 @@
 /* target: T7120 */
 /* opts: -mc -G -O -k- */
+#include "bumpy.h"
 #include <dos.h>
 #include <dir.h>
 #include <io.h>
+#include "game.h"
 
 struct disk_file {
     char *name;
@@ -123,8 +125,6 @@ long sub_1732A(int idx)
     close(fd);
     return len;
 }
-
-int sub_174D5(unsigned char drive, int mode);
 
 int sub_1736F(int idx, int mode)
 {
