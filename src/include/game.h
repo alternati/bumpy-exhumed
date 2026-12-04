@@ -26,7 +26,7 @@ extern struct s_A0D8 *cur_bum;
 extern void *bumbufv0;
 int sub_10698(void);
 void sub_10A90(unsigned char a, int b, int c, int d);
-extern struct fileent g_0090[10];
+extern struct fileent levelfiles[10];
 extern struct s_pt g_00F4[96];
 extern struct s_pt g_0274[96];
 extern struct s_pt g_03F4[96];
@@ -388,7 +388,7 @@ extern char gapz0[1];  /* DS:8573, name chosen */
 extern unsigned char g_072E[16];
 extern struct s_ab g_076A[48];
 extern struct s_hs g_08F0[7];
-extern struct fileent g_0928[19];
+extern struct fileent gamefiles[19];
 extern unsigned char g_0C2C[60];
 extern unsigned char g_0C68[126];
 

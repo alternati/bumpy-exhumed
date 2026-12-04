@@ -104,7 +104,6 @@ _flg0	DS:6BBA	provisional
 _flga0	DS:6BBB	provisional
 _flgh0	DS:6BC9	provisional
 _fntmem	DS:75DA	provisional
-_g_0090	DS:0090	provisional
 _g_00F4	DS:00F4	provisional
 _g_0274	DS:0274	provisional
 _g_03F4	DS:03F4	provisional
@@ -139,7 +138,6 @@ _g_08D8	DS:08D8	provisional
 _g_08DC	DS:08DC	provisional
 _g_08E4	DS:08E4	provisional
 _g_08F0	DS:08F0	provisional
-_g_0928	DS:0928	provisional
 _g_09E6	DS:09E6	provisional
 _g_0A80	DS:0A80	provisional
 _g_0ABC	DS:0ABC	provisional
@@ -823,6 +821,7 @@ _g_6976	DS:6976	provisional
 _g_A1B4	DS:A1B4	provisional
 _g_A1B8	DS:A1B8	provisional
 _g_A1BA	DS:A1BA	provisional
+_gamefiles	DS:0928	provisional
 _gap0	DS:6FAB	provisional
 _gapa0	DS:6C35	provisional
 _gapf0	DS:6CA5	provisional
@@ -855,6 +854,7 @@ _k7	DS:A1B1	provisional
 _kb	DS:855E	provisional
 _kc	DS:A1B2	provisional
 _levdone	DS:75CF	provisional
+_levelfiles	DS:0090	provisional
 _limit	DS:7316	provisional
 _link0	DS:8554	provisional
 _linku0	DS:857E	provisional

@@ -5,7 +5,7 @@
 #include "asmsyms.h"
 #include "game.h"
 
-struct fileent g_0090[10] = {
+struct fileent levelfiles[10] = {
     { "D1.PAV", 'b', 0, 0x7806L },
     { "D1.DEC", 'b', 0, 0x2F96L },
     { "SPRITE  .BIN", 'a', 0, 0xBB8L },
@@ -248,7 +248,7 @@ void sub_10282(void)
     sub_19821(0, 0, 319, 199);
     sub_19814(1);
     sub_197C5(14, 1);
-    sub_17307(g_0090);
+    sub_17307(levelfiles);
     statex1 = flgh0 = statex0 = lvlno80 = state0 = 0;
     stateav0 = col_r = col_g = col_b = flg0 = flagaz0 = 0;
     value0 = numa0 = numb0 = countt0 = countu0 = flag2 = flagv0 = 0;
@@ -475,11 +475,11 @@ void sub_10A07(void)
     int h;
 
     h = sub_1736F(4, 4);
-    sub_1745E(h, fntmem, g_0090[4].size, 0);
+    sub_1745E(h, fntmem, levelfiles[4].size, 0);
     sub_17319(h);
     sub_197D5(fntmem);
     h = sub_1736F(9, 4);
-    sub_1745E(h, fleche0, g_0090[9].size, 0);
+    sub_1745E(h, fleche0, levelfiles[9].size, 0);
     sub_17319(h);
     sub_193D8(fleche0);
 }

@@ -280,7 +280,7 @@ struct s_hs g_08F0[7] = {
     { "FRANK...", 4000L },
     { "MIKE....", 500L }
 };
-struct fileent g_0928[19] = {
+struct fileent gamefiles[19] = {
     { "BUMSPJEU.BIN", 0x61, 0, 90000L },
     { "MASKBUMP.VEC", 0x61, 0, 32099L },
     { "BUMPRESE.VEC", 0x61, 0, 32099L },
@@ -628,7 +628,7 @@ void sub_10D9D(void)
     unsigned char col, row, ch, j, i;
     register int fd;
 
-    sub_17307(g_0928);
+    sub_17307(gamefiles);
     sub_19410(0);
     linku0 = glb0;
     fd = sub_1736F(3, 4);
@@ -669,7 +669,7 @@ void sub_10D9D(void)
     while (!(sub_175A2(0) & 0x10))
         ;
     sub_19410(1);
-    sub_17307(g_0090);
+    sub_17307(levelfiles);
 }
 
 void sub_10F7A(void)
@@ -681,7 +681,7 @@ void sub_10F7A(void)
     unsigned char col, row, ch, j, r, i;
     register int fd;
 
-    sub_17307(g_0928);
+    sub_17307(gamefiles);
     sub_19410(0);
     linku0 = glb0;
     fd = sub_1736F(3, 4);
@@ -748,7 +748,7 @@ void sub_111EB(void)
     unsigned char col, row, ch, j, i;
     register int fd;
 
-    sub_17307(g_0928);
+    sub_17307(gamefiles);
     sub_19410(0);
     linku0 = glb0;
     fd = sub_1736F(3, 4);
@@ -1807,22 +1807,22 @@ void sub_12D14(void)
         ref0[i * 9] = 0;
         i++;
     }
-    sub_17307(g_0090);
-    g_0090[0].name[1] = glk0 + '0';
-    g_0090[1].name[1] = glk0 + '0';
-    g_0090[8].name[1] = glk0 + '0';
+    sub_17307(levelfiles);
+    levelfiles[0].name[1] = glk0 + '0';
+    levelfiles[1].name[1] = glk0 + '0';
+    levelfiles[8].name[1] = glk0 + '0';
     fd = sub_1736F(0, 4);
-    n = sub_1745E(fd, pave0, g_0090[0].size, 0);
+    n = sub_1745E(fd, pave0, levelfiles[0].size, 0);
     sub_17319(fd);
-    sub_17B5A(pave0, n, g_0090[0].size);
+    sub_17B5A(pave0, n, levelfiles[0].size);
     fd = sub_1736F(1, 4);
-    n = sub_1745E(fd, decbuf60, g_0090[1].size, 0);
+    n = sub_1745E(fd, decbuf60, levelfiles[1].size, 0);
     sub_17319(fd);
-    sub_17B5A(decbuf60, n, g_0090[1].size);
+    sub_17B5A(decbuf60, n, levelfiles[1].size);
     fd = sub_1736F(8, 4);
-    n = sub_1745E(fd, bumbufv0, g_0090[8].size, 0);
+    n = sub_1745E(fd, bumbufv0, levelfiles[8].size, 0);
     sub_17319(fd);
-    sub_17B5A(bumbufv0, n, g_0090[8].size);
+    sub_17B5A(bumbufv0, n, levelfiles[8].size);
 }
 
 void sub_12EF8(void)
@@ -1830,14 +1830,14 @@ void sub_12EF8(void)
     long n;
     register int fd;
 
-    sub_17307(g_0928);
+    sub_17307(gamefiles);
     sub_12FAC();
     fd = sub_1736F(0, 4);
-    sub_1745E(fd, gvu0, g_0928[0].size, 0);
+    sub_1745E(fd, gvu0, gamefiles[0].size, 0);
     sub_17319(fd);
     sub_193D8(gvu0);
     fd = sub_1736F(1, 4);
-    n = sub_1745E(fd, glb0, g_0928[1].size, 0);
+    n = sub_1745E(fd, glb0, gamefiles[1].size, 0);
     sub_17319(fd);
     sub_17B5A(glb0, n, 0x7D63L);
     sub_151D8();
@@ -1850,7 +1850,7 @@ void sub_12FAC(void)
     register int fd;
 
     fd = sub_1736F(2, 4);
-    n = sub_1745E(fd, glb0, g_0928[2].size, 0);
+    n = sub_1745E(fd, glb0, gamefiles[2].size, 0);
     sub_17319(fd);
     sub_17B5A(glb0, n, 0x7D63L);
     if (g_541D == 1) {
@@ -1885,10 +1885,10 @@ void sub_130DD(void)
 
     done = 0;
     fd = sub_1736F(4, 4);
-    sub_1745E(fd, glb0, g_0928[4].size, 0);
+    sub_1745E(fd, glb0, gamefiles[4].size, 0);
     sub_17319(fd);
     fd = sub_1736F(5, 4);
-    sub_1745E(fd, gvu0, g_0928[5].size, 0);
+    sub_1745E(fd, gvu0, gamefiles[5].size, 0);
     sub_17319(fd);
     if (g_689C != 0x8000) {
         while (!done) {
@@ -2049,7 +2049,7 @@ unsigned char sub_135A5(void)
     register int fd;
 
     fd = sub_1736F(0x12, 4);
-    n = sub_1745E(fd, glb0, g_0928[18].size, 0);
+    n = sub_1745E(fd, glb0, gamefiles[18].size, 0);
     sub_17319(fd);
     sub_17B5A(glb0, n, 0x7D63L);
     if (g_541D == 1) {
@@ -2133,9 +2133,9 @@ void sub_13852(void)
     dn2 = sel1;
     sel1 = 0;
     gvar00 = 0;
-    sub_17307(g_0928);
+    sub_17307(gamefiles);
     fd = sub_1736F(glk0 + 7, 4);
-    n = sub_1745E(fd, glb0, g_0928[glk0 + 7].size, 0);
+    n = sub_1745E(fd, glb0, gamefiles[glk0 + 7].size, 0);
     sub_17319(fd);
     sub_17B5A(glb0, n, 0x7D63L);
     if (g_541D == 1) {
@@ -2397,7 +2397,7 @@ void sub_13ED4(void)
 
     sub_15681();
     fd = sub_1736F(0x11, 4);
-    n = sub_1745E(fd, glb0, g_0928[17].size, 0);
+    n = sub_1745E(fd, glb0, gamefiles[17].size, 0);
     sub_17319(fd);
     sub_17B5A(glb0, n, 0x7D63L);
     if (g_541D == 1) {
@@ -2437,7 +2437,7 @@ void sub_14015(void)
 
     sub_19410(0);
     sub_19814(0);
-    sub_17307(g_0090);
+    sub_17307(levelfiles);
     sub_193A4(g_119C);
     fd = sub_1736F(1, 4);
     sub_1745E(fd, decbuf60, 0x63L, 0);
@@ -3296,10 +3296,10 @@ void sub_15681(void)
     unsigned char i;
     register int fd;
 
-    sub_17307(g_0928);
+    sub_17307(gamefiles);
     linku0 = glb0;
     fd = sub_1736F(3, 4);
-    n = sub_1745E(fd, linku0, g_0928[3].size, 0);
+    n = sub_1745E(fd, linku0, gamefiles[3].size, 0);
     sub_17319(fd);
     sub_17B5A(linku0, n, 0x7D63L);
     if (g_541D == 1) {
