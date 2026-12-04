@@ -840,23 +840,23 @@ void sub_11473(void)
 void sub_114E4(void)
 {
     int *q;
-    struct s_ch *p;
+    struct s_animslot *p;
     register unsigned char i;
 
     bf5 = 0;
     for (i = 0; i < 3; i++) {
         p = g_4C70[bf5];
-        if (p->on) {
-            pp31 = p->data;
+        if (p->state) {
+            pp31 = p->script;
             dn0 = *pp31;
-            p->data++;
-            p->cur = dn0;
+            p->script++;
+            p->frame = dn0;
             if (dn0 == 0xFF)
-                p->on = 0;
+                p->state = 0;
             else if (dn0) {
                 q = g_3D6A[dn0];
-                p->v8 = q[0];
-                p->vA = q[1];
+                p->dy = q[0];
+                p->spr = q[1];
             }
         }
         bf5++;
@@ -866,23 +866,23 @@ void sub_114E4(void)
 void sub_115A1(void)
 {
     int *q;
-    struct s_ch *p;
+    struct s_animslot *p;
     register unsigned char i;
 
     bf4 = 0;
     for (i = 0; i < 4; i++) {
-        p = (struct s_ch *)g_4CBC[bf4];
-        if (p->on) {
-            pp32 = p->data;
+        p = (struct s_animslot *)g_4CBC[bf4];
+        if (p->state) {
+            pp32 = p->script;
             dn1 = *pp32;
-            p->data++;
-            p->cur = dn1;
+            p->script++;
+            p->frame = dn1;
             if (dn1 == 0xFF)
-                p->on = 0;
+                p->state = 0;
             else if (dn1) {
                 q = g_40A6[dn1];
-                p->v8 = q[0];
-                p->vA = q[1];
+                p->dy = q[0];
+                p->spr = q[1];
             }
         }
         bf4++;
@@ -893,15 +893,15 @@ void sub_1165E(void)
 {
     unsigned char c, i, k;
     int ox, oy;
-    struct s_ch *p;
+    struct s_animslot *p;
     register int x, y;
 
     i = 0;
     do {
         p = g_4C70[i];
-        c = p->on;
+        c = p->state;
         if (c != 0 && c != 0xFF) {
-            k = p->x1;
+            k = p->cell;
             x = g_32BE[k].x;
             y = g_32BE[k].y;
             g_08D4->mode = 0;
@@ -913,9 +913,9 @@ void sub_1165E(void)
             ox = g_00F4[k].x;
             oy = g_00F4[k].y;
             linku1->x = ox;
-            linku1->y = oy + p->v8;
-            linku1->spr = p->vA;
-            if (!(p->vA & 0x200))
+            linku1->y = oy + p->dy;
+            linku1->spr = p->spr;
+            if (!(p->spr & 0x200))
                 sub_1942A(blk0);
             blt_save70->sx = x;
             blt_save70->sy = y;
@@ -933,15 +933,15 @@ void sub_117C7(void)
 {
     unsigned char c, i, k;
     int ox, oy;
-    struct s_ch *p;
+    struct s_animslot *p;
     register int x, y;
 
     i = 0;
     do {
-        p = (struct s_ch *)g_4CBC[i];
-        c = p->on;
+        p = (struct s_animslot *)g_4CBC[i];
+        c = p->state;
         if (c != 0 && c != 0xFF) {
-            k = p->x1;
+            k = p->cell;
             x = g_343E[k].x;
             y = g_343E[k].y;
             g_08C8->sx = x;
@@ -969,9 +969,9 @@ void sub_117C7(void)
             ox = g_03F4[k].x;
             oy = g_03F4[k].y;
             linku1->x = ox;
-            linku1->y = oy + p->v8;
-            if (!(p->vA & 0x200)) {
-                linku1->spr = p->vA + 0xF1;
+            linku1->y = oy + p->dy;
+            if (!(p->spr & 0x200)) {
+                linku1->spr = p->spr + 0xF1;
                 sub_1942A(blk0);
             }
             blt_save71->sx = x;
@@ -1409,7 +1409,7 @@ void sub_1233A(void)
 
 void sub_1236F(void)
 {
-    md4 = pp60->a[bfb0];
+    md4 = pp60->tile[bfb0];
 }
 
 void sub_1238E(void)
@@ -1423,7 +1423,7 @@ void sub_123B6(void)
         sub_12634();
     else if (gvar00 & 8)
         sub_126A1();
-    else if (bfb0 >= 8 && pp60->a[bfb0 - 8] == 0x0E)
+    else if (bfb0 >= 8 && pp60->tile[bfb0 - 8] == 0x0E)
         sub_127DE();
     else if (gvar00 & 2) {
         sub_14747();
@@ -1474,7 +1474,7 @@ void sub_1248E(void)
 
 void sub_124D7(void)
 {
-    if (md4 || pp60->a[bfb0 + 8] == 0x0B)
+    if (md4 || pp60->tile[bfb0 + 8] == 0x0B)
         sub_1250A();
     else
         sub_128E0();
@@ -1521,7 +1521,7 @@ void sub_125AD(void)
     while (!done) {
         if (++i == 0x30)
             i = 0;
-        if (pp60->a[i] == 0x0F) {
+        if (pp60->tile[i] == 0x0F) {
             bfb0 = bfb1 = i;
             sub_14906();
             vb = vb + 0x0D;
@@ -1639,7 +1639,7 @@ void sub_12810(void)
     if (bfb0 < 8)
         sub_14263(6);
     else {
-        st6 = t = pp60->a[bfb1 = bfb0 - 8];
+        st6 = t = pp60->tile[bfb1 = bfb0 - 8];
         a = g_076A[t].a;
         b = g_076A[t].b;
         sub_14263(a);
@@ -1695,7 +1695,7 @@ void sub_129A6(void)
 {
     if (bfb0 < 8)
         sub_1465E();
-    else if (pp60->a[bfb1 = bfb0 - 8] != 0x0E)
+    else if (pp60->tile[bfb1 = bfb0 - 8] != 0x0E)
         sub_1465E();
     else if (gvar00 & 2)
         sub_1253F();
@@ -1725,8 +1725,8 @@ void sub_12A78(void)
     unsigned char x, y, idx;
     int *q1;
     int *q2;
-    struct s_ch *p1;
-    struct s_ch *p2;
+    struct s_animslot *p1;
+    struct s_animslot *p2;
     register int v;
 
     g_4C40 = 0;
@@ -1737,53 +1737,53 @@ void sub_12A78(void)
     g_4C98 = 0;
     g_4CA4 = 0;
     p1 = g_4C70[0];
-    p2 = (struct s_ch *)g_4CBC[0];
-    dn3 = p1->on = 1;
-    dn4 = p2->on = 1;
-    dn0 = p1->cur = 1;
-    dn1 = p2->cur = 1;
-    bfb0 = pp60->f90;
+    p2 = (struct s_animslot *)g_4CBC[0];
+    dn3 = p1->state = 1;
+    dn4 = p2->state = 1;
+    dn0 = p1->frame = 1;
+    dn1 = p2->frame = 1;
+    bfb0 = pp60->startcell;
     if (bfb0)
         bfb0--;
-    bfb4 = pp60->f91;
+    bfb4 = pp60->exitcell;
     if (bfb4)
         bfb4--;
-    fl61 = pp60->f92;
+    fl61 = pp60->nitems;
     bfb3 = cur_bum->f93 - 1;
     md0 = cur_bum->f95;
-    bf0 = cur_bum->f94;
+    bf0 = cur_bum->path;
     h3 = g_2548[cur_bum->f96 - 1];   /* the table counts from 1 */
     sub_1483C();
     for (y = 0; y < 6; y++)
         for (x = 0; x < 8; x++) {
             idx = (y << 3) + x;
-            if ((v = pp60->a[(y << 3) + x]) != 0) {
+            if ((v = pp60->tile[(y << 3) + x]) != 0) {
                 v = g_3D3A[v];
                 q1 = g_3D6A[v];
-                p1->x1 = idx;
-                p1->v8 = q1[0];
-                p1->vA = q1[1];
+                p1->cell = idx;
+                p1->dy = q1[0];
+                p1->spr = q1[1];
                 sub_1165E();
                 sub_11A67();
             }
-            if ((v = *(pp60->b + (y << 3) + x)) != 0 && x != 7) {
+            if ((v = *(pp60->wall + (y << 3) + x)) != 0 && x != 7) {
                 v = g_4086[v];
                 q2 = g_40A6[v];
-                p2->x1 = idx;
-                p2->v8 = q2[0];
-                p2->vA = q2[1];
+                p2->cell = idx;
+                p2->dy = q2[0];
+                p2->spr = q2[1];
                 sub_117C7();
                 sub_11B2B();
             }
-            if ((v = *(pp60->c + (y << 3) + x)) != 0) {
+            if ((v = *(pp60->item + (y << 3) + x)) != 0) {
                 linku1->x = ((int *)g_0274)[(x << 1) + (y << 3 << 1)];
                 linku1->y = ((int *)g_0274)[(x << 1) + (y << 3 << 1) + 1];
                 linku1->spr = v + 0x179;
                 sub_1942A(blk0);
             }
         }
-    p1->on = p1->cur = 0;
-    p2->on = p2->cur = 0;
+    p1->state = p1->frame = 0;
+    p2->state = p2->frame = 0;
 }
 
 void sub_12D14(void)
@@ -1960,15 +1960,15 @@ void sub_132B0(void)
     curlvl10 = boardsr0 + lvlno80;
     pp60 = (struct s_A0D8 *)arrr0;
     for (i = 0; i < 0x30; i++) {
-        pp60->a[i] = cur_bum->a[i];
-        pp60->b[i] = cur_bum->b[i];
-        pp60->c[i] = cur_bum->c[i];
+        pp60->tile[i] = cur_bum->tile[i];
+        pp60->wall[i] = cur_bum->wall[i];
+        pp60->item[i] = cur_bum->item[i];
     }
-    pp60->f90 = cur_bum->f90;
-    pp60->f91 = cur_bum->f91;
-    pp60->f92 = cur_bum->f92;
+    pp60->startcell = cur_bum->startcell;
+    pp60->exitcell = cur_bum->exitcell;
+    pp60->nitems = cur_bum->nitems;
     pp60->f93 = cur_bum->f93;
-    pp60->f94 = cur_bum->f94;
+    pp60->path = cur_bum->path;
     pp60->f95 = cur_bum->f95;
 }
 
@@ -2677,7 +2677,7 @@ char sub_145CF(unsigned char i)
     char r;
 
     r = 0;
-    if (pp60->a[i] != 0 && pp60->a[i] != 0x19)
+    if (pp60->tile[i] != 0 && pp60->tile[i] != 0x19)
         r = 1;
     return r;
 }
@@ -2687,7 +2687,7 @@ char sub_14605(unsigned char i)
     char r;
 
     r = 0;
-    if (pp60->b[i] != 0 && pp60->b[i] != 0x13)
+    if (pp60->wall[i] != 0 && pp60->wall[i] != 0x13)
         r = 1;
     return r;
 }
@@ -2761,7 +2761,7 @@ void sub_14747(void)
     if (bfb0 < 8)
         r = 0;
     else {
-        t = pp60->a[bfb0 - 8];
+        t = pp60->tile[bfb0 - 8];
         r = g_374E[t];
     }
     if (!r) {
@@ -2936,18 +2936,18 @@ void sub_14C99(void)
             sub_15003();
         else {
             bfy0 = bfy1 = bfy2 = kc = 1;
-            if (bfb3 >= 8 && !pp60->a[bfb3 - 8])
+            if (bfb3 >= 8 && !pp60->tile[bfb3 - 8])
                 bfy0 = 0;
-            if (bfb3 < 0x28 && !pp60->a[bfb3])
+            if (bfb3 < 0x28 && !pp60->tile[bfb3])
                 bfy1 = 0;
-            if (bf2 && !*(pp60->a + bfb3 + 0x2F)) {
+            if (bf2 && !*(pp60->tile + bfb3 + 0x2F)) {
                 bfy2 = 0;
-                if (pp60->a[bfb3 - 1] == 0x0B)
+                if (pp60->tile[bfb3 - 1] == 0x0B)
                     bfy2 = 1;
             }
-            if (bf2 != 7 && !pp60->b[bfb3]) {
+            if (bf2 != 7 && !pp60->wall[bfb3]) {
                 kc = 0;
-                if (pp60->a[bfb3 + 1] == 0x0B)
+                if (pp60->tile[bfb3 + 1] == 0x0B)
                     kc = 1;
             }
             if (bfy0 + bfy1 + bfy2 + kc == 4)

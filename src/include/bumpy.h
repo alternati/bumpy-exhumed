@@ -20,7 +20,7 @@ struct s_obj { int spage; void *img; int sx, sy, w, h, dpage; void *dst; int x, 
 struct s_pal { char pad[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; };
 
 /* a 0xC2-byte record (the array at DS:A0D8, T0203's bumtab80 and cur_bum point into such records) */
-struct s_A0D8 { unsigned char a[0x30], b[0x30], c[0x30], f90, f91, f92, f93, f94, f95, f96, pad[0x2B]; };
+struct s_A0D8 { unsigned char tile[0x30], wall[0x30], item[0x30], startcell, exitcell, nitems, f93, path, f95, f96, pad[0x2B]; };
 
 /* a level record (boardsr0 points to the levels, curlvl10 to the current one): 16 words, then a
    20 x 13 grid of 3-byte cells; 0x32C bytes */
@@ -29,7 +29,7 @@ struct s_32C { unsigned w[16]; unsigned char m[20][13][3]; };
 /* The small records every file defined alike (copies were textually identical) */
 struct s_pt { int x, y; };                      /* a screen point */
 struct s_ab { unsigned char a, b; };
-struct s_snd { unsigned char v, pad; unsigned char *ptr; };      /* a sound: volume, data */
+struct s_anim { unsigned char newval, pad; unsigned char *script; };      /* an animation (g_2EDE: tile grid, g_3256: wall grid): the value the cell takes, the frame script */
 struct fileent { char *name; unsigned char drive; char pad; long size; };   /* a data file: name, its drive letter ('z': none), size */
 struct s_path { unsigned char n, flip; void *steps; };     /* a movement script: n steps of 3 bytes (frame, dx, dy); flip negates dx */
 /* a sprite to draw (linku1, linky0, pp50; S0CEC's sub_1FCAD): at (x, y), sprite spr of the far
@@ -38,5 +38,5 @@ struct s_path { unsigned char n, flip; void *steps; };     /* a movement script:
    The engine also writes past 0x18, so the blocks behind it are larger. */
 struct s_xyz { int x, y, spr; void *bank; unsigned b0:3, b3:1, b4:1, flip:1, b6:1, b7:1; char pad[9]; int hx, hy; };
 struct s_hs { char *name; unsigned long score; };              /* a high-score entry */
-struct s_ch { unsigned char on, x1; unsigned char *data; unsigned char cur, pad; int v8, vA; };   /* a sound channel */
+struct s_animslot { unsigned char state, cell; unsigned char *script; unsigned char frame, pad; int dy, spr; };   /* an animation slot: 0 free / 1 running / 0xFF end of table; the grid cell; the frame script and current frame; y offset and sprite of the frame (bit 0x200: not drawn) */
 #endif

@@ -1,7 +1,7 @@
 ; /* target: DATA4C40 */
 ; /* opts: /ml */
-; Sound channel records (12 bytes each) and the two far-pointer tables over them that T0BF9
-; and T5C87 walk (struct s_ch in their C: on, x1, data ptr, cur, pad, v8, vA).
+; Animation slot records (12 bytes each) and the two far-pointer tables over them that T0BF9
+; and T5C87 walk (struct s_animslot in their C: state, cell, script, frame, pad, dy, spr).
 ;
 ; An assembly module, not C: the 00 byte at code offset 0x711F, between T5C87's code
 ; and T7120's, is the alignment of this module's empty _TEXT. TASM's .model gives _TEXT word

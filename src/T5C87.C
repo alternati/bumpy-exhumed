@@ -1121,20 +1121,20 @@ void sub_16183(void)
     *pbuf0 = 0xFF;
     bfz0 = 0;
     for (i = 0; i < 0x30 && !bfz0; i++) {
-        c = pp60->b[i];
+        c = pp60->wall[i];
         if (c >= 0x0E && c < 0x12)
             bfz0 = c;
     }
     if (bfz0) {
         for (i = found = 0; i < 0x30 && !found; i++) {
-            c = pp60->b[i];
+            c = pp60->wall[i];
             if (c >= 0x0E && c < 0x12 && c != bfz0)
                 found = 1;
         }
         if (!found) {
             found = n = 0;
             for (i = 0; i < 0x30 && !found; i++)
-                if (pp60->b[i] == 5) {
+                if (pp60->wall[i] == 5) {
                     pbuf0[n] = i;
                     n++;
                 }
@@ -1169,7 +1169,7 @@ void sub_16305(void)
 
 void sub_16326(void)
 {
-    if (kb && *(pp60->a + bfb0 + 0x2F) == 0x0C) {
+    if (kb && *(pp60->tile + bfb0 + 0x2F) == 0x0C) {
         fl0 = 0;
         fl60 = 1;
         sub_14263(0x2E);
@@ -1179,7 +1179,7 @@ void sub_16326(void)
 
 void sub_16372(void)
 {
-    if (kb != 7 && pp60->b[bfb0] == 0x0C) {
+    if (kb != 7 && pp60->wall[bfb0] == 0x0C) {
         fl0 = 0;
         fl60 = 1;
         sub_14263(0x2E);
@@ -1452,15 +1452,15 @@ void sub_16987(unsigned char a)
 
 void sub_169AA(unsigned char a)
 {
-    struct s_snd *q;
-    struct s_ch *p;
+    struct s_anim *q;
+    struct s_animslot *p;
     register unsigned char i;
 
     q = g_2EDE[a];
     i = 0;
 again:    /* goto kept: copies the original's jumps (the parameter is reused as a loop variable in crossing loops); no structured form tried matched */
     p = g_4C70[i];
-    a = p->on;
+    a = p->state;
     i++;
     if (!a)
         goto again;
@@ -1468,25 +1468,25 @@ again:    /* goto kept: copies the original's jumps (the parameter is reused as 
         i = 0;
         do {
             p = g_4C70[i];
-            a = p->on;
+            a = p->state;
             i++;
         } while (a != 0 && a != 0xFF);
         if (!a)
             goto assign;
         return;
-    } else if (p->x1 != bfb1)
+    } else if (p->cell != bfb1)
         goto again;
 assign:    /* goto target kept, see again: above */
-    p->x1 = bfb1;
-    pp60->a[bfb1] = q->v;
-    p->data = q->ptr;
-    p->on = 1;
+    p->cell = bfb1;
+    pp60->tile[bfb1] = q->newval;
+    p->script = q->script;
+    p->state = 1;
 }
 
 void sub_16A89(unsigned char a)
 {
-    struct s_snd *q;
-    struct s_ch *p;
+    struct s_anim *q;
+    struct s_animslot *p;
     unsigned char i, c;
 
     if ((bf4 = a) != 0) {
@@ -1496,16 +1496,16 @@ void sub_16A89(unsigned char a)
         q = g_3256[a];
         i = 0;
 again:    /* goto kept: as in sub_169AA */
-        p = (struct s_ch *)g_4CBC[i];
-        a = p->on;
+        p = (struct s_animslot *)g_4CBC[i];
+        a = p->state;
         i++;
         if (!a)
             goto again;
         if (a == 0xFF) {
             i = 0;
             do {
-                p = (struct s_ch *)g_4CBC[i];
-                a = p->on;
+                p = (struct s_animslot *)g_4CBC[i];
+                a = p->state;
                 i++;
             } while (a != 0 && a != 0xFF);
             if (!a)
@@ -1513,36 +1513,36 @@ again:    /* goto kept: as in sub_169AA */
             if (a == 0xFF)
                 return;
             return;
-        } else if (p->x1 != bfb2)
+        } else if (p->cell != bfb2)
             goto again;
 assign:    /* goto target kept, see again: above */
-        p->x1 = bfb2;
-        pp60->b[bfb2] = q->v;
-        p->data = q->ptr;
-        p->on = 1;
+        p->cell = bfb2;
+        pp60->wall[bfb2] = q->newval;
+        p->script = q->script;
+        p->state = 1;
     }
 }
 
 void sub_16BB5(unsigned char i)
 {
-    md1 = pp60->a[i];
+    md1 = pp60->tile[i];
 }
 
 void sub_16BD4(unsigned char i)
 {
-    sel3 = pp60->b[i];
+    sel3 = pp60->wall[i];
 }
 
 void sub_16BF4(unsigned char i)
 {
-    st5 = pp60->c[i];
+    st5 = pp60->item[i];
 }
 
 void sub_16C14(void)
 {
     g_2810 = 0x0F;
     sub_16C95();
-    pp60->c[bfb0] = 0;
+    pp60->item[bfb0] = 0;
     if (st5 != 1 && st5 != 0x23) {
         fl61--;
         if (!fl61) {
