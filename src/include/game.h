@@ -189,7 +189,7 @@ extern unsigned char monodds;
 extern unsigned char md1;  /* DS:7921, name chosen */
 extern unsigned char md2;  /* DS:7922, name chosen */
 extern unsigned char md3;  /* DS:7923, name chosen */
-extern unsigned char md4;  /* DS:7924, name chosen */
+extern unsigned char g_tileu;  /* DS:7924, name chosen */
 extern char pd0[1];  /* DS:7925, name chosen */
 extern void *iobuf;  /* DS:7926, name chosen */
 extern unsigned char fl0;  /* DS:792A, name chosen */
@@ -201,7 +201,7 @@ extern unsigned char blk1[44];  /* DS:795A, name chosen */
 extern unsigned char blk2[44];  /* DS:7986, name chosen */
 extern unsigned char world_id;  /* DS:79B2, name chosen */
 extern unsigned char st0;
-extern unsigned char st1;  /* DS:79B4, name chosen */
+extern unsigned char cur_drop_anim_no;  /* DS:79B4, name chosen */
 extern unsigned char st2;  /* DS:79B5, name chosen */
 extern unsigned char st3;  /* DS:79B6, name chosen */
 extern unsigned char st4;  /* DS:79B7, name chosen */
@@ -219,7 +219,7 @@ extern char pad0[1];  /* DS:8245, name chosen */
 extern unsigned char *ref0;  /* DS:8246, name chosen */
 extern int spr_now;  /* DS:824A, name chosen */
 extern unsigned char x1;  /* DS:824C, name chosen */
-extern unsigned char x5;  /* DS:824D, name chosen */
+extern unsigned char steps_val;  /* DS:824D, name chosen */
 extern unsigned char taba0[768];  /* DS:824E, name chosen */
 extern unsigned char choiceno;  /* DS:854E, name chosen */
 extern unsigned char sel1;  /* DS:854F, name chosen */
@@ -241,7 +241,7 @@ extern char rest0[5];  /* DS:8567, name chosen */
 extern unsigned char bf5;  /* DS:856C, name chosen */
 extern unsigned char balldead;  /* DS:856D, name chosen */
 extern unsigned char cell_ix;  /* DS:856E, name chosen */
-extern unsigned char bfb1;  /* DS:856F, name chosen */
+extern unsigned char g_tanim_cell_ix;  /* DS:856F, name chosen */
 extern unsigned char bfb2;  /* DS:8570, name chosen */
 extern unsigned char monster_cell_ix;
 extern unsigned char exitsquare;  /* DS:8572, name chosen */
@@ -297,7 +297,7 @@ extern unsigned char num_items;  /* DS:A0CF, name chosen */
 extern struct s_xyz *hud_icons;
 extern long lvv0;  /* DS:A0D4, name chosen */
 extern struct s_A0D8 *pp60;  /* DS:A0D8, name chosen */
-extern unsigned char bfx0;  /* DS:A0DC, name chosen */
+extern unsigned char the_aframe_no;  /* DS:A0DC, name chosen */
 extern char pd70[1];  /* DS:A0DD, name chosen */
 extern int h3;
 extern unsigned char shut_over_now;  /* DS:A0E0, name chosen */
@@ -306,7 +306,7 @@ extern unsigned char shut_left_now;  /* DS:A0E2, name chosen */
 extern char pd80[1];  /* DS:A0E3, name chosen */
 extern unsigned char arrr0[194];  /* DS:A0E4, name chosen */
 extern unsigned char bfz0;  /* DS:A1A6, name chosen */
-extern unsigned char bfz1;  /* DS:A1A7, name chosen */
+extern unsigned char jump_fx_val;  /* DS:A1A7, name chosen */
 extern unsigned char bfz2;  /* DS:A1A8, name chosen */
 extern unsigned char bfz3;  /* DS:A1A9, name chosen */
 extern unsigned char monster_caught_flag;  /* DS:A1AA, name chosen */

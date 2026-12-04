@@ -1227,7 +1227,7 @@ void ball_hop_sound(void)
     unsigned char c;
 
     if (sel4 != 3 && sel4 != 0x0F) {
-        c = g_689C != 4 ? hopsnd_spk[md4] : hopsnd_midi[md4];
+        c = g_689C != 4 ? hopsnd_spk[g_tileu] : hopsnd_midi[g_tileu];
         if (c)
             sfx_play(c);
     }
@@ -1295,15 +1295,15 @@ void step_move_right(void)
 void step_jump_key(void)
 {
     if (!md3 && ((cmd & 0x10) || (cmd & 1)))
-        tileanim_jump(g_3CDA[md2 = md4]);
+        tileanim_jump(g_3CDA[md2 = g_tileu]);
 }
 
 void step_down_key(void)
 {
-    if (!bfz1 && md4 == 2 && (cmd & 2)) {
+    if (!jump_fx_val && g_tileu == 2 && (cmd & 2)) {
         sfx_play(g_689C != 4 ? 4 : 9);
-        bfb1 = cell_ix;
-        st1 = 0x34;
+        g_tanim_cell_ix = cell_ix;
+        cur_drop_anim_no = 0x34;
         tileanim_start(0x34);
     }
 }
@@ -1339,10 +1339,10 @@ void step_bounce(void)
 {
     unsigned char c;
 
-    c = g_689C != 4 ? bouncesnd_spk[md4] : bouncesnd_midi[md4];
+    c = g_689C != 4 ? bouncesnd_spk[g_tileu] : bouncesnd_midi[g_tileu];
     if (c)
         sfx_play(c);
-    tileanim_at_ball_nz(tasel_bounce[md4]);
+    tileanim_at_ball_nz(tasel_bounce[g_tileu]);
 }
 
 void step_hop_left(void)
@@ -1363,7 +1363,7 @@ void step_hop_right(void)
 
 void step_tile_enter(void)
 {
-    bfb1 = cell_ix;
+    g_tanim_cell_ix = cell_ix;
     ball_tile_enter();
     if (bf5 == 0x5B)
         k7 = 0;
@@ -1471,16 +1471,16 @@ void step_wall_1b(void)
 
 void tileanim_jump(unsigned char a)
 {
-    bfb1 = cell_ix;
+    g_tanim_cell_ix = cell_ix;
     if (a) {
-        bfz1 = a;
+        jump_fx_val = a;
         tileanim_start(a);
     }
 }
 
 void tileanim_at_ball_nz(unsigned char a)
 {
-    bfb1 = cell_ix;
+    g_tanim_cell_ix = cell_ix;
     if (a)
         tileanim_start(a);
 }
@@ -1509,11 +1509,11 @@ again:    /* goto kept: copies the original's jumps (the parameter is reused as 
         if (!a)
             goto assign;
         return;
-    } else if (p->cell != bfb1)
+    } else if (p->cell != g_tanim_cell_ix)
         goto again;
 assign:    /* goto target kept, see again: above */
-    p->cell = bfb1;
-    pp60->tile[bfb1] = q->newval;
+    p->cell = g_tanim_cell_ix;
+    pp60->tile[g_tanim_cell_ix] = q->newval;
     p->script = q->script;
     p->state = 1;
 }
@@ -1582,7 +1582,7 @@ void item_collect(void)
         num_items--;
         if (!num_items) {
             sfx_play(g_689C != 4 ? 0x0B : 0x2C);
-            bfb1 = exitsquare;
+            g_tanim_cell_ix = exitsquare;
             tileanim_start(0x59);
             k7 = 1;
             sel2 = 0xF2;
@@ -1613,7 +1613,7 @@ void ball_tile_enter(void)
     cell_get_tile(cell_ix);
     c = tasel_enter[md1];
     if (c) {
-        md2 = md4;
+        md2 = g_tileu;
         md3 = c;
         tileanim_at_ball(c);
     }
@@ -1622,12 +1622,12 @@ void ball_tile_enter(void)
 void tileanim_ball_sel(unsigned char *p)
 {
     if (!stall)
-        tileanim_at_ball_nz(p[md4]);
+        tileanim_at_ball_nz(p[g_tileu]);
 }
 
 void tileanim_at_ball(unsigned char a)
 {
-    bfb1 = cell_ix;
+    g_tanim_cell_ix = cell_ix;
     tileanim_start(a);
 }
 

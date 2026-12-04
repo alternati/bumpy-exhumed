@@ -22,9 +22,15 @@ return IPs: the call stack, innermost first, with each frame's BP (= the word's 
 frame(dump, func) is the BP of FUNC's newest frame (the return IP of a call to it).
     python3 tools/frames.py --stack DUMP.bin     the live call stack in a dump (DS:4 onward; chain())
     python3 tools/frames.py --callers FUNC       the return IPs of the calls to FUNC
+    python3 tools/frames.py --watch FUNC... (--fifo PATH | --dump FILE) [--count N] [--every MS] [--key N:STEP]
+                                                 FUNC's locals by name in its live frame (when it
+                                                 is on the stack) and the globals FUNC names, from a dump
+                                                 or a live session (play_pretty --fifo PATH); a line each
+                                                 time they change
     python3 tools/frames.py --locals FUNC...     FUNC's locals and their BP offsets, from a
                                                  copy of the C units compiled with -v (Turbo C's debug
-                                                 records, COMENT E5/E6) into build/frames-v
+                                                 records, COMENT E5/E6) into build/debug-v (Exhume's
+                                                 tclocals.py)
 In an earlier pass's dump (on the copy-protection question): copy_protect's frame has BP = DS:B1E0 (return IP
 2D3B at DS:B1E2): val is BP-2, want BP-4, tab2 BP-36h; the array search gives the same.
 """
@@ -130,55 +136,17 @@ def frame(dump, func, base=4, exe=EXE):
     return None
 
 
-REGS = {0: 'ax', 1: 'cx', 2: 'dx', 3: 'bx', 4: 'sp', 5: 'bp', 6: 'si', 7: 'di'}
+# The -v locals reader is Exhume's (profiles/borland-tc101/tclocals.py)
+sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get('EXHUME', '~/Exhume')), 'profiles', 'borland-tc101'))
+from tclocals import obj_locals
 
 
 def debug_objects(stems=None):
-    """compile a copy of the C units with -v (Turbo C's debug records) into build/frames-v; {stem: OBJ}"""
-    import subprocess, shutil
-    work = os.path.join(ROOT, 'build', 'frames-v'); src = os.path.join(work, 'src')
-    shutil.rmtree(src, ignore_errors=True); shutil.copytree(os.path.join(ROOT, 'src'), src)
-    stems = stems or [os.path.basename(p)[:-2] for p in glob.glob(os.path.join(src, 'T*.C'))]
-    for st in stems:
-        p = os.path.join(src, st + '.C'); t = open(p, encoding='latin1').read()
-        open(p, 'w', encoding='latin1', newline='').write(t.replace('/* opts: ', '/* opts: -v ', 1))
-    cfg = open(os.path.join(ROOT, 'exhume.toml')).read()
-    cfg = re.sub(r'(?m)^src = .*$', f'src = "{src}"', cfg)
-    cfg = re.sub(r'(?m)^build = .*$', f'build = "{os.path.join(work, "build")}"', cfg)
-    cfg = re.sub(r'(?m)^root = .*$', f'root = "{ROOT}"', cfg)
-    open(os.path.join(work, 'exhume.toml'), 'w').write(cfg)
-    exh = os.path.expanduser(os.environ.get('EXHUME', '~/Exhume'))
-    subprocess.run([os.path.join(exh, '.venv', 'bin', 'python'), os.path.join(exh, 'tools', 'build.py'), '--config',
-                    os.path.join(work, 'exhume.toml')] + [os.path.join(src, st + '.C') for st in stems],
-                   capture_output=True, text=True)
-    return {st: os.path.join(work, 'build', st, st + '.OBJ') for st in stems}
-
-
-def obj_locals(obj, base):
-    """{IP of a scope's start: [(name, 'bp', offset) | (name, 'reg', register)]} from an OBJ compiled with
-    -v: COMENT class E5 opens a scope at a module offset (+ BASE, the unit's offset in _TEXT, is an IP);
-    the E6 records after it list its locals: a counted name, a type byte, a storage byte (2: BP-relative,
-    a signed 16-bit offset follows; 4: a register, one byte; 6: static, 2 bytes, skipped here)"""
-    import struct
-    d = open(obj, 'rb').read(); i = 0; cur = None; out = {}; buf = {}
-    while i + 3 <= len(d):
-        t = d[i]; n = struct.unpack('<H', d[i + 1:i + 3])[0]; b = d[i + 3:i + 2 + n]; i += 3 + n
-        if t != 0x88 or len(b) < 2: continue
-        if b[1] == 0xE5 and len(b) >= 5:
-            cur = base + struct.unpack('<H', b[-2:])[0]; buf.setdefault(cur, b'')
-        elif b[1] == 0xE6 and cur is not None:
-            buf[cur] += b[2:]                  # an entry can run on into the next E6 record
-    for cur, b in buf.items():
-        out[cur] = []; p = 0
-        while p < len(b):
-            L = b[p]
-            if L == 0 or p + 3 + L > len(b): break
-            name = b[p + 1:p + 1 + L].decode('latin1'); cls = b[p + 2 + L]; p += 3 + L
-            if cls == 2: out[cur].append((name, 'bp', struct.unpack('<h', b[p:p + 2])[0])); p += 2
-            elif cls == 4: out[cur].append((name, 'reg', REGS.get(b[p], b[p]))); p += 1
-            elif cls == 6: p += 2
-            else: break
-    return out
+    """the C units compiled with -v into build/debug-v (tclocals.debug_objects); {stem: OBJ}"""
+    import tclocals
+    return tclocals.debug_objects(os.path.join(ROOT, 'exhume.toml'),
+                                  [os.path.join(ROOT, 'src', s + '.C') for s in stems] if stems
+                                  else sorted(glob.glob(os.path.join(ROOT, 'src', 'T*.C'))))
 
 
 def locals_of(func, objs=None):
@@ -204,7 +172,75 @@ def local(dump, func, name, base=4, exe=EXE, objs=None):
     return None
 
 
+M = '@Turbo C++ - Copyright 1990+'        # C0's string at DS:4: rungame's d: marker for DS:4
+
+
+def fifo_dump(fifo, name='w', pre=''):
+    """DS:4 onward from a session that rungame_session.py --fifo (or play_pretty --fifo) serves at FIFO,
+    after the steps PRE (the game runs only during steps: a poll without w: sees the same state)"""
+    import time
+    out = fifo + '.out'; n = os.path.getsize(out)
+    with open(fifo, 'w') as f: f.write((pre + '; ' if pre else '') + f'd:{name}:{M}0:FFF0\n')
+    for _ in range(600):
+        t = open(out, encoding='latin1').read()[n:]
+        if t.endswith('ok\n'):
+            for l in t.splitlines():
+                if l.startswith(f'hex {name} '): return bytes.fromhex(l.split(' ', 2)[2])
+            raise RuntimeError('no dump in the reply')
+        time.sleep(0.1)
+    raise RuntimeError('no reply from ' + fifo)
+
+
+def globals_of(func):
+    """[(name, DS address, size)] of the file-scope variables FUNC's body names (symbols.tsv DS:XXXX;
+    the size from the declaration: char 1, long 4, else 2)"""
+    path, body = function_body(func)
+    if body is None: return []
+    ds = {}
+    for l in open(os.path.join(ROOT, 'symbols.tsv'), encoding='latin1'):
+        f = l.rstrip('\n').split('\t')
+        if len(f) > 1 and f[1].startswith('DS:') and f[0].startswith('_'): ds[f[0][1:]] = int(f[1][3:], 16)
+    src = '\n'.join(open(p, encoding='latin1').read() for p in glob.glob(os.path.join(ROOT, 'src', '*.C')))
+    out = []
+    for w in dict.fromkeys(re.findall(r'\b[A-Za-z_]\w*\b', body)):
+        if w not in ds: continue
+        m = re.search(r'^(?:extern\s+)?(?:unsigned\s+|signed\s+)?(char|int|short|long)\b[^;(]*\b%s\b\s*[;,=]' % re.escape(w), src, re.M)
+        out.append((w, ds[w], {'char': 1, 'long': 4}.get(m.group(1), 2) if m else 1))
+    return out
+
+
+def watch(dump, func, objs=None, base=4):
+    """'name=value ...' of FUNC's locals in its live frame (if it is on the stack) and the globals it names"""
+    import struct
+    rd = lambda a, n: int.from_bytes(dump[a - base:a - base + n], 'little')
+    parts = []
+    bp = frame(dump, func, base)
+    if bp is not None:
+        for n, kind, v in locals_of(func, objs) or []:
+            if kind == 'bp': parts.append(f'{n}={rd(bp + v, 1):02X}')
+    else: parts.append('(not on the stack)')
+    for n, a, size in globals_of(func):
+        parts.append(f'{n}={rd(a, size):0{2 * size}X}')
+    return ' '.join(parts)
+
+
 def main(argv):
+    if argv[:1] == ['--watch']:
+        import argparse, time
+        ap = argparse.ArgumentParser(prog='frames.py --watch')
+        ap.add_argument('func', nargs='+'); ap.add_argument('--fifo'); ap.add_argument('--dump')
+        ap.add_argument('--count', type=int, default=1); ap.add_argument('--every', type=int, default=100,
+                        help='ms of game time between polls (a w: step)')
+        ap.add_argument('--key', action='append', default=[], help='N:STEP, a step sent before poll N (h:ArrowUp:300)')
+        a = ap.parse_args(argv[1:])
+        objs = debug_objects(); last = {}
+        for i in range(a.count):
+            keys = '; '.join(k.split(':', 1)[1] for k in a.key if int(k.split(':', 1)[0]) == i)
+            d = open(a.dump, 'rb').read() if a.dump else fifo_dump(a.fifo, pre='; '.join(x for x in (keys, f'w:{a.every}' if i else '') if x))
+            for f in a.func:
+                w = watch(d, f, objs)
+                if last.get(f) != w: print(f'{i:4d} {f}: {w}', flush=True); last[f] = w
+        return 0
     if argv[:1] == ['--locals']:
         objs = debug_objects()
         for f in argv[1:]:

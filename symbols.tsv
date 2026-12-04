@@ -108,13 +108,10 @@ _bf2	DS:8564	provisional
 _bf3	DS:8565	provisional
 _bf4	DS:8566	provisional
 _bf5	DS:856C	provisional
-_bfb1	DS:856F	provisional
 _bfb2	DS:8570	provisional
 _bflag0	DS:75E2	provisional
 _bflip	DS:9BAE	provisional
-_bfx0	DS:A0DC	provisional
 _bfz0	DS:A1A6	provisional
-_bfz1	DS:A1A7	provisional
 _bfz2	DS:A1A8	provisional
 _bfz3	DS:A1A9	provisional
 _bgcell_clear	0000:0B88	provisional
@@ -342,6 +339,7 @@ _ctrm0	DS:6BE0	provisional
 _ctrn0	DS:6BE2	provisional
 _ctrq0	DS:6BF8	provisional
 _cur_bum	DS:75D0	provisional
+_cur_drop_anim_no	DS:79B4	provisional
 _curlvl10	DS:6BCA	provisional
 _d2	DS:8558	provisional
 _d6	DS:855A	provisional
@@ -637,6 +635,8 @@ _g_6976	DS:6976	provisional
 _g_A1B4	DS:A1B4	provisional
 _g_A1B8	DS:A1B8	provisional
 _g_A1BA	DS:A1BA	provisional
+_g_tanim_cell_ix	DS:856F	provisional
+_g_tileu	DS:7924	provisional
 _game_keys	0000:1D26	provisional
 _game_loop	0000:0258	provisional
 _game_pause	0000:49D7	provisional
@@ -678,6 +678,7 @@ _item_score	0000:6C95	provisional
 _joy_define	0000:7563	provisional
 _joy_init	0000:7532	provisional
 _joy_test	0000:75A2	provisional
+_jump_fx_val	DS:A1A7	provisional
 _k2	DS:855C	provisional
 _k3	DS:A1B0	provisional
 _k6	DS:855D	provisional
@@ -714,7 +715,6 @@ _map_run	0000:3852	provisional
 _md1	DS:7921	provisional
 _md2	DS:7922	provisional
 _md3	DS:7923	provisional
-_md4	DS:7924	provisional
 _menu_run	0000:35A5	provisional
 _mflip	DS:9D2F	provisional
 _midi_drum_on	0000:8A07	provisional
@@ -859,7 +859,6 @@ _sprite_bank_fixup	0000:93D8	provisional
 _sprite_draw	0000:942A	provisional
 _sprites_setup	0000:33C5	provisional
 _st0	DS:79B3	provisional
-_st1	DS:79B4	provisional
 _st2	DS:79B5	provisional
 _st3	DS:79B6	provisional
 _st4	DS:79B7	provisional
@@ -910,6 +909,7 @@ _step_wall_39	0000:68BB	provisional
 _step_wall_hit	0000:640C	provisional
 _step_wall_left_kill	0000:6326	provisional
 _step_wall_right_kill	0000:6372	provisional
+_steps_val	DS:824D	provisional
 _sub_1757B	0000:757B	provisional
 _sub_17717	0000:7717	provisional
 _sub_1773C	0000:773C	provisional
@@ -1353,6 +1353,7 @@ _text_print	0000:9804	provisional
 _text_reset	0000:97F1	provisional
 _text_window_set	0000:9821	provisional
 _tf	DS:8E88	provisional
+_the_aframe_no	DS:A0DC	provisional
 _tileanim_at_ball	0000:6D94	provisional
 _tileanim_at_ball_nz	0000:6987	provisional
 _tileanim_ball_sel	0000:6D6A	provisional
@@ -1481,7 +1482,6 @@ _world_id	DS:79B2	provisional
 _world_load	0000:2D14	provisional
 _write	0000:9DFE	library
 _x1	DS:824C	provisional
-_x5	DS:824D	provisional
 _x90	DS:791A	provisional
 _xx0	DS:823E	provisional
 N_LUDIV@	0000:A8EE	library
