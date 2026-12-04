@@ -10,3 +10,5 @@ sub_180BC = "void sub_180BC(void *);"
 name = "game.h"
 desc = "the game: the C files' functions and data"
 stems = ["T0203", "T0BF9", "T5C87", "T7120", "DATA25AE", "DATA37BE", "DATA4C40"]
+# An earlier pass base (a copy of src at 26a55b3) had two hand edits before headergen ran: T7120.C includes
+# bumpy.h (game.h names its structs), and T0203.C declares sub_193B8/sub_180BC with void *, as [force] says.
