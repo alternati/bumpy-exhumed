@@ -22,6 +22,8 @@ import os, sys, time
 EXHUME = os.path.expanduser(os.environ.get('EXHUME', '~/Exhume'))
 sys.path.insert(0, os.path.join(EXHUME, 'tools'))
 from rungame_session import Session
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import frames
 
 M = '@Turbo C++ - Copyright 1990+'          # C0's string is at DS:4
 def ds(x): return M + '%X' % (x - 4)
@@ -75,8 +77,9 @@ def pretty(s, log=print, poke=True):
     else: raise RuntimeError('no question on screen (g_119A is not 1)')
     s.step('s:question')
     big = s.dump('frame', ds(4), 0xFFF0)
-    t = big.rfind(TAB2) + 4                          # the stack copy (the first is _DATA's initialiser)
-    if t < 0x8000: raise RuntimeError('copy_protect\'s frame not found')
+    # tools/frames.py finds the frame by copy_protect's own initialised arrays, above _DATA
+    t = frames.find(big, 'copy_protect').get('tab2')
+    if t is None: raise RuntimeError('copy_protect\'s frame not found')
     want = byte(s, t + 50); va = t + 52
     if want not in TAB2[2:]: raise RuntimeError(f'want reads {want} at DS:{t + 50:X}')
     s.step('p:' + ds(va) + ':%02X' % want)
