@@ -19,7 +19,6 @@
 		extrn	_sub_1B907:far
 
 		.data
-		extrn	_g_5593:byte		; byte table indexed by channel (outside this module's data)
 _g_557A	db	000h
 _g_557B	db	000h
 _g_557C	db	001h
@@ -32,7 +31,28 @@ _g_5582	db	000h
 _g_5583	db	000h
 _g_5584	db	000h
 _g_5585	db	000h
-_g_5586	db	000h
+_g_5586	dw	0000h			; used as a word (mov word ptr _g_5586)
+		db	0B0h,07Bh,000h,0B0h,079h,000h,0B0h,007h	; DS:5588, not referenced by name
+		db	000h,001h,000h
+; OPL2 operator offset of each of the nine FM channels (mov dl,[bx+_g_5593];
+; also read as DS:5593h by number)
+		public	_g_5593
+_g_5593	db	000h,001h,002h,008h,009h,00Ah,010h,011h,012h
+; DS:559C (read by number, mov di,559Ch): F-number of each semitone, C..B
+		dw	0159h,016Dh,0183h,019Ah,01B2h,01CCh,01E8h,0205h,0223h,0244h,0266h,028Bh
+; DS:55B4 (mov di,55B4h): block (octave) of each of 96 notes, 12 per octave
+		db	12 dup (0)
+		db	12 dup (1)
+		db	12 dup (2)
+		db	12 dup (3)
+		db	12 dup (4)
+		db	12 dup (5)
+		db	12 dup (6)
+		db	12 dup (7)
+; DS:5614 (mov di,5614h): semitone (0..11) of each of 96 notes
+		rept	8
+		db	0,1,2,3,4,5,6,7,8,9,10,11
+		endm
 
 		.code
 

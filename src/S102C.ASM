@@ -10,10 +10,14 @@ _DATA		ends
 DGROUP		group	_DATA
 
 _DATA		segment
-		extrn	_g_6840:byte		; '$'-terminated title line
-		extrn	_g_6858:byte		; four '$'-terminated menu lines, 11h bytes apart
-		extrn	_g_689C:word		; the choice: 8000h, 0, 1 or 4
-		extrn	_g_689E:byte		; four flags: 1 = show that menu line
+		public	_g_6840, _g_6858, _g_689C, _g_689E
+_g_6840		db	'BUMPY (C) LORICIEL 1992$'	; title line
+_g_6858		db	'< F5 >: NO SOUND$'		; four menu lines, 11h bytes apart
+		db	'< F6 >: PC BASE $'
+		db	'< F7 >: ADLIB   $'
+		db	'< F8 >: MT32    $'
+_g_689C		dw	0				; the choice: 8000h, 0, 1 or 4
+_g_689E		db	1,1,1,1				; four flags: 1 = show that menu line
 _DATA		ends
 
 		extrn	_sub_197AA:far		; AL = scan code; ZF clear when that key is down

@@ -15,7 +15,8 @@
 		extrn	_sub_1CE6F:far
 
 		.data
-		extrn	_g_5674:byte		; nonzero when a mouse driver is present
+		public	_g_5674
+_g_5674		db	0		; nonzero when a mouse driver is present (al of int 33h fn 0)
 
 
 		.code

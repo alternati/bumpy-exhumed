@@ -24,7 +24,8 @@
 		extrn	_sub_20077:far
 
 		.data
-		extrn	_g_683E:word		; nonzero: sound switched off
+		public	_g_683E
+_g_683E		dw	0		; nonzero: sound switched off
 
 
 		.code

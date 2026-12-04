@@ -207,6 +207,7 @@ unsigned char flag00;                   /* DS:75EA, name chosen */
 unsigned char col_r;                    /* DS:75EB, name chosen */
 unsigned char col_g;                    /* DS:75EC, name chosen */
 unsigned char col_b;                    /* DS:75ED, name chosen */
+unsigned char unusedea[0x32C];               /* DS:75EE-7919: nothing references it, but the space is there (the first link); owner T0203 by convention, could equally be the start of T0BF9; name chosen to sort last (bssnames.py) */
 extern void far *glb0;
 
 void sub_17120();

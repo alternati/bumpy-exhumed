@@ -15,46 +15,67 @@ S0CEC_TEXT	segment para public 'CODE'
 _DATA		segment
 		extrn	_g_541D:word
 		extrn	_g_5415:word
-		extrn	_g_56DE:dword
-		extrn	_g_56E0:word
-		extrn	_g_56E2:word
-		extrn	_g_56E4:word
-		extrn	_g_56E6:word
-		extrn	_g_56E8:word
-		extrn	_g_56EE:word
-		extrn	_g_6809:dword
-		extrn	_g_680B:word
-		extrn	_g_680D:word
-		extrn	_g_680F:word
-		extrn	_g_6811:word
-		extrn	_g_6813:word
-		extrn	_g_6815:word
-		extrn	_g_6817:word
-		extrn	_g_6819:word
-		extrn	_g_681B:word
-		extrn	_g_681D:word
-		extrn	_g_681F:word
-		extrn	_g_6821:word
-		extrn	_g_6823:word
-		extrn	_g_6825:word
-		extrn	_g_6827:word
-		extrn	_g_682D:word
-		extrn	_g_682F:word
-		extrn	_g_6831:word
-		extrn	_g_6833:word
-		extrn	_g_6835:word
-		extrn	_g_6837:word
-		extrn	_g_683A:word
-		extrn	_g_683B:word
-		extrn	_g_683C:word
-		extrn	_g_67F0:word
-		extrn	_g_67F9:word
-		extrn	_g_56F0:word
-		extrn	_g_66F0:word
-		extrn	_g_56EC:word
-		extrn	_g_682B:word
-		extrn	_g_6829:word
-		extrn	_g_67F2:word
+		public	_g_568A, _g_5698, _g_56A4, _g_56B4, _g_56C2, _g_56CE
+		public	_g_56DE, _g_56E0, _g_56E2, _g_56E4, _g_56E6, _g_56E8
+		public	_g_56EC, _g_56EE, _g_56F0, _g_66F0, _g_67F0, _g_67F2
+		public	_g_67F9, _g_6809, _g_680B, _g_680D, _g_680F, _g_6811
+		public	_g_6813, _g_6815, _g_6817, _g_6819, _g_681B, _g_681D
+		public	_g_681F, _g_6821, _g_6823, _g_6825, _g_6827, _g_6829
+		public	_g_682B, _g_682D, _g_682F, _g_6831, _g_6833, _g_6835
+		public	_g_6837, _g_683A, _g_683B, _g_683C
+; DS:567C-56DD: near tables used only by S0AB9 (the graphics segment): offsets of S0AB9
+; code (mov ax,[bx+_g_568A]; call [bx+_g_5698]; call [si+_g_56C2]) and EGA graphics
+; controller index/value words (_g_56A4, _g_56CE). DS:567C itself is not referenced.
+		dw	0F37h,0F3Bh,0F39h,0F3Ah,0F3Ah,0F3Ah,0F38h
+_g_568A		dw	00DE0h,00F35h,00EC3h,00ECCh,00EC4h,00ED4h,00E3Ch
+_g_5698		dw	00F36h,00DB0h,00DB0h,00F3Ch,00F3Dh,00F3Eh
+_g_56A4		dw	00000h,00001h,00002h,00003h,00005h,00F07h,0FF08h,00002h
+_g_56B4		dw	01087h,011D5h,01156h,0115Fh,01157h,01167h,010B8h
+_g_56C2		dw	011D6h,01060h,01060h,011DCh,011DDh,011DEh
+_g_56CE		dw	00000h,00001h,00002h,00003h,00105h,00F07h,0FF08h,00002h
+_g_56DE		dd	_g_5415		; far pointer to _g_5415
+_g_56E0		equ	word ptr _g_56DE+2	; its segment word
+_g_56E2		dw	00000h
+_g_56E4		dw	00000h
+_g_56E6		dw	00000h
+_g_56E8		dw	00000h,00000h
+_g_56EC		dw	00000h
+_g_56EE		dw	offset DGROUP:_g_56F0	; near pointer to the 4 KB buffer below
+_g_56F0		dw	2048 dup (0)
+_g_66F0		dw	128 dup (0)
+_g_67F0		dw	00000h
+_g_67F2		dw	0000h
+		db	000h,000h,000h,000h,001h
+_g_67F9		dw	00003h,00000h,00003h,00101h,00103h,00202h,00100h,00302h
+_g_6809		label	dword
+		dw	00000h
+_g_680B		dw	00000h
+_g_680D		dw	00000h
+_g_680F		dw	00028h
+_g_6811		dw	00000h
+_g_6813		dw	000C8h
+_g_6815		dw	00028h
+_g_6817		dw	000C8h
+_g_6819		dw	00000h
+_g_681B		dw	00000h
+_g_681D		dw	00000h
+_g_681F		dw	00000h
+_g_6821		dw	00000h
+_g_6823		dw	00000h
+_g_6825		dw	00000h
+_g_6827		dw	00000h
+_g_6829		dw	00000h
+_g_682B		dw	00000h
+_g_682D		dw	00000h
+_g_682F		dw	00000h
+_g_6831		dw	00000h
+_g_6833		dw	00000h
+_g_6835		dw	00000h
+_g_6837		dw	0000h
+		db	000h
+_g_683A		db	000h
+_g_683B		db	000h
+_g_683C		dw	00000h
 _DATA		ends
 
 		public	_sub_1CEC0

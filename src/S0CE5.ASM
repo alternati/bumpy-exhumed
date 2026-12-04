@@ -9,9 +9,10 @@ _DATA		ends
 DGROUP		group	_DATA
 
 _DATA		segment
-		extrn	_g_5676:word		; seed / last result
-		extrn	_g_5678:word		; second state word
-		extrn	_g_567A:word		; third state word
+		public	_g_5676, _g_5678, _g_567A
+_g_5676		dw	0			; seed / last result
+_g_5678		dw	0			; second state word
+_g_567A		dw	0			; third state word
 _DATA		ends
 
 S0CE5_TEXT	segment para public 'CODE'
