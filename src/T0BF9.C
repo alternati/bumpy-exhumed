@@ -96,7 +96,7 @@ extern struct fileent g_0928[];
 extern struct s_obj *g_08D8, *g_08DC;
 #define OBJ(p) ((struct s_obj *)(p))
 extern unsigned char g_4C40, g_4C4C, g_4C58, g_4C80, g_4C8C, g_4C98, g_4CA4;
-extern int g_2546[];
+extern int g_2548[];   /* DS:2548, defined in T5C87 */
 extern unsigned char g_3D3A[], g_4086[];
 void sub_1483C(void);
 extern struct s_ab g_27AE[];
@@ -128,7 +128,6 @@ extern int *g_10EC[];
 extern void *pave0, *decbuf60, *bumbufv0;
 void sub_14015(void);
 unsigned char sub_15C87(unsigned char, unsigned char);
-extern char *g_1354[];
 extern struct fileent g_0090[];
 void sub_10604(void);
 void sub_133C5(void);
@@ -1039,7 +1038,7 @@ void sub_10D9D(void)
     }
     col = 7;
     row = 7;
-    p = g_1354[glk0];
+    p = g_135C[glk0 - 2];   /* the table starts two entries later than this index counts */
     linku1->y = row << 4;
     for (j = 0; j < 6; j++) {
         ch = p[j];
@@ -2134,7 +2133,7 @@ void sub_12A78(void)
     bfb3 = cur_bum->f93 - 1;
     md0 = cur_bum->f95;
     bf0 = cur_bum->f94;
-    h3 = g_2546[cur_bum->f96];
+    h3 = g_2548[cur_bum->f96 - 1];   /* the table counts from 1 */
     sub_1483C();
     for (y = 0; y < 6; y++)
         for (x = 0; x < 8; x++) {
