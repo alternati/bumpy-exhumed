@@ -1,6 +1,7 @@
 """Link BUMPY.EXE from the matched objects with TLINK (Turbo C++ 1.01), headless in DOS, and compare.
 
     <exhume python> tools/link.py [--out DIR] [--no-diff] [--obj STEM=PATH ...]
+    <exhume python> tools/link.py --mod [--src DIR] [--out DIR] [--obj STEM=PATH ...]
 
 Stage 4 first link. BUMPY has no overlays, so this is much smaller than Exhume's
 examples/uw2/link.py:
@@ -89,8 +90,25 @@ def main(a):
     # --obj STEM=PATH links another build of one object (a changed copy of a source, built
     # with EXHUME_BUILD elsewhere) in place of <build>/STEM/STEM.OBJ: skills/link-and-diff step 5
     override = dict(x.split('=', 1) for k, x in enumerate(a) if k and a[k - 1] == '--obj')
-    os.makedirs(out, exist_ok=True)
     mods = module_order()
+    mod = '--mod' in a
+    base = os.path.join(cfg.build, 'LINK', 'base')
+    if mod:
+        # the modding build (skills/modding-build): sources whose text differs from the
+        # last exact link's snapshot are compiled into <build>/MODLINK/src with their own opts
+        # and linked in place of the matched objects. --src DIR takes the sources from a copy
+        # of src/ (edit a copy, never the matched tree). Nothing is compared; the EXE is
+        # TLINK's own (no UNLZEXE header: min alloc is then TLINK's, right for any size).
+        import glob, modding
+        srcdir = a[a.index('--src') + 1] if '--src' in a else cfg.src
+        srcs = [p for m in mods for p in glob.glob(os.path.join(srcdir, m + '.*'))
+                if p.upper().endswith(('.C', '.ASM'))]
+        changed = modding.changed_sources(cfg, base, os.path.join(cfg.build, 'MODLINK', 'src'), srcs,
+                                          'run the exact link (tools/link.py) once while every source matches')
+        print('changed sources:', ' '.join(sorted(changed)) or 'none')
+        override = {**changed, **override}
+        if '--out' not in a: out = os.path.join(cfg.build, 'MODLINK', 'out')
+    os.makedirs(out, exist_ok=True)
     files = []
     for m in mods:
         p = override.get(m) or cfg.obj(m)
@@ -120,10 +138,24 @@ def main(a):
     print('\n'.join(errs[:60]) + (f'\n... {len(errs) - 60} more' if len(errs) > 60 else ''))
     if r.returncode: return r.returncode
     exe = os.path.join(out, 'BUMPY.EXE')
+    if mod:
+        if errs and not all('messages' in e for e in errs): return 1
+        print(f'modding build: {exe}, {os.path.getsize(exe)} bytes')
+        return 0
     os.replace(exe, os.path.join(out, 'BUMPY.TLINK.EXE'))
     unlzexe_header(os.path.join(out, 'BUMPY.TLINK.EXE'), exe)
     if '--no-diff' in a: return 0
-    return subprocess.run([sys.executable, os.path.join(EXHUME, 'tools', 'exediff.py'), exe]).returncode
+    rc = subprocess.run([sys.executable, os.path.join(EXHUME, 'tools', 'exediff.py'), exe]).returncode
+    if rc == 0 and not override:
+        # identical: keep the snapshot the modding build starts from
+        import glob, modding
+        objs = {}
+        for m in mods:
+            src = [p for p in glob.glob(os.path.join(cfg.src, m + '.*')) if p.upper().endswith(('.C', '.ASM'))]
+            objs[m] = (cfg.obj(m), src[0], None)
+        modding.write_snapshot(cfg, base, objs)
+        print(f'snapshot for the modding build: {base}')
+    return rc
 
 
 # The shipped BUMPY.EXE was packed with LZEXE and later unpacked with UNLZEXE: its header
