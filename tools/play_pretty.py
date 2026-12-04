@@ -9,7 +9,9 @@
 The password is written into the "AAAAAA" string (DS:25A6) with a p: step (86 s to the level instead
 of 166 s); with poke=False each letter is stepped with
 ArrowDown/ArrowUp until its byte is right, and each ArrowRight is checked (one Down after it must change
-the next letter, not this one). The copy-protection question is drawn from the seed g_119C (DS:119C):
+the next letter, not this one). The question is checked on screen (g_119A = 1), the answer read from copy_protect's own frame
+(the stack copy of tab2, want 50 bytes after it) and written into val (52 after it), and world_id
+(DS:79B2) must be 5 at the end. Before that: the question is drawn from the seed g_119C (DS:119C):
 poked to 0x1234 it asks for 7 (k = 4). The answer is a stack byte,
 found at DS:B1DE, and when that does not count up with Right it is found again by comparing dumps.
 Space is held, not tapped (a tap was lost once). Then the PRETTY map: Space until bfb0 (DS:856E) is 40.
@@ -24,6 +26,8 @@ from rungame_session import Session
 M = '@Turbo C++ - Copyright 1990+'          # C0's string is at DS:4
 def ds(x): return M + '%X' % (x - 4)
 FL1, BFB0, LETTERS, SEED, ANSWER = 0x792C, 0x856E, 0x25A6, 0x119C, 0xB1DE
+QFLAG, WORLD = 0x119A, 0x79B2                # 1 while a question is up; world_id (PRETTY: 5)
+TAB2 = bytes([0, 0, 4, 6, 7, 5, 15, 16, 24, 19, 28, 26, 25, 27, 17, 18])   # copy_protect's answers
 PASSWORD = 'PRETTY'
 
 
@@ -63,26 +67,26 @@ def pretty(s, log=print, poke=True):
     for _ in range(3): s.steps('k:ArrowUp', 'w:300')
     s.step('p:' + ds(SEED) + ':3412')                              # g_119C = 0x1234: the answer is 7
     s.steps('k:Enter', 'w:3000')
-    va = ANSWER
-    v0 = byte(s, va); ok = False
-    for _ in range(3):                                             # a held Right can be lost too
-        s.steps('h:ArrowRight:200', 'w:500')
-        if 0 < byte(s, va) - v0 < 4 and byte(s, va) < 20: ok = True; break
-    if not ok:                                                     # find the answer byte again
-        a0 = s.dump('a', ds(4), 0xFFF0); s.steps('h:ArrowRight:200', 'w:500')
-        a1 = s.dump('a', ds(4), 0xFFF0); s.steps('h:ArrowRight:200', 'w:500')
-        a2 = s.dump('a', ds(4), 0xFFF0)
-        cand = [j for j in range(len(a0)) if a0[j] < a1[j] < a2[j] < 20]
-        if not cand: raise RuntimeError('the answer byte was not found')
-        va = cand[-1] + 4
-    for _ in range(40):
-        v = byte(s, va)
-        if v == 7: break
-        s.steps('k:ArrowRight' if v < 7 else 'k:ArrowLeft', 'w:250')
-    log('answer', v, 'at DS:%X' % va)
-    for _ in range(5):
-        s.steps('h:Space:250', 'w:3000')
-        if byte(s, va) != 7: break
+    # The question is up when g_119A is 1; copy_protect's frame holds tab2 (its answers), and
+    # 50 bytes after it want, 52 after it val (found on the question screen: DS:B1AA, B1DC, B1DE)
+    for _ in range(20):
+        if byte(s, QFLAG) == 1: break
+        s.steps('w:500')
+    else: raise RuntimeError('no question on screen (g_119A is not 1)')
+    s.step('s:question')
+    big = s.dump('frame', ds(4), 0xFFF0)
+    t = big.rfind(TAB2) + 4                          # the stack copy (the first is _DATA's initialiser)
+    if t < 0x8000: raise RuntimeError('copy_protect\'s frame not found')
+    want = byte(s, t + 50); va = t + 52
+    if want not in TAB2[2:]: raise RuntimeError(f'want reads {want} at DS:{t + 50:X}')
+    s.step('p:' + ds(va) + ':%02X' % want)
+    v = byte(s, va)
+    log('answer', v, 'want', want, 'at DS:%X' % va)
+    if v != want: raise RuntimeError(f'the answer reads {v}, not {want}')
+    for _ in range(5):                                             # Space held: a tap can be lost
+        s.steps('h:Space:250', 'w:2000')
+        if byte(s, QFLAG) != 1: break
+    if byte(s, QFLAG) == 0xFF: raise RuntimeError('the answer was refused (ERROR)')
     for t in range(40):                                            # the PRETTY map, then level 1
         c = byte(s, BFB0)
         if c == 40: break
@@ -91,7 +95,11 @@ def pretty(s, log=print, poke=True):
     s.steps('w:2000')
     f, c = byte(s, FL1), byte(s, BFB0)
     log('in level: fl1 %02X cell %d' % (f, c))
-    if c != 40: raise RuntimeError(f'not in PRETTY level 1 (cell {c})')
+    w = byte(s, WORLD)
+    log('world_id', w)
+    # Cell 40 alone is not proof: a failed question falls back to world 1, whose level 1 starts
+    # in cell 40 too; world_id must be PRETTY's 5
+    if c != 40 or w != 5: raise RuntimeError(f'not in PRETTY level 1 (cell {c}, world_id {w})')
     return f, c
 
 
