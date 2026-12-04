@@ -99,13 +99,7 @@ def main(a):
     linkdir = os.path.join(cfg.build, 'LINK'); os.makedirs(linkdir, exist_ok=True)
     batch = []
     # (an earlier pass's _BSS placeholder DS:75EE-7919 is gone: T0203 defines it)
-    # the 00 at 0x711F between T5C87's code and T7120's: which file owns it is open (TC 1.01 keeps
-    # _TEXT byte-aligned even under -a); a placeholder byte until a source produces it
-    open(os.path.join(linkdir, 'P711F.ASM'), 'w', newline='').write(
-        "; 0x711F: the pad byte before T7120 (tools/link.py)\r\n_TEXT segment byte public 'CODE'\r\n"
-        "db 0\r\n_TEXT ends\r\nend\r\n")
-    files.append(os.path.join(linkdir, 'P711F.ASM')); batch.append('TASM /ml P711F')
-    mods.insert(mods.index('T7120'), 'P711F')
+    # (the 00 at 0x711F is the alignment of DATA4C40's empty _TEXT, an assembly module)
     for lo, hi, after in GAPS:
         g = f'G{lo:04X}'
         open(os.path.join(linkdir, g + '.ASM'), 'w', newline='').write(gap_module(cfg, lo, hi))
