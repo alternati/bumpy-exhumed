@@ -46,7 +46,7 @@ struct s_32C { unsigned w[16]; unsigned char m[20][13][3]; };
 
 /* The small records every file defined alike (copies were textually identical) */
 struct s_pt { int x, y; };                      /* a screen point */
-/* what bouncing on a tile does, per tile type (tilefx, ball_up_bounce): bounce is the ball's
+/* what bouncing on a tile does, per tile type (tilefx, ball_up_path): bounce is the ball's
    movement script (ball_set_path: fl1, ballpaths[bounce]), anim the tile's animation (tileanim_start:
    tileanims[anim]; 0 none) */
 struct s_tilefx { unsigned char bounce, anim; };

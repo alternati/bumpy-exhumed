@@ -23,18 +23,13 @@ int disk_err_retry(void);
 void bgcell_draw(unsigned char a, int b, int c, int d);
 extern struct s_obj *g_0574;
 extern unsigned g_0578[16];
-void flip_table_init(void), clip_rect_set(int, int, int, int), draw_page_set(int);
-/* Disk-check callback for disk_err_install: always ready. */
 void disk_swap_prompt(void);
 void pal_set(unsigned *pal);
 void text_at(char *s, int x, int y);
-/* Copy the level's palette words into g_0578, swapping their bytes. */
 void pal_from_level(void);
-/* Allocate the game buffers; returns 0xFF if any allocation fails. */
 unsigned char buffers_alloc(void);
 void frames_wait(unsigned char n);
 void pal_level_apply(void);
-void blit_page_to_mem(void *), blit_mem_to_page(void *);
 void text_at_cell(char *s, unsigned char x, unsigned char y);
 void num_text_draw(unsigned long n, unsigned char digits, int x, int y);
 void bgcell_clear(int x, int y, int d);

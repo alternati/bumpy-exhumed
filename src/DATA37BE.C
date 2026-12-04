@@ -5,6 +5,9 @@
 #include "disk.h"
 #include "game.h"
 #include "start.h"
+
+void flip_table_init(void), clip_rect_set(int, int, int, int), draw_page_set(int);
+void blit_page_to_mem(void *), blit_mem_to_page(void *);
 void step_wall_left_kill(void);
 void step_keys_fire_only(void);
 
@@ -33,7 +36,7 @@ extern unsigned char k6;  /* DS:855D, name chosen */
 extern unsigned char kb;  /* DS:855E, name chosen */
 extern int cntn0;  /* DS:A0CA, name chosen */
 extern int cntn1;  /* DS:A0CC, name chosen */
-extern struct s_tilefx tilefx[48];  /* per tile type: the ball's bounce and the tile's animation (ball_up_bounce) */
+extern struct s_tilefx tilefx[48];  /* per tile type: the ball's bounce and the tile's animation (ball_up_path) */
 extern struct s_hs g_08F0[7];
 extern struct fileent gamefiles[19];
 

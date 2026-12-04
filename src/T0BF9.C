@@ -10,6 +10,10 @@
 #include "music.h"
 #include "start.h"
 #include "sys.h"
+
+void flip_table_init(void), clip_rect_set(int, int, int, int), draw_page_set(int);
+void blit_page_to_mem(void *), blit_mem_to_page(void *);
+
 void step_wall_left_kill(void);
 void step_keys_fire_only(void);
 
@@ -43,7 +47,7 @@ extern unsigned char k6;  /* DS:855D, name chosen */
 extern unsigned char kb;  /* DS:855E, name chosen */
 extern int cntn0;  /* DS:A0CA, name chosen */
 extern int cntn1;  /* DS:A0CC, name chosen */
-extern struct s_tilefx tilefx[48];  /* per tile type: the ball's bounce and the tile's animation (ball_up_bounce) */
+extern struct s_tilefx tilefx[48];  /* per tile type: the ball's bounce and the tile's animation (ball_up_path) */
 extern struct s_hs g_08F0[7];
 extern struct fileent gamefiles[19];
 
@@ -267,16 +271,16 @@ struct s_tilefx tilefx[48] = {
     { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }
 };
 void (*g_07CA[65])(void) = {
-    ball_land, ball_land, ball_land, ball_end_03, ball_land,
-    ball_end_05, ball_land, ball_land, ball_land, ball_land,
-    ball_end_0a, ball_end_0b, ball_end_0c, ball_on_keys, ball_teleport,
-    ball_end_03, ball_kill, ball_land, ball_land, ball_land,
+    ball_land, ball_land, ball_land, ball_rise_end, ball_land,
+    ball_rest_wait, ball_land, ball_land, ball_land, ball_land,
+    ball_hang_end, ball_hang_wait, ball_unhang_end, ball_on_keys, ball_teleport,
+    ball_rise_end, ball_burst_end, ball_land, ball_land, ball_land,
     ball_land, ball_land, ball_land, ball_land, ball_land,
-    ball_land, ball_land, ball_land, ball_end_1c, ball_end_1d,
-    ball_end_1d, ball_end_1d, ball_end_1d, ball_end_21, ball_end_22,
-    ball_end_23, ball_end_24, ball_end_25, ball_end_26, ball_land,
-    ball_land, ball_land, ball_land, ball_land, ball_kill,
-    ball_kill_2d, ball_dying_step, ball_up_bounce, ball_end_30, ball_land,
+    ball_land, ball_land, ball_land, ball_lift_wait, ball_lift_move_end,
+    ball_lift_move_end, ball_lift_move_end, ball_lift_move_end, ball_wall_l_end, ball_wall_r_end,
+    ball_stuck_r_wait, ball_stuck_l_wait, ball_fly_l_end, ball_fly_r_end, ball_land,
+    ball_land, ball_land, ball_land, ball_land, ball_burst_end,
+    ball_fell_off_end, ball_dying_step, ball_up_path, ball_exit_end, ball_land,
     ball_land, ball_land, ball_land, ball_land, ball_land,
     ball_land, ball_land, ball_land, ball_land, ball_land,
     ball_land, ball_land, ball_land, ball_land, 0
@@ -1199,32 +1203,32 @@ void ball_path_end(void)
         ball_go_up();
 }
 
-void ball_end_30(void)
+void ball_exit_end(void)
 {
     bfz3 = gvr0 = 1;
     map_entry_set();
     *pbuf1 = 1;
 }
 
-void ball_end_21(void)
+void ball_wall_l_end(void)
 {
     if (sel3 == 8) {
         sfx_play(g_689C != 4 ? 0x0F : 0x2B);
-        ball_end_26();
+        ball_fly_r_end();
     } else
         fl1 = 0x24;
 }
 
-void ball_end_22(void)
+void ball_wall_r_end(void)
 {
     if (sel3 == 8) {
         sfx_play(g_689C != 4 ? 0x0F : 0x2B);
-        ball_end_25();
+        ball_fly_l_end();
     } else
         fl1 = 0x23;
 }
 
-void ball_end_23(void)
+void ball_stuck_r_wait(void)
 {
     unsigned char a, b;
     int *p;
@@ -1234,10 +1238,10 @@ void ball_end_23(void)
     p = g_1CA4;
     ball_anim_tick(a, b, p);
     if (cmd & 2)
-        ball_resume_left();
+        ball_unstick_l();
 }
 
-void ball_resume_left(void)
+void ball_unstick_l(void)
 {
     fl1 = 1;
     ball_path = g_140C;
@@ -1248,7 +1252,7 @@ void ball_resume_left(void)
     ball_path_handler();
 }
 
-void ball_end_24(void)
+void ball_stuck_l_wait(void)
 {
     unsigned char a, b;
     int *p;
@@ -1258,10 +1262,10 @@ void ball_end_24(void)
     p = g_1CBA;
     ball_anim_tick(a, b, p);
     if (cmd & 2)
-        ball_resume_right();
+        ball_unstick_r();
 }
 
-void ball_resume_right(void)
+void ball_unstick_r(void)
 {
     fl1 = 2;
     ball_path = g_1460;
@@ -1337,7 +1341,7 @@ void ball_longhop_right(void)
     ball_path_handler();
 }
 
-void ball_end_25(void)
+void ball_fly_l_end(void)
 {
     unsigned char c;
 
@@ -1365,7 +1369,7 @@ void ball_left_25(void)
     ball_set_path(md1 == 0x0B ? 0x29 : 0x25);
 }
 
-void ball_end_26(void)
+void ball_fly_r_end(void)
 {
     unsigned char c;
 
@@ -1399,12 +1403,12 @@ void ball_caught(void)
     ball_set_path(0x2E);
 }
 
-void ball_kill(void)
+void ball_burst_end(void)
 {
     life_lose();
 }
 
-void ball_kill_2d(void)
+void ball_fell_off_end(void)
 {
     life_lose();
 }
@@ -1458,7 +1462,7 @@ void ball_path_handler(void)
     (*pathsteps[fl1][fl0])();
 }
 
-void ball_end_03(void)
+void ball_rise_end(void)
 {
     if (cmd & 4)
         ball_hop_left();
@@ -1476,7 +1480,7 @@ void ball_end_03(void)
         ball_go_up();
 }
 
-void ball_end_05(void)
+void ball_rest_wait(void)
 {
     unsigned char a, b;
     int *p;
@@ -1491,14 +1495,14 @@ void ball_end_05(void)
         ball_hop_right();
 }
 
-void ball_end_0a(void)
+void ball_hang_end(void)
 {
     x1 = 8;
     ball_set_path(0x0B);
     ball_path_handler();
 }
 
-void ball_end_0b(void)
+void ball_hang_wait(void)
 {
     unsigned char a, b;
     int *p;
@@ -1513,7 +1517,7 @@ void ball_end_0b(void)
     }
 }
 
-void ball_end_0c(void)
+void ball_unhang_end(void)
 {
     if (md4 || pp60->tile[bfb0 + 8] == 0x0B)
         ball_on_keys();
@@ -1528,19 +1532,19 @@ void ball_on_keys(void)
     else if (cmd & 8)
         ball_hop_right();
     else if (cmd & 2)
-        ball_climb();
+        ball_stay_down();
     else
         ball_go_up();
 }
 
-void ball_climb(void)
+void ball_stay_down(void)
 {
     if (md4 == 0x0F)
         ball_enter_teleport();
     else if (md4 == 0x12)
-        ball_kill();
+        ball_burst_end();
     else if (md4 == 0x1F)
-        ball_kill();
+        ball_burst_end();
     step_keys_no_down();
     sfx_play(g_689C != 4 ? 0x14 : 9);
     x1++;
@@ -1664,11 +1668,11 @@ void ball_go_up(void)
     if (md4 == 0x11)
         ball_set_path(0x2F);
     else
-        ball_up_bounce();
+        ball_up_path();
     ball_path_handler();
 }
 
-void ball_up_bounce(void)
+void ball_up_path(void)
 {
     unsigned char t, a, b, c;
 
@@ -1705,14 +1709,14 @@ void ball_land(void)
         if (bfb0 < 0x28)
             ball_fall();
         else
-            ball_fall_out();
+            ball_fall_off();
     } else {
         if (md4 == 0x20)
             sfx_play(g_689C != 4 ? 3 : 0x28);
         if (md4 == 0x16)
-            ball_float_start();
+            ball_lift_start();
         else if (md4 == 3)
-            ball_land_slow();
+            ball_land_rest();
         else
             ball_land_keys();
     }
@@ -1739,7 +1743,7 @@ void ball_land_nokey(void)
     else if (pp60->tile[bfb1 = bfb0 - 8] != 0x0E)
         ball_tile_move();
     else if (cmd & 2)
-        ball_climb();
+        ball_stay_down();
     else {
         sfx_play(g_689C != 4 ? 0x14 : 9);
         tileanim_start(0x24);
@@ -2549,38 +2553,38 @@ void ball_set_path(unsigned char a)
     }
 }
 
-void ball_fall_out(void)
+void ball_fall_off(void)
 {
     sfx_play(g_689C != 4 ? 3 : 0x0D);
     ball_set_path(0x2D);
     ball_path_handler();
 }
 
-void ball_float_start(void)
+void ball_lift_start(void)
 {
     fl1 = 0x1C;
-    ball_float_idle();
+    ball_lift_idle();
 }
 
-void ball_float_hold(void)
+void ball_lift_fire(void)
 {
     if (cmd & 4)
         ball_hop_left();
     else if (cmd & 8)
         ball_hop_right();
     else
-        ball_float_idle();
+        ball_lift_idle();
 }
 
-void ball_end_1c(void)
+void ball_lift_wait(void)
 {
     if (cmd & 0x10)
-        ball_float_hold();
+        ball_lift_fire();
     else
-        ball_float_keys();
+        ball_lift_keys();
 }
 
-void ball_float_idle(void)
+void ball_lift_idle(void)
 {
     unsigned char a, b;
     int *p;
@@ -2591,89 +2595,89 @@ void ball_float_idle(void)
     ball_anim_tick(a, b, p);
 }
 
-void ball_float_keys(void)
+void ball_lift_keys(void)
 {
     if (cmd & 1)
-        ball_float_up();
+        ball_lift_up();
     else
-        ball_float_try_dn();
+        ball_lift_try_dn();
 }
 
-void ball_float_try_dn(void)
+void ball_lift_try_dn(void)
 {
     if (cmd & 2)
-        ball_float_down();
+        ball_lift_down();
     else
-        ball_float_try_l();
+        ball_lift_try_l();
 }
 
-void ball_float_try_l(void)
+void ball_lift_try_l(void)
 {
     if (cmd & 4)
-        ball_float_left();
+        ball_lift_left();
     else
-        ball_float_try_r();
+        ball_lift_try_r();
 }
 
-void ball_float_try_r(void)
+void ball_lift_try_r(void)
 {
     if (cmd & 8)
-        ball_float_right();
+        ball_lift_right();
     else
-        ball_float_stop();
+        ball_lift_stop();
 }
 
-void ball_float_stop(void)
+void ball_lift_stop(void)
 {
     bfb1 = bfb0;
     ball_read_tile();
     if (md4 == 0x16)
-        ball_float_start();
+        ball_lift_start();
     else
         tileanim_at_ball(0x2F);
 }
 
-void ball_end_1d(void)
+void ball_lift_move_end(void)
 {
     if (cmd & 0x10)
-        ball_float_stop();
+        ball_lift_stop();
     else
-        ball_float_keys();
+        ball_lift_keys();
 }
 
-void ball_float_up(void)
+void ball_lift_up(void)
 {
     if (bfb0 < 8)
-        ball_float_try_dn();
+        ball_lift_try_dn();
     else if (cell_has_tile(bfb0 - 8))
-        ball_float_try_dn();
+        ball_lift_try_dn();
     else
-        ball_float_go(0x1D);
+        ball_lift_go(0x1D);
 }
 
-void ball_float_down(void)
+void ball_lift_down(void)
 {
     if (bfb0 >= 0x28)
-        ball_float_try_l();
+        ball_lift_try_l();
     else if (cell_has_tile(bfb0 + 8))
-        ball_float_try_l();
+        ball_lift_try_l();
     else
-        ball_float_go(0x1E);
+        ball_lift_go(0x1E);
 }
 
-void ball_float_left(void)
+void ball_lift_left(void)
 {
     if (!kb)
-        ball_float_try_r();
+        ball_lift_try_r();
     else if (cell_has_tile(bfb0 - 1))
-        ball_float_hop_l();
+        ball_lift_hop_l();
     else if (cell_has_wall(bfb0 - 1))
-        ball_float_hop_l();
+        ball_lift_hop_l();
     else
-        ball_float_go(0x1F);
+        ball_lift_go(0x1F);
 }
 
-void ball_float_hop_l(void)
+void ball_lift_hop_l(void)
 {
     if (md4 != 0x16) {
         bfb1 = bfb0;
@@ -2682,19 +2686,19 @@ void ball_float_hop_l(void)
     ball_hop_left();
 }
 
-void ball_float_right(void)
+void ball_lift_right(void)
 {
     if (kb == 7)
-        ball_float_stop();
+        ball_lift_stop();
     else if (cell_has_tile(bfb0 + 1))
-        ball_float_hop_r();
+        ball_lift_hop_r();
     else if (cell_has_wall(bfb0))
-        ball_float_hop_r();
+        ball_lift_hop_r();
     else
-        ball_float_go(0x20);
+        ball_lift_go(0x20);
 }
 
-void ball_float_hop_r(void)
+void ball_lift_hop_r(void)
 {
     if (md4 != 0x16) {
         bfb1 = bfb0;
@@ -2703,7 +2707,7 @@ void ball_float_hop_r(void)
     ball_hop_right();
 }
 
-void ball_float_go(unsigned char a)
+void ball_lift_go(unsigned char a)
 {
     ball_set_path(a);
     if (md4) {
@@ -2733,7 +2737,7 @@ char cell_has_wall(unsigned char i)
     return r;
 }
 
-void ball_land_slow(void)
+void ball_land_rest(void)
 {
     k1++;
     if (k1 == 3) {

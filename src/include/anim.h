@@ -78,7 +78,6 @@ void step_wall_35(void);
 void ball_left_enter(void);
 void ball_right_enter(void);
 extern int monsprbase[17];  /* DS:2548, defined in T5C87 */
-/* T5C87.C */
 void step_wall_right_kill(void);
 void step_above_sound(void);
 

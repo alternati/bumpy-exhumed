@@ -4,11 +4,11 @@
   "publics",
   [
    [
-    "curlvl10",
+    "cur_bum",
     "start.h"
    ],
    [
-    "county0",
+    "clip_rect_set",
     ""
    ]
   ]
@@ -18,11 +18,25 @@
   "publics",
   [
    [
-    "blit_page_to_mem",
+    "curlvl10",
     "start.h"
    ],
    [
-    "buffers_free",
+    "county0",
+    ""
+   ]
+  ]
+ ],
+ [
+  "T0203.C",
+  "_BSS",
+  [
+   [
+    "cur_bum",
+    "start.h"
+   ],
+   [
+    "clip_rect_set",
     ""
    ]
   ]
@@ -42,15 +56,41 @@
   ]
  ],
  [
-  "T0203.C",
-  "_BSS",
+  "T0BF9.C",
+  "publics",
   [
    [
-    "blit_page_to_mem",
-    "start.h"
+    "ball_go_up",
+    "game.h"
    ],
    [
-    "buffers_free",
+    "blit_page_to_mem",
+    ""
+   ]
+  ]
+ ],
+ [
+  "T0BF9.C",
+  "publics",
+  [
+   [
+    "ball_lift_go",
+    "game.h"
+   ],
+   [
+    "ball_hitbox",
+    "game.h"
+   ],
+   [
+    "ball_path_go",
+    "game.h"
+   ],
+   [
+    "right_shut",
+    "game.h"
+   ],
+   [
+    "blit_mem_to_page",
     ""
    ]
   ]
@@ -147,6 +187,20 @@
    ],
    [
     "blit_setup",
+    ""
+   ]
+  ]
+ ],
+ [
+  "T0BF9.C",
+  "_BSS",
+  [
+   [
+    "right_shut",
+    "game.h"
+   ],
+   [
+    "blit_mem_to_page",
     ""
    ]
   ]
