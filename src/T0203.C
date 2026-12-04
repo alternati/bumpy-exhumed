@@ -6,14 +6,14 @@ struct s32C { unsigned w[16]; unsigned char m[20][13][3]; };
 struct sC2 { char pad[0xC2]; };
 
 extern unsigned char glk0, gvr0, gva0;
-extern void far *gvu0;
+extern void *gvu0;
 extern char g_4CD0[];
 
 struct blk {
     int f0;
-    void far *f2;
+    void *f2;
     int f6, f8, fA, fC, fE;
-    void far *f10;
+    void *f10;
     int f14, f16, f18, f1A, f1C, f1E, f20;
     unsigned char f22, f23, f24, f25;
 };
@@ -23,7 +23,7 @@ struct palinfo {
     unsigned char rgb[16][3];
 };
 struct fileent {
-    char far *name;
+    char *name;
     int mode;
     long size;
 };
@@ -41,7 +41,10 @@ struct fileent g_0090[10] = {
     { "FLECHE.BIN", 'a', 0x898L }
 };
 
-unsigned g_00F4[192] = {   /* three tables of 96 (x, y) pairs: T0BF9 reads g_0274 and g_03F4 by name (the first link) */
+struct s_pt { int x, y; };
+
+/* three tables of 96 (x, y) points: T0BF9 reads g_0274 and g_03F4 by name (the first link) */
+struct s_pt g_00F4[96] = {
     0x0000, 0x0018, 0x0028, 0x0018, 0x0050, 0x0018, 0x0078, 0x0018,
     0x00A0, 0x0018, 0x00C8, 0x0018, 0x00F0, 0x0018, 0x0118, 0x0018,
     0x0000, 0x0038, 0x0028, 0x0038, 0x0050, 0x0038, 0x0078, 0x0038,
@@ -68,7 +71,7 @@ unsigned g_00F4[192] = {   /* three tables of 96 (x, y) pairs: T0BF9 reads g_027
     0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000
 };
 
-unsigned g_0274[192] = {
+struct s_pt g_0274[96] = {
     0x0008, 0x0008, 0x0030, 0x0008, 0x0058, 0x0008, 0x0080, 0x0008,
     0x00A8, 0x0008, 0x00D0, 0x0008, 0x00F8, 0x0008, 0x0120, 0x0008,
     0x0008, 0x0028, 0x0030, 0x0028, 0x0058, 0x0028, 0x0080, 0x0028,
@@ -95,7 +98,7 @@ unsigned g_0274[192] = {
     0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000
 };
 
-unsigned g_03F4[192] = {
+struct s_pt g_03F4[96] = {
     0x0020, 0x0000, 0x0048, 0x0000, 0x0070, 0x0000, 0x0098, 0x0000,
     0x00C0, 0x0000, 0x00E8, 0x0000, 0x0110, 0x0000, 0x0138, 0x0000,
     0x0020, 0x0020, 0x0048, 0x0020, 0x0070, 0x0020, 0x0098, 0x0020,
@@ -123,7 +126,7 @@ unsigned g_03F4[192] = {
 };
 
 extern struct blk blitdesc;
-struct blk far *g_0574 = &blitdesc;
+struct blk *g_0574 = &blitdesc;
 unsigned g_0578[16] = {
     0x0000, 0x0300, 0x0006, 0x0420, 0x0444, 0x0066, 0x0606, 0x0440, 0x0660, 0x0404, 0x0044, 0x0222, 0x0040, 0x0004, 0x0050, 0x0777
 };
@@ -146,10 +149,10 @@ unsigned char flag1;                    /* DS:6BC6, name chosen */
 unsigned char ncolsv0;                  /* DS:6BC7, name chosen */
 unsigned char flag2;                    /* DS:6BC8, name chosen */
 unsigned char flgh0;                    /* DS:6BC9, name chosen */
-struct s32C far *curlvl10;              /* DS:6BCA, name chosen */
+struct s32C *curlvl10;              /* DS:6BCA, name chosen */
 int county0;                            /* DS:6BCE, name chosen */
 int value70;                            /* DS:6BD0, name chosen */
-struct s32C far *boardsr0;              /* DS:6BD2, name chosen */
+struct s32C *boardsr0;              /* DS:6BD2, name chosen */
 int ctr0;                               /* DS:6BD6, name chosen */
 int value80;                            /* DS:6BD8, name chosen */
 int value90;                            /* DS:6BDA, name chosen */
@@ -158,25 +161,25 @@ unsigned char flagc0;                   /* DS:6BDE, name chosen */
 unsigned char flagd0;                   /* DS:6BDF, name chosen */
 int ctrm0;                              /* DS:6BE0, name chosen */
 int ctrn0;                              /* DS:6BE2, name chosen */
-char far *cmdarg60;                     /* DS:6BE4, name chosen */
-void far *decbuf60;                     /* DS:6BE8, name chosen */
+char *cmdarg60;                     /* DS:6BE4, name chosen */
+void *decbuf60;                     /* DS:6BE8, name chosen */
 unsigned char state0;                   /* DS:6BEC, name chosen */
 char spare0[5];                         /* DS:6BED, name chosen */
-struct sC2 far *bumtab80;               /* DS:6BF2, name chosen */
+struct sC2 *bumtab80;               /* DS:6BF2, name chosen */
 unsigned char flagh0;                   /* DS:6BF6, name chosen */
 int ctrq0;                              /* DS:6BF8, name chosen */
 char sparea0[44];                       /* DS:6BFA, name chosen */
 unsigned char flagk0;                   /* DS:6C26, name chosen */
 char spareb0[5];                        /* DS:6C27, name chosen */
-void far *fleche0;                      /* DS:6C2C, name chosen */
-void far *blitbuf0;                     /* DS:6C30, name chosen */
+void *fleche0;                      /* DS:6C2C, name chosen */
+void *blitbuf0;                     /* DS:6C30, name chosen */
 unsigned char flagv0;                   /* DS:6C34, name chosen */
 char gapa0[9];                          /* DS:6C35, name chosen */
 int numa0;                              /* DS:6C3E, name chosen */
 int numb0;                              /* DS:6C40, name chosen */
 struct palinfo pals;                    /* DS:6C42, name chosen */
 char gapf0[0x301];                      /* DS:6CA5, name chosen */
-void far *pave0;                        /* DS:6FA6, name chosen */
+void *pave0;                        /* DS:6FA6, name chosen */
 unsigned char stateu0;                  /* DS:6FAA, name chosen */
 char gap0;                              /* DS:6FAB, name chosen */
 char glyphsp0[0x364];                   /* DS:6FAC, name chosen */
@@ -197,10 +200,10 @@ int value0;                             /* DS:75C8, name chosen */
 char gapo0[4];                          /* DS:75CA, name chosen */
 unsigned char stateav0;                 /* DS:75CE, name chosen */
 unsigned char levdone;                  /* DS:75CF, name chosen */
-struct sC2 far *cur_bum;                /* DS:75D0, name chosen */
+struct sC2 *cur_bum;                /* DS:75D0, name chosen */
 char areaa0[6];                         /* DS:75D4, name chosen */
-void far *fntmem;                       /* DS:75DA, name chosen */
-void far *bumbufv0;                     /* DS:75DE, name chosen */
+void *fntmem;                       /* DS:75DA, name chosen */
+void *bumbufv0;                     /* DS:75DE, name chosen */
 unsigned char bflag0;                   /* DS:75E2, name chosen */
 char unused0[7];                        /* DS:75E3, name chosen */
 unsigned char flag00;                   /* DS:75EA, name chosen */
@@ -208,29 +211,29 @@ unsigned char col_r;                    /* DS:75EB, name chosen */
 unsigned char col_g;                    /* DS:75EC, name chosen */
 unsigned char col_b;                    /* DS:75ED, name chosen */
 unsigned char unusedea[0x32C];               /* DS:75EE-7919: nothing references it, but the space is there (the first link); owner T0203 by convention, could equally be the start of T0BF9; name chosen to sort last (bssnames.py) */
-extern void far *glb0;
+extern void *glb0;
 
 void sub_17120();
 void sub_1535E(void), sub_16DE3(void), sub_10C18(void);
 void sub_17BA7(void), sub_17A77(void), sub_17DB9(void);
 void sub_172EF(int (*)(), void (*)());
-void sub_17BAD(char far *);
+void sub_17BAD(char *);
 void sub_17CDE(void), sub_1798A(void), sub_17532(void), sub_1927C(void);
-void sub_17563(char, char far *);
+void sub_17563(char, char *);
 void sub_17BD7(void), sub_197A4(void), sub_197F1(void);
 void sub_17BBD(char);
 void sub_19821(int, int, int, int);
 void sub_19814(int);
 void sub_197C5(int, int);
-void sub_17307(struct fileent far *);
+void sub_17307(struct fileent *);
 void sub_19424(void), sub_19406(int, int, int, int), sub_19410(int);
-void far *sub_1808E(long, char);
-void sub_1809E(void far *);
+void *sub_1808E(long, char);
+void sub_1809E(void *);
 void sub_19864(void);
 /* Disk-check callback for sub_172EF: always ready. */
 int sub_10698(void); void sub_106A9(void);
-void sub_108D1(unsigned far *);
-void sub_107F0(char far *, int, int);
+void sub_108D1(unsigned *);
+void sub_107F0(char *, int, int);
 /* Copy the level's palette words into g_0578, swapping their bytes. */
 void sub_1063B(void);
 /* Allocate the game buffers; returns 0xFF if any allocation fails. */
@@ -240,7 +243,7 @@ unsigned char sub_10416(void);
 void sub_10282(void), sub_10A07(void), sub_10258(void), sub_10569(void), sub_103EA(void);
 
 /* main: allocate, initialise, load fonts, run the game, free and exit. */
-void main(char argc, char far * far *argv)
+void main(char argc, char * *argv)
 {
     if (argc == 1 && !sub_10416()) {
         cmdarg60 = argv[1];
@@ -329,7 +332,7 @@ unsigned char sub_10416(void)
         if ((decbuf60 = sub_1808E(12182L, 1)) == 0)
             err = 0xFF;
         else
-            boardsr0 = (struct s32C far *)((char far *)decbuf60 + 2);
+            boardsr0 = (struct s32C *)((char *)decbuf60 + 2);
     }
     if (!err)
         if ((blitbuf0 = sub_1808E(1280L, 1)) == 0)
@@ -341,7 +344,7 @@ unsigned char sub_10416(void)
         if ((bumbufv0 = sub_1808E(2912L, 1)) == 0)
             err = 0xFF;
         else
-            bumtab80 = (struct sC2 far *)((char far *)bumbufv0 + 2);
+            bumtab80 = (struct sC2 *)((char *)bumbufv0 + 2);
     }
     return err;
 }
@@ -377,10 +380,10 @@ void sub_10604(void)
 }
 
 extern unsigned char gvar00;
-void sub_193B8(struct blk far *), sub_180BC(struct blk far *);
+void sub_193B8(struct blk *), sub_180BC(struct blk *);
 void sub_11DDE(void);
-void sub_19837(int, int), sub_19804(char far *);
-void sub_107AD(char far *, unsigned char, unsigned char);
+void sub_19837(int, int), sub_19804(char *);
+void sub_107AD(char *, unsigned char, unsigned char);
 
 void sub_1063B(void)
 {
@@ -440,7 +443,7 @@ void sub_106A9(void)
 }
 
 /* Draw s at text cell (x, y), 8x8 cells. */
-void sub_107AD(char far *s, unsigned char x, unsigned char y)
+void sub_107AD(char *s, unsigned char x, unsigned char y)
 {
     int px, py;
 
@@ -451,7 +454,7 @@ void sub_107AD(char far *s, unsigned char x, unsigned char y)
 }
 
 /* Draw s at pixel (x, y). */
-void sub_107F0(char far *s, int x, int y)
+void sub_107F0(char *s, int x, int y)
 {
     sub_19837(x, y);
     sub_19804(s);
@@ -480,15 +483,15 @@ void sub_10816(unsigned long n, unsigned char digits, int x, int y)
 }
 
 extern int g_541D;
-extern struct palinfo far *gvi0;
+extern struct palinfo *gvi0;
 extern unsigned char g_070E[];
-void sub_17B93(struct palinfo far *, int);
+void sub_17B93(struct palinfo *, int);
 void sub_17BCA(int);
 
 /* Set the palette from 16 0x0RGB words (r, g, b nibbles). */
-void sub_108D1(unsigned far *pal)
+void sub_108D1(unsigned *pal)
 {
-    struct palinfo far *p = &pals;
+    struct palinfo *p = &pals;
     unsigned char j, i, r, g, b;
 
     if (g_541D == 1) {
@@ -511,10 +514,10 @@ void sub_108D1(unsigned far *pal)
 }
 
 int sub_1736F(int, int);
-void sub_1745E(int, void far *, long, int);
+void sub_1745E(int, void *, long, int);
 void sub_17319(int);
-void sub_197D5(void far *), sub_193D8(void far *);
-void sub_17B4A(struct blk far *);
+void sub_197D5(void *), sub_193D8(void *);
+void sub_17B4A(struct blk *);
 
 /* Load DDFNT2.CAR and FLECHE.BIN (file table entries 4 and 9). */
 void sub_10A07(void)
@@ -537,7 +540,7 @@ void sub_10A90(unsigned char a, int b, int c, int d)
     unsigned char end, k;
     int row, col;
 
-    g_0574->f2 = (char far *)pave0 + 6;
+    g_0574->f2 = (char *)pave0 + 6;
     g_0574->fA = 20;
     g_0574->fC = 24;
     g_0574->fE = d;
