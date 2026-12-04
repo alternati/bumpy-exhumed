@@ -47,3 +47,12 @@ exe_name = "BUMPY.EXE"
 dgroup_end = 0xA202
 # TA0C28 is the stage 3 probe (S0C28's last routine), not linked
 library_objects = ["TA0C28"]
+
+[gate]
+# tools/gate.py: the exact link (TLINK, then UNLZEXE's header) must equal [binary] exe;
+# the modding build with nothing changed must equal it
+link = "{python} tools/link.py"
+mod_link = "{python} tools/link.py --mod"
+exact_exe = "LINK/out/BUMPY.EXE"
+mod_exe = "MODLINK/out/BUMPY.EXE"
+boot = "w:10000 s:menu k:F3 w:5000 k:F5 w:15000 s:title k:Space w:10000 s:k1 k:Enter w:10000 s:k2 k:Space w:10000 s:k3"

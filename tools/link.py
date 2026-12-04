@@ -100,8 +100,7 @@ def main(a):
         # the modding build (skills/modding-build): sources whose text differs from the
         # last exact link's snapshot are compiled into <build>/MODLINK/src with their own opts
         # and linked in place of the matched objects. --src DIR takes the sources from a copy
-        # of src/ (edit a copy, never the matched tree). Nothing is compared; the EXE is
-        # TLINK's own (no UNLZEXE header: min alloc is then TLINK's, right for any size).
+        # of src/ (edit a copy, never the matched tree). Nothing is compared.
         import glob, modding
         srcdir = a[a.index('--src') + 1] if '--src' in a else cfg.src
         srcs = [p for m in mods for p in glob.glob(os.path.join(srcdir, m + '.*'))
@@ -141,12 +140,14 @@ def main(a):
     print('\n'.join(errs[:60]) + (f'\n... {len(errs) - 60} more' if len(errs) > 60 else ''))
     if r.returncode: return r.returncode
     exe = os.path.join(out, 'BUMPY.EXE')
+    os.replace(exe, os.path.join(out, 'BUMPY.TLINK.EXE'))
+    unlzexe_header(os.path.join(out, 'BUMPY.TLINK.EXE'), exe)
     if mod:
+        # the same header as the exact link, so that the unchanged modding build equals
+        # it byte for byte, as tools/gate.py requires; TLINK's own EXE is kept beside it
         if errs and not all('messages' in e for e in errs): return 1
         print(f'modding build: {exe}, {os.path.getsize(exe)} bytes')
         return 0
-    os.replace(exe, os.path.join(out, 'BUMPY.TLINK.EXE'))
-    unlzexe_header(os.path.join(out, 'BUMPY.TLINK.EXE'), exe)
     if '--no-diff' in a: return 0
     rc = subprocess.run([sys.executable, os.path.join(EXHUME, 'tools', 'exediff.py'), exe]).returncode
     if rc == 0 and not override:
