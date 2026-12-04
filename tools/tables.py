@@ -9,7 +9,7 @@ listing's procs in that segment, plus a row at offset 0 when the listing has non
 named sub_<linear address>, the listing's convention. Sizes run to the next row; the last to the
 unit's end. map/extra_rows.tsv adds functions both missed (load-relative linear address, then
 the reason); map/drop_rows.tsv removes rows that are not functions (the tail of another
-function that the listing or mapsmall split off), with the same columns. Library and data units get no table. Tables for _TEXT units carry the unit's offset
+function that the listing or mapsmall split off), with the same columns. Library units get no table; data-only units get an empty one (size 0). Tables for _TEXT units carry the unit's offset
 in _TEXT as `org`, so that verify places their functions at paragraph 0.
 """
 import os, re, sys
@@ -38,6 +38,12 @@ def main():
         drop = {int(l.split('\t')[0], 16) for l in open('map/drop_rows.tsv') if not l.startswith('#') and l.strip()}
     os.makedirs('targets', exist_ok=True)
     for name, kind, para, start, end, evidence in units:
+        if kind == 'data' and name.startswith('DATA'):
+            # a data-only C file: an empty table, so that match.py accepts an object without code
+            with open(f'targets/{name}.tsv', 'w') as f:
+                f.write(f'# segment {name} base 0x0 size 0x0 org 0x0\n')
+                f.write(f'# data-only unit (map/units.tsv): {evidence}\n')
+            print(f'{name:8} data (no code; verify checks its _DATA)'); continue
         if kind not in ('c', 'asm'): continue
         para, start, end = int(para, 16), int(start, 16), int(end, 16)
         lin0 = para * 16

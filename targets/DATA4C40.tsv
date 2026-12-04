@@ -1,0 +1,2 @@
+# segment DATA4C40 base 0x0 size 0x0 org 0x0
+# data-only unit (map/units.tsv): data-only C file (provisional): _DATA DS:4C40-4CE5, far-pointer table DS:4C70-4CCF into DS:4C40-4CB0
