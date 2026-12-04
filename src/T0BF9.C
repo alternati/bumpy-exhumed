@@ -2,9 +2,6 @@
 /* opts: -mc -G -O -N -Z */
 #include "bumpy.h"
 
-struct s_pt { int x, y; };
-struct s_ab { unsigned char a, b; };
-struct fileent { char *name; int mode; long size; };
 
 void sub_105E7(unsigned char);
 char sub_175A2(unsigned char);
@@ -84,14 +81,11 @@ void sub_119E4(void);
 void sub_11CB2(void);
 void sub_1138C(void);
 
-struct s_08C4 { char pad[6]; int f6, f8; char pad1[0x0A]; int f14, f16; char pad2[6]; int f1E, f20; };
 extern struct s_08C4 *g_08E8;
 extern struct s_08C4 *g_08E4;
-struct s_2520 { unsigned char a, b; void *p; };
 extern struct s_2520 *g_2520[];
 extern unsigned char g_A0B0x;
 
-struct s_xyz { int x, y, z; void *p6; unsigned b0:3, b3:1, b4:1, b5:1, b6:1, b7:1; char pad[9]; int f14, f16; };
 extern struct fileent g_0928[];
 extern struct s_obj *g_08D8, *g_08DC;
 #define OBJ(p) ((struct s_obj *)(p))
@@ -165,7 +159,6 @@ unsigned char sub_13E8A(void);
 void sub_13ED4(void);
 void sub_10D9D(void);
 void sub_12D14(void);
-struct s_hs { char *name; unsigned long score; };
 extern struct s_hs g_08F0[];
 void sub_159D3(unsigned char);
 void sub_1603D(unsigned long, unsigned char, int, int);
@@ -203,11 +196,9 @@ int sub_18999(void);
 void sub_189A8(void);
 void sub_17E18(int);
 void sub_1946E(void);
-struct s_snd { unsigned char v, pad; unsigned char *ptr; };
 extern struct s_snd *g_2EDE[];
 extern struct s_snd *g_3256[];
 extern unsigned char g_272E[], g_274E[];
-struct s_08C0 { int f0; void *p2; char pad[0x0E]; int f14, f16, f18, f1A, f1C; };
 extern struct s_08C0 *g_08C0;
 extern struct s_pt g_32BE[];
 void sub_17307(void *);
@@ -218,7 +209,6 @@ void sub_193D8(void *);
 void sub_17B5A(void *, long, long);
 void sub_12FAC(void);
 void sub_151D8(void);
-struct s_ch { unsigned char on, x1; unsigned char *data; unsigned char cur, pad; int v8, vA; };
 extern struct s_ch *g_4C70[];
 extern int *g_3D6A[];
 extern int *g_40A6[];
@@ -236,7 +226,6 @@ void sub_1207D(void);
 extern struct s_32C *curlvl10;
 void sub_10B88(int, int, int);
 void sub_10A90(unsigned char, int, int, int);
-struct s_08BC { int f0; void *p2; char pad[0x0E]; int f14, f16; };
 extern struct s_08BC *g_08BC;
 extern unsigned char *g_4CBC[];
 extern struct s_pt g_343E[];

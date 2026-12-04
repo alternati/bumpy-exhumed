@@ -7,11 +7,6 @@ extern unsigned char glk0, gvr0, gva0;
 extern void *gvu0;
 extern char g_4CD0[];
 
-struct fileent {
-    char *name;
-    int mode;
-    long size;
-};
 
 struct fileent g_0090[10] = {
     { "D1.PAV", 'b', 0x7806L },
@@ -26,7 +21,6 @@ struct fileent g_0090[10] = {
     { "FLECHE.BIN", 'a', 0x898L }
 };
 
-struct s_pt { int x, y; };
 
 /* three tables of 96 (x, y) points: T0BF9 reads g_0274 and g_03F4 by name (the first link) */
 struct s_pt g_00F4[96] = {

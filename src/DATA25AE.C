@@ -1,9 +1,7 @@
 /* target: DATA25AE */
 /* opts: -mc -G -O -N */
+#include "bumpy.h"
 
-struct s_pt { int x, y; };
-struct s_ab { unsigned char a, b; };
-struct s_snd { unsigned char v, pad; unsigned char *ptr; };
 
 unsigned char g_25AE[48] = {
     0x00, 0x01, 0x02, 0x00, 0x03, 0x04, 0x04, 0x05, 0x06, 0x07, 0x08, 0x00,
