@@ -1,5 +1,5 @@
 # segment S0AB9F base 0xCDF0 size 0x247 org 0x1060
-# asm unit at 0AB9:1060-12A6: one of the seven modules of seg 0AB9h; names are listing-style placeholders
+# asm unit at 0AB9:1060-12A6 (map/units.tsv); names are listing-style placeholders
 sub_1BBF0	sub_1BBF0	0x0	0x27
 sub_1BC17	sub_1BC17	0x27	0x31
 sub_1BC48	sub_1BC48	0x58	0x9F

@@ -9,8 +9,10 @@ listing's procs in that segment, plus a row at offset 0 when the listing has non
 named sub_<linear address>, the listing's convention. Sizes run to the next row; the last to the
 unit's end. map/extra_rows.tsv adds functions both missed (load-relative linear address, then
 the reason); map/drop_rows.tsv removes rows that are not functions (the tail of another
-function that the listing or mapsmall split off), with the same columns. Library units get no table; data-only units get an empty one (size 0). Tables for _TEXT units carry the unit's offset
-in _TEXT as `org`, so that verify places their functions at paragraph 0.
+function that the listing or mapsmall split off), with the same columns; map/row_names.tsv
+renames rows (load-relative linear address, name, evidence: `main`). Library units get no table; data-only units get an empty one (size 0). Every table carries the unit's offset
+in its segment as `org` (_TEXT units, and the modules after the first in a far segment built from
+several, such as seg 0AB9h's seven).
 """
 import os, re, sys
 EXE = os.path.expanduser(os.environ.get('BUMPY_EXE', '~/game/BUMPY.EXE'))
@@ -36,6 +38,12 @@ def main():
     drop = set()
     if os.path.exists('map/drop_rows.tsv'):
         drop = {int(l.split('\t')[0], 16) for l in open('map/drop_rows.tsv') if not l.startswith('#') and l.strip()}
+    # rows renamed from the listing's placeholder (load-relative linear address, name, evidence)
+    names = {}
+    if os.path.exists('map/row_names.tsv'):
+        for l in open('map/row_names.tsv'):
+            if l.strip() and not l.startswith('#'):
+                f = l.rstrip('\n').split('\t'); names[int(f[0], 16)] = f[1]
     os.makedirs('targets', exist_ok=True)
     for name, kind, para, start, end, evidence in units:
         if kind == 'data' and name.startswith('DATA'):
@@ -54,13 +62,15 @@ def main():
         if not rows or rows[0] != start:
             rows = [start] + [r for r in rows if r != start + 1]
         with open(f'targets/{name}.tsv', 'w') as f:
-            org = start if para == 0 else 0
+            # a unit's offset in its segment: _TEXT units and the modules after the first in a
+            # far segment built from several (seg 0AB9h: S0AB9, S0AB9B-G)
+            org = start
             f.write(f'# segment {name} base 0x{HDR + lin0 + start:X} size 0x{end - start:X} org 0x{org:X}\n')
             f.write(f'# {kind} unit at {para:04X}:{start:04X}-{end - 1:04X} (map/units.tsv); names are listing-style placeholders\n')
             for i, r in enumerate(rows):
                 nxt = rows[i + 1] if i + 1 < len(rows) else end
                 n = f'sub_{LINEAR + lin0 + r:05X}'
-                f.write(f'{n}\t{n}\t0x{r - org:X}\t0x{nxt - r:X}\n')
+                f.write(f'{names.get(lin0 + r, n)}\t{n}\t0x{r - org:X}\t0x{nxt - r:X}\n')
         print(f'{name:8} {kind:4} {para:04X}:{start:04X}-{end - 1:04X} {end - start:6d} bytes {len(rows):4d} rows')
 
 if __name__ == '__main__':
