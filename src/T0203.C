@@ -294,15 +294,15 @@ void main(char argc, char * *argv)
     }
 }
 
-/* Game loop: run sub_10C18 until both gvr0 and gva0 are clear. */
+/* Game loop: run sub_10C18 until both gvr0 and balldead are clear. */
 void sub_10258(void)
 {
-    glk0 = 1;
+    world_id = 1;
     sub_1535E();
     sub_16DE3();
     do {
         sub_10C18();
-    } while (gvr0 != 0 || gva0 != 0);
+    } while (gvr0 != 0 || balldead != 0);
 }
 
 void sub_10282(void)
@@ -373,7 +373,7 @@ unsigned char sub_10416(void)
         if ((blitbuf0 = sub_1808E(1280L, 1)) == 0)
             err = 0xFF;
     if (!err)
-        if ((glb0 = sub_1808E(32099L, 1)) == 0)
+        if ((iobuf = sub_1808E(32099L, 1)) == 0)
             err = 0xFF;
     if (!err) {
         if ((bumbufv0 = sub_1808E(2912L, 1)) == 0)
@@ -388,7 +388,7 @@ unsigned char sub_10416(void)
 void sub_10569(void)
 {
     sub_1809E(bumbufv0);
-    sub_1809E(glb0);
+    sub_1809E(iobuf);
     sub_1809E(blitbuf0);
     sub_1809E(decbuf60);
     sub_1809E(gvu0);

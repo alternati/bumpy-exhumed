@@ -193,7 +193,7 @@ extern unsigned char md2;  /* DS:7922, name chosen */
 extern unsigned char md3;  /* DS:7923, name chosen */
 extern unsigned char md4;  /* DS:7924, name chosen */
 extern char pd0[1];  /* DS:7925, name chosen */
-extern void *glb0;  /* DS:7926, name chosen */
+extern void *iobuf;  /* DS:7926, name chosen */
 extern unsigned char fl0;  /* DS:792A, name chosen */
 extern char fill40[1];  /* DS:792B, name chosen */
 extern unsigned char fl1;  /* DS:792C, name chosen */
@@ -201,7 +201,7 @@ extern char pdc0[1];  /* DS:792D, name chosen */
 extern unsigned char blk0[44];  /* DS:792E, name chosen */
 extern unsigned char blk1[44];  /* DS:795A, name chosen */
 extern unsigned char blk2[44];  /* DS:7986, name chosen */
-extern unsigned char glk0;  /* DS:79B2, name chosen */
+extern unsigned char world_id;  /* DS:79B2, name chosen */
 /* DS:79B3: a random byte (sub_193B1), drawn every frame; keys 192-211 keep its place, no
    readable name found (bssorder.py --fit) */
 extern unsigned char st0;
@@ -232,7 +232,7 @@ extern int w1;  /* DS:824A, name chosen */
 extern unsigned char x1;  /* DS:824C, name chosen */
 extern unsigned char x5;  /* DS:824D, name chosen */
 extern unsigned char taba0[768];  /* DS:824E, name chosen */
-extern unsigned char sel0;  /* DS:854E, name chosen */
+extern unsigned char choiceno;  /* DS:854E, name chosen */
 extern unsigned char sel1;  /* DS:854F, name chosen */
 extern unsigned char sel2;  /* DS:8550, name chosen */
 extern unsigned char sel3;  /* DS:8551, name chosen */
@@ -242,7 +242,7 @@ extern int *link0;  /* DS:8554, name chosen */
 extern int d2;  /* DS:8558, name chosen */
 extern int d6;  /* DS:855A, name chosen */
 extern char gapt0[1];  /* DS:855F, name chosen */
-extern int numt0;  /* DS:8560, name chosen */
+extern int monster_spr_idx;  /* DS:8560, name chosen */
 /* DS:8562: the monster's current path script (s_A0D8.path to start); keys 591-594 only, no
    readable name fits (bssorder.py --fit) */
 extern unsigned char bf0;
@@ -252,15 +252,15 @@ extern unsigned char bf3;  /* DS:8565, name chosen */
 extern unsigned char bf4;  /* DS:8566, name chosen */
 extern char rest0[5];  /* DS:8567, name chosen */
 extern unsigned char bf5;  /* DS:856C, name chosen */
-extern unsigned char gva0;  /* DS:856D, name chosen */
+extern unsigned char balldead;  /* DS:856D, name chosen */
 extern unsigned char bfb0;  /* DS:856E, name chosen */
 extern unsigned char bfb1;  /* DS:856F, name chosen */
 extern unsigned char bfb2;  /* DS:8570, name chosen */
 /* DS:8571: the monster's cell (0xFF: none; s_A0D8.moncell - 1); key 626 exactly, no
    readable name fits (bssorder.py --fit) */
-extern unsigned char bfb3;
-extern unsigned char bfb4;  /* DS:8572, name chosen */
-extern struct s_hs *refy0;  /* DS:8574, name chosen */
+extern unsigned char monster_cell_ix;
+extern unsigned char exitsquare;  /* DS:8572, name chosen */
+extern struct s_hs *recptr;  /* DS:8574, name chosen */
 extern unsigned char dn0;  /* DS:8578, name chosen */
 extern unsigned char dn1;  /* DS:8579, name chosen */
 extern int t2;  /* DS:857A, name chosen */
@@ -279,7 +279,7 @@ extern unsigned char dn2;  /* DS:8E8A, name chosen */
 extern unsigned char dn3;  /* DS:8E8B, name chosen */
 extern unsigned char dn4;  /* DS:8E8C, name chosen */
 extern unsigned char tablel3[1024];  /* DS:8E8D, name chosen */
-extern unsigned char on0;  /* DS:928D, name chosen */
+extern unsigned char gameend;  /* DS:928D, name chosen */
 extern int v2;  /* DS:928E, name chosen */
 extern int v6;  /* DS:9290, name chosen */
 extern int vb;  /* DS:9292, name chosen */
@@ -317,7 +317,7 @@ extern void *gvu0;  /* DS:A0C6, name chosen */
 /* DS:A0CE: 1 when the ball dies, +1 per run of death script 0x2E; at 3 a life is lost
    (likely); fitted with bssorder.py --fit */
 extern unsigned char dying_cnt;
-extern unsigned char fl61;  /* DS:A0CF, name chosen */
+extern unsigned char num_items;  /* DS:A0CF, name chosen */
 /* DS:A0D0: sprite view of blk2: a row of x90 icons at the top; key 792, name fitted with
    bssorder.py --fit */
 extern struct s_xyz *hud_icons;
@@ -337,14 +337,14 @@ extern unsigned char bfz0;  /* DS:A1A6, name chosen */
 extern unsigned char bfz1;  /* DS:A1A7, name chosen */
 extern unsigned char bfz2;  /* DS:A1A8, name chosen */
 extern unsigned char bfz3;  /* DS:A1A9, name chosen */
-extern unsigned char bfz4;  /* DS:A1AA, name chosen */
+extern unsigned char monster_caught_flag;  /* DS:A1AA, name chosen */
 extern char pd90[1];  /* DS:A1AB, name chosen */
 /* DS:A1AC: the ball's movement script, 3 bytes a step; fitted with bssorder.py --fit (run
    21) */
 extern int *ball_path;
 extern unsigned char k3;  /* DS:A1B0, name chosen */
 extern unsigned char k7;  /* DS:A1B1, name chosen */
-extern unsigned char kc;  /* DS:A1B2, name chosen */
+extern unsigned char right_shut;  /* DS:A1B2, name chosen */
 extern char hole0[1];  /* DS:A1B3, name chosen */
 extern unsigned char g_070E[16];
 extern int g_084C;

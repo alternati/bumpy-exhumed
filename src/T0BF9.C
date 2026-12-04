@@ -106,7 +106,7 @@ unsigned char md2;                      /* DS:7922, name chosen */
 unsigned char md3;                      /* DS:7923, name chosen */
 unsigned char md4;                      /* DS:7924, name chosen */
 char pd0[1];                            /* DS:7925, name chosen */
-void *glb0;                             /* DS:7926, name chosen */
+void *iobuf;                             /* DS:7926, name chosen */
 unsigned char fl0;                      /* DS:792A, name chosen */
 char fill40[1];                         /* DS:792B, name chosen */
 unsigned char fl1;                      /* DS:792C, name chosen */
@@ -114,7 +114,7 @@ char pdc0[1];                           /* DS:792D, name chosen */
 unsigned char blk0[44];                 /* DS:792E, name chosen */
 unsigned char blk1[44];                 /* DS:795A, name chosen */
 unsigned char blk2[44];                 /* DS:7986, name chosen */
-unsigned char glk0;                     /* DS:79B2, name chosen */
+unsigned char world_id;                     /* DS:79B2, name chosen */
 unsigned char st0;                      /* DS:79B3: a random byte (sub_193B1), drawn every frame; keys 192-211 keep its place, no readable name found (bssorder.py --fit) */
 unsigned char st1;                      /* DS:79B4, name chosen */
 unsigned char st2;                      /* DS:79B5, name chosen */
@@ -136,7 +136,7 @@ int w1;                                 /* DS:824A, name chosen */
 unsigned char x1;                       /* DS:824C, name chosen */
 unsigned char x5;                       /* DS:824D, name chosen */
 unsigned char taba0[768];               /* DS:824E, name chosen */
-unsigned char sel0;                     /* DS:854E, name chosen */
+unsigned char choiceno;                     /* DS:854E, name chosen */
 unsigned char sel1;                     /* DS:854F, name chosen */
 unsigned char sel2;                     /* DS:8550, name chosen */
 unsigned char sel3;                     /* DS:8551, name chosen */
@@ -149,7 +149,7 @@ unsigned char k2;                       /* DS:855C, name chosen */
 unsigned char k6;                       /* DS:855D, name chosen */
 unsigned char kb;                       /* DS:855E, name chosen */
 char gapt0[1];                          /* DS:855F, name chosen */
-int numt0;                              /* DS:8560, name chosen */
+int monster_spr_idx;                              /* DS:8560, name chosen */
 unsigned char bf0;                      /* DS:8562: the monster's current path script (s_A0D8.path to start); keys 591-594 only, no readable name fits (bssorder.py --fit) */
 unsigned char bf1;                      /* DS:8563, name chosen */
 unsigned char bf2;                      /* DS:8564, name chosen */
@@ -157,14 +157,14 @@ unsigned char bf3;                      /* DS:8565, name chosen */
 unsigned char bf4;                      /* DS:8566, name chosen */
 char rest0[5];                          /* DS:8567, name chosen */
 unsigned char bf5;                      /* DS:856C, name chosen */
-unsigned char gva0;                     /* DS:856D, name chosen */
+unsigned char balldead;                     /* DS:856D, name chosen */
 unsigned char bfb0;                     /* DS:856E, name chosen */
 unsigned char bfb1;                     /* DS:856F, name chosen */
 unsigned char bfb2;                     /* DS:8570, name chosen */
-unsigned char bfb3;                     /* DS:8571: the monster's cell (0xFF: none; s_A0D8.moncell - 1); key 626 exactly, no readable name fits (bssorder.py --fit) */
-unsigned char bfb4;                     /* DS:8572, name chosen */
+unsigned char monster_cell_ix;                     /* DS:8571: the monster's cell (0xFF: none; s_A0D8.moncell - 1); key 626 exactly; name fitted with bssorder.py --check */
+unsigned char exitsquare;                     /* DS:8572, name chosen */
 char gapz0[1];                          /* DS:8573, name chosen */
-struct s_hs *refy0;                     /* DS:8574, name chosen */
+struct s_hs *recptr;                     /* DS:8574, name chosen */
 unsigned char dn0;                      /* DS:8578, name chosen */
 unsigned char dn1;                      /* DS:8579, name chosen */
 int t2;                                 /* DS:857A, name chosen */
@@ -180,7 +180,7 @@ unsigned char dn2;                      /* DS:8E8A, name chosen */
 unsigned char dn3;                      /* DS:8E8B, name chosen */
 unsigned char dn4;                      /* DS:8E8C, name chosen */
 unsigned char tablel3[1024];            /* DS:8E8D, name chosen */
-unsigned char on0;                      /* DS:928D, name chosen */
+unsigned char gameend;                      /* DS:928D, name chosen */
 int v2;                                 /* DS:928E, name chosen */
 int v6;                                 /* DS:9290, name chosen */
 int vb;                                 /* DS:9292, name chosen */
@@ -214,7 +214,7 @@ void *gvu0;                             /* DS:A0C6, name chosen */
 int cntn0;                              /* DS:A0CA, name chosen */
 int cntn1;                              /* DS:A0CC, name chosen */
 unsigned char dying_cnt;                     /* DS:A0CE: 1 when the ball dies, +1 per run of death script 0x2E; at 3 a life is lost (likely); fitted with bssorder.py --fit */
-unsigned char fl61;                     /* DS:A0CF, name chosen */
+unsigned char num_items;                     /* DS:A0CF, name chosen */
 struct s_xyz *hud_icons;                     /* DS:A0D0: sprite view of blk2: a row of x90 icons at the top; key 792, name fitted with bssorder.py --fit */
 long lvv0;                              /* DS:A0D4, name chosen */
 struct s_A0D8 *pp60;                    /* DS:A0D8, name chosen */
@@ -230,12 +230,12 @@ unsigned char bfz0;                     /* DS:A1A6, name chosen */
 unsigned char bfz1;                     /* DS:A1A7, name chosen */
 unsigned char bfz2;                     /* DS:A1A8, name chosen */
 unsigned char bfz3;                     /* DS:A1A9, name chosen */
-unsigned char bfz4;                     /* DS:A1AA, name chosen */
+unsigned char monster_caught_flag;                     /* DS:A1AA, name chosen */
 char pd90[1];                           /* DS:A1AB, name chosen */
 int *ball_path;                             /* DS:A1AC: the ball's movement script, 3 bytes a step; fitted with bssorder.py --fit */
 unsigned char k3;                       /* DS:A1B0, name chosen */
 unsigned char k7;                       /* DS:A1B1, name chosen */
-unsigned char kc;                       /* DS:A1B2, name chosen */
+unsigned char right_shut;                       /* DS:A1B2, name chosen */
 char hole0[1];                          /* DS:A1B3, name chosen */
 
 /* _DATA, DS:063A-1359, in address order. */
@@ -597,7 +597,7 @@ void sub_10BF9(void)
     sub_132B0();
     sub_12A78();
     sub_131DE();
-    gva0 = gvr0 = 0;
+    balldead = gvr0 = 0;
 }
 
 void sub_10C18(void)
@@ -607,7 +607,7 @@ void sub_10C18(void)
     sub_133C5();
     sub_12EF8();
 restart:    /* goto kept: the original jumps back here from inside the loop below; no structured form tried matched */
-    on0 = 0;
+    gameend = 0;
     x90 = 5;
     lvv0 = st2 = 0;
     while ((c = sub_135A5()) != 0) {
@@ -617,13 +617,13 @@ restart:    /* goto kept: the original jumps back here from inside the loop belo
             sub_10F7A();
     }
     sub_12D14();
-    while (!on0) {
+    while (!gameend) {
         sub_13852();
-        if (on0 == 0xFF) {
+        if (gameend == 0xFF) {
             sub_111EB();
             goto restart;
         }
-        lvlno80 = sel0 - 1;
+        lvlno80 = choiceno - 1;
         sub_13467();
         sub_10BF9();
         sub_14BC6(bf0);
@@ -646,7 +646,7 @@ restart:    /* goto kept: the original jumps back here from inside the loop belo
         sub_119E4();
         sub_11473();
         sub_14B4E();
-        while (on0 == 0 && gva0 == 0 && gvr0 == 0) {
+        while (gameend == 0 && balldead == 0 && gvr0 == 0) {
             st0 = sub_193B1();
             sub_1138C();
             sub_113B2();
@@ -679,12 +679,12 @@ restart:    /* goto kept: the original jumps back here from inside the loop belo
             if (sub_17AB4(0x19))
                 sub_149D7();
         }
-        if (on0 == 0xFF) {
+        if (gameend == 0xFF) {
             sub_111EB();
             sub_15681();
         } else if (sub_13E8A()) {
-            glk0++;
-            if (glk0 == 0x0A)
+            world_id++;
+            if (world_id == 0x0A)
                 sub_13ED4();
             else {
                 sub_10D9D();
@@ -703,7 +703,7 @@ void sub_10D9D(void)
 
     sub_17307(gamefiles);
     sub_19410(0);
-    linku0 = glb0;
+    linku0 = iobuf;
     fd = sub_1736F(3, 4);
     sub_1745E(fd, linku0, 0x63L, 0);
     sub_17319(fd);
@@ -730,7 +730,7 @@ void sub_10D9D(void)
     }
     col = 7;
     row = 7;
-    p = passwords[glk0 - 2];   /* the table starts two entries later than this index counts */
+    p = passwords[world_id - 2];   /* the table starts two entries later than this index counts */
     linku1->y = row << 4;
     for (j = 0; j < 6; j++) {
         ch = p[j];
@@ -756,7 +756,7 @@ void sub_10F7A(void)
 
     sub_17307(gamefiles);
     sub_19410(0);
-    linku0 = glb0;
+    linku0 = iobuf;
     fd = sub_1736F(3, 4);
     sub_1745E(fd, linku0, 0x63L, 0);
     sub_17319(fd);
@@ -793,10 +793,10 @@ void sub_10F7A(void)
     }
     if ((r = sub_15C87(0x0A, 7)) != 0) {
         p = m2[0];
-        glk0 = r;
+        world_id = r;
     } else {
         p = m3[0];
-        glk0 = 1;
+        world_id = 1;
     }
     col = 3;
     row = 6;
@@ -823,7 +823,7 @@ void sub_111EB(void)
 
     sub_17307(gamefiles);
     sub_19410(0);
-    linku0 = glb0;
+    linku0 = iobuf;
     fd = sub_1736F(3, 4);
     sub_1745E(fd, linku0, 0x63L, 0);
     sub_17319(fd);
@@ -873,7 +873,7 @@ void sub_1138C(void)
 
 void sub_113B2(void)
 {
-    if (bfb3 != 0xFF) {
+    if (monster_cell_ix != 0xFF) {
         v2 = d2;
         w2 = d6;
         d2 = cntn0;
@@ -1058,7 +1058,7 @@ void sub_117C7(void)
 
 void sub_119A1(void)
 {
-    if (bfb3 != 0xFF) {
+    if (monster_cell_ix != 0xFF) {
         blt_restarea->x = v2;
         blt_restarea->y = w2;
         blt_restarea->cw = cnt1;
@@ -1148,7 +1148,7 @@ void sub_11BD7(void)
 
 void sub_11C41(void)
 {
-    if (bfb3 != 0xFF) {
+    if (monster_cell_ix != 0xFF) {
         cnt1 = 4;
         if (d2 > 0x10)
             cnt1 = 0x14 - d2;
@@ -1175,8 +1175,8 @@ void sub_11CB2(void)
 
 void sub_11CEA(void)
 {
-    if (bfb3 != 0xFF) {
-        pathspr->spr = h3 + numt0;
+    if (monster_cell_ix != 0xFF) {
+        pathspr->spr = h3 + monster_spr_idx;
         pathspr->x = mon_xpos;
         pathspr->y = mon_ypos;
         sub_1942A(blk1);
@@ -1198,10 +1198,10 @@ void sub_11D26(void)
     else if (sub_17AB4(1))
         sub_122FC();
     else if (sub_17AB4(0x44)) {
-        on0 = 1;
-        gva0 = gvr0 = 0;
+        gameend = 1;
+        balldead = gvr0 = 0;
     }
-    if (bfz4)
+    if (monster_caught_flag)
         sub_1228D();
     else {
         sub_1236F();
@@ -1427,7 +1427,7 @@ void sub_12261(void)
 void sub_1228D(void)
 {
     dying_cnt = 1;
-    bfz4 = fl0 = 0;
+    monster_caught_flag = fl0 = 0;
     sub_14263(0x2E);
 }
 
@@ -1458,9 +1458,9 @@ char sub_122FC(void)
     dying_cnt = 0;
     for (i = 1000; i; i--)
         sub_1236F();
-    gva0 = 1;
+    balldead = 1;
     if (!x90)
-        return on0 = 0xFF;
+        return gameend = 0xFF;
     else {
         x90--;
         return x90;
@@ -1474,7 +1474,7 @@ void sub_1233A(void)
             sel2++;
         else {
             sel2 = 0;
-            bfb1 = bfb4;
+            bfb1 = exitsquare;
             sub_169AA(0x5A);
         }
     }
@@ -1818,11 +1818,11 @@ void sub_12A78(void)
     bfb0 = pp60->startcell;
     if (bfb0)
         bfb0--;
-    bfb4 = pp60->exitcell;
-    if (bfb4)
-        bfb4--;
-    fl61 = pp60->nitems;
-    bfb3 = cur_bum->moncell - 1;
+    exitsquare = pp60->exitcell;
+    if (exitsquare)
+        exitsquare--;
+    num_items = pp60->nitems;
+    monster_cell_ix = cur_bum->moncell - 1;
     monodds = cur_bum->monturn;
     bf0 = cur_bum->path;
     h3 = monsprbase[cur_bum->monkind - 1];   /* the table counts from 1 */
@@ -1866,24 +1866,24 @@ void sub_12D14(void)
     register int fd;
 
     i = 1;
-    if (glk0 > 1 && !g_119A)
+    if (world_id > 1 && !g_119A)
         sub_14015();
     if (g_119A == 0xFF)
-        glk0 = 1;
-    ref0 = g_10C8[glk0];
-    link0 = g_10EC[glk0];
-    sel0 = 1;
+        world_id = 1;
+    ref0 = g_10C8[world_id];
+    link0 = g_10EC[world_id];
+    choiceno = 1;
     pos0 = pos1 = 0x1F;
-    if (glk0 == 2 || glk0 == 5)
+    if (world_id == 2 || world_id == 5)
         pos0 = 0x6F;
     while (ref0[i * 9] != 0xFF) {
         ref0[i * 9] = 0;
         i++;
     }
     sub_17307(levelfiles);
-    levelfiles[0].name[1] = glk0 + '0';
-    levelfiles[1].name[1] = glk0 + '0';
-    levelfiles[8].name[1] = glk0 + '0';
+    levelfiles[0].name[1] = world_id + '0';
+    levelfiles[1].name[1] = world_id + '0';
+    levelfiles[8].name[1] = world_id + '0';
     fd = sub_1736F(0, 4);
     n = sub_1745E(fd, pave0, levelfiles[0].size, 0);
     sub_17319(fd);
@@ -1910,9 +1910,9 @@ void sub_12EF8(void)
     sub_17319(fd);
     sub_193D8(gvu0);
     fd = sub_1736F(1, 4);
-    n = sub_1745E(fd, glb0, gamefiles[1].size, 0);
+    n = sub_1745E(fd, iobuf, gamefiles[1].size, 0);
     sub_17319(fd);
-    sub_17B5A(glb0, n, 0x7D63L);
+    sub_17B5A(iobuf, n, 0x7D63L);
     sub_151D8();
 }
 
@@ -1923,16 +1923,16 @@ void sub_12FAC(void)
     register int fd;
 
     fd = sub_1736F(2, 4);
-    n = sub_1745E(fd, glb0, gamefiles[2].size, 0);
+    n = sub_1745E(fd, iobuf, gamefiles[2].size, 0);
     sub_17319(fd);
-    sub_17B5A(glb0, n, 0x7D63L);
+    sub_17B5A(iobuf, n, 0x7D63L);
     if (g_541D == 1) {
-        gvi0 = (struct s_pal *)glb0;
+        gvi0 = (struct s_pal *)iobuf;
         for (i = 0; i < 16; i++)
             gvi0->map[i] = g_063A[i];
     }
     sub_13467();
-    g_0574->img = (unsigned char *)glb0 + 0x63;
+    g_0574->img = (unsigned char *)iobuf + 0x63;
     g_0574->sx = 0;
     g_0574->sy = 0;
     g_0574->w = 0x14;
@@ -1944,7 +1944,7 @@ void sub_12FAC(void)
     g_0574->cw = 0x14;
     g_0574->ch = 0x19;
     sub_180BC(g_0574);
-    sub_17B93(glb0, 0);
+    sub_17B93(iobuf, 0);
     sub_17BCA(0);
     sub_17BDD(1);
     sub_19864();
@@ -1958,14 +1958,14 @@ void sub_130DD(void)
 
     done = 0;
     fd = sub_1736F(4, 4);
-    sub_1745E(fd, glb0, gamefiles[4].size, 0);
+    sub_1745E(fd, iobuf, gamefiles[4].size, 0);
     sub_17319(fd);
     fd = sub_1736F(5, 4);
     sub_1745E(fd, gvu0, gamefiles[5].size, 0);
     sub_17319(fd);
     if (g_689C != 0x8000) {
         while (!done) {
-            sub_18977(gvu0, glb0, 1);
+            sub_18977(gvu0, iobuf, 1);
             while (sub_18999() && !done) {
                 g_119C = g_119C + 7;
                 if (sub_175A2(0) & 0x10)
@@ -2122,11 +2122,11 @@ unsigned char sub_135A5(void)
     register int fd;
 
     fd = sub_1736F(0x12, 4);
-    n = sub_1745E(fd, glb0, gamefiles[18].size, 0);
+    n = sub_1745E(fd, iobuf, gamefiles[18].size, 0);
     sub_17319(fd);
-    sub_17B5A(glb0, n, 0x7D63L);
+    sub_17B5A(iobuf, n, 0x7D63L);
     if (g_541D == 1) {
-        gvi0 = (struct s_pal *)glb0;
+        gvi0 = (struct s_pal *)iobuf;
         for (i = 0; i < 16; i++)
             gvi0->map[i] = g_064A[i];
     }
@@ -2134,7 +2134,7 @@ unsigned char sub_135A5(void)
     linku1->bank = fleche0;
     cmd = sel1 = 0;
     sub_13467();
-    g_0574->img = (unsigned char *)glb0 + 0x63;
+    g_0574->img = (unsigned char *)iobuf + 0x63;
     g_0574->sx = 0;
     g_0574->sy = 0;
     g_0574->w = 0x14;
@@ -2146,7 +2146,7 @@ unsigned char sub_135A5(void)
     g_0574->cw = 0x14;
     g_0574->ch = 0x19;
     sub_180BC(g_0574);
-    sub_17B93(glb0, 0);
+    sub_17B93(iobuf, 0);
     sub_17BCA(0);
     while (res == 0xFF) {
         g_0574->img = g_075E[st2];
@@ -2207,18 +2207,18 @@ void sub_13852(void)
     sel1 = 0;
     cmd = 0;
     sub_17307(gamefiles);
-    fd = sub_1736F(glk0 + 7, 4);
-    n = sub_1745E(fd, glb0, gamefiles[glk0 + 7].size, 0);
+    fd = sub_1736F(world_id + 7, 4);
+    n = sub_1745E(fd, iobuf, gamefiles[world_id + 7].size, 0);
     sub_17319(fd);
-    sub_17B5A(glb0, n, 0x7D63L);
+    sub_17B5A(iobuf, n, 0x7D63L);
     if (g_541D == 1) {
-        gvi0 = (struct s_pal *)glb0;
-        pal = g_06E6[glk0];
+        gvi0 = (struct s_pal *)iobuf;
+        pal = g_06E6[world_id];
         for (i = 0; i < 16; i++)
             gvi0->map[i] = pal[i];
     }
     sub_13467();
-    g_0574->img = (unsigned char *)glb0 + 0x63;
+    g_0574->img = (unsigned char *)iobuf + 0x63;
     g_0574->sx = 0;
     g_0574->sy = 0;
     g_0574->w = 0x14;
@@ -2233,8 +2233,8 @@ void sub_13852(void)
     sub_10816(lvv0, 7, 1, 8);
     sub_16130();
     sub_13C4F();
-    sel0 = st3;
-    sub_17B93(glb0, 0);
+    choiceno = st3;
+    sub_17B93(iobuf, 0);
     v6 = pos0;
     vb = pos1;
     w1 = 0x21;
@@ -2261,7 +2261,7 @@ void sub_13852(void)
         else if (cmd & 0x10)
             done = sub_13CF7();
         else if (sub_17AB4(1))
-            done = on0 = 0xFF;
+            done = gameend = 0xFF;
         cmd = 0;
     }
     sel1 = dn2;
@@ -2269,7 +2269,7 @@ void sub_13852(void)
 
 void sub_13A88(void)
 {
-    pbuf1 = ref0 + sel0 * 9;
+    pbuf1 = ref0 + choiceno * 9;
 }
 
 void sub_13AB2(void)
@@ -2280,7 +2280,7 @@ void sub_13AB2(void)
     p = pbuf1;
     c = p[1];
     if (c) {
-        sel0 = c;
+        choiceno = c;
         sub_13A88();
         for (c = p[2] >> 2; c; c--) {
             vb = vb - 4;
@@ -2297,7 +2297,7 @@ void sub_13B0F(void)
     p = pbuf1;
     c = p[3];
     if (c) {
-        sel0 = c;
+        choiceno = c;
         sub_13A88();
         for (c = p[4] >> 2; c; c--) {
             vb = vb + 4;
@@ -2314,7 +2314,7 @@ void sub_13B6C(void)
     p = pbuf1;
     c = p[5];
     if (c) {
-        sel0 = c;
+        choiceno = c;
         sub_13A88();
         for (c = p[6] >> 2; c; c--) {
             v6 = v6 - 4;
@@ -2331,7 +2331,7 @@ void sub_13BC9(void)
     p = pbuf1;
     c = p[7];
     if (c) {
-        sel0 = c;
+        choiceno = c;
         sub_13A88();
         for (c = p[8] >> 2; c; c--) {
             v6 = v6 + 4;
@@ -2356,23 +2356,23 @@ void sub_13C4F(void)
     unsigned char done;
 
     done = 0;
-    st3 = sel0;
-    sel0 = 1;
+    st3 = choiceno;
+    choiceno = 1;
     do {
         sub_13A88();
         if (*pbuf1 == 0xFF)
             done = 1;
         else if (*pbuf1)
             sub_13C9D();
-        sel0++;
+        choiceno++;
     } while (!done);
 }
 
 void sub_13C9D(void)
 {
     linku1->spr = 0x1DA;
-    linku1->x = link0[(sel0 - 1) * 2] - 1;
-    linku1->y = link0[(sel0 - 1) * 2 + 1];
+    linku1->x = link0[(choiceno - 1) * 2] - 1;
+    linku1->y = link0[(choiceno - 1) * 2 + 1];
     sub_1942A(blk0);
 }
 
@@ -2470,16 +2470,16 @@ void sub_13ED4(void)
 
     sub_15681();
     fd = sub_1736F(0x11, 4);
-    n = sub_1745E(fd, glb0, gamefiles[17].size, 0);
+    n = sub_1745E(fd, iobuf, gamefiles[17].size, 0);
     sub_17319(fd);
-    sub_17B5A(glb0, n, 0x7D63L);
+    sub_17B5A(iobuf, n, 0x7D63L);
     if (g_541D == 1) {
-        gvi0 = (struct s_pal *)glb0;
+        gvi0 = (struct s_pal *)iobuf;
         for (i = 0; i < 16; i++)
             gvi0->map[i] = g_072E[i];
     }
     sub_13467();
-    g_0574->img = (unsigned char *)glb0 + 0x63;
+    g_0574->img = (unsigned char *)iobuf + 0x63;
     g_0574->sx = 0;
     g_0574->sy = 0;
     g_0574->w = 0x14;
@@ -2491,13 +2491,13 @@ void sub_13ED4(void)
     g_0574->cw = 0x14;
     g_0574->ch = 0x19;
     sub_180BC(g_0574);
-    sub_17B93(glb0, 0);
+    sub_17B93(iobuf, 0);
     sub_17BCA(0);
     sub_17BDD(1);
     sub_19864();
     cmd = 0;
     sub_1328F();
-    on0 = glk0 = 1;
+    gameend = world_id = 1;
 }
 
 void sub_14015(void)
@@ -2875,7 +2875,7 @@ void sub_1483C(void)
     g_0574->spage = 1;
     g_0574->sx = 0;
     g_0574->sy = 0;
-    g_0574->dst = glb0;
+    g_0574->dst = iobuf;
     g_0574->x = 0;
     g_0574->y = 0;
     g_0574->dstw = 0x14;
@@ -2888,10 +2888,10 @@ void sub_1483C(void)
 
 void sub_148A9(void)
 {
-    if (bfb3 != 0xFF) {
-        bf2 = bfb3 - ((bf3 = bfb3 >> 3) << 3);
-        mon_xpos = cellxy[bfb3].x + 7;
-        mon_ypos = cellxy[bfb3].y + 7;
+    if (monster_cell_ix != 0xFF) {
+        bf2 = monster_cell_ix - ((bf3 = monster_cell_ix >> 3) << 3);
+        mon_xpos = cellxy[monster_cell_ix].x + 7;
+        mon_ypos = cellxy[monster_cell_ix].y + 7;
     }
 }
 
@@ -2964,7 +2964,7 @@ void sub_14B4E(void)
 {
     register int x, y;
 
-    if (bfb3 != 0xFF) {
+    if (monster_cell_ix != 0xFF) {
         x = pathspr->hx;
         y = pathspr->hy;
         cntn0 = ((mon_xpos - x) >> 4) - 1;
@@ -2993,8 +2993,8 @@ void sub_14BC6(unsigned char a)
 void sub_14C14(void)
 {
     phase ^= 1;
-    if (phase && bfb3 != 0xFF) {
-        numt0 = pp30[0];
+    if (phase && monster_cell_ix != 0xFF) {
+        monster_spr_idx = pp30[0];
         mflip ? (mon_xpos = mon_xpos + -pp30[1]) : (mon_xpos += pp30[1]);
         mon_ypos += pp30[2];
         pp30 += 3;
@@ -3004,26 +3004,26 @@ void sub_14C14(void)
 
 void sub_14C99(void)
 {
-    if (phase && bfb3 != 0xFF) {
+    if (phase && monster_cell_ix != 0xFF) {
         if (k3)
             sub_15003();
         else {
-            bfy0 = bfy1 = bfy2 = kc = 1;
-            if (bfb3 >= 8 && !pp60->tile[bfb3 - 8])
+            bfy0 = bfy1 = bfy2 = right_shut = 1;
+            if (monster_cell_ix >= 8 && !pp60->tile[monster_cell_ix - 8])
                 bfy0 = 0;
-            if (bfb3 < 0x28 && !pp60->tile[bfb3])
+            if (monster_cell_ix < 0x28 && !pp60->tile[monster_cell_ix])
                 bfy1 = 0;
-            if (bf2 && !*(pp60->tile + bfb3 + 0x2F)) {
+            if (bf2 && !*(pp60->tile + monster_cell_ix + 0x2F)) {
                 bfy2 = 0;
-                if (pp60->tile[bfb3 - 1] == 0x0B)
+                if (pp60->tile[monster_cell_ix - 1] == 0x0B)
                     bfy2 = 1;
             }
-            if (bf2 != 7 && !pp60->wall[bfb3]) {
-                kc = 0;
-                if (pp60->tile[bfb3 + 1] == 0x0B)
-                    kc = 1;
+            if (bf2 != 7 && !pp60->wall[monster_cell_ix]) {
+                right_shut = 0;
+                if (pp60->tile[monster_cell_ix + 1] == 0x0B)
+                    right_shut = 1;
             }
-            if (bfy0 + bfy1 + bfy2 + kc == 4)
+            if (bfy0 + bfy1 + bfy2 + right_shut == 4)
                 sub_14FD3();
             else
                 (*g_0870[bf0])();
@@ -3035,7 +3035,7 @@ void sub_14DBF(void)
 {
     if (!bfy0)
         sub_14DFA();
-    else if (!kc)
+    else if (!right_shut)
         sub_14F89();
     else if (!bfy2)
         sub_14F04();
@@ -3047,7 +3047,7 @@ void sub_14DFA(void)
 {
     st0 >= monodds ? sub_14BC6(1) :
     (st0 & 1) ? (bfy2 ? sub_14BC6(1) : (sub_14BC6(3), (void)0)) :
-    sub_14BC6(kc ? 1 : 4);
+    sub_14BC6(right_shut ? 1 : 4);
 }
 
 void sub_14E44(void)
@@ -3056,7 +3056,7 @@ void sub_14E44(void)
         sub_14E7F();
     else if (!bfy2)
         sub_14F04();
-    else if (!kc)
+    else if (!right_shut)
         sub_14F89();
     else
         sub_14DFA();
@@ -3066,7 +3066,7 @@ void sub_14E7F(void)
 {
     st0 >= monodds ? sub_14BC6(2) :
     (st0 & 1) ? (bfy2 ? sub_14BC6(2) : (sub_14BC6(3), (void)0)) :
-    sub_14BC6(kc ? 2 : 4);
+    sub_14BC6(right_shut ? 2 : 4);
 }
 
 void sub_14EC9(void)
@@ -3090,7 +3090,7 @@ void sub_14F04(void)
 
 void sub_14F4E(void)
 {
-    if (!kc)
+    if (!right_shut)
         sub_14F89();
     else if (!bfy1)
         sub_14E7F();
@@ -3124,25 +3124,25 @@ void sub_15003(void)
 
 void sub_15025(void)
 {
-    bfb3 -= 8;
+    monster_cell_ix -= 8;
     bf3--;
 }
 
 void sub_1503F(void)
 {
-    bfb3 += 8;
+    monster_cell_ix += 8;
     bf3++;
 }
 
 void sub_15059(void)
 {
-    bfb3--;
+    monster_cell_ix--;
     bf2--;
 }
 
 void sub_1506F(void)
 {
-    bfb3++;
+    monster_cell_ix++;
     bf2++;
 }
 
@@ -3168,17 +3168,17 @@ void sub_150C0(void)
 
 void sub_150FB(void)
 {
-    if (bfb3 != 0xFF && !dying_cnt && !gva0 && fl1 != 0x30) {
+    if (monster_cell_ix != 0xFF && !dying_cnt && !balldead && fl1 != 0x30) {
         if (g_0854 > g_084E)
-            bfz4 = 0;
+            monster_caught_flag = 0;
         else if (g_084C > g_0856)
-            bfz4 = 0;
+            monster_caught_flag = 0;
         else if (g_0858 > g_0852)
-            bfz4 = 0;
+            monster_caught_flag = 0;
         else if (g_0850 > g_085A)
-            bfz4 = 0;
+            monster_caught_flag = 0;
         else {
-            bfz4 = 1;
+            monster_caught_flag = 1;
             sub_16E11(g_689C != 4 ? 3 : 0x0D);
         }
     }
@@ -3200,7 +3200,7 @@ void sub_15181(int a, int b)
 
 void sub_151D8(void)
 {
-    g_0574->img = (unsigned char *)glb0 + 0x63;
+    g_0574->img = (unsigned char *)iobuf + 0x63;
     g_0574->sx = 0;
     g_0574->sy = 0;
     g_0574->w = 0x14;
@@ -3294,7 +3294,7 @@ void sub_1535E(void)
     OBJ(blt_restarea)->h = 4;
     OBJ(blt_restarea)->dpage = 1;
     OBJ(blt_restarea)->mode = BLT_COPY;
-    g_08C8->img = glb0;
+    g_08C8->img = iobuf;
     g_08C8->w = 0x14;
     g_08C8->h = 0x19;
     g_08C8->dst = tablel1;
@@ -3322,13 +3322,13 @@ void sub_1535E(void)
     blt_save71->mode = BLT_COPY;
     blt_save71->cw = 1;
     blt_save71->ch = 4;
-    g_08D4->img = glb0;
+    g_08D4->img = iobuf;
     g_08D4->w = 0x14;
     g_08D4->h = 0x19;
     g_08D4->dpage = 1;
     g_08D4->cw = 2;
     g_08D4->ch = 2;
-    g_08D8->img = glb0;
+    g_08D8->img = iobuf;
     g_08D8->w = 0x14;
     g_08D8->h = 0x19;
     g_08D8->dst = tablel1;
@@ -3355,7 +3355,7 @@ void sub_1535E(void)
     blt_save70->dsth = 2;
     blt_save70->cw = 3;
     blt_save70->ch = 2;
-    OBJ(g_08E4)->img = glb0;
+    OBJ(g_08E4)->img = iobuf;
     OBJ(g_08E4)->w = 0x14;
     OBJ(g_08E4)->h = 0x19;
     OBJ(g_08E4)->dpage = 1;
@@ -3370,7 +3370,7 @@ void sub_15681(void)
     register int fd;
 
     sub_17307(gamefiles);
-    linku0 = glb0;
+    linku0 = iobuf;
     fd = sub_1736F(3, 4);
     n = sub_1745E(fd, linku0, gamefiles[3].size, 0);
     sub_17319(fd);
@@ -3412,8 +3412,8 @@ void sub_157E1(void)
     sub_19410(0);
     found = 0;
     for (i = 0; i < 7; i++) {
-        refy0 = &g_08F0[i];
-        if (refy0->score < lvv0 && !found) {
+        recptr = &g_08F0[i];
+        if (recptr->score < lvv0 && !found) {
             found = 1;
             pos = i;
             save = g_08F0[6].name;
@@ -3421,21 +3421,21 @@ void sub_157E1(void)
                 g_08F0[k].name = g_08F0[k - 1].name;
                 g_08F0[k].score = g_08F0[k - 1].score;
             }
-            refy0->name = save;
+            recptr->name = save;
             for (k = 0; k < 8; k++)
-                refy0->name[k] = 'A';
-            refy0->score = lvv0;
+                recptr->name[k] = 'A';
+            recptr->score = lvv0;
         }
         linku1->y = (i << 4) + 0x41;
         for (j = 0; j < 8; j++) {
-            if ((ch = refy0->name[j]) == '.')
+            if ((ch = recptr->name[j]) == '.')
                 ch = (found && pos == i) ? 0x5B : 0x20;
             linku1->spr = ch + 0x175;
             linku1->x = j << 4;
             if (ch != ' ')
                 sub_1942A(blk0);
         }
-        sub_1603D(refy0->score, 7, 0xB0, (i << 4) + 0x41);
+        sub_1603D(recptr->score, 7, 0xB0, (i << 4) + 0x41);
     }
     if (found)
         sub_159D3(pos);
@@ -3450,9 +3450,9 @@ void sub_159D3(unsigned char row)
     int ch;
 
     pos = 0;
-    refy0 = &g_08F0[row];
+    recptr = &g_08F0[row];
     ch = 0x1B6;
-    refy0->name[pos] = 'A';
+    recptr->name[pos] = 'A';
     g_0574->x = pos;
     g_0574->y = (row << 1) + 8;
     sub_15FDB((row << 4) + 0x41, pos, ch, 1);
@@ -3462,7 +3462,7 @@ void sub_159D3(unsigned char row)
             if (ch == 0x1D0)
                 ch = 0x1A3;
             ch = ch - 0x175;
-            refy0->name[pos] = ch;
+            recptr->name[pos] = ch;
             if (ch == '.')
                 ch = '[';
             ch = ch + 0x175;
@@ -3472,7 +3472,7 @@ void sub_159D3(unsigned char row)
             if (ch == 0x1D0)
                 ch = 0x1A3;
             ch = ch - 0x175;
-            refy0->name[pos] = ch;
+            recptr->name[pos] = ch;
             if (ch == '.')
                 ch = '[';
             ch = ch + 0x175;
@@ -3481,9 +3481,9 @@ void sub_159D3(unsigned char row)
             if (ch == 0x1D0)
                 ch = 0x1A3;
             ch = ch - 0x175;
-            refy0->name[pos] = ch;
+            recptr->name[pos] = ch;
             pos--;
-            ch = (unsigned char)refy0->name[pos];
+            ch = (unsigned char)recptr->name[pos];
             if (ch == '.')
                 ch = '[';
             ch = ch + 0x175;
@@ -3493,9 +3493,9 @@ void sub_159D3(unsigned char row)
             if (ch == 0x1D0)
                 ch = 0x1A3;
             ch = ch - 0x175;
-            refy0->name[pos] = ch;
+            recptr->name[pos] = ch;
             pos++;
-            ch = (unsigned char)refy0->name[pos];
+            ch = (unsigned char)recptr->name[pos];
             if (ch == '.')
                 ch = '[';
             ch = ch + 0x175;

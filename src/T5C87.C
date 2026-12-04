@@ -1617,10 +1617,10 @@ void sub_16C14(void)
     sub_16C95();
     pp60->item[bfb0] = 0;
     if (st5 != 1 && st5 != 0x23) {
-        fl61--;
-        if (!fl61) {
+        num_items--;
+        if (!num_items) {
             sub_16E11(g_689C != 4 ? 0x0B : 0x2C);
-            bfb1 = bfb4;
+            bfb1 = exitsquare;
             sub_169AA(0x59);
             k7 = 1;
             sel2 = 0xF2;

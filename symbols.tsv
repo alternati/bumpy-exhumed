@@ -10,6 +10,7 @@ _areaa0	DS:75D4	provisional
 _arr0	DS:9BAF	provisional
 _arrr0	DS:A0E4	provisional
 _ball_path	DS:A1AC	provisional
+_balldead	DS:856D	provisional
 _ballpaths	DS:2252	provisional
 _ballpaths_05	DS:2266	provisional
 _ballpaths_06	DS:226A	provisional
@@ -28,8 +29,6 @@ _bf5	DS:856C	provisional
 _bfb0	DS:856E	provisional
 _bfb1	DS:856F	provisional
 _bfb2	DS:8570	provisional
-_bfb3	DS:8571	provisional
-_bfb4	DS:8572	provisional
 _bflag0	DS:75E2	provisional
 _bflip	DS:9BAE	provisional
 _bfx0	DS:A0DC	provisional
@@ -40,7 +39,6 @@ _bfz0	DS:A1A6	provisional
 _bfz1	DS:A1A7	provisional
 _bfz2	DS:A1A8	provisional
 _bfz3	DS:A1A9	provisional
-_bfz4	DS:A1AA	provisional
 _blitbuf0	DS:6C30	provisional
 _blitdesc	DS:7350	provisional
 _blk0	DS:792E	provisional
@@ -218,6 +216,7 @@ _bumtab80	DS:6BF2	provisional
 _ceilpath	DS:374E	provisional
 _cellxy	DS:0274	provisional
 _chdir	0000:9F6D	provisional
+_choiceno	DS:854E	provisional
 _close	0000:988E	provisional
 _cmd	DS:8244	provisional
 _cmdarg60	DS:6BE4	provisional
@@ -254,13 +253,13 @@ _dn4	DS:8E8C	provisional
 _drums	DS:27AE	provisional
 _dying_cnt	DS:A0CE	provisional
 _exit	0000:98BA	provisional
+_exitsquare	DS:8572	provisional
 _filelength	0000:A033	provisional
 _fill40	DS:792B	provisional
 _findfirst	0000:9FD3	provisional
 _findnext	0000:A006	provisional
 _fl0	DS:792A	provisional
 _fl1	DS:792C	provisional
-_fl61	DS:A0CF	provisional
 _flag0	DS:6BC5	provisional
 _flag00	DS:75EA	provisional
 _flag1	DS:6BC6	provisional
@@ -512,6 +511,7 @@ _g_6976	DS:6976	provisional
 _g_A1B4	DS:A1B4	provisional
 _g_A1B8	DS:A1B8	provisional
 _g_A1BA	DS:A1BA	provisional
+_gameend	DS:928D	provisional
 _gamefiles	DS:0928	provisional
 _gap0	DS:6FAB	provisional
 _gapa0	DS:6C35	provisional
@@ -525,10 +525,7 @@ _gapz	DS:8553	provisional
 _gapz0	DS:8573	provisional
 _getcurdir	0000:A074	provisional
 _getdisk	0000:9F85	provisional
-_glb0	DS:7926	provisional
-_glk0	DS:79B2	provisional
 _glyphsp0	DS:6FAC	provisional
-_gva0	DS:856D	provisional
 _gvi0	DS:9B96	provisional
 _gvr0	DS:9D30	provisional
 _gvu0	DS:A0C6	provisional
@@ -538,13 +535,13 @@ _hole0	DS:A1B3	provisional
 _hopsnd_midi	DS:260E	provisional
 _hopsnd_spk	DS:263E	provisional
 _hud_icons	DS:A0D0	provisional
+_iobuf	DS:7926	provisional
 _k1	DS:8242	provisional
 _k2	DS:855C	provisional
 _k3	DS:A1B0	provisional
 _k6	DS:855D	provisional
 _k7	DS:A1B1	provisional
 _kb	DS:855E	provisional
-_kc	DS:A1B2	provisional
 _levdone	DS:75CF	provisional
 _levelfiles	DS:0090	provisional
 _limit	DS:7316	provisional
@@ -564,6 +561,9 @@ _mon_ypos	DS:79BC	provisional
 _monodds	DS:7920	provisional
 _monpaths	DS:2520	provisional
 _monsprbase	DS:2548	provisional
+_monster_caught_flag	DS:A1AA	provisional
+_monster_cell_ix	DS:8571	provisional
+_monster_spr_idx	DS:8560	provisional
 _mpath_01	DS:2382	provisional
 _mpath_01p	DS:2384	provisional
 _mpath_02	DS:23B8	provisional
@@ -590,10 +590,9 @@ _msteps_06	DS:2442	provisional
 _msteps_07	DS:247E	provisional
 _msteps_09	DS:24C6	provisional
 _ncolsv0	DS:6BC7	provisional
+_num_items	DS:A0CF	provisional
 _numa0	DS:6C3E	provisional
 _numb0	DS:6C40	provisional
-_numt0	DS:8560	provisional
-_on0	DS:928D	provisional
 _open	0000:A21C	provisional
 _pad0	DS:8245	provisional
 _pals	DS:6C42	provisional
@@ -617,11 +616,11 @@ _pp31	DS:A0BE	provisional
 _pp32	DS:A0C2	provisional
 _pp60	DS:A0D8	provisional
 _read	0000:A3AE	library
+_recptr	DS:8574	provisional
 _ref0	DS:8246	provisional
-_refy0	DS:8574	provisional
 _rest0	DS:8567	provisional
+_right_shut	DS:A1B2	provisional
 _rowcnt0	DS:6BC4	provisional
-_sel0	DS:854E	provisional
 _sel1	DS:854F	provisional
 _sel2	DS:8550	provisional
 _sel3	DS:8551	provisional
@@ -1479,6 +1478,7 @@ _wasel_28	DS:365E	provisional
 _wasel_34	DS:367E	provisional
 _wasel_35	DS:369E	provisional
 _wb	DS:9B9C	provisional
+_world_id	DS:79B2	provisional
 _write	0000:9DFE	library
 _x1	DS:824C	provisional
 _x5	DS:824D	provisional
