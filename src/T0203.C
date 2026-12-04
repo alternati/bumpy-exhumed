@@ -369,32 +369,32 @@ void sub_106A9(void)
 {
     sub_19814(0);
     g_0574->f0 = 0;
-    g_0574->f6 = 0;
-    g_0574->f8 = 20;
+    g_0574->ox = 0;
+    g_0574->oy = 20;
     g_0574->p10 = blitbuf0;
-    g_0574->f14 = 0;
-    g_0574->f16 = 0;
+    g_0574->x = 0;
+    g_0574->y = 0;
     g_0574->f18 = 20;
     g_0574->f1A = 1;
     g_0574->f1C = 0;
-    g_0574->f1E = 20;
-    g_0574->f20 = 1;
+    g_0574->dw = 20;
+    g_0574->dh = 1;
     sub_193B8(g_0574);
     sub_107AD("INSERT THE OTHER DISK AND PRESS A KEY !", 3, 20);
     gvar00 = 0;
     while (!gvar00)
         sub_11DDE();
-    g_0574->p2 = blitbuf0;
-    g_0574->f6 = 0;
-    g_0574->f8 = 0;
-    g_0574->fA = 20;
-    g_0574->fC = 1;
+    g_0574->img = blitbuf0;
+    g_0574->ox = 0;
+    g_0574->oy = 0;
+    g_0574->w = 20;
+    g_0574->h = 1;
     g_0574->fE = 0;
-    g_0574->f14 = 0;
-    g_0574->f16 = 20;
+    g_0574->x = 0;
+    g_0574->y = 20;
     g_0574->f1C = 0;
-    g_0574->f1E = 20;
-    g_0574->f20 = 1;
+    g_0574->dw = 20;
+    g_0574->dh = 1;
     sub_180BC(g_0574);
     while (gvar00 != 0) {
         gvar00 = 0;
@@ -490,16 +490,16 @@ void sub_10A90(unsigned char a, int b, int c, int d)
     unsigned char end, k;
     int row, col;
 
-    g_0574->p2 = (char *)pave0 + 6;
-    g_0574->fA = 20;
-    g_0574->fC = 24;
+    g_0574->img = (char *)pave0 + 6;
+    g_0574->w = 20;
+    g_0574->h = 24;
     g_0574->fE = d;
     g_0574->f1C = 6;
-    g_0574->f1E = 1;
+    g_0574->dw = 1;
     if (c == 24)
-        g_0574->f20 = 1;
+        g_0574->dh = 1;
     else
-        g_0574->f20 = 2;
+        g_0574->dh = 2;
     if (a > 240) {
         k = 1;
         end = 251 - a;
@@ -511,10 +511,10 @@ void sub_10A90(unsigned char a, int b, int c, int d)
         a = curlvl10->m[b][c >> 1][k] - 1;
         row = a / 20 * 2;
         col = a - row * 10;
-        g_0574->f6 = col;
-        g_0574->f8 = row;
-        g_0574->f14 = b;
-        g_0574->f16 = c;
+        g_0574->ox = col;
+        g_0574->oy = row;
+        g_0574->x = b;
+        g_0574->y = c;
         sub_180BC(g_0574);
     }
 }
@@ -523,14 +523,14 @@ void sub_10A90(unsigned char a, int b, int c, int d)
 void sub_10B88(int x, int y, int d)
 {
     g_0574->fE = d;
-    g_0574->f14 = x;
-    g_0574->f16 = y;
+    g_0574->x = x;
+    g_0574->y = y;
     g_0574->f1C = 0;
-    g_0574->f1E = 1;
+    g_0574->dw = 1;
     if (y == 24)
-        g_0574->f20 = 1;
+        g_0574->dh = 1;
     else
-        g_0574->f20 = 2;
+        g_0574->dh = 2;
     g_0574->b22 = 0;
     g_0574->b23 = 0;
     g_0574->b24 = 0;

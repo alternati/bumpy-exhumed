@@ -907,8 +907,8 @@ void sub_1165E(void)
             g_08D4->f1C = 0;
             if (k & 1)
                 g_08D4->f1C = g_08D4->f1C | 0x600;
-            g_08D4->f6 = g_08D4->f14 = x;
-            g_08D4->f8 = g_08D4->f16 = y;
+            g_08D4->ox = g_08D4->x = x;
+            g_08D4->oy = g_08D4->y = y;
             sub_180BC(g_08D4);
             ox = g_00F4[k].x;
             oy = g_00F4[k].y;
@@ -917,8 +917,8 @@ void sub_1165E(void)
             linku1->z = p->vA;
             if (!(p->vA & 0x200))
                 sub_1942A(blk0);
-            g_08E0->f6 = x;
-            g_08E0->f8 = y;
+            g_08E0->ox = x;
+            g_08E0->oy = y;
             g_08E0->p10 = table70[i];
             g_08E0->f1C = 0;
             if (k & 1)
@@ -944,26 +944,26 @@ void sub_117C7(void)
             k = p->x1;
             x = g_343E[k].x;
             y = g_343E[k].y;
-            g_08C8->f6 = x;
-            g_08C8->f8 = y;
+            g_08C8->ox = x;
+            g_08C8->oy = y;
             sub_180AC(g_08C8);
-            g_08CC->fA = 1;
-            g_08CC->f14 = g_08CC->f16 = 0;
+            g_08CC->w = 1;
+            g_08CC->x = g_08CC->y = 0;
             g_08CC->f1C = 4;
             if (k & 1) {
-                g_08CC->p2 = tablez2;
+                g_08CC->img = tablez2;
                 sub_180AC(g_08CC);
-                g_08CC->p2 = tablez1;
+                g_08CC->img = tablez1;
             } else {
-                g_08CC->p2 = tablez1;
+                g_08CC->img = tablez1;
                 sub_180AC(g_08CC);
-                g_08CC->p2 = tablez2;
+                g_08CC->img = tablez2;
             }
-            g_08CC->f14 = x;
-            g_08CC->f16 = y;
+            g_08CC->x = x;
+            g_08CC->y = y;
             sub_180BC(g_08CC);
-            g_08CC->p2 = tablel1;
-            g_08CC->fA = 3;
+            g_08CC->img = tablel1;
+            g_08CC->w = 3;
             g_08CC->f1C = 3;
             sub_180BC(g_08CC);
             ox = g_03F4[k].x;
@@ -974,8 +974,8 @@ void sub_117C7(void)
                 linku1->z = p->vA + 0xF1;
                 sub_1942A(blk0);
             }
-            g_08D0->f6 = x;
-            g_08D0->f8 = y;
+            g_08D0->ox = x;
+            g_08D0->oy = y;
             g_08D0->p10 = table71[i];
             sub_193B8(g_08D0);
         }
@@ -986,20 +986,20 @@ void sub_117C7(void)
 void sub_119A1(void)
 {
     if (bfb3 != 0xFF) {
-        g_08E8->f14 = v2;
-        g_08E8->f16 = w2;
-        g_08E8->f1E = cnt1;
-        g_08E8->f20 = cnt0;
+        g_08E8->x = v2;
+        g_08E8->y = w2;
+        g_08E8->dw = cnt1;
+        g_08E8->dh = cnt0;
         sub_180BC(g_08E8);
     }
 }
 
 void sub_119E4(void)
 {
-    g_08C4->f14 = tb;
-    g_08C4->f16 = tf;
-    g_08C4->f1E = cntc1;
-    g_08C4->f20 = wb;
+    g_08C4->x = tb;
+    g_08C4->y = tf;
+    g_08C4->dw = cntc1;
+    g_08C4->dh = wb;
     sub_180BC(g_08C4);
 }
 
@@ -1007,10 +1007,10 @@ void sub_11A20(void)
 {
     if (bfz2) {
         bfz2--;
-        g_08E4->f6 = w6;
-        g_08E4->f8 = cntc0;
-        g_08E4->f14 = w6;
-        g_08E4->f16 = cntc0;
+        g_08E4->ox = w6;
+        g_08E4->oy = cntc0;
+        g_08E4->x = w6;
+        g_08E4->y = cntc0;
         sub_180BC(g_08E4);
     }
 }
@@ -1026,9 +1026,9 @@ void sub_11A67(void)
         c = p[0];
         if (c != 0 && c != 0xFF) {
             k = p[1];
-            g_08C0->p2 = table70[i];
-            g_08C0->f14 = g_32BE[k].x;
-            g_08C0->f16 = g_32BE[k].y;
+            g_08C0->img = table70[i];
+            g_08C0->x = g_32BE[k].x;
+            g_08C0->y = g_32BE[k].y;
             g_08C0->f1C = 0;
             if (k & 1)
                 g_08C0->f1C = g_08C0->f1C | 0x400;
@@ -1049,9 +1049,9 @@ void sub_11B2B(void)
         c = p[0];
         if (c != 0 && c != 0xFF) {
             k = p[1];
-            g_08BC->p2 = table71[i];
-            g_08BC->f14 = g_343E[k].x;
-            g_08BC->f16 = g_343E[k].y;
+            g_08BC->img = table71[i];
+            g_08BC->x = g_343E[k].x;
+            g_08BC->y = g_343E[k].y;
             sub_180BC(g_08BC);
         }
         i++;
@@ -1066,10 +1066,10 @@ void sub_11BD7(void)
     wb = 4;
     if (t6 > 0x15)
         wb = 0x19 - t6;
-    g_08B8->f6 = t2;
-    g_08B8->f8 = t6;
-    g_08B8->f1E = cntc1;
-    g_08B8->f20 = wb;
+    g_08B8->ox = t2;
+    g_08B8->oy = t6;
+    g_08B8->dw = cntc1;
+    g_08B8->dh = wb;
     sub_193B8(g_08B8);
 }
 
@@ -1082,10 +1082,10 @@ void sub_11C41(void)
         cnt0 = 4;
         if (d6 > 0x15)
             cnt0 = 0x19 - d6;
-        g_08EC->f6 = d2;
-        g_08EC->f8 = d6;
-        g_08EC->f1E = cnt1;
-        g_08EC->f20 = cnt0;
+        g_08EC->ox = d2;
+        g_08EC->oy = d6;
+        g_08EC->dw = cnt1;
+        g_08EC->dh = cnt0;
         sub_193B8(g_08EC);
     }
 }
@@ -1859,17 +1859,17 @@ void sub_12FAC(void)
             gvi0->map[i] = g_063A[i];
     }
     sub_13467();
-    g_0574->p2 = (unsigned char *)glb0 + 0x63;
-    g_0574->f6 = 0;
-    g_0574->f8 = 0;
-    g_0574->fA = 0x14;
-    g_0574->fC = 0x19;
+    g_0574->img = (unsigned char *)glb0 + 0x63;
+    g_0574->ox = 0;
+    g_0574->oy = 0;
+    g_0574->w = 0x14;
+    g_0574->h = 0x19;
     g_0574->fE = 1;
-    g_0574->f14 = 0;
-    g_0574->f16 = 0;
+    g_0574->x = 0;
+    g_0574->y = 0;
     g_0574->f1C = 0;
-    g_0574->f1E = 0x14;
-    g_0574->f20 = 0x19;
+    g_0574->dw = 0x14;
+    g_0574->dh = 0x19;
     sub_180BC(g_0574);
     sub_17B93(glb0, 0);
     sub_17BCA(0);
@@ -2012,22 +2012,22 @@ void sub_13467(void)
     w = 0x14;
     h = 0x19;
     for (i = 0; i <= 9; i++) {
-        g_0574->f14 = i;
-        g_0574->f16 = i;
-        g_0574->f1E = w;
-        g_0574->f20 = 1;
+        g_0574->x = i;
+        g_0574->y = i;
+        g_0574->dw = w;
+        g_0574->dh = 1;
         sub_17B4A(g_0574);
         sub_19864();
-        g_0574->f16 = 0x18 - i;
+        g_0574->y = 0x18 - i;
         sub_17B4A(g_0574);
         sub_19864();
         w -= 2;
-        g_0574->f16 = i;
-        g_0574->f1E = 1;
-        g_0574->f20 = h;
+        g_0574->y = i;
+        g_0574->dw = 1;
+        g_0574->dh = h;
         sub_17B4A(g_0574);
         sub_19864();
-        g_0574->f14 = 0x13 - i;
+        g_0574->x = 0x13 - i;
         sub_17B4A(g_0574);
         sub_19864();
         h -= 2;
@@ -2061,30 +2061,30 @@ unsigned char sub_135A5(void)
     linku1->p6 = fleche0;
     gvar00 = sel1 = 0;
     sub_13467();
-    g_0574->p2 = (unsigned char *)glb0 + 0x63;
-    g_0574->f6 = 0;
-    g_0574->f8 = 0;
-    g_0574->fA = 0x14;
-    g_0574->fC = 0x19;
+    g_0574->img = (unsigned char *)glb0 + 0x63;
+    g_0574->ox = 0;
+    g_0574->oy = 0;
+    g_0574->w = 0x14;
+    g_0574->h = 0x19;
     g_0574->fE = 1;
-    g_0574->f14 = 0;
-    g_0574->f16 = 0;
+    g_0574->x = 0;
+    g_0574->y = 0;
     g_0574->f1C = 0;
-    g_0574->f1E = 0x14;
-    g_0574->f20 = 0x19;
+    g_0574->dw = 0x14;
+    g_0574->dh = 0x19;
     sub_180BC(g_0574);
     sub_17B93(glb0, 0);
     sub_17BCA(0);
     while (res == 0xFF) {
-        g_0574->p2 = g_075E[st2];
-        g_0574->f6 = 0;
-        g_0574->f8 = 0;
-        g_0574->fA = 6;
-        g_0574->fC = 2;
-        g_0574->f14 = 0x0B;
-        g_0574->f16 = 0x12;
-        g_0574->f1E = 6;
-        g_0574->f20 = 2;
+        g_0574->img = g_075E[st2];
+        g_0574->ox = 0;
+        g_0574->oy = 0;
+        g_0574->w = 6;
+        g_0574->h = 2;
+        g_0574->x = 0x0B;
+        g_0574->y = 0x12;
+        g_0574->dw = 6;
+        g_0574->dh = 2;
         sub_180BC(g_0574);
         sub_17BDD(1);
         sub_15181(0, 1);
@@ -2145,17 +2145,17 @@ void sub_13852(void)
             gvi0->map[i] = pal[i];
     }
     sub_13467();
-    g_0574->p2 = (unsigned char *)glb0 + 0x63;
-    g_0574->f6 = 0;
-    g_0574->f8 = 0;
-    g_0574->fA = 0x14;
-    g_0574->fC = 0x19;
+    g_0574->img = (unsigned char *)glb0 + 0x63;
+    g_0574->ox = 0;
+    g_0574->oy = 0;
+    g_0574->w = 0x14;
+    g_0574->h = 0x19;
     g_0574->fE = 1;
-    g_0574->f14 = 0;
-    g_0574->f16 = 0;
+    g_0574->x = 0;
+    g_0574->y = 0;
     g_0574->f1C = 0;
-    g_0574->f1E = 0x14;
-    g_0574->f20 = 0x19;
+    g_0574->dw = 0x14;
+    g_0574->dh = 0x19;
     sub_180BC(g_0574);
     sub_10816(lvv0, 7, 1, 8);
     sub_16130();
@@ -2406,17 +2406,17 @@ void sub_13ED4(void)
             gvi0->map[i] = g_072E[i];
     }
     sub_13467();
-    g_0574->p2 = (unsigned char *)glb0 + 0x63;
-    g_0574->f6 = 0;
-    g_0574->f8 = 0;
-    g_0574->fA = 0x14;
-    g_0574->fC = 0x19;
+    g_0574->img = (unsigned char *)glb0 + 0x63;
+    g_0574->ox = 0;
+    g_0574->oy = 0;
+    g_0574->w = 0x14;
+    g_0574->h = 0x19;
     g_0574->fE = 1;
-    g_0574->f14 = 0;
-    g_0574->f16 = 0;
+    g_0574->x = 0;
+    g_0574->y = 0;
     g_0574->f1C = 0;
-    g_0574->f1E = 0x14;
-    g_0574->f20 = 0x19;
+    g_0574->dw = 0x14;
+    g_0574->dh = 0x19;
     sub_180BC(g_0574);
     sub_17B93(glb0, 0);
     sub_17BCA(0);
@@ -2800,16 +2800,16 @@ void sub_1483C(void)
 {
     sub_12A0A();
     g_0574->f0 = 1;
-    g_0574->f6 = 0;
-    g_0574->f8 = 0;
+    g_0574->ox = 0;
+    g_0574->oy = 0;
     g_0574->p10 = glb0;
-    g_0574->f14 = 0;
-    g_0574->f16 = 0;
+    g_0574->x = 0;
+    g_0574->y = 0;
     g_0574->f18 = 0x14;
     g_0574->f1A = 0x19;
     g_0574->f1C = 0;
-    g_0574->f1E = 0x14;
-    g_0574->f20 = 0x19;
+    g_0574->dw = 0x14;
+    g_0574->dh = 0x19;
     sub_193B8(g_0574);
 }
 
@@ -2850,16 +2850,16 @@ void sub_149D7(void)
     unsigned char i;
 
     g_0574->f0 = 0;
-    g_0574->f6 = 0;
-    g_0574->f8 = 0;
+    g_0574->ox = 0;
+    g_0574->oy = 0;
     g_0574->p10 = area1;
-    g_0574->f14 = 0;
-    g_0574->f16 = 0;
+    g_0574->x = 0;
+    g_0574->y = 0;
     g_0574->f18 = 0x14;
     g_0574->f1A = 1;
     g_0574->f1C = 0;
-    g_0574->f1E = 0x14;
-    g_0574->f20 = 1;
+    g_0574->dw = 0x14;
+    g_0574->dh = 1;
     sub_193B8(g_0574);
     sub_19814(0);
     sub_19410(0);
@@ -2876,14 +2876,14 @@ void sub_149D7(void)
     }
     while (sub_17AB4(0x19) || sub_175A2(0))
         ;
-    g_0574->p2 = area1;
-    g_0574->f6 = 0;
-    g_0574->f8 = 0;
-    g_0574->fA = 0x14;
-    g_0574->fC = 1;
+    g_0574->img = area1;
+    g_0574->ox = 0;
+    g_0574->oy = 0;
+    g_0574->w = 0x14;
+    g_0574->h = 1;
     g_0574->fE = 0;
-    g_0574->f14 = 0;
-    g_0574->f16 = 0;
+    g_0574->x = 0;
+    g_0574->y = 0;
     sub_180BC(g_0574);
 }
 
@@ -3114,59 +3114,59 @@ void sub_150FB(void)
 void sub_15181(int a, int b)
 {
     g_0574->f0 = a;
-    g_0574->f6 = 0;
-    g_0574->f8 = 0;
+    g_0574->ox = 0;
+    g_0574->oy = 0;
     g_0574->fE = b;
-    g_0574->f14 = 0;
-    g_0574->f16 = 0;
+    g_0574->x = 0;
+    g_0574->y = 0;
     g_0574->f1C = 0;
-    g_0574->f1E = 0x14;
-    g_0574->f20 = 0x19;
+    g_0574->dw = 0x14;
+    g_0574->dh = 0x19;
     sub_193C8(g_0574);
 }
 
 void sub_151D8(void)
 {
-    g_0574->p2 = (unsigned char *)glb0 + 0x63;
-    g_0574->f6 = 0;
-    g_0574->f8 = 0;
-    g_0574->fA = 0x14;
-    g_0574->fC = 0x19;
+    g_0574->img = (unsigned char *)glb0 + 0x63;
+    g_0574->ox = 0;
+    g_0574->oy = 0;
+    g_0574->w = 0x14;
+    g_0574->h = 0x19;
     g_0574->p10 = tablez0;
-    g_0574->f14 = 0;
-    g_0574->f16 = 0;
+    g_0574->x = 0;
+    g_0574->y = 0;
     g_0574->f18 = 3;
     g_0574->f1A = 2;
     g_0574->f1C = 0;
-    g_0574->f1E = 3;
-    g_0574->f20 = 2;
+    g_0574->dw = 3;
+    g_0574->dh = 2;
     sub_180AC(g_0574);
-    g_0574->f6 = 4;
+    g_0574->ox = 4;
     g_0574->p10 = arr0;
     sub_180AC(g_0574);
-    g_0574->f6 = 0;
-    g_0574->f8 = 8;
+    g_0574->ox = 0;
+    g_0574->oy = 8;
     g_0574->p10 = tablez1;
     g_0574->f18 = 1;
     g_0574->f1A = 4;
-    g_0574->f1E = 1;
-    g_0574->f20 = 4;
+    g_0574->dw = 1;
+    g_0574->dh = 4;
     sub_180AC(g_0574);
-    g_0574->f8 = 3;
+    g_0574->oy = 3;
     g_0574->p10 = tablez2;
     sub_180AC(g_0574);
-    g_0574->f6 = 0;
-    g_0574->f8 = 0x0D;
+    g_0574->ox = 0;
+    g_0574->oy = 0x0D;
     g_0574->p10 = tablel2;
     g_0574->f18 = 6;
     g_0574->f1A = 2;
-    g_0574->f1E = 6;
-    g_0574->f20 = 2;
+    g_0574->dw = 6;
+    g_0574->dh = 2;
     sub_180AC(g_0574);
-    g_0574->f8 = 0x11;
+    g_0574->oy = 0x11;
     g_0574->p10 = taba0;
     sub_180AC(g_0574);
-    g_0574->f8 = 0x15;
+    g_0574->oy = 0x15;
     g_0574->p10 = tablel0;
     sub_180AC(g_0574);
 }
@@ -3179,115 +3179,115 @@ void sub_1535E(void)
     g_0574->b25 = 0;
     OBJ(g_08B8)->f0 = 1;
     OBJ(g_08B8)->p10 = tablel3;
-    OBJ(g_08B8)->f14 = 0;
-    OBJ(g_08B8)->f16 = 0;
+    OBJ(g_08B8)->x = 0;
+    OBJ(g_08B8)->y = 0;
     OBJ(g_08B8)->f18 = 4;
     OBJ(g_08B8)->f1A = 4;
     OBJ(g_08B8)->f1C = 0;
     OBJ(g_08EC)->f0 = 1;
     OBJ(g_08EC)->p10 = area0;
-    OBJ(g_08EC)->f14 = 0;
-    OBJ(g_08EC)->f16 = 0;
+    OBJ(g_08EC)->x = 0;
+    OBJ(g_08EC)->y = 0;
     OBJ(g_08EC)->f18 = 4;
     OBJ(g_08EC)->f1A = 4;
     OBJ(g_08EC)->f1C = 0;
-    OBJ(g_08BC)->f6 = 0;
-    OBJ(g_08BC)->f8 = 0;
-    OBJ(g_08BC)->fA = 1;
-    OBJ(g_08BC)->fC = 4;
+    OBJ(g_08BC)->ox = 0;
+    OBJ(g_08BC)->oy = 0;
+    OBJ(g_08BC)->w = 1;
+    OBJ(g_08BC)->h = 4;
     OBJ(g_08BC)->fE = 1;
     OBJ(g_08BC)->f1C = 0;
-    OBJ(g_08BC)->f1E = 1;
-    OBJ(g_08BC)->f20 = 4;
-    OBJ(g_08C0)->f6 = 0;
-    OBJ(g_08C0)->f8 = 0;
-    OBJ(g_08C0)->fA = 3;
-    OBJ(g_08C0)->fC = 2;
+    OBJ(g_08BC)->dw = 1;
+    OBJ(g_08BC)->dh = 4;
+    OBJ(g_08C0)->ox = 0;
+    OBJ(g_08C0)->oy = 0;
+    OBJ(g_08C0)->w = 3;
+    OBJ(g_08C0)->h = 2;
     OBJ(g_08C0)->fE = 1;
     OBJ(g_08C0)->f1C = 0;
-    OBJ(g_08C0)->f1E = 2;
-    OBJ(g_08C0)->f20 = 2;
-    OBJ(g_08C4)->p2 = tablel3;
-    OBJ(g_08C4)->f6 = 0;
-    OBJ(g_08C4)->f8 = 0;
-    OBJ(g_08C4)->fA = 4;
-    OBJ(g_08C4)->fC = 4;
+    OBJ(g_08C0)->dw = 2;
+    OBJ(g_08C0)->dh = 2;
+    OBJ(g_08C4)->img = tablel3;
+    OBJ(g_08C4)->ox = 0;
+    OBJ(g_08C4)->oy = 0;
+    OBJ(g_08C4)->w = 4;
+    OBJ(g_08C4)->h = 4;
     OBJ(g_08C4)->fE = 1;
     OBJ(g_08C4)->f1C = 0;
-    OBJ(g_08E8)->p2 = area0;
-    OBJ(g_08E8)->f6 = 0;
-    OBJ(g_08E8)->f8 = 0;
-    OBJ(g_08E8)->fA = 4;
-    OBJ(g_08E8)->fC = 4;
+    OBJ(g_08E8)->img = area0;
+    OBJ(g_08E8)->ox = 0;
+    OBJ(g_08E8)->oy = 0;
+    OBJ(g_08E8)->w = 4;
+    OBJ(g_08E8)->h = 4;
     OBJ(g_08E8)->fE = 1;
     OBJ(g_08E8)->f1C = 0;
-    g_08C8->p2 = glb0;
-    g_08C8->fA = 0x14;
-    g_08C8->fC = 0x19;
+    g_08C8->img = glb0;
+    g_08C8->w = 0x14;
+    g_08C8->h = 0x19;
     g_08C8->p10 = tablel1;
-    g_08C8->f14 = 0;
-    g_08C8->f16 = 0;
+    g_08C8->x = 0;
+    g_08C8->y = 0;
     g_08C8->f18 = 3;
     g_08C8->f1A = 4;
     g_08C8->f1C = 0;
-    g_08C8->f1E = 1;
-    g_08C8->f20 = 4;
-    g_08CC->f6 = 0;
-    g_08CC->f8 = 0;
-    g_08CC->fC = 4;
+    g_08C8->dw = 1;
+    g_08C8->dh = 4;
+    g_08CC->ox = 0;
+    g_08CC->oy = 0;
+    g_08CC->h = 4;
     g_08CC->p10 = tablel1;
     g_08CC->fE = 1;
     g_08CC->f18 = 3;
     g_08CC->f1A = 4;
-    g_08CC->f1E = 1;
-    g_08CC->f20 = 4;
+    g_08CC->dw = 1;
+    g_08CC->dh = 4;
     g_08D0->f0 = 1;
-    g_08D0->f14 = 0;
-    g_08D0->f16 = 0;
+    g_08D0->x = 0;
+    g_08D0->y = 0;
     g_08D0->f18 = 1;
     g_08D0->f1A = 4;
     g_08D0->f1C = 0;
-    g_08D0->f1E = 1;
-    g_08D0->f20 = 4;
-    g_08D4->p2 = glb0;
-    g_08D4->fA = 0x14;
-    g_08D4->fC = 0x19;
+    g_08D0->dw = 1;
+    g_08D0->dh = 4;
+    g_08D4->img = glb0;
+    g_08D4->w = 0x14;
+    g_08D4->h = 0x19;
     g_08D4->fE = 1;
-    g_08D4->f1E = 2;
-    g_08D4->f20 = 2;
-    g_08D8->p2 = glb0;
-    g_08D8->fA = 0x14;
-    g_08D8->fC = 0x19;
+    g_08D4->dw = 2;
+    g_08D4->dh = 2;
+    g_08D8->img = glb0;
+    g_08D8->w = 0x14;
+    g_08D8->h = 0x19;
     g_08D8->p10 = tablel1;
-    g_08D8->f14 = 0;
-    g_08D8->f16 = 0;
+    g_08D8->x = 0;
+    g_08D8->y = 0;
     g_08D8->f18 = 3;
     g_08D8->f1A = 4;
     g_08D8->f1C = 0;
-    g_08D8->f1E = 3;
-    g_08D8->f20 = 2;
-    g_08DC->f6 = 0;
-    g_08DC->f8 = 0;
-    g_08DC->fA = 3;
+    g_08D8->dw = 3;
+    g_08D8->dh = 2;
+    g_08DC->ox = 0;
+    g_08DC->oy = 0;
+    g_08DC->w = 3;
     g_08DC->fE = 1;
     g_08DC->p10 = tablel1;
     g_08DC->f18 = 3;
     g_08DC->f1A = 4;
-    g_08DC->f1E = 3;
-    g_08DC->f20 = 2;
+    g_08DC->dw = 3;
+    g_08DC->dh = 2;
     g_08E0->f0 = 1;
-    g_08E0->f14 = 0;
-    g_08E0->f16 = 0;
+    g_08E0->x = 0;
+    g_08E0->y = 0;
     g_08E0->f18 = 3;
     g_08E0->f1A = 2;
-    g_08E0->f1E = 3;
-    g_08E0->f20 = 2;
-    OBJ(g_08E4)->p2 = glb0;
-    OBJ(g_08E4)->fA = 0x14;
-    OBJ(g_08E4)->fC = 0x19;
+    g_08E0->dw = 3;
+    g_08E0->dh = 2;
+    OBJ(g_08E4)->img = glb0;
+    OBJ(g_08E4)->w = 0x14;
+    OBJ(g_08E4)->h = 0x19;
     OBJ(g_08E4)->fE = 1;
     OBJ(g_08E4)->f1C = 0;
-    OBJ(g_08E4)->f20 = 2;
+    OBJ(g_08E4)->dh = 2;
 }
 
 void sub_15681(void)
@@ -3308,25 +3308,25 @@ void sub_15681(void)
             gvi0->map[i] = g_071E[i];
     }
     sub_13467();
-    g_0574->p2 = linku0 + 0x63;
-    g_0574->f6 = 0;
-    g_0574->f8 = 0;
-    g_0574->fA = 0x14;
-    g_0574->fC = 0x19;
+    g_0574->img = linku0 + 0x63;
+    g_0574->ox = 0;
+    g_0574->oy = 0;
+    g_0574->w = 0x14;
+    g_0574->h = 0x19;
     g_0574->fE = 1;
-    g_0574->f14 = 0;
-    g_0574->f16 = 0;
+    g_0574->x = 0;
+    g_0574->y = 0;
     g_0574->f1C = 0;
-    g_0574->f1E = 0x14;
-    g_0574->f20 = 0x19;
+    g_0574->dw = 0x14;
+    g_0574->dh = 0x19;
     sub_180BC(g_0574);
     sub_17B93(linku0, 0);
     sub_17BCA(0);
     sub_17BDD(1);
     sub_19864();
     g_0574->fE = 0;
-    g_0574->f1E = 1;
-    g_0574->f20 = 2;
+    g_0574->dw = 1;
+    g_0574->dh = 2;
     sub_157E1();
 }
 
@@ -3380,8 +3380,8 @@ void sub_159D3(unsigned char row)
     refy0 = &g_08F0[row];
     ch = 0x1B6;
     refy0->name[pos] = 'A';
-    g_0574->f14 = pos;
-    g_0574->f16 = (row << 1) + 8;
+    g_0574->x = pos;
+    g_0574->y = (row << 1) + 8;
     sub_15FDB((row << 4) + 0x41, pos, ch, 1);
     while (((key = sub_175A2(0)) & 0x10) != 0x10) {
         if ((key & 1) && ch > 0x1AC) {

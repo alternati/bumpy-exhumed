@@ -984,16 +984,16 @@ unsigned char sub_15C87(unsigned char row, unsigned char col)
 
     g_0574->fE = 0;
     g_0574->f1C = 0;
-    g_0574->f1E = 1;
-    g_0574->f20 = 2;
+    g_0574->dw = 1;
+    g_0574->dh = 2;
     pos = blink = 0;
     p = msg[0];
     for (k = 0; k < 6; k++)
         p[k] = 'A';
     ch = 0x1B6;
     p[pos] = 'A';
-    g_0574->f14 = col;
-    g_0574->f16 = row << 1;
+    g_0574->x = col;
+    g_0574->y = row << 1;
     sub_15FDB(row << 4, col, ch, 1);
     while (((key = sub_175A2(0)) & 0x10) != 0x10) {
         if ((key & 1) && ch > 0x1AC) {
@@ -1067,7 +1067,7 @@ unsigned char sub_15C87(unsigned char row, unsigned char col)
 
 void sub_15FDB(unsigned char a, unsigned char b, int c, unsigned char d)
 {
-    g_0574->f14 = b;
+    g_0574->x = b;
     sub_17B4A(g_0574);
     linku1->z = c;
     linku1->x = b << 4;
@@ -1561,7 +1561,7 @@ void sub_16C95(void)
     bfz2 = 2;
     w6 = g_0274[bfb0].x >> 4;
     cntc0 = g_0274[bfb0].y >> 3;
-    g_08E4->f1E = (bfb0 & 1) ? 1 : 2;
+    g_08E4->dw = (bfb0 & 1) ? 1 : 2;
     lvv0 += 0xFA;
     if (st5 == 0x23)
         x90++;
