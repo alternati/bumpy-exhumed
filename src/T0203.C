@@ -5,8 +5,8 @@
 struct s32C { unsigned w[16]; unsigned char m[20][13][3]; };
 struct sC2 { char pad[0xC2]; };
 
-extern unsigned char g_79B2, g_9D30, g_856D;
-extern void far *g_A0C6;
+extern unsigned char glk0, gvr0, gva0;
+extern void far *gvu0;
 extern char g_4CD0[];
 
 struct blk {
@@ -201,7 +201,7 @@ unsigned char flag00;                   /* DS:75EA, name chosen */
 unsigned char col_r;                    /* DS:75EB, name chosen */
 unsigned char col_g;                    /* DS:75EC, name chosen */
 unsigned char col_b;                    /* DS:75ED, name chosen */
-extern void far *g_7926;
+extern void far *glb0;
 
 void sub_17120();
 void sub_1535E(void), sub_16DE3(void), sub_10C18(void);
@@ -249,15 +249,15 @@ void sub_10203(char argc, char far * far *argv)
     }
 }
 
-/* Game loop: run sub_10C18 until both g_9D30 and g_856D are clear. */
+/* Game loop: run sub_10C18 until both gvr0 and gva0 are clear. */
 void sub_10258(void)
 {
-    g_79B2 = 1;
+    glk0 = 1;
     sub_1535E();
     sub_16DE3();
     do {
         sub_10C18();
-    } while (g_9D30 != 0 || g_856D != 0);
+    } while (gvr0 != 0 || gva0 != 0);
 }
 
 void sub_10282(void)
@@ -316,7 +316,7 @@ unsigned char sub_10416(void)
     if ((pave0 = sub_1808E(30726L, 1)) == 0)
         err = 0xFF;
     if (!err)
-        if ((g_A0C6 = sub_1808E(0x15C70L, 1)) == 0)
+        if ((gvu0 = sub_1808E(0x15C70L, 1)) == 0)
             err = 0xFF;
     if (!err) {
         if ((decbuf60 = sub_1808E(12182L, 1)) == 0)
@@ -328,7 +328,7 @@ unsigned char sub_10416(void)
         if ((blitbuf0 = sub_1808E(1280L, 1)) == 0)
             err = 0xFF;
     if (!err)
-        if ((g_7926 = sub_1808E(32099L, 1)) == 0)
+        if ((glb0 = sub_1808E(32099L, 1)) == 0)
             err = 0xFF;
     if (!err) {
         if ((bumbufv0 = sub_1808E(2912L, 1)) == 0)
@@ -343,10 +343,10 @@ unsigned char sub_10416(void)
 void sub_10569(void)
 {
     sub_1809E(bumbufv0);
-    sub_1809E(g_7926);
+    sub_1809E(glb0);
     sub_1809E(blitbuf0);
     sub_1809E(decbuf60);
-    sub_1809E(g_A0C6);
+    sub_1809E(gvu0);
     sub_1809E(pave0);
     sub_1809E(fleche0);
     sub_1809E(fntmem);
@@ -369,7 +369,7 @@ void sub_10604(void)
     sub_108D1(g_0578);
 }
 
-extern unsigned char g_8244;
+extern unsigned char gvar00;
 void sub_193B8(struct blk far *), sub_180BC(struct blk far *);
 void sub_11DDE(void);
 void sub_19837(int, int), sub_19804(char far *);
@@ -411,8 +411,8 @@ void sub_106A9(void)
     g_0574->f20 = 1;
     sub_193B8(g_0574);
     sub_107AD("INSERT THE OTHER DISK AND PRESS A KEY !", 3, 20);
-    g_8244 = 0;
-    while (!g_8244)
+    gvar00 = 0;
+    while (!gvar00)
         sub_11DDE();
     g_0574->f2 = blitbuf0;
     g_0574->f6 = 0;
@@ -426,8 +426,8 @@ void sub_106A9(void)
     g_0574->f1E = 20;
     g_0574->f20 = 1;
     sub_180BC(g_0574);
-    while (g_8244 != 0) {
-        g_8244 = 0;
+    while (gvar00 != 0) {
+        gvar00 = 0;
         sub_11DDE();
     }
 }
@@ -473,7 +473,7 @@ void sub_10816(unsigned long n, unsigned char digits, int x, int y)
 }
 
 extern int g_541D;
-extern struct palinfo far *g_9B96;
+extern struct palinfo far *gvi0;
 extern unsigned char g_070E[];
 void sub_17B93(struct palinfo far *, int);
 void sub_17BCA(int);
@@ -485,9 +485,9 @@ void sub_108D1(unsigned far *pal)
     unsigned char j, i, r, g, b;
 
     if (g_541D == 1) {
-        g_9B96 = &pals;
+        gvi0 = &pals;
         for (i = 0; i < 16; i++)
-            g_9B96->map[i] = g_070E[i];
+            gvi0->map[i] = g_070E[i];
     } else {
         for (j = 0; j < 16; j++) {
             r = pal[j] >> 8;
