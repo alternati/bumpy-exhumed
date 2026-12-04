@@ -6,7 +6,8 @@
     from play_pretty import pretty
     with Session(...) as s: pretty(s, log)          # returns when the ball rests in cell 40
 
-The password goes in letter by letter: each letter of the "AAAAAA" string (DS:25A6) is stepped with
+The password is written into the "AAAAAA" string (DS:25A6) with a p: step (86 s to the level instead
+of 166 s); with poke=False each letter is stepped with
 ArrowDown/ArrowUp until its byte is right, and each ArrowRight is checked (one Down after it must change
 the next letter, not this one). The copy-protection question is drawn from the seed g_119C (DS:119C):
 poked to 0x1234 it asks for 7 (k = 4). The answer is a stack byte,
@@ -29,14 +30,17 @@ PASSWORD = 'PRETTY'
 def byte(s, addr): return s.dump('m', ds(addr), 1)[0]
 
 
-def pretty(s, log=print):
+def pretty(s, log=print, poke=True):
     s.steps('w:10000', 'k:F3', 'w:5000', 'k:F5', 'w:15000', 'k:Space', 'w:10000')
     for _ in range(3): s.steps('k:ArrowDown', 'w:300')
     s.steps('k:Enter', 'w:3000')                                   # the password screen
     pa = LETTERS
     if s.dump('pw', ds(pa), 6) != b'AAAAAA':                       # not where it was found first
         big = s.dump('big', ds(4), 0xFFF0); pa = big.find(b'AAAAAA\0') + 4
-    for i, ch in enumerate(PASSWORD):
+    if poke:
+        # Write the letters instead of stepping them (one tap per letter step, ~100 s)
+        s.step('p:' + ds(pa) + ':' + PASSWORD.encode().hex().upper())
+    for i, ch in enumerate(PASSWORD if not poke else ''):
         for _ in range(60):
             c = byte(s, pa + i)
             if c == ord(ch): break
