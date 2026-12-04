@@ -233,8 +233,7 @@ extern int g_1394[];
 void sub_148A9(void);
 void sub_11FBE(void);
 void sub_1207D(void);
-struct s_27 { char pad[0x20]; struct { unsigned char a, b, c; } m[2]; char pad2; };
-extern struct s_27 *curlvl10;
+extern struct s_32C *curlvl10;
 void sub_10B88(int, int, int);
 void sub_10A90(unsigned char, int, int, int);
 struct s_08BC { int f0; void *p2; char pad[0x0E]; int f14, f16; };
@@ -2091,7 +2090,7 @@ void sub_12A0A(void)
     for (y = 0; y < 0x1A; y = y + 2)
         for (x = 0; x < 0x14; x++) {
             sub_10B88(x, y, 1);
-            if ((c = curlvl10[x].m[y >> 1].a) != 0)
+            if ((c = curlvl10->m[x][y >> 1][0]) != 0)
                 sub_10A90(c, x, y, 1);
         }
 }
@@ -2334,7 +2333,7 @@ void sub_132B0(void)
     register unsigned char i;
 
     cur_bum = bumtab80 + lvlno80;
-    curlvl10 = (struct s_27 *)(boardsr0 + lvlno80);
+    curlvl10 = boardsr0 + lvlno80;
     pp60 = (struct s_A0D8 *)arrr0;
     for (i = 0; i < 0x30; i++) {
         pp60->a[i] = cur_bum->a[i];
@@ -2825,7 +2824,7 @@ void sub_14015(void)
             gvi0->map[i] = g_065A[i];
     }
     for (i = 0; i < 16; i++)
-        ((int *)curlvl10)[i] = g_073E[i];
+        curlvl10->w[i] = g_073E[i];
     sub_1063B();
     tries = 0;
     while (tries < 3) {
