@@ -22,6 +22,9 @@ return IPs: the call stack, innermost first, with each frame's BP (= the word's 
 frame(dump, func) is the BP of FUNC's newest frame (the return IP of a call to it).
     python3 tools/frames.py --stack DUMP.bin     the live call stack in a dump (DS:4 onward; chain())
     python3 tools/frames.py --callers FUNC       the return IPs of the calls to FUNC
+    python3 tools/frames.py --locals FUNC...     FUNC's locals and their BP offsets, from a
+                                                 copy of the C units compiled with -v (Turbo C's debug
+                                                 records, COMENT E5/E6) into build/frames-v
 In an earlier pass's dump (on the copy-protection question): copy_protect's frame has BP = DS:B1E0 (return IP
 2D3B at DS:B1E2): val is BP-2, want BP-4, tab2 BP-36h; the array search gives the same.
 """
@@ -127,7 +130,87 @@ def frame(dump, func, base=4, exe=EXE):
     return None
 
 
+REGS = {0: 'ax', 1: 'cx', 2: 'dx', 3: 'bx', 4: 'sp', 5: 'bp', 6: 'si', 7: 'di'}
+
+
+def debug_objects(stems=None):
+    """compile a copy of the C units with -v (Turbo C's debug records) into build/frames-v; {stem: OBJ}"""
+    import subprocess, shutil
+    work = os.path.join(ROOT, 'build', 'frames-v'); src = os.path.join(work, 'src')
+    shutil.rmtree(src, ignore_errors=True); shutil.copytree(os.path.join(ROOT, 'src'), src)
+    stems = stems or [os.path.basename(p)[:-2] for p in glob.glob(os.path.join(src, 'T*.C'))]
+    for st in stems:
+        p = os.path.join(src, st + '.C'); t = open(p, encoding='latin1').read()
+        open(p, 'w', encoding='latin1', newline='').write(t.replace('/* opts: ', '/* opts: -v ', 1))
+    cfg = open(os.path.join(ROOT, 'exhume.toml')).read()
+    cfg = re.sub(r'(?m)^src = .*$', f'src = "{src}"', cfg)
+    cfg = re.sub(r'(?m)^build = .*$', f'build = "{os.path.join(work, "build")}"', cfg)
+    cfg = re.sub(r'(?m)^root = .*$', f'root = "{ROOT}"', cfg)
+    open(os.path.join(work, 'exhume.toml'), 'w').write(cfg)
+    exh = os.path.expanduser(os.environ.get('EXHUME', '~/Exhume'))
+    subprocess.run([os.path.join(exh, '.venv', 'bin', 'python'), os.path.join(exh, 'tools', 'build.py'), '--config',
+                    os.path.join(work, 'exhume.toml')] + [os.path.join(src, st + '.C') for st in stems],
+                   capture_output=True, text=True)
+    return {st: os.path.join(work, 'build', st, st + '.OBJ') for st in stems}
+
+
+def obj_locals(obj, base):
+    """{IP of a scope's start: [(name, 'bp', offset) | (name, 'reg', register)]} from an OBJ compiled with
+    -v: COMENT class E5 opens a scope at a module offset (+ BASE, the unit's offset in _TEXT, is an IP);
+    the E6 records after it list its locals: a counted name, a type byte, a storage byte (2: BP-relative,
+    a signed 16-bit offset follows; 4: a register, one byte; 6: static, 2 bytes, skipped here)"""
+    import struct
+    d = open(obj, 'rb').read(); i = 0; cur = None; out = {}; buf = {}
+    while i + 3 <= len(d):
+        t = d[i]; n = struct.unpack('<H', d[i + 1:i + 3])[0]; b = d[i + 3:i + 2 + n]; i += 3 + n
+        if t != 0x88 or len(b) < 2: continue
+        if b[1] == 0xE5 and len(b) >= 5:
+            cur = base + struct.unpack('<H', b[-2:])[0]; buf.setdefault(cur, b'')
+        elif b[1] == 0xE6 and cur is not None:
+            buf[cur] += b[2:]                  # an entry can run on into the next E6 record
+    for cur, b in buf.items():
+        out[cur] = []; p = 0
+        while p < len(b):
+            L = b[p]
+            if L == 0 or p + 3 + L > len(b): break
+            name = b[p + 1:p + 1 + L].decode('latin1'); cls = b[p + 2 + L]; p += 3 + L
+            if cls == 2: out[cur].append((name, 'bp', struct.unpack('<h', b[p:p + 2])[0])); p += 2
+            elif cls == 4: out[cur].append((name, 'reg', REGS.get(b[p], b[p]))); p += 1
+            elif cls == 6: p += 2
+            else: break
+    return out
+
+
+def locals_of(func, objs=None):
+    """FUNC's locals: [(name, 'bp', offset) ...]; the scopes inside it (blocks) are merged"""
+    import bisect
+    fn = functions(); ip = {v: k for k, v in fn.items()}.get(func)
+    if ip is None: return None
+    starts = sorted(fn); k = bisect.bisect_right(starts, ip); end = starts[k] if k < len(starts) else 0x10000
+    objs = objs or debug_objects()
+    got = []
+    for st, obj in objs.items():
+        if not os.path.exists(obj): continue
+        for s, ls in obj_locals(obj, int(st[1:5], 16)).items():
+            if ip <= s < end: got += ls
+    return got
+
+
+def local(dump, func, name, base=4, exe=EXE, objs=None):
+    """the DS address of FUNC's local NAME in its live frame (frame() + the -v offset), or None"""
+    bp = frame(dump, func, base, exe)
+    for n, kind, v in (locals_of(func, objs) or []):
+        if n == name and kind == 'bp' and bp is not None: return bp + v
+    return None
+
+
 def main(argv):
+    if argv[:1] == ['--locals']:
+        objs = debug_objects()
+        for f in argv[1:]:
+            for name, kind, v in locals_of(f, objs) or []:
+                print(f'{f}: {name}: ' + (f'BP{v:+d}' if kind == 'bp' else f'register {v}'))
+        return 0
     if argv[:1] == ['--stack']:
         for a, caller, callee in chain(open(argv[1], 'rb').read()):
             print('DS:%04X  %s called from %s  (BP = DS:%04X)' % (a, callee, caller, a - 2))

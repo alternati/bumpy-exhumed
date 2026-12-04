@@ -41,7 +41,7 @@ extern struct s_obj blitdesc;
 /* T0BF9.C */
 extern unsigned char k2;  /* DS:855C, name chosen */
 extern unsigned char k6;  /* DS:855D, name chosen */
-extern unsigned char kb;  /* DS:855E, name chosen */
+extern unsigned char column_of_ball;  /* DS:855E, name chosen */
 extern int cntn0;  /* DS:A0CA, name chosen */
 extern int cntn1;  /* DS:A0CC, name chosen */
 extern struct s_tilefx tilefx[48];  /* per tile type: the ball's bounce and the tile's animation (ball_up_path) */
@@ -1204,7 +1204,7 @@ void step_kill_sound(void)
 
 void step_wall_left_kill(void)
 {
-    if (kb && *(pp60->tile + bfb0 + 0x2F) == 0x0C) {
+    if (column_of_ball && *(pp60->tile + cell_ix + 0x2F) == 0x0C) {
         fl0 = 0;
         dying_cnt = 1;
         ball_set_path(0x2E);
@@ -1214,7 +1214,7 @@ void step_wall_left_kill(void)
 
 void step_wall_right_kill(void)
 {
-    if (kb != 7 && pp60->wall[bfb0] == 0x0C) {
+    if (column_of_ball != 7 && pp60->wall[cell_ix] == 0x0C) {
         fl0 = 0;
         dying_cnt = 1;
         ball_set_path(0x2E);
@@ -1267,29 +1267,29 @@ void step_sound_e(void)
 void step_move_up(void)
 {
     step_keys_no_fire();
-    bfb0 -= 8;
+    cell_ix -= 8;
     k2--;
 }
 
 void step_move_down(void)
 {
     step_keys_no_fire();
-    bfb0 += 8;
+    cell_ix += 8;
     k2++;
 }
 
 void step_move_left(void)
 {
     step_keys_no_fire();
-    bfb0--;
-    kb--;
+    cell_ix--;
+    column_of_ball--;
 }
 
 void step_move_right(void)
 {
     step_keys_no_fire();
-    bfb0++;
-    kb++;
+    cell_ix++;
+    column_of_ball++;
 }
 
 void step_jump_key(void)
@@ -1302,7 +1302,7 @@ void step_down_key(void)
 {
     if (!bfz1 && md4 == 2 && (cmd & 2)) {
         sfx_play(g_689C != 4 ? 4 : 9);
-        bfb1 = bfb0;
+        bfb1 = cell_ix;
         st1 = 0x34;
         tileanim_start(0x34);
     }
@@ -1330,7 +1330,7 @@ void step_keys_no_fire(void)
 
 void step_item_check(void)
 {
-    cell_get_item(bfb0);
+    cell_get_item(cell_ix);
     if (st5)
         item_collect();
 }
@@ -1349,7 +1349,7 @@ void step_hop_left(void)
 {
     if (sel4 != 3 && sel4 != 0x0F)
         tileanim_ball_sel(tasel_01);
-    if (kb)
+    if (column_of_ball)
         wallanim_start(wasel_01[sel3]);
 }
 
@@ -1357,13 +1357,13 @@ void step_hop_right(void)
 {
     if (sel4 != 3 && sel4 != 0x0F)
         tileanim_ball_sel(tasel_02);
-    if (kb != 7)
+    if (column_of_ball != 7)
         wallanim_start(wasel_02[sel3]);
 }
 
 void step_tile_enter(void)
 {
-    bfb1 = bfb0;
+    bfb1 = cell_ix;
     ball_tile_enter();
     if (bf5 == 0x5B)
         k7 = 0;
@@ -1377,7 +1377,7 @@ void step_hop_left_8(void)
 {
     sfx_play(g_689C != 4 ? 8 : 0x2F);
     tileanim_at_ball(0x18);
-    if (kb)
+    if (column_of_ball)
         wallanim_start(wasel_08[sel3]);
 }
 
@@ -1385,13 +1385,13 @@ void step_hop_right_9(void)
 {
     sfx_play(g_689C != 4 ? 8 : 0x2F);
     tileanim_at_ball(0x19);
-    if (kb != 7)
+    if (column_of_ball != 7)
         wallanim_start(wasel_09[sel3]);
 }
 
 void step_wall_27(void)
 {
-    if (kb)
+    if (column_of_ball)
         step_wall_25();
 }
 
@@ -1402,13 +1402,13 @@ void step_wall_25(void)
 
 void step_wall_28(void)
 {
-    if (kb != 7)
+    if (column_of_ball != 7)
         step_wall_26();
 }
 
 void step_wall_26(void)
 {
-    bfb2 = bfb0;
+    bfb2 = cell_ix;
     wallanim_by_wall(wasel_28);
 }
 
@@ -1419,7 +1419,7 @@ void step_wall_29(void)
 
 void step_wall_2a(void)
 {
-    bfb2 = bfb0;
+    bfb2 = cell_ix;
     wallanim_by_wall(wasel_28);
 }
 
@@ -1431,7 +1431,7 @@ void wallanim_by_wall(unsigned char *p)
 
 void step_wall_38(void)
 {
-    if (kb) {
+    if (column_of_ball) {
         wallanim_start(wasel_08[sel3]);
         cmd = 0;
     }
@@ -1439,7 +1439,7 @@ void step_wall_38(void)
 
 void step_wall_39(void)
 {
-    if (kb != 7) {
+    if (column_of_ball != 7) {
         wallanim_start(wasel_09[sel3]);
         cmd = 0;
     }
@@ -1447,7 +1447,7 @@ void step_wall_39(void)
 
 void step_wall_34(void)
 {
-    if (kb)
+    if (column_of_ball)
         step_wall_1a();
 }
 
@@ -1459,7 +1459,7 @@ void step_wall_1a(void)
 
 void step_wall_35(void)
 {
-    if (kb != 7)
+    if (column_of_ball != 7)
         step_wall_1b();
 }
 
@@ -1471,7 +1471,7 @@ void step_wall_1b(void)
 
 void tileanim_jump(unsigned char a)
 {
-    bfb1 = bfb0;
+    bfb1 = cell_ix;
     if (a) {
         bfz1 = a;
         tileanim_start(a);
@@ -1480,7 +1480,7 @@ void tileanim_jump(unsigned char a)
 
 void tileanim_at_ball_nz(unsigned char a)
 {
-    bfb1 = bfb0;
+    bfb1 = cell_ix;
     if (a)
         tileanim_start(a);
 }
@@ -1577,7 +1577,7 @@ void item_collect(void)
 {
     g_2810 = 0x0F;
     item_score();
-    pp60->item[bfb0] = 0;
+    pp60->item[cell_ix] = 0;
     if (st5 != 1 && st5 != 0x23) {
         num_items--;
         if (!num_items) {
@@ -1594,9 +1594,9 @@ void item_collect(void)
 void item_score(void)
 {
     bfz2 = 2;
-    w6 = cellxy[bfb0].x >> 4;
-    cntc0 = cellxy[bfb0].y >> 3;
-    g_08E4->cw = (bfb0 & 1) ? 1 : 2;
+    w6 = cellxy[cell_ix].x >> 4;
+    cntc0 = cellxy[cell_ix].y >> 3;
+    g_08E4->cw = (cell_ix & 1) ? 1 : 2;
     lvv0 += 0xFA;
     if (st5 == 0x23)
         x90++;
@@ -1610,7 +1610,7 @@ void ball_tile_enter(void)
 {
     unsigned char c;
 
-    cell_get_tile(bfb0);
+    cell_get_tile(cell_ix);
     c = tasel_enter[md1];
     if (c) {
         md2 = md4;
@@ -1621,27 +1621,27 @@ void ball_tile_enter(void)
 
 void tileanim_ball_sel(unsigned char *p)
 {
-    if (!k1)
+    if (!stall)
         tileanim_at_ball_nz(p[md4]);
 }
 
 void tileanim_at_ball(unsigned char a)
 {
-    bfb1 = bfb0;
+    bfb1 = cell_ix;
     tileanim_start(a);
 }
 
 void ball_left_enter(void)
 {
-    bfb0--;
-    kb--;
+    cell_ix--;
+    column_of_ball--;
     ball_tile_enter();
 }
 
 void ball_right_enter(void)
 {
-    bfb0++;
-    kb++;
+    cell_ix++;
+    column_of_ball++;
     ball_tile_enter();
 }
 

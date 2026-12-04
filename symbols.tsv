@@ -108,15 +108,11 @@ _bf2	DS:8564	provisional
 _bf3	DS:8565	provisional
 _bf4	DS:8566	provisional
 _bf5	DS:856C	provisional
-_bfb0	DS:856E	provisional
 _bfb1	DS:856F	provisional
 _bfb2	DS:8570	provisional
 _bflag0	DS:75E2	provisional
 _bflip	DS:9BAE	provisional
 _bfx0	DS:A0DC	provisional
-_bfy0	DS:A0E0	provisional
-_bfy1	DS:A0E1	provisional
-_bfy2	DS:A0E2	provisional
 _bfz0	DS:A1A6	provisional
 _bfz1	DS:A1A7	provisional
 _bfz2	DS:A1A8	provisional
@@ -313,6 +309,7 @@ _cell_get_tile	0000:6BB5	provisional
 _cell_get_wall	0000:6BD4	provisional
 _cell_has_tile	0000:45CF	provisional
 _cell_has_wall	0000:4605	provisional
+_cell_ix	DS:856E	provisional
 _cell_refresh	0000:1A20	provisional
 _cellxy	DS:0274	provisional
 _chdir	0000:9F6D	provisional
@@ -333,6 +330,7 @@ _cntn1	DS:A0CC	provisional
 _col_b	DS:75ED	provisional
 _col_g	DS:75EC	provisional
 _col_r	DS:75EB	provisional
+_column_of_ball	DS:855E	provisional
 _copy_protect	0000:4015	provisional
 _countr0	DS:6BBC	provisional
 _counts0	DS:6BBE	provisional
@@ -680,12 +678,10 @@ _item_score	0000:6C95	provisional
 _joy_define	0000:7563	provisional
 _joy_init	0000:7532	provisional
 _joy_test	0000:75A2	provisional
-_k1	DS:8242	provisional
 _k2	DS:855C	provisional
 _k3	DS:A1B0	provisional
 _k6	DS:855D	provisional
 _k7	DS:A1B1	provisional
-_kb	DS:855E	provisional
 _kb_install	0000:798A	provisional
 _kb_remove	0000:7A77	provisional
 _key_down	0000:7AB4	provisional
@@ -844,6 +840,9 @@ _sel4	DS:8552	provisional
 _setdisk	0000:9F8B	provisional
 _sfx_out	0000:6E30	provisional
 _sfx_play	0000:6E11	provisional
+_shut_down_now	DS:A0E1	provisional
+_shut_left_now	DS:A0E2	provisional
+_shut_over_now	DS:A0E0	provisional
 _skipb0	DS:791B	provisional
 _snd_noise_sweep	0000:9502	provisional
 _snd_silence	0000:946E	provisional
@@ -855,6 +854,7 @@ _sparea0	DS:6BFA	provisional
 _spareb0	DS:6C27	provisional
 _sparex0	DS:7313	provisional
 _speed_wait	0000:1349	provisional
+_spr_now	DS:824A	provisional
 _sprite_bank_fixup	0000:93D8	provisional
 _sprite_draw	0000:942A	provisional
 _sprites_setup	0000:33C5	provisional
@@ -865,6 +865,7 @@ _st3	DS:79B6	provisional
 _st4	DS:79B7	provisional
 _st5	DS:79B8	provisional
 _st6	DS:79B9	provisional
+_stall	DS:8242	provisional
 _state0	DS:6BEC	provisional
 _stateav0	DS:75CE	provisional
 _stateu0	DS:6FAA	provisional
@@ -1391,7 +1392,6 @@ _vb	DS:9292	provisional
 _video_menu	0000:7BD7	provisional
 _video_mode_set	0000:7120	provisional
 _vsync_wait	0000:9864	provisional
-_w1	DS:824A	provisional
 _w2	DS:9B94	provisional
 _w6	DS:9B9A	provisional
 _wall_match_check	0000:6183	provisional

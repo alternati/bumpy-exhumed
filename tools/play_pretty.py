@@ -82,8 +82,10 @@ def pretty(s, log=print, poke=True, password=PASSWORD):
     s.steps('k:Enter', 'w:3000')
     # The question is up when g_119A is 1; copy_protect's frame holds tab2 (its answers), and
     # 50 bytes after it want, 52 after it val (found on the question screen: DS:B1AA, B1DC, B1DE)
-    for _ in range(20):
+    for t in range(40):
         if byte(s, QFLAG) == 1: break
+        # The Enter was lost once (BUTTON): with no question after 10 s, Enter again
+        if t in (20, 30): s.steps('k:Enter', 'w:3000'); log('no question yet: Enter again')
         s.steps('w:500')
     else: raise RuntimeError('no question on screen (g_119A is not 1)')
     s.step('s:question')

@@ -212,12 +212,12 @@ extern int mon_ypos;
 extern unsigned char table70[3][0x180];  /* DS:79BE, name chosen */
 extern unsigned char table71[4][256];  /* DS:7E3E, name chosen */
 extern char xx0[4];  /* DS:823E, name chosen */
-extern unsigned char k1;  /* DS:8242, name chosen */
+extern unsigned char stall;  /* DS:8242, name chosen */
 extern unsigned char phase;
 extern unsigned char cmd;
 extern char pad0[1];  /* DS:8245, name chosen */
 extern unsigned char *ref0;  /* DS:8246, name chosen */
-extern int w1;  /* DS:824A, name chosen */
+extern int spr_now;  /* DS:824A, name chosen */
 extern unsigned char x1;  /* DS:824C, name chosen */
 extern unsigned char x5;  /* DS:824D, name chosen */
 extern unsigned char taba0[768];  /* DS:824E, name chosen */
@@ -240,7 +240,7 @@ extern unsigned char bf4;  /* DS:8566, name chosen */
 extern char rest0[5];  /* DS:8567, name chosen */
 extern unsigned char bf5;  /* DS:856C, name chosen */
 extern unsigned char balldead;  /* DS:856D, name chosen */
-extern unsigned char bfb0;  /* DS:856E, name chosen */
+extern unsigned char cell_ix;  /* DS:856E, name chosen */
 extern unsigned char bfb1;  /* DS:856F, name chosen */
 extern unsigned char bfb2;  /* DS:8570, name chosen */
 extern unsigned char monster_cell_ix;
@@ -300,9 +300,9 @@ extern struct s_A0D8 *pp60;  /* DS:A0D8, name chosen */
 extern unsigned char bfx0;  /* DS:A0DC, name chosen */
 extern char pd70[1];  /* DS:A0DD, name chosen */
 extern int h3;
-extern unsigned char bfy0;  /* DS:A0E0, name chosen */
-extern unsigned char bfy1;  /* DS:A0E1, name chosen */
-extern unsigned char bfy2;  /* DS:A0E2, name chosen */
+extern unsigned char shut_over_now;  /* DS:A0E0, name chosen */
+extern unsigned char shut_down_now;  /* DS:A0E1, name chosen */
+extern unsigned char shut_left_now;  /* DS:A0E2, name chosen */
 extern char pd80[1];  /* DS:A0E3, name chosen */
 extern unsigned char arrr0[194];  /* DS:A0E4, name chosen */
 extern unsigned char bfz0;  /* DS:A1A6, name chosen */
