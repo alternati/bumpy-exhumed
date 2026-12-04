@@ -420,11 +420,13 @@ _g_43C0	DS:43C0	provisional
 _g_4C40	DS:4C40	provisional
 _g_4C4C	DS:4C4C	provisional
 _g_4C58	DS:4C58	provisional
+_g_4C64	DS:4C64	provisional
 _g_4C70	DS:4C70	provisional
 _g_4C80	DS:4C80	provisional
 _g_4C8C	DS:4C8C	provisional
 _g_4C98	DS:4C98	provisional
 _g_4CA4	DS:4CA4	provisional
+_g_4CB0	DS:4CB0	provisional
 _g_4CBC	DS:4CBC	provisional
 _g_4CD0	DS:4CD0	provisional
 _g_4CE6	DS:4CE6	provisional
