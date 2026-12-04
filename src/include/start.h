@@ -6,7 +6,7 @@ struct s_32C;
 struct s_A0D8;
 struct s_obj;
 
-/* T0203.C: (was asmsyms */
+/* T0203.C */
 extern struct s_32C *curlvl10;
 extern struct s_32C *boardsr0;
 extern void *decbuf60;

@@ -4,10 +4,8 @@
 #define BLIT_H
 
 /* S0AB9B.ASM */
-/* S0AB9B.ASM */
 extern int g_541D;
 
-/* A93B8.ASM */
 /* A93B8.ASM */
 void sub_193C8(void *);
 void sub_1942A(void *);

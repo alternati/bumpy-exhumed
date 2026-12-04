@@ -4,7 +4,6 @@
 
 struct fileent;
 
-/* T7120.C: (was game */
 /* T7120.C */
 void sub_172EF(int (*handler)(), void (*cb)());
 int sub_174D5(unsigned char drive, int mode);

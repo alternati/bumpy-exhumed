@@ -3,7 +3,6 @@
 #define MUSIC_H
 
 /* A80AC.ASM */
-/* A80AC.ASM */
 void sub_180AC(void *);
 int sub_188E5(void);
 void sub_1891E(int);

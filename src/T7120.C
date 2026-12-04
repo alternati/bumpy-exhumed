@@ -8,6 +8,7 @@
 #include "disk.h"
 #include "game.h"
 #include "start.h"
+
 /* (was game.h) */
 /* game.h: the game: the C files' functions and data. */
 
@@ -60,15 +61,6 @@ extern unsigned char wasel_01[32];
 extern unsigned char wasel_02[32];
 extern unsigned char wasel_08[32];
 extern unsigned char wasel_09[32];
-extern unsigned char wasel_27[32];
-extern unsigned char wasel_28[32];
-extern unsigned char wasel_34[32];
-extern unsigned char wasel_35[32];
-extern unsigned char tilemove[48];
-extern unsigned char tilemove_l[48];
-extern unsigned char tilemove_r[48];
-extern unsigned char ceilpath[48];
-extern unsigned char g_377E[64];
 
 unsigned char g_4CE6 = 0;
 char g_4CE7 = 'a';

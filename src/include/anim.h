@@ -7,7 +7,7 @@ struct s_anim;
 struct s_animslot;
 struct s_path;
 
-/* T5C87.C: (was asmsyms */
+/* T5C87.C */
 void sub_16611(void);
 void sub_167E2(void);
 void sub_16813(void);
@@ -97,8 +97,16 @@ extern unsigned char wallsnd_spk[32];
 extern unsigned char g_2810;
 extern struct s_anim *tileanims[97];
 extern struct s_anim *wallanims[25];
+extern unsigned char wasel_27[32];
+extern unsigned char wasel_28[32];
+extern unsigned char wasel_34[32];
+extern unsigned char wasel_35[32];
+extern unsigned char tilemove[48];
+extern unsigned char tilemove_l[48];
+extern unsigned char tilemove_r[48];
+extern unsigned char ceilpath[48];
+extern unsigned char g_377E[64];
 
-/* DATA37BE.C: (was game */
 /* DATA37BE.C */
 extern unsigned char tasel_01[48];
 extern unsigned char tasel_02[48];
@@ -121,7 +129,6 @@ extern unsigned char tasel_enter[42];
 extern void (*pathsteps[64][17])(void);
 extern unsigned char wallpath_09[32];
 
-/* DATA4C40.ASM */
 /* DATA4C40.ASM */
 extern unsigned char g_4C40;
 extern unsigned char g_4C4C;

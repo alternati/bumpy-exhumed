@@ -58,15 +58,6 @@ extern unsigned char wasel_01[32];
 extern unsigned char wasel_02[32];
 extern unsigned char wasel_08[32];
 extern unsigned char wasel_09[32];
-extern unsigned char wasel_27[32];
-extern unsigned char wasel_28[32];
-extern unsigned char wasel_34[32];
-extern unsigned char wasel_35[32];
-extern unsigned char tilemove[48];
-extern unsigned char tilemove_l[48];
-extern unsigned char tilemove_r[48];
-extern unsigned char ceilpath[48];
-extern unsigned char g_377E[64];
 
 int frames[303][2] = {
     0x0005, 0x0040, 0x0005, 0x0041, 0x0004, 0x0042, 0x0002, 0x0043,
