@@ -212,7 +212,7 @@ char gapf0[0x301];                      /* DS:6CA5, name chosen */
 void *pave0;                        /* DS:6FA6, name chosen */
 unsigned char stateu0;                  /* DS:6FAA, name chosen */
 char gap0;                              /* DS:6FAB, name chosen */
-char glyphsp0[0x364];                   /* DS:6FAC, name chosen */
+char all_paltab[0x364];                   /* DS:6FAC, name chosen (the palette table, palette_table_set; was glyphsp0) */
 int lvlno80;                            /* DS:7310, name chosen */
 unsigned char statex0;                  /* DS:7312, name chosen */
 char sparex0;                           /* DS:7313, name chosen */
@@ -283,7 +283,7 @@ void game_loop(void)
 void game_startup(void)
 {
     disk_err_install(disk_err_retry, disk_swap_prompt);
-    palette_table_set(glyphsp0);
+    palette_table_set(all_paltab);
     timer_install();
     kb_install();
     joy_init();

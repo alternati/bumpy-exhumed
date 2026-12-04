@@ -3,6 +3,7 @@
 __stklen	DS:6B4C	provisional
 _abovesnd_midi	DS:26CE	provisional
 _abovesnd_spk	DS:26FE	provisional
+_all_paltab	DS:6FAC	provisional
 _animframes	DS:3D6A	provisional
 _area0	DS:9294	provisional
 _area1	DS:9694	provisional
@@ -660,7 +661,6 @@ _gapz0	DS:8573	provisional
 _getcurdir	0000:A074	provisional
 _getdisk	0000:9F85	provisional
 _gfx_mode_set	0000:7BA7	provisional
-_glyphsp0	DS:6FAC	provisional
 _gvi0	DS:9B96	provisional
 _gvr0	DS:9D30	provisional
 _gvu0	DS:A0C6	provisional
