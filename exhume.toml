@@ -51,8 +51,8 @@ library_objects = ["TA0C28"]
 [gate]
 # tools/gate.py: the exact link (TLINK, then UNLZEXE's header) must equal [binary] exe;
 # the modding build with nothing changed must equal it
-link = "{python} tools/link.py"
-mod_link = "{python} tools/link.py --mod"
+link = "{python} tools/link.py --config {config}"
+mod_link = "{python} tools/link.py --mod --config {config}"
 exact_exe = "LINK/out/BUMPY.EXE"
 mod_exe = "MODLINK/out/BUMPY.EXE"
 # Declinv's order ties must equal this file (gate.py ties --write records a proved change)

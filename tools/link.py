@@ -1,6 +1,6 @@
 """Link BUMPY.EXE from the matched objects with TLINK (Turbo C++ 1.01), headless in DOS, and compare.
 
-    <exhume python> tools/link.py [--out DIR] [--no-diff] [--obj STEM=PATH ...]
+    <exhume python> tools/link.py [--config PATH] [--out DIR] [--no-diff] [--obj STEM=PATH ...]
     <exhume python> tools/link.py --mod [--src DIR] [--out DIR] [--obj STEM=PATH ...]
 
 Stage 4 first link. BUMPY has no overlays, so this is much smaller than Exhume's
@@ -88,7 +88,8 @@ def gap_module(cfg, lo, hi):
 
 
 def main(a):
-    cfg = config.load(None)
+    path, a = config.pop_config(a)   # --config PATH (the gate's controls link a copy of src/)
+    cfg = config.load(path)
     out = a[a.index('--out') + 1] if '--out' in a else os.path.join(cfg.build, 'LINK', 'out')
     # --obj STEM=PATH links another build of one object (a changed copy of a source, built
     # with EXHUME_BUILD elsewhere) in place of <build>/STEM/STEM.OBJ: skills/link-and-diff step 5
