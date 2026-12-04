@@ -376,7 +376,7 @@ void sub_106A9(void)
     g_0574->y = 0;
     g_0574->dstw = 20;
     g_0574->dsth = 1;
-    g_0574->mode = 0;
+    g_0574->mode = BLT_COPY;
     g_0574->cw = 20;
     g_0574->ch = 1;
     sub_193B8(g_0574);
@@ -392,7 +392,7 @@ void sub_106A9(void)
     g_0574->dpage = 0;
     g_0574->x = 0;
     g_0574->y = 20;
-    g_0574->mode = 0;
+    g_0574->mode = BLT_COPY;
     g_0574->cw = 20;
     g_0574->ch = 1;
     sub_180BC(g_0574);
@@ -494,7 +494,7 @@ void sub_10A90(unsigned char a, int b, int c, int d)
     g_0574->w = 20;
     g_0574->h = 24;
     g_0574->dpage = d;
-    g_0574->mode = 6;
+    g_0574->mode = BLT_MASK;
     g_0574->cw = 1;
     if (c == 24)
         g_0574->ch = 1;
@@ -525,7 +525,7 @@ void sub_10B88(int x, int y, int d)
     g_0574->dpage = d;
     g_0574->x = x;
     g_0574->y = y;
-    g_0574->mode = 0;
+    g_0574->mode = BLT_COPY;
     g_0574->cw = 1;
     if (y == 24)
         g_0574->ch = 1;

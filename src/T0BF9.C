@@ -904,9 +904,9 @@ void sub_1165E(void)
             k = p->cell;
             x = g_32BE[k].x;
             y = g_32BE[k].y;
-            g_08D4->mode = 0;
+            g_08D4->mode = BLT_COPY;
             if (k & 1)
-                g_08D4->mode = g_08D4->mode | 0x600;
+                g_08D4->mode = g_08D4->mode | BLT_SXHALF | BLT_DXHALF;
             g_08D4->sx = g_08D4->x = x;
             g_08D4->sy = g_08D4->y = y;
             sub_180BC(g_08D4);
@@ -920,9 +920,9 @@ void sub_1165E(void)
             blt_save70->sx = x;
             blt_save70->sy = y;
             blt_save70->dst = table70[i];
-            blt_save70->mode = 0;
+            blt_save70->mode = BLT_COPY;
             if (k & 1)
-                blt_save70->mode = blt_save70->mode | 0x200;
+                blt_save70->mode = blt_save70->mode | BLT_SXHALF;
             sub_193B8(blt_save70);
         }
         i++;
@@ -949,7 +949,7 @@ void sub_117C7(void)
             sub_180AC(g_08C8);
             g_08CC->w = 1;
             g_08CC->x = g_08CC->y = 0;
-            g_08CC->mode = 4;
+            g_08CC->mode = BLT_AND;
             if (k & 1) {
                 g_08CC->img = tablez2;
                 sub_180AC(g_08CC);
@@ -964,7 +964,7 @@ void sub_117C7(void)
             sub_180BC(g_08CC);
             g_08CC->img = tablel1;
             g_08CC->w = 3;
-            g_08CC->mode = 3;
+            g_08CC->mode = BLT_OR;
             sub_180BC(g_08CC);
             ox = g_03F4[k].x;
             oy = g_03F4[k].y;
@@ -1029,9 +1029,9 @@ void sub_11A67(void)
             blt_rest70->img = table70[i];
             blt_rest70->x = g_32BE[k].x;
             blt_rest70->y = g_32BE[k].y;
-            blt_rest70->mode = 0;
+            blt_rest70->mode = BLT_COPY;
             if (k & 1)
-                blt_rest70->mode = blt_rest70->mode | 0x400;
+                blt_rest70->mode = blt_rest70->mode | BLT_DXHALF;
             sub_180BC(blt_rest70);
         }
         i++;
@@ -1867,7 +1867,7 @@ void sub_12FAC(void)
     g_0574->dpage = 1;
     g_0574->x = 0;
     g_0574->y = 0;
-    g_0574->mode = 0;
+    g_0574->mode = BLT_COPY;
     g_0574->cw = 0x14;
     g_0574->ch = 0x19;
     sub_180BC(g_0574);
@@ -2008,7 +2008,7 @@ void sub_13467(void)
     g_0574->c2 = 0;
     g_0574->c3 = 0;
     g_0574->dpage = 0;
-    g_0574->mode = 0;
+    g_0574->mode = BLT_COPY;
     w = 0x14;
     h = 0x19;
     for (i = 0; i <= 9; i++) {
@@ -2069,7 +2069,7 @@ unsigned char sub_135A5(void)
     g_0574->dpage = 1;
     g_0574->x = 0;
     g_0574->y = 0;
-    g_0574->mode = 0;
+    g_0574->mode = BLT_COPY;
     g_0574->cw = 0x14;
     g_0574->ch = 0x19;
     sub_180BC(g_0574);
@@ -2153,7 +2153,7 @@ void sub_13852(void)
     g_0574->dpage = 1;
     g_0574->x = 0;
     g_0574->y = 0;
-    g_0574->mode = 0;
+    g_0574->mode = BLT_COPY;
     g_0574->cw = 0x14;
     g_0574->ch = 0x19;
     sub_180BC(g_0574);
@@ -2414,7 +2414,7 @@ void sub_13ED4(void)
     g_0574->dpage = 1;
     g_0574->x = 0;
     g_0574->y = 0;
-    g_0574->mode = 0;
+    g_0574->mode = BLT_COPY;
     g_0574->cw = 0x14;
     g_0574->ch = 0x19;
     sub_180BC(g_0574);
@@ -2807,7 +2807,7 @@ void sub_1483C(void)
     g_0574->y = 0;
     g_0574->dstw = 0x14;
     g_0574->dsth = 0x19;
-    g_0574->mode = 0;
+    g_0574->mode = BLT_COPY;
     g_0574->cw = 0x14;
     g_0574->ch = 0x19;
     sub_193B8(g_0574);
@@ -2857,7 +2857,7 @@ void sub_149D7(void)
     g_0574->y = 0;
     g_0574->dstw = 0x14;
     g_0574->dsth = 1;
-    g_0574->mode = 0;
+    g_0574->mode = BLT_COPY;
     g_0574->cw = 0x14;
     g_0574->ch = 1;
     sub_193B8(g_0574);
@@ -3119,7 +3119,7 @@ void sub_15181(int a, int b)
     g_0574->dpage = b;
     g_0574->x = 0;
     g_0574->y = 0;
-    g_0574->mode = 0;
+    g_0574->mode = BLT_COPY;
     g_0574->cw = 0x14;
     g_0574->ch = 0x19;
     sub_193C8(g_0574);
@@ -3137,7 +3137,7 @@ void sub_151D8(void)
     g_0574->y = 0;
     g_0574->dstw = 3;
     g_0574->dsth = 2;
-    g_0574->mode = 0;
+    g_0574->mode = BLT_COPY;
     g_0574->cw = 3;
     g_0574->ch = 2;
     sub_180AC(g_0574);
@@ -3183,20 +3183,20 @@ void sub_1535E(void)
     OBJ(blt_savel3)->y = 0;
     OBJ(blt_savel3)->dstw = 4;
     OBJ(blt_savel3)->dsth = 4;
-    OBJ(blt_savel3)->mode = 0;
+    OBJ(blt_savel3)->mode = BLT_COPY;
     OBJ(blt_savearea)->spage = 1;
     OBJ(blt_savearea)->dst = area0;
     OBJ(blt_savearea)->x = 0;
     OBJ(blt_savearea)->y = 0;
     OBJ(blt_savearea)->dstw = 4;
     OBJ(blt_savearea)->dsth = 4;
-    OBJ(blt_savearea)->mode = 0;
+    OBJ(blt_savearea)->mode = BLT_COPY;
     OBJ(blt_rest71)->sx = 0;
     OBJ(blt_rest71)->sy = 0;
     OBJ(blt_rest71)->w = 1;
     OBJ(blt_rest71)->h = 4;
     OBJ(blt_rest71)->dpage = 1;
-    OBJ(blt_rest71)->mode = 0;
+    OBJ(blt_rest71)->mode = BLT_COPY;
     OBJ(blt_rest71)->cw = 1;
     OBJ(blt_rest71)->ch = 4;
     OBJ(blt_rest70)->sx = 0;
@@ -3204,7 +3204,7 @@ void sub_1535E(void)
     OBJ(blt_rest70)->w = 3;
     OBJ(blt_rest70)->h = 2;
     OBJ(blt_rest70)->dpage = 1;
-    OBJ(blt_rest70)->mode = 0;
+    OBJ(blt_rest70)->mode = BLT_COPY;
     OBJ(blt_rest70)->cw = 2;
     OBJ(blt_rest70)->ch = 2;
     OBJ(blt_restl3)->img = tablel3;
@@ -3213,14 +3213,14 @@ void sub_1535E(void)
     OBJ(blt_restl3)->w = 4;
     OBJ(blt_restl3)->h = 4;
     OBJ(blt_restl3)->dpage = 1;
-    OBJ(blt_restl3)->mode = 0;
+    OBJ(blt_restl3)->mode = BLT_COPY;
     OBJ(blt_restarea)->img = area0;
     OBJ(blt_restarea)->sx = 0;
     OBJ(blt_restarea)->sy = 0;
     OBJ(blt_restarea)->w = 4;
     OBJ(blt_restarea)->h = 4;
     OBJ(blt_restarea)->dpage = 1;
-    OBJ(blt_restarea)->mode = 0;
+    OBJ(blt_restarea)->mode = BLT_COPY;
     g_08C8->img = glb0;
     g_08C8->w = 0x14;
     g_08C8->h = 0x19;
@@ -3229,7 +3229,7 @@ void sub_1535E(void)
     g_08C8->y = 0;
     g_08C8->dstw = 3;
     g_08C8->dsth = 4;
-    g_08C8->mode = 0;
+    g_08C8->mode = BLT_COPY;
     g_08C8->cw = 1;
     g_08C8->ch = 4;
     g_08CC->sx = 0;
@@ -3246,7 +3246,7 @@ void sub_1535E(void)
     blt_save71->y = 0;
     blt_save71->dstw = 1;
     blt_save71->dsth = 4;
-    blt_save71->mode = 0;
+    blt_save71->mode = BLT_COPY;
     blt_save71->cw = 1;
     blt_save71->ch = 4;
     g_08D4->img = glb0;
@@ -3263,7 +3263,7 @@ void sub_1535E(void)
     g_08D8->y = 0;
     g_08D8->dstw = 3;
     g_08D8->dsth = 4;
-    g_08D8->mode = 0;
+    g_08D8->mode = BLT_COPY;
     g_08D8->cw = 3;
     g_08D8->ch = 2;
     g_08DC->sx = 0;
@@ -3286,7 +3286,7 @@ void sub_1535E(void)
     OBJ(g_08E4)->w = 0x14;
     OBJ(g_08E4)->h = 0x19;
     OBJ(g_08E4)->dpage = 1;
-    OBJ(g_08E4)->mode = 0;
+    OBJ(g_08E4)->mode = BLT_COPY;
     OBJ(g_08E4)->ch = 2;
 }
 
@@ -3316,7 +3316,7 @@ void sub_15681(void)
     g_0574->dpage = 1;
     g_0574->x = 0;
     g_0574->y = 0;
-    g_0574->mode = 0;
+    g_0574->mode = BLT_COPY;
     g_0574->cw = 0x14;
     g_0574->ch = 0x19;
     sub_180BC(g_0574);

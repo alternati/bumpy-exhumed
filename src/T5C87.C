@@ -983,7 +983,7 @@ unsigned char sub_15C87(unsigned char row, unsigned char col)
     int ch;
 
     g_0574->dpage = 0;
-    g_0574->mode = 0;
+    g_0574->mode = BLT_COPY;
     g_0574->cw = 1;
     g_0574->ch = 2;
     pos = blink = 0;

@@ -16,6 +16,18 @@
    c0-c3: four colour numbers of the pattern the rectangle fill uses (likely). */
 struct s_obj { int spage; void *img; int sx, sy, w, h, dpage; void *dst; int x, y, dstw, dsth, mode, cw, ch; unsigned char c0, c1, c2, c3; };
 
+/* s_obj.mode (from the handler table g_5550 in S0AB9D.ASM): the raster operation in the low
+   byte, flags above it that the blitter clears after use */
+#define BLT_COPY    0
+#define BLT_MASKN   2       /* masked copy, mask inverted */
+#define BLT_OR      3
+#define BLT_AND     4
+#define BLT_XOR     5
+#define BLT_MASK    6       /* masked copy */
+#define BLT_SYADD   0x100   /* add the word after the record to source y */
+#define BLT_SXHALF  0x200   /* source x + 1 byte (half a cell) */
+#define BLT_DXHALF  0x400   /* destination x + 1 byte */
+
 /* palette information (T0203's pals): a header, the 16-colour map, then 16 RGB triples */
 struct s_pal { char pad[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; };
 
