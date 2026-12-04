@@ -22,11 +22,8 @@ struct s_pt { int x, y; };                      /* a screen point */
 struct s_ab { unsigned char a, b; };
 struct s_snd { unsigned char v, pad; unsigned char *ptr; };      /* a sound: volume, data */
 struct fileent { char *name; unsigned char drive; char pad; long size; };   /* a data file: name, its drive letter ('z': none), size */
-struct s_08C4 { char pad[6]; int ox, oy; char pad1[0x0A]; int x, y; char pad2[6]; int dw, dh; };
 struct s_2520 { unsigned char a, b; void *p; };
 struct s_xyz { int x, y, z; void *p6; unsigned b0:3, b3:1, b4:1, b5:1, b6:1, b7:1; char pad[9]; int f14, f16; };
 struct s_hs { char *name; unsigned long score; };              /* a high-score entry */
-struct s_08C0 { int f0; void *img; char pad[0x0E]; int x, y, f18, f1A, f1C; };
 struct s_ch { unsigned char on, x1; unsigned char *data; unsigned char cur, pad; int v8, vA; };   /* a sound channel */
-struct s_08BC { int f0; void *img; char pad[0x0E]; int x, y; };
 #endif

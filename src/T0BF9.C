@@ -257,10 +257,10 @@ unsigned char g_0886[50] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00
 };
-struct s_08C4 *g_08B8 = (struct s_08C4 *)(unused10 + 0x4);
-struct s_08BC *g_08BC = (struct s_08BC *)(unused10 + 0x2E);
-struct s_08C0 *g_08C0 = (struct s_08C0 *)(unused10 + 0x58);
-struct s_08C4 *g_08C4 = (struct s_08C4 *)(unused10 + 0x82);
+struct s_obj *g_08B8 = (struct s_obj *)(unused10 + 0x4);
+struct s_obj *g_08BC = (struct s_obj *)(unused10 + 0x2E);
+struct s_obj *g_08C0 = (struct s_obj *)(unused10 + 0x58);
+struct s_obj *g_08C4 = (struct s_obj *)(unused10 + 0x82);
 struct s_obj *g_08C8 = (struct s_obj *)(unused10 + 0xAC);
 struct s_obj *g_08CC = (struct s_obj *)(unused10 + 0xD6);
 struct s_obj *g_08D0 = (struct s_obj *)(unused10 + 0x100);
@@ -268,9 +268,9 @@ struct s_obj *g_08D4 = (struct s_obj *)(unused10 + 0x12A);
 struct s_obj *g_08D8 = (struct s_obj *)(gapk0);
 struct s_obj *g_08DC = (struct s_obj *)(gapk1);
 struct s_obj *g_08E0 = (struct s_obj *)(gapk1 + 0x2A);
-struct s_08C4 *g_08E4 = (struct s_08C4 *)(gapk1 + 0x54);
-struct s_08C4 *g_08E8 = (struct s_08C4 *)(gapk1 + 0x7E);
-struct s_08C4 *g_08EC = (struct s_08C4 *)(gapk1 + 0xA8);
+struct s_obj *g_08E4 = (struct s_obj *)(gapk1 + 0x54);
+struct s_obj *g_08E8 = (struct s_obj *)(gapk1 + 0x7E);
+struct s_obj *g_08EC = (struct s_obj *)(gapk1 + 0xA8);
 struct s_hs g_08F0[7] = {
     { "BIG JIM.", 5000000L },
     { "SUPER JO", 3000000L },

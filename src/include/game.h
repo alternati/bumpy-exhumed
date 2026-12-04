@@ -2,9 +2,6 @@
 #ifndef GAME_H
 #define GAME_H
 
-struct s_08BC;
-struct s_08C0;
-struct s_08C4;
 struct s_2520;
 struct s_32C;
 struct s_A0D8;
@@ -88,8 +85,8 @@ void sub_14305(void);
 void sub_119E4(void);
 void sub_11CB2(void);
 void sub_1138C(void);
-extern struct s_08C4 *g_08E8;
-extern struct s_08C4 *g_08E4;
+extern struct s_obj *g_08E8;
+extern struct s_obj *g_08E4;
 extern struct s_obj *g_08D8;
 extern struct s_obj *g_08DC;
 void sub_1483C(void);
@@ -161,7 +158,7 @@ extern int g_1114[67];
 void sub_13DFD(void);
 void sub_13E74(void);
 extern int g_119C;
-extern struct s_08C0 *g_08C0;
+extern struct s_obj *g_08C0;
 void sub_12FAC(void);
 void sub_151D8(void);
 void sub_11E02(void);
@@ -170,14 +167,14 @@ void sub_11DDE(void);
 void sub_148A9(void);
 void sub_11FBE(void);
 void sub_1207D(void);
-extern struct s_08BC *g_08BC;
-extern struct s_08C4 *g_08C4;
+extern struct s_obj *g_08BC;
+extern struct s_obj *g_08C4;
 extern void (*g_07CA[65])(void);
 void sub_121BB(void);
 void sub_12261(void);
 void sub_1472D(unsigned char a);
-extern struct s_08C4 *g_08B8;
-extern struct s_08C4 *g_08EC;
+extern struct s_obj *g_08B8;
+extern struct s_obj *g_08EC;
 extern unsigned char g_0886[50];
 void sub_14747(void);
 void sub_12A0A(void);
