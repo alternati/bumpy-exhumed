@@ -293,7 +293,7 @@ extern int t6;  /* DS:857C, name chosen */
 extern unsigned char *linku0;  /* DS:857E, name chosen */
 extern unsigned char tablel0[768];  /* DS:8582, name chosen */
 extern int tb;  /* DS:8882, name chosen */
-extern struct s_xyz *linku1;  /* DS:8884, name chosen */
+extern struct s_xyz *linku1;  /* DS:8884: sprite view of blk0: text glyphs (0x175 + char) and single sprites; the name is held by Turbo C\'s _BSS order (key 660) */
 extern unsigned char tablel1[768];  /* DS:8888, name chosen */
 extern unsigned char tablel2[768];  /* DS:8B88, name chosen */
 extern int tf;  /* DS:8E88, name chosen */
@@ -311,7 +311,7 @@ extern int w2;  /* DS:9B94, name chosen */
 extern struct s_pal *gvi0;  /* DS:9B96, name chosen */
 extern int w6;  /* DS:9B9A, name chosen */
 extern int wb;  /* DS:9B9C, name chosen */
-extern struct s_xyz *linky0;  /* DS:9B9E, name chosen */
+extern struct s_xyz *linky0;  /* DS:9B9E: sprite view of blk1: the piece the path scripts (s_path) move; name held by _BSS order (key 692) */
 extern int cntc0;  /* DS:9BA2, name chosen */
 extern int cntc1;  /* DS:9BA4, name chosen */
 extern unsigned char *pbuf0;  /* DS:9BA6, name chosen */
@@ -336,7 +336,7 @@ extern int cntn0;  /* DS:A0CA, name chosen */
 extern int cntn1;  /* DS:A0CC, name chosen */
 extern unsigned char fl60;  /* DS:A0CE, name chosen */
 extern unsigned char fl61;  /* DS:A0CF, name chosen */
-extern struct s_xyz *pp50;  /* DS:A0D0, name chosen */
+extern struct s_xyz *pp50;  /* DS:A0D0: sprite view of blk2: a row of x90 icons at the top; name held by _BSS order (key 792) */
 extern long lvv0;  /* DS:A0D4, name chosen */
 extern struct s_A0D8 *pp60;  /* DS:A0D8, name chosen */
 extern unsigned char bfx0;  /* DS:A0DC, name chosen */

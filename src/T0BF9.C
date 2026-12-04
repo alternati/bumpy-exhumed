@@ -99,7 +99,7 @@ int t6;                                 /* DS:857C, name chosen */
 unsigned char *linku0;                  /* DS:857E, name chosen */
 unsigned char tablel0[768];             /* DS:8582, name chosen */
 int tb;                                 /* DS:8882, name chosen */
-struct s_xyz *linku1;                   /* DS:8884, name chosen */
+struct s_xyz *linku1;                   /* DS:8884: sprite view of blk0: text glyphs (0x175 + char) and single sprites; the name is held by Turbo C\'s _BSS order (key 660) */
 unsigned char tablel1[768];             /* DS:8888, name chosen */
 unsigned char tablel2[768];             /* DS:8B88, name chosen */
 int tf;                                 /* DS:8E88, name chosen */
@@ -117,7 +117,7 @@ int w2;                                 /* DS:9B94, name chosen */
 struct s_pal *gvi0;                     /* DS:9B96, name chosen */
 int w6;                                 /* DS:9B9A, name chosen */
 int wb;                                 /* DS:9B9C, name chosen */
-struct s_xyz *linky0;                   /* DS:9B9E, name chosen */
+struct s_xyz *linky0;                   /* DS:9B9E: sprite view of blk1: the piece the path scripts (s_path) move; name held by _BSS order (key 692) */
 int cntc0;                              /* DS:9BA2, name chosen */
 int cntc1;                              /* DS:9BA4, name chosen */
 unsigned char *pbuf0;                   /* DS:9BA6, name chosen */
@@ -142,7 +142,7 @@ int cntn0;                              /* DS:A0CA, name chosen */
 int cntn1;                              /* DS:A0CC, name chosen */
 unsigned char fl60;                     /* DS:A0CE, name chosen */
 unsigned char fl61;                     /* DS:A0CF, name chosen */
-struct s_xyz *pp50;                     /* DS:A0D0, name chosen */
+struct s_xyz *pp50;                     /* DS:A0D0: sprite view of blk2: a row of x90 icons at the top; name held by _BSS order (key 792) */
 long lvv0;                              /* DS:A0D4, name chosen */
 struct s_A0D8 *pp60;                    /* DS:A0D8, name chosen */
 unsigned char bfx0;                     /* DS:A0DC, name chosen */
