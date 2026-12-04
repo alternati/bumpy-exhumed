@@ -381,8 +381,8 @@ void sub_106A9(void)
     g_0574->ch = 1;
     sub_193B8(g_0574);
     sub_107AD("INSERT THE OTHER DISK AND PRESS A KEY !", 3, 20);
-    gvar00 = 0;
-    while (!gvar00)
+    cmd = 0;
+    while (!cmd)
         sub_11DDE();
     g_0574->img = blitbuf0;
     g_0574->sx = 0;
@@ -396,8 +396,8 @@ void sub_106A9(void)
     g_0574->cw = 20;
     g_0574->ch = 1;
     sub_180BC(g_0574);
-    while (gvar00 != 0) {
-        gvar00 = 0;
+    while (cmd != 0) {
+        cmd = 0;
         sub_11DDE();
     }
 }

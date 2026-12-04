@@ -49,14 +49,14 @@ unsigned char st3;                      /* DS:79B6, name chosen */
 unsigned char st4;                      /* DS:79B7, name chosen */
 unsigned char st5;                      /* DS:79B8, name chosen */
 unsigned char st6;                      /* DS:79B9, name chosen */
-int a1;                                 /* DS:79BA, name chosen */
-int a5;                                 /* DS:79BC, name chosen */
+int mon_xpos;                                 /* DS:79BA: the monster's x on screen (cell x + 7, then its path steps); fitted with bssorder.py --fit */
+int mon_ypos;                                 /* DS:79BC: the monster's y (cell y + 7); fitted with bssorder.py --fit */
 unsigned char table70[3][0x180];        /* DS:79BE, name chosen */
 unsigned char table71[4][256];          /* DS:7E3E, name chosen */
 char xx0[4];                            /* DS:823E, name chosen */
 unsigned char k1;                       /* DS:8242, name chosen */
-unsigned char k5;                       /* DS:8243, name chosen */
-unsigned char gvar00;                   /* DS:8244, name chosen */
+unsigned char phase;                       /* DS:8243: flips every frame; the monster moves on every other frame (likely); fitted with bssorder.py --fit */
+unsigned char cmd;                   /* DS:8244: the player's input bits (sub_175A2) (likely); fitted with bssorder.py --fit */
 char pad0[1];                           /* DS:8245, name chosen */
 unsigned char *ref0;                    /* DS:8246, name chosen */
 int w1;                                 /* DS:824A, name chosen */
@@ -122,9 +122,9 @@ int cntc0;                              /* DS:9BA2, name chosen */
 int cntc1;                              /* DS:9BA4, name chosen */
 unsigned char *pbuf0;                   /* DS:9BA6, name chosen */
 unsigned char *pbuf1;                   /* DS:9BAA, name chosen */
-unsigned char bfp0;                     /* DS:9BAE, name chosen */
+unsigned char bflip;                     /* DS:9BAE: the ball path's flip (negates dx); fitted with bssorder.py --fit */
 unsigned char arr0[384];                /* DS:9BAF, name chosen */
-unsigned char bfr0;                     /* DS:9D2F, name chosen */
+unsigned char mflip;                     /* DS:9D2F: the monster path's flip (negates dx); fitted with bssorder.py --fit */
 unsigned char gvr0;                     /* DS:9D30, name chosen */
 char pd10[1];                           /* DS:9D31, name chosen */
 int cnt0;                               /* DS:9D32, name chosen */
@@ -140,7 +140,7 @@ unsigned char *pp32;                    /* DS:A0C2, name chosen */
 void *gvu0;                             /* DS:A0C6, name chosen */
 int cntn0;                              /* DS:A0CA, name chosen */
 int cntn1;                              /* DS:A0CC, name chosen */
-unsigned char fl60;                     /* DS:A0CE, name chosen */
+unsigned char dying_cnt;                     /* DS:A0CE: 1 when the ball dies, +1 per run of death script 0x2E; at 3 a life is lost (likely); fitted with bssorder.py --fit */
 unsigned char fl61;                     /* DS:A0CF, name chosen */
 struct s_xyz *hud_icons;                     /* DS:A0D0: sprite view of blk2: a row of x90 icons at the top; key 792, name fitted with bssorder.py --fit */
 long lvv0;                              /* DS:A0D4, name chosen */
@@ -159,7 +159,7 @@ unsigned char bfz2;                     /* DS:A1A8, name chosen */
 unsigned char bfz3;                     /* DS:A1A9, name chosen */
 unsigned char bfz4;                     /* DS:A1AA, name chosen */
 char pd90[1];                           /* DS:A1AB, name chosen */
-int *ptr10;                             /* DS:A1AC, name chosen */
+int *ball_path;                             /* DS:A1AC: the ball's movement script, 3 bytes a step; fitted with bssorder.py --fit */
 unsigned char k3;                       /* DS:A1B0, name chosen */
 unsigned char k7;                       /* DS:A1B1, name chosen */
 unsigned char kc;                       /* DS:A1B2, name chosen */
@@ -811,10 +811,10 @@ void sub_113B2(void)
 void sub_113DF(void)
 {
     if (!k1 && x5 && fl1 != 5 && fl1 != 0x0B && fl1 != 0x1C) {
-        w1 = ptr10[0];
-        bfp0 ? (v6 = v6 + -ptr10[1]) : (v6 += ptr10[1]);
-        vb += ptr10[2];
-        ptr10 += 3;
+        w1 = ball_path[0];
+        bflip ? (v6 = v6 + -ball_path[1]) : (v6 += ball_path[1]);
+        vb += ball_path[2];
+        ball_path += 3;
         !--x5 ? (fl0 = 0) : fl0++;
     }
 }
@@ -1104,8 +1104,8 @@ void sub_11CEA(void)
 {
     if (bfb3 != 0xFF) {
         pathspr->spr = h3 + numt0;
-        pathspr->x = a1;
-        pathspr->y = a5;
+        pathspr->x = mon_xpos;
+        pathspr->y = mon_ypos;
         sub_1942A(blk1);
     }
 }
@@ -1145,14 +1145,14 @@ void sub_11DDE(void)
     char c;
 
     if ((c = sub_175A2(0)) != 0)
-        gvar00 = c;
+        cmd = c;
 }
 
 void sub_11E02(void)
 {
     md3 = 0;
     sel4 = fl1;
-    if (fl60 || !bfz1)
+    if (dying_cnt || !bfz1)
         (*g_07CA[fl1])();
     else
         sub_127DE();
@@ -1192,16 +1192,16 @@ void sub_11EC2(void)
     b = 5;
     p = g_1CA4;
     sub_1495C(a, b, p);
-    if (gvar00 & 2)
+    if (cmd & 2)
         sub_11F03();
 }
 
 void sub_11F03(void)
 {
     fl1 = 1;
-    ptr10 = g_140C;
+    ball_path = g_140C;
     x5 = 4;
-    fl0 = bfp0 = 9;
+    fl0 = bflip = 9;
     bfb2 = bfb0;
     sub_16A89(0x16);
     sub_1238E();
@@ -1216,17 +1216,17 @@ void sub_11F3E(void)
     b = 5;
     p = g_1CBA;
     sub_1495C(a, b, p);
-    if (gvar00 & 2)
+    if (cmd & 2)
         sub_11F7F();
 }
 
 void sub_11F7F(void)
 {
     fl1 = 2;
-    ptr10 = g_1460;
+    ball_path = g_1460;
     x5 = 4;
     fl0 = 9;
-    bfp0 = 0;
+    bflip = 0;
     bfb2 = bfb0 - 1;
     sub_16A89(0x16);
     sub_1238E();
@@ -1301,7 +1301,7 @@ void sub_12138(void)
     unsigned char c;
 
     sel3 = 0;
-    if (gvar00 & 0x12) {
+    if (cmd & 0x12) {
         sub_16E11(g_689C != 4 ? 0x15 : 0x2A);
         sub_14263(0x32);
     } else if (!kb) {
@@ -1328,7 +1328,7 @@ void sub_121E7(void)
 {
     unsigned char c;
 
-    if (gvar00 & 0x12) {
+    if (cmd & 0x12) {
         sub_16E11(g_689C != 4 ? 0x15 : 0x2A);
         sub_14263(0x33);
     } else if (kb == 7) {
@@ -1353,7 +1353,7 @@ void sub_12261(void)
 
 void sub_1228D(void)
 {
-    fl60 = 1;
+    dying_cnt = 1;
     bfz4 = fl0 = 0;
     sub_14263(0x2E);
 }
@@ -1370,7 +1370,7 @@ void sub_122C1(void)
 
 void sub_122D2(void)
 {
-    if (++fl60 == 3)
+    if (++dying_cnt == 3)
         sub_122FC();
     else {
         sub_14263(0x2E);
@@ -1382,7 +1382,7 @@ char sub_122FC(void)
 {
     register int i;
 
-    fl60 = 0;
+    dying_cnt = 0;
     for (i = 1000; i; i--)
         sub_1236F();
     gva0 = 1;
@@ -1419,13 +1419,13 @@ void sub_1238E(void)
 
 void sub_123B6(void)
 {
-    if (gvar00 & 4)
+    if (cmd & 4)
         sub_12634();
-    else if (gvar00 & 8)
+    else if (cmd & 8)
         sub_126A1();
     else if (bfb0 >= 8 && pp60->tile[bfb0 - 8] == 0x0E)
         sub_127DE();
-    else if (gvar00 & 2) {
+    else if (cmd & 2) {
         sub_14747();
         if (g_689C != 4)
             sub_16E11(0x14);
@@ -1444,9 +1444,9 @@ void sub_12423(void)
     b = 4;
     p = g_14EA;
     sub_1495C(a, b, p);
-    if (gvar00 & 4)
+    if (cmd & 4)
         sub_12634();
-    else if (gvar00 & 8)
+    else if (cmd & 8)
         sub_126A1();
 }
 
@@ -1466,7 +1466,7 @@ void sub_1248E(void)
     b = 6;
     p = g_1664;
     sub_1495C(a, b, p);
-    if (gvar00 & 2) {
+    if (cmd & 2) {
         sub_14263(0x0C);
         sub_1238E();
     }
@@ -1482,11 +1482,11 @@ void sub_124D7(void)
 
 void sub_1250A(void)
 {
-    if (gvar00 & 4)
+    if (cmd & 4)
         sub_12634();
-    else if (gvar00 & 8)
+    else if (cmd & 8)
         sub_126A1();
-    else if (gvar00 & 2)
+    else if (cmd & 2)
         sub_1253F();
     else
         sub_127DE();
@@ -1679,9 +1679,9 @@ void sub_128F9(void)
 
 void sub_12965(void)
 {
-    if (gvar00 & 4)
+    if (cmd & 4)
         sub_1467D();
-    else if (gvar00 & 8)
+    else if (cmd & 8)
         sub_1469C();
     else if (md4 == 0x0A)
         sub_147CB();
@@ -1697,7 +1697,7 @@ void sub_129A6(void)
         sub_1465E();
     else if (pp60->tile[bfb1 = bfb0 - 8] != 0x0E)
         sub_1465E();
-    else if (gvar00 & 2)
+    else if (cmd & 2)
         sub_1253F();
     else {
         sub_16E11(g_689C != 4 ? 0x14 : 9);
@@ -1905,8 +1905,8 @@ void sub_130DD(void)
             sub_1946E();
         }
     } else {
-        gvar00 = 0;
-        while (!gvar00) {
+        cmd = 0;
+        while (!cmd) {
             sub_11DDE();
             g_119C = g_119C + 7;
         }
@@ -1918,10 +1918,10 @@ void sub_131DE(void)
     k1 = 0;
     fl0 = 0;
     w1 = 0;
-    fl60 = 0;
+    dying_cnt = 0;
     dn3 = dn0 = 0;
     dn4 = dn1 = 0;
-    gvar00 = 0;
+    cmd = 0;
     bfz1 = 0;
     st1 = 0;
     md3 = 0;
@@ -1931,7 +1931,7 @@ void sub_131DE(void)
     sel2 = 0;
     bf1 = 0;
     k3 = 0;
-    k5 = 0;
+    phase = 0;
     st4 = 0;
     pbuf0 = g_0886;
     *pbuf0 = 0xFF;
@@ -1939,16 +1939,16 @@ void sub_131DE(void)
     sub_148A9();
     vb = vb - 12;
     fl1 = 0;
-    ptr10 = g_1394;
+    ball_path = g_1394;
     x5 = 0x0A;
-    fl0 = bfp0 = 4;
+    fl0 = bflip = 4;
     bfz3 = 0;
 }
 
 void sub_1328F(void)
 {
-    gvar00 = 0;
-    while (!gvar00)
+    cmd = 0;
+    while (!cmd)
         sub_11DDE();
 }
 
@@ -2059,7 +2059,7 @@ unsigned char sub_135A5(void)
     }
     sub_19410(0);
     linku1->bank = fleche0;
-    gvar00 = sel1 = 0;
+    cmd = sel1 = 0;
     sub_13467();
     g_0574->img = (unsigned char *)glb0 + 0x63;
     g_0574->sx = 0;
@@ -2094,11 +2094,11 @@ unsigned char sub_135A5(void)
         sub_1942A(blk0);
         sub_19864();
         sub_11DDE();
-        if ((gvar00 & 1) && sel != 0)
+        if ((cmd & 1) && sel != 0)
             sel--;
-        else if ((gvar00 & 2) && sel < 3)
+        else if ((cmd & 2) && sel < 3)
             sel++;
-        else if (gvar00 & 0x10) {
+        else if (cmd & 0x10) {
             switch (sel) {
             case 0:
             case 1:
@@ -2112,7 +2112,7 @@ unsigned char sub_135A5(void)
                 break;
             }
         }
-        gvar00 = 0;
+        cmd = 0;
         while (sub_175A2(0))
             ;
     }
@@ -2132,7 +2132,7 @@ void sub_13852(void)
     done = 0;
     dn2 = sel1;
     sel1 = 0;
-    gvar00 = 0;
+    cmd = 0;
     sub_17307(gamefiles);
     fd = sub_1736F(glk0 + 7, 4);
     n = sub_1745E(fd, glb0, gamefiles[glk0 + 7].size, 0);
@@ -2177,19 +2177,19 @@ void sub_13852(void)
     sub_13A88();
     while (!done) {
         sub_11DDE();
-        if (gvar00 & 1)
+        if (cmd & 1)
             sub_13AB2();
-        else if (gvar00 & 2)
+        else if (cmd & 2)
             sub_13B0F();
-        else if (gvar00 & 4)
+        else if (cmd & 4)
             sub_13B6C();
-        else if (gvar00 & 8)
+        else if (cmd & 8)
             sub_13BC9();
-        else if (gvar00 & 0x10)
+        else if (cmd & 0x10)
             done = sub_13CF7();
         else if (sub_17AB4(1))
             done = on0 = 0xFF;
-        gvar00 = 0;
+        cmd = 0;
     }
     sel1 = dn2;
 }
@@ -2319,7 +2319,7 @@ unsigned char sub_13CF7(void)
         sel1 = 0xAA;
         pos1 = vb;
         pos0 = v6;
-        ptr10 = g_1114;
+        ball_path = g_1114;
         x5 = 0x16;
         v6 = v6 - 15;
         vb = vb + 3;
@@ -2422,7 +2422,7 @@ void sub_13ED4(void)
     sub_17BCA(0);
     sub_17BDD(1);
     sub_19864();
-    gvar00 = 0;
+    cmd = 0;
     sub_1328F();
     on0 = glk0 = 1;
 }
@@ -2466,14 +2466,14 @@ void sub_14015(void)
         sub_107F0("Enter the platform number", 0x54, 0x87);
         sub_10816(val, 2, 0x98, 0x96);
         while (!done) {
-            gvar00 = 0;
+            cmd = 0;
             sub_11DDE();
-            if (gvar00 & 0x10)
+            if (cmd & 0x10)
                 done = 1;
-            else if ((gvar00 & 4) && val != 0) {
+            else if ((cmd & 4) && val != 0) {
                 val--;
                 sub_107F0("    ", 0x98, 0x96);
-            } else if ((gvar00 & 8) && val < 0x63) {
+            } else if ((cmd & 8) && val < 0x63) {
                 val++;
                 sub_107F0("    ", 0x98, 0x96);
             }
@@ -2495,15 +2495,15 @@ void sub_14263(unsigned char a)
 {
     struct s_path *q;
 
-    gvar00 = 0;
+    cmd = 0;
     if (!k1) {
         fl1 = a;
         if (fl1 != 5 && fl1 != 0x0B && fl1 != 0x1C) {
             bfx0 = 0;
             q = ballpaths[fl1];
             x5 = q->n;
-            bfp0 = q->flip;
-            ptr10 = q->steps;
+            bflip = q->flip;
+            ball_path = q->steps;
         }
     }
 }
@@ -2523,9 +2523,9 @@ void sub_14305(void)
 
 void sub_1431B(void)
 {
-    if (gvar00 & 4)
+    if (cmd & 4)
         sub_12634();
-    else if (gvar00 & 8)
+    else if (cmd & 8)
         sub_126A1();
     else
         sub_14361();
@@ -2533,7 +2533,7 @@ void sub_1431B(void)
 
 void sub_14344(void)
 {
-    if (gvar00 & 0x10)
+    if (cmd & 0x10)
         sub_1431B();
     else
         sub_14398();
@@ -2552,7 +2552,7 @@ void sub_14361(void)
 
 void sub_14398(void)
 {
-    if (gvar00 & 1)
+    if (cmd & 1)
         sub_14454();
     else
         sub_143B5();
@@ -2560,7 +2560,7 @@ void sub_14398(void)
 
 void sub_143B5(void)
 {
-    if (gvar00 & 2)
+    if (cmd & 2)
         sub_1448A();
     else
         sub_143D2();
@@ -2568,7 +2568,7 @@ void sub_143B5(void)
 
 void sub_143D2(void)
 {
-    if (gvar00 & 4)
+    if (cmd & 4)
         sub_144C0();
     else
         sub_143EF();
@@ -2576,7 +2576,7 @@ void sub_143D2(void)
 
 void sub_143EF(void)
 {
-    if (gvar00 & 8)
+    if (cmd & 8)
         sub_14532();
     else
         sub_1440C();
@@ -2594,7 +2594,7 @@ void sub_1440C(void)
 
 void sub_14437(void)
 {
-    if (gvar00 & 0x10)
+    if (cmd & 0x10)
         sub_1440C();
     else
         sub_14398();
@@ -2779,9 +2779,9 @@ void sub_14747(void)
 
 void sub_147CB(void)
 {
-    if (gvar00 & 4)
+    if (cmd & 4)
         sub_12634();
-    else if (gvar00 & 8)
+    else if (cmd & 8)
         sub_126A1();
     else
         sub_146BB(g_377E[fl1]);
@@ -2817,8 +2817,8 @@ void sub_148A9(void)
 {
     if (bfb3 != 0xFF) {
         bf2 = bfb3 - ((bf3 = bfb3 >> 3) << 3);
-        a1 = cellxy[bfb3].x + 7;
-        a5 = cellxy[bfb3].y + 7;
+        mon_xpos = cellxy[bfb3].x + 7;
+        mon_ypos = cellxy[bfb3].y + 7;
     }
 }
 
@@ -2894,8 +2894,8 @@ void sub_14B4E(void)
     if (bfb3 != 0xFF) {
         x = pathspr->hx;
         y = pathspr->hy;
-        cntn0 = ((a1 - x) >> 4) - 1;
-        cntn1 = (a5 - y) >> 3;
+        cntn0 = ((mon_xpos - x) >> 4) - 1;
+        cntn1 = (mon_ypos - y) >> 3;
         if (cntn0 < 0)
             cntn0 = 0;
         else if (cntn0 > 0x12)
@@ -2913,17 +2913,17 @@ void sub_14BC6(unsigned char a)
 
     q = monpaths[bf0 = a];
     k3 = q->n;
-    bfr0 = q->flip;
+    mflip = q->flip;
     pp30 = q->steps;
 }
 
 void sub_14C14(void)
 {
-    k5 ^= 1;
-    if (k5 && bfb3 != 0xFF) {
+    phase ^= 1;
+    if (phase && bfb3 != 0xFF) {
         numt0 = pp30[0];
-        bfr0 ? (a1 = a1 + -pp30[1]) : (a1 += pp30[1]);
-        a5 += pp30[2];
+        mflip ? (mon_xpos = mon_xpos + -pp30[1]) : (mon_xpos += pp30[1]);
+        mon_ypos += pp30[2];
         pp30 += 3;
         !--k3 ? (bf1 = 0) : bf1++;
     }
@@ -2931,7 +2931,7 @@ void sub_14C14(void)
 
 void sub_14C99(void)
 {
-    if (k5 && bfb3 != 0xFF) {
+    if (phase && bfb3 != 0xFF) {
         if (k3)
             sub_15003();
         else {
@@ -3075,7 +3075,7 @@ void sub_1506F(void)
 
 void sub_15085(void)
 {
-    if (!fl60) {
+    if (!dying_cnt) {
         g_084C = v6 - 5;
         g_084E = v6 + 6;
         g_0850 = vb - 5;
@@ -3085,17 +3085,17 @@ void sub_15085(void)
 
 void sub_150C0(void)
 {
-    if (!fl60) {
-        g_0854 = a1 - 5;
-        g_0856 = a1 + 6;
-        g_0858 = a5 - 5;
-        g_085A = a5 + 5;
+    if (!dying_cnt) {
+        g_0854 = mon_xpos - 5;
+        g_0856 = mon_xpos + 6;
+        g_0858 = mon_ypos - 5;
+        g_085A = mon_ypos + 5;
     }
 }
 
 void sub_150FB(void)
 {
-    if (bfb3 != 0xFF && !fl60 && !gva0 && fl1 != 0x30) {
+    if (bfb3 != 0xFF && !dying_cnt && !gva0 && fl1 != 0x30) {
         if (g_0854 > g_084E)
             bfz4 = 0;
         else if (g_084C > g_0856)

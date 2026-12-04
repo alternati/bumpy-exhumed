@@ -244,14 +244,14 @@ extern unsigned char st3;  /* DS:79B6, name chosen */
 extern unsigned char st4;  /* DS:79B7, name chosen */
 extern unsigned char st5;  /* DS:79B8, name chosen */
 extern unsigned char st6;  /* DS:79B9, name chosen */
-extern int a1;  /* DS:79BA, name chosen */
-extern int a5;  /* DS:79BC, name chosen */
+extern int mon_xpos;  /* DS:79BA: the monster's x on screen (cell x + 7, then its path steps); fitted with bssorder.py --fit */
+extern int mon_ypos;  /* DS:79BC: the monster's y (cell y + 7); fitted with bssorder.py --fit */
 extern unsigned char table70[3][0x180];  /* DS:79BE, name chosen */
 extern unsigned char table71[4][256];  /* DS:7E3E, name chosen */
 extern char xx0[4];  /* DS:823E, name chosen */
 extern unsigned char k1;  /* DS:8242, name chosen */
-extern unsigned char k5;  /* DS:8243, name chosen */
-extern unsigned char gvar00;  /* DS:8244, name chosen */
+extern unsigned char phase;  /* DS:8243: flips every frame; the monster moves on every other frame (likely); fitted with bssorder.py --fit */
+extern unsigned char cmd;  /* DS:8244: the player's input bits (sub_175A2) (likely); fitted with bssorder.py --fit */
 extern char pad0[1];  /* DS:8245, name chosen */
 extern unsigned char *ref0;  /* DS:8246, name chosen */
 extern int w1;  /* DS:824A, name chosen */
@@ -316,9 +316,9 @@ extern int cntc0;  /* DS:9BA2, name chosen */
 extern int cntc1;  /* DS:9BA4, name chosen */
 extern unsigned char *pbuf0;  /* DS:9BA6, name chosen */
 extern unsigned char *pbuf1;  /* DS:9BAA, name chosen */
-extern unsigned char bfp0;  /* DS:9BAE, name chosen */
+extern unsigned char bflip;  /* DS:9BAE: the ball path's flip (negates dx); fitted with bssorder.py --fit */
 extern unsigned char arr0[384];  /* DS:9BAF, name chosen */
-extern unsigned char bfr0;  /* DS:9D2F, name chosen */
+extern unsigned char mflip;  /* DS:9D2F: the monster path's flip (negates dx); fitted with bssorder.py --fit */
 extern unsigned char gvr0;  /* DS:9D30, name chosen */
 extern char pd10[1];  /* DS:9D31, name chosen */
 extern int cnt0;  /* DS:9D32, name chosen */
@@ -334,7 +334,7 @@ extern unsigned char *pp32;  /* DS:A0C2, name chosen */
 extern void *gvu0;  /* DS:A0C6, name chosen */
 extern int cntn0;  /* DS:A0CA, name chosen */
 extern int cntn1;  /* DS:A0CC, name chosen */
-extern unsigned char fl60;  /* DS:A0CE, name chosen */
+extern unsigned char dying_cnt;  /* DS:A0CE: 1 when the ball dies, +1 per run of death script 0x2E; at 3 a life is lost (likely); fitted with bssorder.py --fit */
 extern unsigned char fl61;  /* DS:A0CF, name chosen */
 extern struct s_xyz *hud_icons;  /* DS:A0D0: sprite view of blk2: a row of x90 icons at the top; key 792, name fitted with bssorder.py --fit */
 extern long lvv0;  /* DS:A0D4, name chosen */
@@ -353,7 +353,7 @@ extern unsigned char bfz2;  /* DS:A1A8, name chosen */
 extern unsigned char bfz3;  /* DS:A1A9, name chosen */
 extern unsigned char bfz4;  /* DS:A1AA, name chosen */
 extern char pd90[1];  /* DS:A1AB, name chosen */
-extern int *ptr10;  /* DS:A1AC, name chosen */
+extern int *ball_path;  /* DS:A1AC: the ball's movement script, 3 bytes a step; fitted with bssorder.py --fit */
 extern unsigned char k3;  /* DS:A1B0, name chosen */
 extern unsigned char k7;  /* DS:A1B1, name chosen */
 extern unsigned char kc;  /* DS:A1B2, name chosen */

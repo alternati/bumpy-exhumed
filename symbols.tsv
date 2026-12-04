@@ -1,14 +1,13 @@
 # name	address	name source
 # address: DS:offset for near data, segment:offset for far code (load-relative paragraphs)
 __stklen	DS:6B4C	provisional
-_a1	DS:79BA	provisional
-_a5	DS:79BC	provisional
 _animframes	DS:3D6A	provisional
 _area0	DS:9294	provisional
 _area1	DS:9694	provisional
 _areaa0	DS:75D4	provisional
 _arr0	DS:9BAF	provisional
 _arrr0	DS:A0E4	provisional
+_ball_path	DS:A1AC	provisional
 _ballpaths	DS:2252	provisional
 _bf0	DS:8562	provisional
 _bf1	DS:8563	provisional
@@ -22,8 +21,7 @@ _bfb2	DS:8570	provisional
 _bfb3	DS:8571	provisional
 _bfb4	DS:8572	provisional
 _bflag0	DS:75E2	provisional
-_bfp0	DS:9BAE	provisional
-_bfr0	DS:9D2F	provisional
+_bflip	DS:9BAE	provisional
 _bfx0	DS:A0DC	provisional
 _bfy0	DS:A0E0	provisional
 _bfy1	DS:A0E1	provisional
@@ -52,6 +50,7 @@ _bumtab80	DS:6BF2	provisional
 _cellxy	DS:0274	provisional
 _chdir	0000:9F6D	provisional
 _close	0000:988E	provisional
+_cmd	DS:8244	provisional
 _cmdarg60	DS:6BE4	provisional
 _cnt0	DS:9D32	provisional
 _cnt1	DS:9D34	provisional
@@ -84,6 +83,7 @@ _dn2	DS:8E8A	provisional
 _dn3	DS:8E8B	provisional
 _dn4	DS:8E8C	provisional
 _drums	DS:27AE	provisional
+_dying_cnt	DS:A0CE	provisional
 _exit	0000:98BA	provisional
 _filelength	0000:A033	provisional
 _fill40	DS:792B	provisional
@@ -91,7 +91,6 @@ _findfirst	0000:9FD3	provisional
 _findnext	0000:A006	provisional
 _fl0	DS:792A	provisional
 _fl1	DS:792C	provisional
-_fl60	DS:A0CE	provisional
 _fl61	DS:A0CF	provisional
 _flag0	DS:6BC5	provisional
 _flag00	DS:75EA	provisional
@@ -831,7 +830,6 @@ _glb0	DS:7926	provisional
 _glk0	DS:79B2	provisional
 _glyphsp0	DS:6FAC	provisional
 _gva0	DS:856D	provisional
-_gvar00	DS:8244	provisional
 _gvi0	DS:9B96	provisional
 _gvr0	DS:9D30	provisional
 _gvu0	DS:A0C6	provisional
@@ -842,7 +840,6 @@ _hud_icons	DS:A0D0	provisional
 _k1	DS:8242	provisional
 _k2	DS:855C	provisional
 _k3	DS:A1B0	provisional
-_k5	DS:8243	provisional
 _k6	DS:855D	provisional
 _k7	DS:A1B1	provisional
 _kb	DS:855E	provisional
@@ -860,6 +857,9 @@ _md1	DS:7921	provisional
 _md2	DS:7922	provisional
 _md3	DS:7923	provisional
 _md4	DS:7924	provisional
+_mflip	DS:9D2F	provisional
+_mon_xpos	DS:79BA	provisional
+_mon_ypos	DS:79BC	provisional
 _monodds	DS:7920	provisional
 _monpaths	DS:2520	provisional
 _monsprbase	DS:2548	provisional
@@ -881,13 +881,13 @@ _pd70	DS:A0DD	provisional
 _pd80	DS:A0E3	provisional
 _pd90	DS:A1AB	provisional
 _pdc0	DS:792D	provisional
+_phase	DS:8243	provisional
 _pos0	DS:791C	provisional
 _pos1	DS:791E	provisional
 _pp30	DS:A0BA	provisional
 _pp31	DS:A0BE	provisional
 _pp32	DS:A0C2	provisional
 _pp60	DS:A0D8	provisional
-_ptr10	DS:A1AC	provisional
 _read	0000:A3AE	library
 _ref0	DS:8246	provisional
 _refy0	DS:8574	provisional
