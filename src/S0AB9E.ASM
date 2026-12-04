@@ -1,0 +1,450 @@
+; /* target: S0AB9E */
+; /* opts: /ml */
+; Seg 0AB9h was seven modules (S0AB9, S0AB9B-G), each adding to S0AB9_TEXT (para
+; public: the zero pads between them are TLINK's) and each with its own _DATA tables. The
+; description below was written for the whole segment.
+; Graphics driver: the whole far code segment at paragraph 0AB9h (hand-written).
+; EGA/VGA planar output (sequencer map mask at 3C4h, graphics controller at
+; 3CEh, video memory at 0A000h, mode set through int 10h). Most entries are far
+; routines called from the C wrappers in _TEXT (A93B8, A97A4, A7B4A); the
+; drawing mode is set by patching opcodes in place: the stores of 21h, 09h and
+; 31h make an `es: and/or/xor` instruction of a blit loop, and 9090h / 0D0F7h
+; turn a `not ax` on and off. Per-mode handlers are called through near-offset
+; tables in DGROUP (_g_4DDA, _g_5435 ...). DGROUP data are named _g_<offset>.
+; Generated from the EXE bytes (scratch/S0AB9/gen.py) and then named; the
+; listing-style labels Lxxxx are segment offsets.
+		JUMPS
+
+; handler offsets in this segment, per video mode
+
+
+
+		extrn	_sub_1CD50:far		; 0CD5:0000
+		extrn	_sub_1CE29:far		; 0CDA:0089
+		extrn	_sub_17BFA:far		; 0000:7BFA (near proc in _TEXT, called far)
+		extrn	_sub_17BFE:far		; 0000:7BFE
+		extrn	_sub_1FBD5:far		; 0CEC:2D15
+
+_DATA		segment word public 'DATA'
+		public	_g_567C, _g_568A, _g_5698, _g_56A4
+		extrn	_g_541D:word
+		extrn	_g_541F:word
+		extrn	_g_5420:word
+		extrn	_g_5425:word
+		extrn	_g_5429:word
+		extrn	_g_5431:word
+		extrn	_g_5433:word
+_g_567C		dw	0F37h,0F3Bh,0F39h,0F3Ah,0F3Ah,0F3Ah,0F38h
+_g_568A		dw	00DE0h,00F35h,00EC3h,00ECCh,00EC4h,00ED4h,00E3Ch
+_g_5698		dw	00F36h,00DB0h,00DB0h,00F3Ch,00F3Dh,00F3Eh
+_g_56A4		dw	00000h,00001h,00002h,00003h,00005h,00F07h,0FF08h,00002h
+_DATA		ends
+DGROUP		group	_DATA
+
+S0AB9_TEXT	segment para public 'CODE'
+		assume	cs:S0AB9_TEXT, ds:DGROUP
+		extrn	_sub_1AFB7:near
+		extrn	_sub_1B0BD:near
+		extrn	_sub_1B1DD:near
+		public	_sub_1B940
+_sub_1B940	proc	far
+		mov	si,offset DGROUP:_g_56A4
+		call	near ptr _sub_1B1DD
+		mov	cx,2
+		call	near ptr _sub_1AFB7
+		mov	ax,ds:_g_5429
+		mul	word ptr ds:_g_5425
+		mov	bp,ax
+		mov	bx,es:[di+1Ch]
+		push	bx
+		mov	bx,di
+		call	near ptr _sub_1B0BD
+		pop	bx
+		push	ds
+		mov	ax,DGROUP
+		mov	ds,ax
+		shl	bx,1
+		mov	ax,word ptr [bx+_g_568A]
+		pop	ds
+		call	ax
+		retn
+_sub_1B940	endp
+
+		public	_sub_1B970
+_sub_1B970	proc	far
+		cld
+		mov	dx,3CEh
+		mov	al,4
+		out	dx,al
+		mov	al,0
+L0DE9:
+		mov	dx,3CFh
+		out	dx,al
+		call	near ptr _sub_1B999
+		inc	al
+		cmp	al,3
+		jg	short L0E3B
+		add	di,bp
+		push	ax
+		push	bx
+		push	dx
+		call	far ptr _sub_1CE29
+		mov	es,dx
+		mov	di,ax
+		pop	dx
+		pop	bx
+		pop	ax
+		jmp	L0DE9
+_sub_1B970	endp
+
+		public	_sub_1B999
+_sub_1B999	proc	far
+		push	si
+		push	di
+		push	ds
+		mov	bx,DGROUP
+		mov	ds,bx
+		mov	bx,ds:_g_5429
+		mov	dx,ds:_g_5433
+		mov	cx,ds:_g_5431
+		mov	dh,cl
+		pop	ds
+L0E20:
+		cmp	dl,0
+		je	short L0E38
+		dec	dl
+		shr	cx,1
+		rep	movsw
+		mov	cl,dh
+		sub	si,cx
+		sub	di,cx
+		add	si,40
+		add	di,bx
+		jmp	L0E20
+L0E38:
+		pop	di
+		pop	si
+		retn
+L0E3B:
+		retn
+_sub_1B999	endp
+
+		public	_sub_1B9CC
+_sub_1B9CC	proc	far
+		push	ds
+		mov	ax,DGROUP
+		mov	ds,ax
+		mov	bx,ds:_g_5429
+		mov	dx,ds:_g_5433
+		mov	cx,ds:_g_5431
+		mov	dh,cl
+		pop	ds
+		jcxz	short L0EC2
+L0E53:
+		cmp	dl,0
+		je	short L0EC2
+		dec	dl
+		shr	cx,1
+		push	bx
+		push	dx
+		mov	dx,3CEh
+L0E61:
+		push	di
+		mov	ax,805h
+		out	dx,ax
+		mov	bx,[si]
+		mov	ax,5
+		out	dx,ax
+		mov	ax,4
+		out	dx,ax
+		mov	ax,es:[di]
+		and	ax,bx
+		or	ax,[si]
+		mov	es:[di],ax
+		add	di,bp
+		mov	ax,104h
+		out	dx,ax
+		mov	ax,es:[di]
+		and	ax,bx
+		or	ax,[si]
+		mov	es:[di],ax
+		add	di,bp
+		mov	ax,204h
+		out	dx,ax
+		mov	ax,es:[di]
+		and	ax,bx
+		or	ax,[si]
+		mov	es:[di],ax
+		add	di,bp
+		mov	ax,304h
+		out	dx,ax
+		mov	ax,es:[di]
+		and	ax,bx
+		or	ax,[si]
+		mov	es:[di],ax
+		pop	di
+		add	si,2
+		add	di,2
+		loop	L0E61
+		pop	dx
+		pop	bx
+		mov	cl,dh
+		sub	si,cx
+		sub	di,cx
+		add	si,40
+		add	di,bx
+		jmp	L0E53
+L0EC2:
+		retn
+		retn
+_sub_1B9CC	endp
+
+		public	_sub_1BA54
+_sub_1BA54	proc	far
+		mov	byte ptr cs:L0F18+1,21h		; patch opcode: and
+		jmp	short L0EDA
+_sub_1BA54	endp
+
+		public	_sub_1BA5C
+_sub_1BA5C	proc	far
+		mov	byte ptr cs:L0F18+1,9		; patch opcode: or
+		jmp	short L0EDA
+_sub_1BA5C	endp
+
+		public	_sub_1BA64
+_sub_1BA64	proc	far
+		mov	byte ptr cs:L0F18+1,31h		; patch opcode: xor
+L0EDA:
+		mov	dx,3CEh
+		mov	al,4
+		out	dx,al
+		mov	al,0
+L0EE2:
+		mov	dx,3CFh
+		out	dx,al
+		call	L0EF3
+		inc	al
+		cmp	al,3
+		jg	short L0F34
+		add	di,bp
+		jmp	L0EE2
+L0EF3:
+		push	ax
+		push	si
+		push	di
+		push	ds
+		mov	ax,DGROUP
+		mov	ds,ax
+		mov	bx,ds:_g_5429
+		mov	dx,ds:_g_5433
+		mov	cx,ds:_g_5431
+		mov	dh,cl
+		pop	ds
+		jcxz	short L0F30
+L0F0D:
+		cmp	dl,0
+		je	short L0F30
+		dec	dl
+		shr	cx,1
+L0F16:
+		mov	ax,[si]
+L0F18:
+		and	es:[di],ax
+		add	si,2
+		add	di,2
+		loop	L0F16
+		mov	cl,dh
+		sub	si,cx
+		sub	di,cx
+		add	si,40
+		add	di,bx
+		jmp	L0F0D
+L0F30:
+		pop	di
+		pop	si
+		pop	ax
+		retn
+L0F34:
+		retn
+		retn
+		retn
+		retn
+		retn
+		retn
+		retn
+		retn
+		retn
+		retn
+		retn
+		cld
+		mov	dx,3CEh
+		mov	al,4
+		out	dx,al
+		mov	al,0
+L0F48:
+		mov	dx,3CFh
+		out	dx,al
+		jmp	short L0F67
+L0F4E:
+		inc	al
+		cmp	al,3
+		jg	short L0FA9
+		add	di,bp
+		push	ax
+		push	bx
+		push	dx
+		call	far ptr _sub_1CE29
+		mov	es,dx
+		mov	di,ax
+		pop	dx
+		pop	bx
+		pop	ax
+		jmp	L0F48
+L0F67:
+		push	ax
+		push	si
+		push	di
+		push	bp
+		push	ds
+		mov	ax,DGROUP
+		mov	ds,ax
+		mov	bp,ds:_g_5429
+		mov	dx,ds:_g_5433
+		mov	cx,ds:_g_5431
+		mov	dh,cl
+		pop	ds
+L0F80:
+		cmp	dl,ch
+		je	short L0FA3
+		dec	dl
+L0F86:
+		lodsw
+		shl	ah,1
+		shl	ah,1
+		shl	ah,1
+		shl	ah,1
+		or	al,ah
+		stosb
+		loop	L0F86
+		mov	cl,dh
+		sub	si,cx
+		sub	si,cx
+		sub	di,cx
+		add	si,80
+		add	di,bp
+		jmp	L0F80
+L0FA3:
+		pop	bp
+		pop	di
+		pop	si
+		pop	ax
+		jmp	L0F4E
+L0FA9:
+		retn
+		cld
+		mov	dx,3CEh
+		mov	al,4
+		out	dx,al
+		mov	al,0
+L0FB3:
+		mov	dx,3CFh
+		out	dx,al
+		jmp	short L0FD2
+L0FB9:
+		inc	al
+		cmp	al,3
+		jg	short L1024
+		add	di,bp
+		push	ax
+		push	bx
+		push	dx
+		call	far ptr _sub_1CE29
+		mov	es,dx
+		mov	di,ax
+		pop	dx
+		pop	bx
+		pop	ax
+		jmp	L0FB3
+L0FD2:
+		push	ax
+		push	si
+		push	di
+		push	bp
+		push	ds
+		mov	ax,DGROUP
+		mov	ds,ax
+		mov	bp,ds:_g_5429
+		mov	dx,ds:_g_5433
+		mov	cx,ds:_g_5431
+		mov	dh,cl
+		pop	ds
+L0FEB:
+		cmp	dl,ch
+		je	short L101E
+		dec	dl
+L0FF1:
+		lodsb
+		mov	ah,al
+		test	ah,0Fh
+		je	short L0FFC
+		or	ah,0Fh
+L0FFC:
+		test	ah,0F0h
+		je	short L1004
+		or	ah,0F0h
+L1004:
+		not	ah
+		and	es:[di],ah
+		or	es:[di],al
+		inc	di
+		loop	L0FF1
+		mov	cl,dh
+		sub	si,cx
+		sub	si,cx
+		sub	di,cx
+		add	si,80
+		add	di,bp
+		jmp	L0FEB
+L101E:
+		pop	bp
+		pop	di
+		pop	si
+		pop	ax
+		jmp	L0FB9
+L1024:
+		retn
+		retn
+		retn
+		retn
+_sub_1BA64	endp
+
+		public	_sub_1BBB8
+_sub_1BBB8	proc	far
+		push	di
+		push	si
+		push	bp
+		push	ds
+		push	es
+		mov	bx,DGROUP
+		mov	ds,bx
+		mov	es,dx
+		mov	di,ax
+		mov	bp,es:[di]
+		cmp	bp,1
+		jg	short L1052
+		mov	byte ptr ds:_g_541F,1
+		mov	byte ptr ds:_g_5420,0
+		mov	bx,ds:_g_541D
+		shl	bx,1
+		call	word ptr [bx+_g_5698]
+L1052:
+		pop	es
+		pop	ds
+		pop	bp
+		pop	si
+		pop	di
+		ret
+_sub_1BBB8	endp
+
+S0AB9_TEXT	ends
+		end

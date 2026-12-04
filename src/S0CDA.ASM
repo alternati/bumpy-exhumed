@@ -8,13 +8,7 @@
 ; DGROUP data of the graphics driver (used only by segment 0AB9h): placed here by
 ; link order, between A7B4A's _DATA (to 5535) and A80AC's (from 557A).
 _DATA		segment word public 'DATA'
-		public	_g_5536, _g_5544, _g_5550, _g_555E, _g_556A
 ; S0AB9_TEXT handler offsets per video mode
-_g_5536		dw	00823h,00990h,0091Eh,00927h,0091Fh,0092Fh,00892h
-_g_5544		dw	00991h,007F0h,007F0h,00997h,00998h,00999h
-_g_5550		dw	00AD0h,00C7Fh,00B3Ch,00C05h,00BFDh,00C0Dh,00B33h
-_g_555E		dw	00C80h,00AA0h,00AA0h,00C86h,00C87h,00C88h
-_g_556A		dw	00000h,00001h,00002h,00003h,00005h,00F07h,0FF08h,00002h
 
 _DATA		ends
 DGROUP		group	_DATA

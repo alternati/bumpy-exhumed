@@ -15,7 +15,6 @@ S0CEC_TEXT	segment para public 'CODE'
 _DATA		segment
 		extrn	_g_541D:word
 		extrn	_g_5415:word
-		public	_g_568A, _g_5698, _g_56A4, _g_56B4, _g_56C2, _g_56CE
 		public	_g_56DE, _g_56E0, _g_56E2, _g_56E4, _g_56E6, _g_56E8
 		public	_g_56EC, _g_56EE, _g_56F0, _g_66F0, _g_67F0, _g_67F2
 		public	_g_67F9, _g_6809, _g_680B, _g_680D, _g_680F, _g_6811
@@ -26,13 +25,6 @@ _DATA		segment
 ; DS:567C-56DD: near tables used only by S0AB9 (the graphics segment): offsets of S0AB9
 ; code (mov ax,[bx+_g_568A]; call [bx+_g_5698]; call [si+_g_56C2]) and EGA graphics
 ; controller index/value words (_g_56A4, _g_56CE). DS:567C itself is not referenced.
-		dw	0F37h,0F3Bh,0F39h,0F3Ah,0F3Ah,0F3Ah,0F38h
-_g_568A		dw	00DE0h,00F35h,00EC3h,00ECCh,00EC4h,00ED4h,00E3Ch
-_g_5698		dw	00F36h,00DB0h,00DB0h,00F3Ch,00F3Dh,00F3Eh
-_g_56A4		dw	00000h,00001h,00002h,00003h,00005h,00F07h,0FF08h,00002h
-_g_56B4		dw	01087h,011D5h,01156h,0115Fh,01157h,01167h,010B8h
-_g_56C2		dw	011D6h,01060h,01060h,011DCh,011DDh,011DEh
-_g_56CE		dw	00000h,00001h,00002h,00003h,00105h,00F07h,0FF08h,00002h
 _g_56DE		dd	_g_5415		; far pointer to _g_5415
 _g_56E0		equ	word ptr _g_56DE+2	; its segment word
 _g_56E2		dw	00000h

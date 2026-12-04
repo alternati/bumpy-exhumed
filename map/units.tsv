@@ -18,7 +18,13 @@ A927C	asm	0000	927C	93B7	assembly: mouse (int 33h), data DS:5674; pad byte at 0x
 A93B8	asm	0000	93B8	97A4	assembly: wrappers for seg 0CECh and 0CE5h, speaker (port 61h, DS:683E), routines with cs: data at 0x9788-0x97A1; pad at 0x93B7 before it, zeros 0x97A2-0x97A3 after
 A97A4	asm	0000	97A4	986A	assembly: far-call stubs for seg 102Ch and wrappers for seg 0AB9h, up to CC.LIB
 CCLIB	library	0000	986A	AB90	CC.LIB modules ATEXIT..STACK, contiguous and byte for byte (mapsmall)
-S0AB9	asm	0AB9	0000	16E3	assembly: own paragraph-aligned segment (graphics: EGA sequencer); 13 zero bytes of paragraph padding at its end
+S0AB9	asm	0AB9	0000	01B1	one of the seven modules of seg 0AB9h (paragraph pads between them, each with its own _DATA in link order)
+S0AB9B	asm	0AB9	01C0	07E1	one of the seven modules of seg 0AB9h (paragraph pads between them, each with its own _DATA in link order)
+S0AB9C	asm	0AB9	07F0	0A9E	one of the seven modules of seg 0AB9h (paragraph pads between them, each with its own _DATA in link order)
+S0AB9D	asm	0AB9	0AA0	0DA8	one of the seven modules of seg 0AB9h (paragraph pads between them, each with its own _DATA in link order)
+S0AB9E	asm	0AB9	0DB0	1058	one of the seven modules of seg 0AB9h (paragraph pads between them, each with its own _DATA in link order)
+S0AB9F	asm	0AB9	1060	12A7	one of the seven modules of seg 0AB9h (paragraph pads between them, each with its own _DATA in link order)
+S0AB9G	asm	0AB9	12B0	16E3	one of the seven modules of seg 0AB9h (paragraph pads between them, each with its own _DATA in link order)
 S0C28	asm	0C28	0000	0AD0	assembly: own segment; TASM 2.0 proven on its last routine (src/TA0C28.ASM)
 S0CD5	asm	0CD5	0000	0043	assembly: own segment
 S0CDA	asm	0CDA	0000	00A9	assembly: own segment

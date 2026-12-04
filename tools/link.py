@@ -38,8 +38,11 @@ def module_order():
     # sight). A80AC 557A-5673, A927C 5674, S0CE5 5676, S0CEC 567C-683D, A93B8 683E, S102C 6840,
     # S1036 68A2-6981, then CC.LIB's from 6982.
     # S0AB9 4DCC, S0C28 4DF6, S0CD5 529C, A7B4A 5492, S0CDA 5536 (second agent)
-    tail = ['A7532', 'S0AB9', 'S0C28', 'S0CD5', 'A7B4A', 'S0CDA', 'A808E', 'A80AC', 'A927C',
-            'S0CE5', 'S0CEC', 'A93B8', 'S102C', 'S1036', 'A97A4']
+    # Seg 0AB9h is seven modules S0AB9, S0AB9B-G (paragraph pads between their code), each
+    # with its own _DATA; this order places every _DATA (identical link)
+    tail = ['A7532', 'S0AB9', 'S0C28', 'S0AB9B', 'S0CD5', 'A7B4A', 'S0CDA', 'S0AB9C', 'S0AB9D',
+            'A808E', 'A80AC', 'A927C', 'S0CE5', 'S0AB9E', 'S0AB9F', 'S0CEC', 'A93B8', 'S102C',
+            'S0AB9G', 'S1036', 'A97A4']
     order = [m for m in order if m not in tail] + tail
     assert sorted(order) == sorted(code[:i] + data + code[i:])
     return order

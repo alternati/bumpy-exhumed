@@ -1,0 +1,10 @@
+# segment S0AB9C base 0xC580 size 0x2AE org 0x7F0
+# asm unit at 0AB9:07F0-0A9D: one of the seven modules of seg 0AB9h; names are listing-style placeholders
+sub_1B380	sub_1B380	0x0	0x33
+sub_1B3B3	sub_1B3B3	0x33	0x35
+sub_1B3E8	sub_1B3E8	0x68	0x3A
+sub_1B422	sub_1B422	0xA2	0x8D
+sub_1B4AF	sub_1B4AF	0x12F	0x8
+sub_1B4B7	sub_1B4B7	0x137	0x8
+sub_1B4BF	sub_1B4BF	0x13F	0x144
+sub_1B603	sub_1B603	0x283	0x2B
