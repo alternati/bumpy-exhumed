@@ -31,6 +31,9 @@ def lift(s, log=print):
         if c == 47: break
         if f in LOST: raise RuntimeError('fell off the bottom row (path %02X)' % f)
         s.steps('h:ArrowRight:150')
+    for _ in range(40):                                  # Up during a bounce variant (3Fh) falls
+        f, c = st()
+        if f in (0, 5) or f in LOST: break
     s.steps('h:ArrowUp:300')
     did = set()
     for _ in range(600):
