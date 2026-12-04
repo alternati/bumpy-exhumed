@@ -357,5 +357,7 @@ void ball_unstick_r(void);
 void ball_tile_move_l(void);
 void ball_lift_hop_r(void);
 void ball_hang_end(void);
+void game_run(void);
+void blit_setup(void);
 
 #endif

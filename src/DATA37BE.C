@@ -2,12 +2,12 @@
 /* opts: -mc -G -O -N */
 #include "bumpy.h"
 #include "anim.h"
+#include "blit.h"
 #include "disk.h"
 #include "game.h"
+#include "music.h"
 #include "start.h"
 
-void flip_table_init(void), clip_rect_set(int, int, int, int), draw_page_set(int);
-void blit_page_to_mem(void *), blit_mem_to_page(void *);
 void step_wall_left_kill(void);
 void step_keys_fire_only(void);
 

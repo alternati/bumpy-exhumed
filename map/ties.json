@@ -4,20 +4,6 @@
   "publics",
   [
    [
-    "cur_bum",
-    "start.h"
-   ],
-   [
-    "clip_rect_set",
-    ""
-   ]
-  ]
- ],
- [
-  "T0203.C",
-  "publics",
-  [
-   [
     "curlvl10",
     "start.h"
    ],
@@ -32,65 +18,11 @@
   "_BSS",
   [
    [
-    "cur_bum",
-    "start.h"
-   ],
-   [
-    "clip_rect_set",
-    ""
-   ]
-  ]
- ],
- [
-  "T0203.C",
-  "_BSS",
-  [
-   [
     "curlvl10",
     "start.h"
    ],
    [
     "county0",
-    ""
-   ]
-  ]
- ],
- [
-  "T0BF9.C",
-  "publics",
-  [
-   [
-    "ball_go_up",
-    "game.h"
-   ],
-   [
-    "blit_page_to_mem",
-    ""
-   ]
-  ]
- ],
- [
-  "T0BF9.C",
-  "publics",
-  [
-   [
-    "ball_lift_go",
-    "game.h"
-   ],
-   [
-    "ball_hitbox",
-    "game.h"
-   ],
-   [
-    "ball_path_go",
-    "game.h"
-   ],
-   [
-    "right_shut",
-    "game.h"
-   ],
-   [
-    "blit_mem_to_page",
     ""
    ]
   ]
@@ -131,76 +63,6 @@
    ],
    [
     "cntn1",
-    ""
-   ]
-  ]
- ],
- [
-  "T0BF9.C",
-  "publics",
-  [
-   [
-    "g_08E4",
-    "game.h"
-   ],
-   [
-    "g_06E6",
-    "game.h"
-   ],
-   [
-    "g_10EC",
-    "game.h"
-   ],
-   [
-    "gvu0",
-    "game.h"
-   ],
-   [
-    "g_09E6",
-    "game.h"
-   ],
-   [
-    "g_0CE6",
-    "game.h"
-   ],
-   [
-    "g_0FE2",
-    "game.h"
-   ],
-   [
-    "game_run",
-    ""
-   ]
-  ]
- ],
- [
-  "T0BF9.C",
-  "publics",
-  [
-   [
-    "blt_restarea",
-    "game.h"
-   ],
-   [
-    "blt_savearea",
-    "game.h"
-   ],
-   [
-    "blit_setup",
-    ""
-   ]
-  ]
- ],
- [
-  "T0BF9.C",
-  "_BSS",
-  [
-   [
-    "right_shut",
-    "game.h"
-   ],
-   [
-    "blit_mem_to_page",
     ""
    ]
   ]
@@ -311,24 +173,6 @@
    ],
    [
     "bpath_35p",
-    ""
-   ]
-  ]
- ],
- [
-  "T5C87.C",
-  "publics",
-  [
-   [
-    "step_jump_key",
-    "anim.h"
-   ],
-   [
-    "step_down_key",
-    "anim.h"
-   ],
-   [
-    "sound_dev_setup",
     ""
    ]
   ]

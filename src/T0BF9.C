@@ -11,9 +11,6 @@
 #include "start.h"
 #include "sys.h"
 
-void flip_table_init(void), clip_rect_set(int, int, int, int), draw_page_set(int);
-void blit_page_to_mem(void *), blit_mem_to_page(void *);
-
 void step_wall_left_kill(void);
 void step_keys_fire_only(void);
 
@@ -62,11 +59,6 @@ extern unsigned char wasel_09[32];
 
 #define OBJ(p) ((struct s_obj *)(p))
 
-void sprite_bank_fixup(void *);
-
-void blit_page_to_mem(void *);
-
-void sound_dev_setup(void);
 /* _BSS, DS:791A-A1B3, in address order (names chosen with bssnames.py). */
 unsigned char x90;                      /* DS:791A, name chosen */
 char skipb0[1];                         /* DS:791B, name chosen */

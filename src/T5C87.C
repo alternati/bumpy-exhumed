@@ -11,9 +11,6 @@
 #include "start.h"
 #include "sys.h"
 
-void flip_table_init(void), clip_rect_set(int, int, int, int), draw_page_set(int);
-void blit_page_to_mem(void *), blit_mem_to_page(void *);
-
 void step_wall_left_kill(void);
 void step_keys_fire_only(void);
 
@@ -62,14 +59,7 @@ extern unsigned char wasel_09[32];
 
 #define OBJ(p) ((struct s_obj *)(p))
 
-void sprite_bank_fixup(void *);
-
-void blit_page_to_mem(void *);
-
 /* @@DATA_END */
-
-void game_run(void);
-void blit_setup(void);
 
 /* _DATA, DS:135C-2569, in address order. (DS:135B is the linker's pad: this file's _DATA is
    word-aligned and T0BF9's ends at an odd address; the first link showed it.) */

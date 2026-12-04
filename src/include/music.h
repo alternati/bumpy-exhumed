@@ -4,6 +4,7 @@
 
 /* A80AC.ASM */
 void blit_mem_to_mem(void *);
+void blit_mem_to_page(void *);
 void midi_drum_on(int, int);
 int music_detect(void);
 void music_play(void *, void *, int);

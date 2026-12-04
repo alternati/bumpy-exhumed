@@ -80,6 +80,7 @@ void ball_right_enter(void);
 extern int monsprbase[17];  /* DS:2548, defined in T5C87 */
 void step_wall_right_kill(void);
 void step_above_sound(void);
+void sound_dev_setup(void);
 
 /* DATA25AE.C */
 extern unsigned char bouncesnd_midi[48];

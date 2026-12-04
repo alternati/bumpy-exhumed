@@ -7,10 +7,15 @@
 extern int g_541D;
 
 /* A93B8.ASM */
+void blit_page_to_mem(void *);
 void blit_page_to_page(void *);
+void clip_rect_set(int, int, int, int);
+void draw_page_set(int);
+void flip_table_init(void);
 void snd_noise_sweep(int, int, int, int, int, int);
 void snd_silence(void);
 void snd_tone_sweep(int, int, int, int, int, int, int, int);
+void sprite_bank_fixup(void *);
 void sprite_draw(void *);
 
 #endif

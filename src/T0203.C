@@ -12,9 +12,6 @@
 #include "start.h"
 #include "sys.h"
 
-void flip_table_init(void), clip_rect_set(int, int, int, int), draw_page_set(int);
-void blit_page_to_mem(void *), blit_mem_to_page(void *);
-
 void step_wall_left_kill(void);
 void step_keys_fire_only(void);
 
@@ -243,14 +240,9 @@ unsigned char col_b;                    /* DS:75ED, name chosen */
 unsigned char unusedea[0x32C];               /* DS:75EE-7919: nothing references it, but the space is there (the first link); owner T0203 by convention, could equally be the start of T0BF9; name chosen to sort last (bssnames.py) */
 
 void video_mode_set();
-void blit_setup(void), sound_dev_setup(void), game_run(void);
-void gfx_mode_set(void), kb_remove(void), timer_remove(void);
-void timer_install(void), kb_install(void), joy_init(void), mouse_init(void);
-void video_menu(void), sound_menu(void), text_reset(void);
-void flip_table_init(void), clip_rect_set(int, int, int, int), draw_page_set(int);
 /* One-time start-up: graphics, input, file table, then zero the game state
    and point curlvl10/cur_bum at the first level. */
-void game_startup(void), font_arrow_load(void), game_loop(void), buffers_free(void), clip_full(void);
+void clip_full(void);
 
 /* main: allocate, initialise, load fonts, run the game, free and exit. */
 void main(char argc, char * *argv)
@@ -389,9 +381,6 @@ void pal_level_apply(void)
     pal_set(g_0578);
 }
 
-void blit_page_to_mem(void *), blit_mem_to_page(void *);
-void text_goto(int, int), text_print(char *);
-
 void pal_from_level(void)
 {
     unsigned char i;
@@ -513,8 +502,6 @@ void pal_set(unsigned *pal)
     palette_apply(0);
     vsync_wait();
 }
-
-void font_set(void *), sprite_bank_fixup(void *);
 
 /* Load DDFNT2.CAR and FLECHE.BIN (file table entries 4 and 9). */
 void font_arrow_load(void)

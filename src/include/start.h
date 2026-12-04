@@ -33,5 +33,9 @@ void pal_level_apply(void);
 void text_at_cell(char *s, unsigned char x, unsigned char y);
 void num_text_draw(unsigned long n, unsigned char digits, int x, int y);
 void bgcell_clear(int x, int y, int d);
+void buffers_free(void);
+void font_arrow_load(void);
+void game_loop(void);
+void game_startup(void);
 
 #endif
