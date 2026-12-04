@@ -21,7 +21,7 @@ struct s_32C { unsigned w[16]; unsigned char m[20][13][3]; };
 struct s_pt { int x, y; };                      /* a screen point */
 struct s_ab { unsigned char a, b; };
 struct s_snd { unsigned char v, pad; unsigned char *ptr; };      /* a sound: volume, data */
-struct fileent { char *name; int mode; long size; };           /* a data file: name, open mode, size */
+struct fileent { char *name; unsigned char drive; char pad; long size; };   /* a data file: name, its drive letter ('z': none), size */
 struct s_08C4 { char pad[6]; int f6, f8; char pad1[0x0A]; int f14, f16; char pad2[6]; int f1E, f20; };
 struct s_2520 { unsigned char a, b; void *p; };
 struct s_xyz { int x, y, z; void *p6; unsigned b0:3, b3:1, b4:1, b5:1, b6:1, b7:1; char pad[9]; int f14, f16; };

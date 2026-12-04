@@ -6,16 +6,16 @@
 #include "game.h"
 
 struct fileent g_0090[10] = {
-    { "D1.PAV", 'b', 0x7806L },
-    { "D1.DEC", 'b', 0x2F96L },
-    { "SPRITE  .BIN", 'a', 0xBB8L },
-    { "GRILLE  .VEC", 'a', 0x7D63L },
-    { "DDFNT2  .CAR", 'a', 0x7C3L },
-    { "BUMPYOBJ.VEC", 'a', 0x7D63L },
-    { "BUMPYSPR.BIN", 'a', 0x80E8L },
-    { "GRILLOBJ.VEC", 'a', 0x7D63L },
-    { "D1.BUM", 'b', 0xB60L },
-    { "FLECHE.BIN", 'a', 0x898L }
+    { "D1.PAV", 'b', 0, 0x7806L },
+    { "D1.DEC", 'b', 0, 0x2F96L },
+    { "SPRITE  .BIN", 'a', 0, 0xBB8L },
+    { "GRILLE  .VEC", 'a', 0, 0x7D63L },
+    { "DDFNT2  .CAR", 'a', 0, 0x7C3L },
+    { "BUMPYOBJ.VEC", 'a', 0, 0x7D63L },
+    { "BUMPYSPR.BIN", 'a', 0, 0x80E8L },
+    { "GRILLOBJ.VEC", 'a', 0, 0x7D63L },
+    { "D1.BUM", 'b', 0, 0xB60L },
+    { "FLECHE.BIN", 'a', 0, 0x898L }
 };
 
 /* three tables of 96 (x, y) points: T0BF9 reads g_0274 and g_03F4 by name (the first link) */
@@ -444,7 +444,7 @@ void sub_10816(unsigned long n, unsigned char digits, int x, int y)
     }
 }
 
-void sub_17B93(struct s_pal *, int);
+void sub_17B93(void *, int);
 
 /* Set the palette from 16 0x0RGB words (r, g, b nibbles). */
 void sub_108D1(unsigned *pal)
@@ -471,7 +471,7 @@ void sub_108D1(unsigned *pal)
     sub_19864();
 }
 
-void sub_1745E(int, void *, long, int);
+long sub_1745E(int, void *, long, int);
 void sub_17319(int);
 void sub_197D5(void *), sub_193D8(void *);
 

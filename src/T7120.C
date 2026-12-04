@@ -6,16 +6,10 @@
 #include <io.h>
 #include "game.h"
 
-struct disk_file {
-    char *name;
-    unsigned char drive;
-    char pad[5];
-};
-
 unsigned char g_4CE6 = 0;
 char g_4CE7 = 'a';
 
-struct disk_file *g_A1B4;
+struct fileent *g_A1B4;
 void (*g_A1B8)();
 unsigned char g_A1BA[4];
 
@@ -104,7 +98,7 @@ void sub_172EF(int (*handler)(), void (*cb)())
     g_4CE6 = 1;
 }
 
-void sub_17307(struct disk_file *table)
+void sub_17307(struct fileent *table)
 {
     g_A1B4 = table;
 }
@@ -149,7 +143,7 @@ int sub_1736F(int idx, int mode)
     return r;
 }
 
-int sub_1745E(int fd, void *buf, long n, int unused)
+long sub_1745E(int fd, void *buf, long n, int unused)
 {
     long r;
     r = sub_17235(read, fd, buf, n);
