@@ -40,3 +40,10 @@ asm_opts = "/ml"
 [run]
 data = "${BUMPY_DATA:-~/game/data}"
 exe_name = "BUMPY.EXE"
+
+[layout]
+# tools/addrscan.py. No overlays: DGROUP is named by dgroup_para; its static data ends
+# with _BSS at DS:A202 (CC.LIB's HARDERR), so larger displacements are stack/heap.
+dgroup_end = 0xA202
+# TA0C28 is the stage 3 probe (S0C28's last routine), not linked
+library_objects = ["TA0C28"]
