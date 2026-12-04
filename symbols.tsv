@@ -863,11 +863,11 @@ _linku1	DS:8884	provisional
 _lvlno80	DS:7310	provisional
 _lvv0	DS:A0D4	provisional
 _main	0000:0203	provisional
-_md0	DS:7920	provisional
 _md1	DS:7921	provisional
 _md2	DS:7922	provisional
 _md3	DS:7923	provisional
 _md4	DS:7924	provisional
+_monodds	DS:7920	provisional
 _ncolsv0	DS:6BC7	provisional
 _numa0	DS:6C3E	provisional
 _numb0	DS:6C40	provisional

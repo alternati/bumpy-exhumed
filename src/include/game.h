@@ -222,7 +222,7 @@ extern unsigned char x90;  /* DS:791A, name chosen */
 extern char skipb0[1];  /* DS:791B, name chosen */
 extern int pos0;  /* DS:791C, name chosen */
 extern int pos1;  /* DS:791E, name chosen */
-extern unsigned char md0;  /* DS:7920, name chosen */
+extern unsigned char monodds;  /* DS:7920: the monster keeps its direction while the frame's random byte >= this (s_A0D8.monturn); key fitted with bssorder.py --fit */
 extern unsigned char md1;  /* DS:7921, name chosen */
 extern unsigned char md2;  /* DS:7922, name chosen */
 extern unsigned char md3;  /* DS:7923, name chosen */

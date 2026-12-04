@@ -27,7 +27,7 @@ unsigned char x90;                      /* DS:791A, name chosen */
 char skipb0[1];                         /* DS:791B, name chosen */
 int pos0;                               /* DS:791C, name chosen */
 int pos1;                               /* DS:791E, name chosen */
-unsigned char md0;                      /* DS:7920, name chosen */
+unsigned char monodds;                      /* DS:7920: the monster keeps its direction while the frame's random byte >= this (s_A0D8.monturn); key fitted with bssorder.py --fit */
 unsigned char md1;                      /* DS:7921, name chosen */
 unsigned char md2;                      /* DS:7922, name chosen */
 unsigned char md3;                      /* DS:7923, name chosen */
@@ -1750,7 +1750,7 @@ void sub_12A78(void)
         bfb4--;
     fl61 = pp60->nitems;
     bfb3 = cur_bum->moncell - 1;
-    md0 = cur_bum->monturn;
+    monodds = cur_bum->monturn;
     bf0 = cur_bum->path;
     h3 = g_2548[cur_bum->monkind - 1];   /* the table counts from 1 */
     sub_1483C();
@@ -2972,7 +2972,7 @@ void sub_14DBF(void)
 
 void sub_14DFA(void)
 {
-    st0 >= md0 ? sub_14BC6(1) :
+    st0 >= monodds ? sub_14BC6(1) :
     (st0 & 1) ? (bfy2 ? sub_14BC6(1) : (sub_14BC6(3), (void)0)) :
     sub_14BC6(kc ? 1 : 4);
 }
@@ -2991,7 +2991,7 @@ void sub_14E44(void)
 
 void sub_14E7F(void)
 {
-    st0 >= md0 ? sub_14BC6(2) :
+    st0 >= monodds ? sub_14BC6(2) :
     (st0 & 1) ? (bfy2 ? sub_14BC6(2) : (sub_14BC6(3), (void)0)) :
     sub_14BC6(kc ? 2 : 4);
 }
@@ -3010,7 +3010,7 @@ void sub_14EC9(void)
 
 void sub_14F04(void)
 {
-    st0 >= md0 ? sub_14BC6(3) :
+    st0 >= monodds ? sub_14BC6(3) :
     (st0 & 1) ? (bfy0 ? sub_14BC6(3) : (sub_14BC6(1), (void)0)) :
     sub_14BC6(bfy1 ? 3 : 2);
 }
@@ -3029,7 +3029,7 @@ void sub_14F4E(void)
 
 void sub_14F89(void)
 {
-    st0 >= md0 ? sub_14BC6(4) :
+    st0 >= monodds ? sub_14BC6(4) :
     (st0 & 1) ? (bfy0 ? sub_14BC6(4) : (sub_14BC6(1), (void)0)) :
     sub_14BC6(bfy1 ? 4 : 2);
 }

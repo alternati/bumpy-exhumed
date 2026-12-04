@@ -35,7 +35,7 @@ struct s_pal { char pad[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
    the 6 x 8 board. moncell is the monster's start cell + 1 (0: no monster; bfb3 = moncell - 1,
    0xFF tested as absent); it is drawn with pathspr (blk1), walks cell to cell on the path
    scripts g_2520[bf0] (sub_14BC6, sub_14C14), path being its first one, and kills the ball on
-   contact (sub_150FB: bfz4, sub_1228D). monturn (md0): where it could go on, a random byte
+   contact (sub_150FB: bfz4, sub_1228D). monturn (monodds): where it could go on, a random byte
    (st0, sub_193B1) below it makes it turn instead (sub_14DFA..sub_14F89). monkind picks its
    sprites (h3 = g_2548[monkind - 1], counted from 1). */
 struct s_A0D8 { unsigned char tile[0x30], wall[0x30], item[0x30], startcell, exitcell, nitems, moncell, path, monturn, monkind, pad[0x2B]; };
