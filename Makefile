@@ -8,6 +8,7 @@
 #   make check-all     the full gate, recompiling every source
 #   make fast          compile, match and verify the changed sources only (not a proof)
 #   make boot          boot the modding build and screenshot it
+#   make ties          record declinv's order ties ([gate] ties) after the exact link proved a change
 #   make hooks         install the git pre-push hook that runs make check (make test once
 #                      there is a port: HOOK="make test")
 #
@@ -63,7 +64,7 @@ GATE := $(PY) $(EXHUME)/tools/gate.py --config exhume.toml
 HOOK ?= make check
 PORT := $(PY) $(EXHUME)/tools
 
-.PHONY: game exact check check-all fast boot hooks repocheck help \
+.PHONY: game exact check check-all fast boot ties hooks repocheck help \
         setup-exhume setup-port setup-libs setup-sound port-check port port-debug port-release package icons \
         test test-full verify blackbox golden golden-check fuzz vectors coverage
 .DEFAULT_GOAL := game
@@ -85,6 +86,9 @@ fast:
 
 boot:
 	@$(GATE) boot
+
+ties:
+	@$(GATE) ties --write
 
 hooks:
 	@sh $(EXHUME)/tools/install-hooks.sh . "$(HOOK)"
