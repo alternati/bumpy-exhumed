@@ -217,7 +217,7 @@ int g_073E[16] = {
     0x3006, 0x2100, 0x3200, 0x2700, 0x3702, 0x1304, 0x4304, 0x0100
 };
 unsigned char *g_075E[3] = { tablel2, taba0, tablel0 };
-struct s_ab g_076A[48] = {
+struct s_tilefx g_076A[48] = {
     { 3, 0 }, { 6, 64 }, { 6, 65 }, { 6, 66 }, { 0, 0 }, { 43, 67 }, { 43, 68 }, { 6, 69 },
     { 6, 70 }, { 6, 71 }, { 6, 72 }, { 7, 0 }, { 6, 73 }, { 6, 74 }, { 10, 36 }, { 6, 39 },
     { 3, 51 }, { 6, 76 }, { 44, 0 }, { 6, 77 }, { 43, 87 }, { 43, 88 }, { 6, 78 }, { 6, 79 },
@@ -1640,8 +1640,8 @@ void sub_12810(void)
         sub_14263(6);
     else {
         st6 = t = pp60->tile[bfb1 = bfb0 - 8];
-        a = g_076A[t].a;
-        b = g_076A[t].b;
+        a = g_076A[t].bounce;
+        b = g_076A[t].anim;
         sub_14263(a);
         if (fl1 == 0x0A)
             sub_16E11(g_689C != 4 ? 0x14 : 9);
@@ -1749,10 +1749,10 @@ void sub_12A78(void)
     if (bfb4)
         bfb4--;
     fl61 = pp60->nitems;
-    bfb3 = cur_bum->f93 - 1;
-    md0 = cur_bum->f95;
+    bfb3 = cur_bum->moncell - 1;
+    md0 = cur_bum->monturn;
     bf0 = cur_bum->path;
-    h3 = g_2548[cur_bum->f96 - 1];   /* the table counts from 1 */
+    h3 = g_2548[cur_bum->monkind - 1];   /* the table counts from 1 */
     sub_1483C();
     for (y = 0; y < 6; y++)
         for (x = 0; x < 8; x++) {
@@ -1967,9 +1967,9 @@ void sub_132B0(void)
     pp60->startcell = cur_bum->startcell;
     pp60->exitcell = cur_bum->exitcell;
     pp60->nitems = cur_bum->nitems;
-    pp60->f93 = cur_bum->f93;
+    pp60->moncell = cur_bum->moncell;
     pp60->path = cur_bum->path;
-    pp60->f95 = cur_bum->f95;
+    pp60->monturn = cur_bum->monturn;
 }
 
 void sub_133C5(void)

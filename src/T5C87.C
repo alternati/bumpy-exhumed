@@ -1630,7 +1630,7 @@ void sub_16E11(unsigned char a)
 void sub_16E30(unsigned char a)
 {
     if (g_689C == 4)
-        sub_18A07(g_27AE[a].a, g_27AE[a].b);
+        sub_18A07(g_27AE[a].note, g_27AE[a].vel);
     else
         switch (a) {
         case 1:

@@ -386,7 +386,7 @@ extern unsigned char g_109C[44];
 extern char g_119B;
 extern char gapz0[1];  /* DS:8573, name chosen */
 extern unsigned char g_072E[16];
-extern struct s_ab g_076A[48];
+extern struct s_tilefx g_076A[48];  /* per tile type: the ball's bounce and the tile's animation (sub_12810) */
 extern struct s_hs g_08F0[7];
 extern struct fileent gamefiles[19];
 extern unsigned char g_0C2C[60];
@@ -490,7 +490,7 @@ extern unsigned char g_274E[32];
 extern unsigned char g_276E[32];
 extern unsigned char g_278E[32];
 extern unsigned char g_2810;
-extern struct s_ab g_27AE[49];
+extern struct s_drum g_27AE[49];  /* sound effect n on a MIDI device (g_689C == 4): a drum note (sub_16E30) */
 extern struct s_anim *g_2EDE[97];
 extern struct s_anim *g_3256[25];
 extern struct s_pt g_32BE[96];
