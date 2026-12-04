@@ -1,5 +1,6 @@
 /* target: DATA37BE */
 /* opts: -mc -G -O -N */
+#include "bumpy.h"
 
 #include "game.h"
 

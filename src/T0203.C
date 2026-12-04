@@ -100,7 +100,6 @@ struct s_pt g_03F4[96] = {
     0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000
 };
 
-extern struct s_obj blitdesc;
 struct s_obj *g_0574 = &blitdesc;
 unsigned g_0578[16] = {
     0x0000, 0x0300, 0x0006, 0x0420, 0x0444, 0x0066, 0x0606, 0x0440, 0x0660, 0x0404, 0x0044, 0x0222, 0x0040, 0x0004, 0x0050, 0x0777
@@ -192,7 +191,6 @@ void sub_1535E(void), sub_16DE3(void), sub_10C18(void);
 void sub_17BA7(void), sub_17A77(void), sub_17DB9(void);
 void sub_17CDE(void), sub_1798A(void), sub_17532(void), sub_1927C(void);
 void sub_17BD7(void), sub_197A4(void), sub_197F1(void);
-void sub_17307(struct fileent *);
 void sub_19424(void), sub_19406(int, int, int, int), sub_19410(int);
 /* Disk-check callback for sub_172EF: always ready. */
  void sub_106A9(void);
@@ -444,8 +442,6 @@ void sub_10816(unsigned long n, unsigned char digits, int x, int y)
     }
 }
 
-void sub_17B93(void *, int);
-
 /* Set the palette from 16 0x0RGB words (r, g, b nibbles). */
 void sub_108D1(unsigned *pal)
 {
@@ -471,8 +467,6 @@ void sub_108D1(unsigned *pal)
     sub_19864();
 }
 
-long sub_1745E(int, void *, long, int);
-void sub_17319(int);
 void sub_197D5(void *), sub_193D8(void *);
 
 /* Load DDFNT2.CAR and FLECHE.BIN (file table entries 4 and 9). */

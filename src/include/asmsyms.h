@@ -17,6 +17,7 @@ void sub_17BBD(char);
 void sub_17BCA(int);
 void sub_17BDD(int);
 void sub_17E18(int);
+void sub_17B93(void *, int);
 
 /* A808E.ASM */
 void *sub_1808E(long, char);

@@ -29,6 +29,13 @@ extern struct s_A0D8 *cur_bum;
 extern void *bumbufv0;
 int sub_10698(void);
 void sub_10A90(unsigned char a, int b, int c, int d);
+extern struct fileent g_0090[10];
+extern struct s_pt g_00F4[96];
+extern struct s_pt g_0274[96];
+extern struct s_pt g_03F4[96];
+extern struct s_obj *g_0574;
+extern unsigned g_0578[16];
+extern struct s_obj blitdesc;
 
 /* T0BF9.C */
 void sub_1238E(void);
@@ -380,6 +387,13 @@ extern unsigned char g_0FE2[60];
 extern unsigned char g_101E[126];
 extern unsigned char g_109C[44];
 extern char g_119B;
+extern char gapz0[1];  /* DS:8573, name chosen */
+extern unsigned char g_072E[16];
+extern struct s_ab g_076A[48];
+extern struct s_hs g_08F0[7];
+extern struct fileent g_0928[19];
+extern unsigned char g_0C2C[60];
+extern unsigned char g_0C68[126];
 
 /* T5C87.C */
 void sub_16611(void);
@@ -455,11 +469,15 @@ void sub_168E6(void);
 void sub_16922(void);
 void sub_16DB1(void);
 void sub_16DCA(void);
+extern int g_2548[17];  /* DS:2548, defined in T5C87 */
 
 /* T7120.C */
 void sub_172EF(int (*handler)(), void (*cb)());
 int sub_174D5(unsigned char drive, int mode);
 int sub_1736F(int idx, int mode);
+void sub_17307(struct fileent *table);
+void sub_17319(int fd);
+long sub_1745E(int fd, void *buf, long n, int unused);
 
 /* DATA25AE.C */
 extern unsigned char g_25AE[48];
@@ -475,6 +493,24 @@ extern unsigned char g_274E[32];
 extern unsigned char g_276E[32];
 extern unsigned char g_278E[32];
 extern unsigned char g_2810;
+extern struct s_ab g_27AE[49];
+extern struct s_snd *g_2EDE[97];
+extern struct s_snd *g_3256[25];
+extern struct s_pt g_32BE[96];
+extern struct s_pt g_343E[96];
+extern unsigned char g_35BE[32];
+extern unsigned char g_35DE[32];
+extern unsigned char g_35FE[32];
+extern unsigned char g_361E[32];
+extern unsigned char g_363E[32];
+extern unsigned char g_365E[32];
+extern unsigned char g_367E[32];
+extern unsigned char g_369E[32];
+extern unsigned char g_36BE[48];
+extern unsigned char g_36EE[48];
+extern unsigned char g_371E[48];
+extern unsigned char g_374E[48];
+extern unsigned char g_377E[64];
 
 /* DATA37BE.C */
 extern unsigned char g_3C7A[48];
@@ -496,6 +532,7 @@ extern unsigned char g_4356[32];
 extern unsigned char g_4376[32];
 extern unsigned char g_4396[42];
 extern void (*g_43C0[64][17])(void);
+extern unsigned char g_42B6[32];
 
 /* DATA4C40.ASM */
 extern unsigned char g_4C40;
@@ -508,10 +545,5 @@ extern unsigned char g_4C98;
 extern unsigned char g_4CA4;
 extern unsigned char *g_4CBC[];
 extern char g_4CD0[];
-
-/* Declared by the sources, defined where no source has it yet: data the link takes from the
-   program. */
-extern char *g_1354[];
-extern unsigned char g_A0B0x;
 
 #endif

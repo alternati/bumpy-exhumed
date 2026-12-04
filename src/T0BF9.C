@@ -8,54 +8,18 @@ void sub_105E7(unsigned char);
 
 void sub_180BC(void *);
 
-extern struct fileent g_0928[];
 #define OBJ(p) ((struct s_obj *)(p))
-extern int g_2548[];   /* DS:2548, defined in T5C87 */
-extern struct s_ab g_27AE[];
-extern unsigned g_0578[];
 void sub_108D1(unsigned *);
 void sub_107F0(char *, int, int);
 void sub_1063B(void);
-extern struct fileent g_0090[];
 void sub_10604(void);
-extern struct s_hs g_08F0[];
-extern unsigned char g_072E[];
 
 void sub_10816(unsigned long, unsigned char, int, int);
 void sub_19410(int);
-extern struct s_pt g_00F4[];
-extern struct s_pt g_03F4[];
-void sub_17B93(void *, int);
-extern struct s_snd *g_2EDE[];
-extern struct s_snd *g_3256[];
-extern struct s_pt g_32BE[];
-void sub_17307(struct fileent *);
-void sub_17319(int);
-long sub_1745E(int, void *, long, int);
 void sub_193D8(void *);
-extern struct s_ab g_076A[];
 void sub_10B88(int, int, int);
-extern struct s_pt g_343E[];
-extern unsigned char g_35FE[];
-extern unsigned char g_361E[];
-extern unsigned char g_377E[];
-extern struct s_obj *g_0574;
-extern unsigned char g_374E[];
 
 void sub_193B8(void *);
-extern unsigned char g_42B6[];
-
-extern struct s_pt g_0274[];
-
-extern unsigned char g_35BE[]; extern unsigned char g_35DE[];
-
-extern unsigned char g_363E[];
-extern unsigned char g_365E[];
-extern unsigned char g_367E[];
-extern unsigned char g_369E[];
-extern unsigned char g_36BE[];
-extern unsigned char g_36EE[];
-extern unsigned char g_371E[];
 
 void sub_16DE3(void);
 /* _BSS, DS:791A-A1B3, in address order (names chosen with bssnames.py). */
