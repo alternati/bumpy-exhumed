@@ -982,10 +982,10 @@ unsigned char sub_15C87(unsigned char row, unsigned char col)
     char *q;
     int ch;
 
-    g_0574->fE = 0;
-    g_0574->f1C = 0;
-    g_0574->dw = 1;
-    g_0574->dh = 2;
+    g_0574->dpage = 0;
+    g_0574->mode = 0;
+    g_0574->cw = 1;
+    g_0574->ch = 2;
     pos = blink = 0;
     p = msg[0];
     for (k = 0; k < 6; k++)
@@ -1069,7 +1069,7 @@ void sub_15FDB(unsigned char a, unsigned char b, int c, unsigned char d)
 {
     g_0574->x = b;
     sub_17B4A(g_0574);
-    linku1->z = c;
+    linku1->spr = c;
     linku1->x = b << 4;
     linku1->y = a;
     if (d)
@@ -1094,7 +1094,7 @@ void sub_1603D(unsigned long n, unsigned char digits, register int x, int y)
     }
     linku1->y = y;
     for (i = 0; i < len; i++) {
-        linku1->z = buf[i] + 0x17C;
+        linku1->spr = buf[i] + 0x17C;
         linku1->x = x + (i << 4);
         sub_1942A(blk0);
     }
@@ -1104,7 +1104,7 @@ void sub_16130(void)
 {
     unsigned char c;
 
-    pp50->z = 0x1AA;
+    pp50->spr = 0x1AA;
     pp50->y = 0;
     for (c = x90; c; c--) {
         pp50->x = (c << 3) + 0x50;
@@ -1561,7 +1561,7 @@ void sub_16C95(void)
     bfz2 = 2;
     w6 = g_0274[bfb0].x >> 4;
     cntc0 = g_0274[bfb0].y >> 3;
-    g_08E4->dw = (bfb0 & 1) ? 1 : 2;
+    g_08E4->cw = (bfb0 & 1) ? 1 : 2;
     lvv0 += 0xFA;
     if (st5 == 0x23)
         x90++;

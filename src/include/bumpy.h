@@ -4,8 +4,17 @@
 #ifndef BUMPY_H
 #define BUMPY_H
 
-/* an object record, also the blit descriptor (T0203's blitdesc): 0x26 bytes */
-struct s_obj { int f0; void *img; int ox, oy, w, h, fE; void *p10; int x, y, f18, f1A, f1C, dw, dh; unsigned char b22, b23, b24, b25; };
+/* a blit descriptor (T0203's blitdesc), 0x26 bytes, read by sub_1AFB7/sub_1B0BD (S0AB9B.ASM). It copies
+   a cw x ch rectangle, in cells of 16 x 8 pixels, from (sx, sy) of the source to (x, y) of the
+   destination. The four entry points pick the ends:
+     sub_180AC  memory img -> memory dst        sub_180BC  memory img -> screen page dpage
+     sub_193B8  screen page spage -> memory dst  sub_193C8  screen page spage -> page dpage
+   w/h and dstw/dsth are the source and destination sizes (strides; 0x14 x 0x19 for the screen).
+   mode: the low byte picks the raster operation (0 copy, 2 and 6 masked copies, 3 OR, 4 AND, 5 XOR).
+   The high flags are cleared after use: 0x200 source x + 1 byte, 0x400 destination x + 1 byte,
+   0x100 adds the word at +0x26 to source y (past the record; cleared by `and 0FEh`, an original bug?).
+   c0-c3: four colour numbers of the pattern the rectangle fill uses (likely). */
+struct s_obj { int spage; void *img; int sx, sy, w, h, dpage; void *dst; int x, y, dstw, dsth, mode, cw, ch; unsigned char c0, c1, c2, c3; };
 
 /* palette information (T0203's pals): a header, the 16-colour map, then 16 RGB triples */
 struct s_pal { char pad[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; };
@@ -23,7 +32,11 @@ struct s_ab { unsigned char a, b; };
 struct s_snd { unsigned char v, pad; unsigned char *ptr; };      /* a sound: volume, data */
 struct fileent { char *name; unsigned char drive; char pad; long size; };   /* a data file: name, its drive letter ('z': none), size */
 struct s_path { unsigned char n, flip; void *steps; };     /* a movement script: n steps of 3 bytes (frame, dx, dy); flip negates dx */
-struct s_xyz { int x, y, z; void *p6; unsigned b0:3, b3:1, b4:1, b5:1, b6:1, b7:1; char pad[9]; int f14, f16; };
+/* a sprite to draw (linku1, linky0, pp50; S0CEC's sub_1FCAD): at (x, y), sprite spr of the far
+   pointer table bank; flip draws it mirrored (likely); pad holds the engine's flag byte (0x0B),
+   the sprite data pointer (0x0C) and two header words (0x10); hx, hy is the hotspot (likely).
+   The engine also writes past 0x18, so the blocks behind it are larger. */
+struct s_xyz { int x, y, spr; void *bank; unsigned b0:3, b3:1, b4:1, flip:1, b6:1, b7:1; char pad[9]; int hx, hy; };
 struct s_hs { char *name; unsigned long score; };              /* a high-score entry */
 struct s_ch { unsigned char on, x1; unsigned char *data; unsigned char cur, pad; int v8, vA; };   /* a sound channel */
 #endif

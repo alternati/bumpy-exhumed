@@ -368,33 +368,33 @@ int sub_10698(void)
 void sub_106A9(void)
 {
     sub_19814(0);
-    g_0574->f0 = 0;
-    g_0574->ox = 0;
-    g_0574->oy = 20;
-    g_0574->p10 = blitbuf0;
+    g_0574->spage = 0;
+    g_0574->sx = 0;
+    g_0574->sy = 20;
+    g_0574->dst = blitbuf0;
     g_0574->x = 0;
     g_0574->y = 0;
-    g_0574->f18 = 20;
-    g_0574->f1A = 1;
-    g_0574->f1C = 0;
-    g_0574->dw = 20;
-    g_0574->dh = 1;
+    g_0574->dstw = 20;
+    g_0574->dsth = 1;
+    g_0574->mode = 0;
+    g_0574->cw = 20;
+    g_0574->ch = 1;
     sub_193B8(g_0574);
     sub_107AD("INSERT THE OTHER DISK AND PRESS A KEY !", 3, 20);
     gvar00 = 0;
     while (!gvar00)
         sub_11DDE();
     g_0574->img = blitbuf0;
-    g_0574->ox = 0;
-    g_0574->oy = 0;
+    g_0574->sx = 0;
+    g_0574->sy = 0;
     g_0574->w = 20;
     g_0574->h = 1;
-    g_0574->fE = 0;
+    g_0574->dpage = 0;
     g_0574->x = 0;
     g_0574->y = 20;
-    g_0574->f1C = 0;
-    g_0574->dw = 20;
-    g_0574->dh = 1;
+    g_0574->mode = 0;
+    g_0574->cw = 20;
+    g_0574->ch = 1;
     sub_180BC(g_0574);
     while (gvar00 != 0) {
         gvar00 = 0;
@@ -493,13 +493,13 @@ void sub_10A90(unsigned char a, int b, int c, int d)
     g_0574->img = (char *)pave0 + 6;
     g_0574->w = 20;
     g_0574->h = 24;
-    g_0574->fE = d;
-    g_0574->f1C = 6;
-    g_0574->dw = 1;
+    g_0574->dpage = d;
+    g_0574->mode = 6;
+    g_0574->cw = 1;
     if (c == 24)
-        g_0574->dh = 1;
+        g_0574->ch = 1;
     else
-        g_0574->dh = 2;
+        g_0574->ch = 2;
     if (a > 240) {
         k = 1;
         end = 251 - a;
@@ -511,8 +511,8 @@ void sub_10A90(unsigned char a, int b, int c, int d)
         a = curlvl10->m[b][c >> 1][k] - 1;
         row = a / 20 * 2;
         col = a - row * 10;
-        g_0574->ox = col;
-        g_0574->oy = row;
+        g_0574->sx = col;
+        g_0574->sy = row;
         g_0574->x = b;
         g_0574->y = c;
         sub_180BC(g_0574);
@@ -522,18 +522,18 @@ void sub_10A90(unsigned char a, int b, int c, int d)
 /* Blit through g_0574 at (x, y), f0E = d (sub_17B4A). */
 void sub_10B88(int x, int y, int d)
 {
-    g_0574->fE = d;
+    g_0574->dpage = d;
     g_0574->x = x;
     g_0574->y = y;
-    g_0574->f1C = 0;
-    g_0574->dw = 1;
+    g_0574->mode = 0;
+    g_0574->cw = 1;
     if (y == 24)
-        g_0574->dh = 1;
+        g_0574->ch = 1;
     else
-        g_0574->dh = 2;
-    g_0574->b22 = 0;
-    g_0574->b23 = 0;
-    g_0574->b24 = 0;
-    g_0574->b25 = 0;
+        g_0574->ch = 2;
+    g_0574->c0 = 0;
+    g_0574->c1 = 0;
+    g_0574->c2 = 0;
+    g_0574->c3 = 0;
     sub_17B4A(g_0574);
 }
