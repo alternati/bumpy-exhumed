@@ -12,7 +12,8 @@ examples/uw2/link.py:
     any DGROUP gap no object fills come out of the link however TLINK lays them out, and
     exediff shows the difference.
 Objects are taken from <build>/STEM/STEM.OBJ as tools/build.py left them; nothing is patched.
-The output goes to <build>/LINK/out/BUMPY.EXE (and BUMPY.MAP), then tools/exediff.py runs.
+TLINK's output is kept as <build>/LINK/out/BUMPY.TLINK.EXE; BUMPY.EXE is it with UNLZEXE's header
+(see unlzexe_header), then tools/exediff.py runs.
 """
 import os, re, subprocess, sys
 
@@ -124,9 +125,33 @@ def main(a):
     errs = [l for l in log.splitlines() if re.search(r'Error|Fatal|Undefined|Warning', l)]
     print('\n'.join(errs[:60]) + (f'\n... {len(errs) - 60} more' if len(errs) > 60 else ''))
     if r.returncode: return r.returncode
+    exe = os.path.join(out, 'BUMPY.EXE')
+    os.replace(exe, os.path.join(out, 'BUMPY.TLINK.EXE'))
+    unlzexe_header(os.path.join(out, 'BUMPY.TLINK.EXE'), exe)
     if '--no-diff' in a: return 0
-    return subprocess.run([sys.executable, os.path.join(EXHUME, 'tools', 'exediff.py'),
-                           os.path.join(out, 'BUMPY.EXE')]).returncode
+    return subprocess.run([sys.executable, os.path.join(EXHUME, 'tools', 'exediff.py'), exe]).returncode
+
+
+# The shipped BUMPY.EXE was packed with LZEXE and later unpacked with UNLZEXE: its header
+# is UNLZEXE's (unlzexe.c, mkreltbl/reloc91/wrhead): the relocation table at 1Ch, the relocations
+# sorted by address with offsets normalised to 0-F, the header zero-padded to 512 bytes. Applied
+# to TLINK's EXE this gives the original file except min alloc, which UNLZEXE computes from the
+# packed file's header (not available): that one word is taken as measured.
+MINALLOC_FROM_UNLZEXE = 0x00D3
+
+
+def unlzexe_header(src, dst):
+    import struct
+    l = open(src, 'rb').read()
+    h = list(struct.unpack('<14H', l[:28])); n = h[3]; t = h[12]
+    lin = sorted(s * 16 + o for o, s in (struct.unpack('<HH', l[t + 4 * i:t + 4 * i + 4]) for i in range(n)))
+    rel = b''.join(struct.pack('<HH', x & 15, x >> 4) for x in lin)
+    hdr = (0x1C + len(rel) + 0x1FF) & ~0x1FF
+    image = l[h[4] * 16:]
+    h[12] = 0x1C; h[4] = hdr >> 4; h[5] = MINALLOC_FROM_UNLZEXE
+    h[1] = (len(image) + hdr) & 0x1FF; h[2] = (len(image) + hdr + 0x1FF) >> 9
+    out = struct.pack('<14H', *h) + rel
+    open(dst, 'wb').write(out + bytes(hdr - len(out)) + image)
 
 
 if __name__ == '__main__':
