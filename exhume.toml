@@ -69,3 +69,5 @@ rows = "map/row_names.tsv"
 tables = "python3 tools/tables.py"
 headers_plan = "map/headers.toml"
 headers_keep = ["bumpy.h"]
+# Frozen control sources and the verify messages controls/run.sh expects follow a rename too
+also = ["controls/verify/*", "controls/run.sh"]
