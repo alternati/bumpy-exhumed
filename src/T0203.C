@@ -37,23 +37,23 @@ extern struct s_pt g_03F4[96];
 extern struct s_obj blitdesc;
 
 /* T0BF9.C */
-void sub_12A78(void);
-void sub_12776(void);
-void sub_11473(void);
-void sub_14E7F(void);
-void sub_10F7A(void);
-void sub_13E74(void);
-void sub_1207D(void);
-void sub_11F7F(void);
-void sub_1467D(void);
-void sub_1457A(void);
-void sub_12470(void);
+void board_draw(void);
+void ball_hop_right_9(void);
+void ball_calc_rect(void);
+void mon_try_down(void);
+void password_enter(void);
+void pause_50(void);
+void ball_longhop_right(void);
+void ball_resume_right(void);
+void ball_tile_move_l(void);
+void ball_float_hop_r(void);
+void ball_end_0a(void);
 extern unsigned char k2;  /* DS:855C, name chosen */
 extern unsigned char k6;  /* DS:855D, name chosen */
 extern unsigned char kb;  /* DS:855E, name chosen */
 extern int cntn0;  /* DS:A0CA, name chosen */
 extern int cntn1;  /* DS:A0CC, name chosen */
-extern struct s_tilefx tilefx[48];  /* per tile type: the ball's bounce and the tile's animation (sub_12810) */
+extern struct s_tilefx tilefx[48];  /* per tile type: the ball's bounce and the tile's animation (ball_up_bounce) */
 extern struct s_hs g_08F0[7];
 extern struct fileent gamefiles[19];
 
@@ -252,7 +252,7 @@ unsigned char col_b;                    /* DS:75ED, name chosen */
 unsigned char unusedea[0x32C];               /* DS:75EE-7919: nothing references it, but the space is there (the first link); owner T0203 by convention, could equally be the start of T0BF9; name chosen to sort last (bssnames.py) */
 
 void sub_17120();
-void sub_1535E(void), sub_16DE3(void), sub_10C18(void);
+void blit_setup(void), sub_16DE3(void), game_run(void);
 void sub_17BA7(void), sub_17A77(void), sub_17DB9(void);
 void sub_17CDE(void), sub_1798A(void), sub_17532(void), sub_1927C(void);
 void sub_17BD7(void), sub_197A4(void), sub_197F1(void);
@@ -286,14 +286,14 @@ void main(char argc, char * *argv)
     }
 }
 
-/* Game loop: run sub_10C18 until both gvr0 and balldead are clear. */
+/* Game loop: run game_run until both gvr0 and balldead are clear. */
 void sub_10258(void)
 {
     world_id = 1;
-    sub_1535E();
+    blit_setup();
     sub_16DE3();
     do {
-        sub_10C18();
+        game_run();
     } while (gvr0 != 0 || balldead != 0);
 }
 
@@ -448,7 +448,7 @@ void sub_106A9(void)
     sub_107AD("INSERT THE OTHER DISK AND PRESS A KEY !", 3, 20);
     cmd = 0;
     while (!cmd)
-        sub_11DDE();
+        input_poll();
     g_0574->img = blitbuf0;
     g_0574->sx = 0;
     g_0574->sy = 0;
@@ -463,7 +463,7 @@ void sub_106A9(void)
     sub_180BC(g_0574);
     while (cmd != 0) {
         cmd = 0;
-        sub_11DDE();
+        input_poll();
     }
 }
 

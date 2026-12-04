@@ -108,51 +108,27 @@
   "publics",
   [
    [
-    "s_animslot",
-    "bumpy.h"
+    "ball_end_03",
+    "game.h"
    ],
    [
-    "sub_12A78",
-    ""
+    "ball_end_05",
+    "game.h"
    ],
    [
-    "sub_12776",
-    ""
+    "ball_end_0b",
+    "game.h"
    ],
    [
-    "sub_11473",
-    ""
+    "ball_end_0c",
+    "game.h"
    ],
    [
-    "sub_14E7F",
-    ""
+    "ref0",
+    "game.h"
    ],
    [
-    "sub_10F7A",
-    ""
-   ],
-   [
-    "sub_13E74",
-    ""
-   ],
-   [
-    "sub_1207D",
-    ""
-   ],
-   [
-    "sub_11F7F",
-    ""
-   ],
-   [
-    "sub_1467D",
-    ""
-   ],
-   [
-    "sub_1457A",
-    ""
-   ],
-   [
-    "sub_12470",
+    "ball_end_0a",
     ""
    ]
   ]
@@ -162,27 +138,35 @@
   "publics",
   [
    [
-    "sub_1431B",
+    "g_08E4",
     "game.h"
    ],
    [
-    "sub_12810",
+    "g_06E6",
     "game.h"
    ],
    [
-    "sub_14015",
+    "g_10EC",
     "game.h"
    ],
    [
-    "sub_14C14",
+    "gvu0",
     "game.h"
    ],
    [
-    "sub_12D14",
+    "g_09E6",
     "game.h"
    ],
    [
-    "sub_10C18",
+    "g_0CE6",
+    "game.h"
+   ],
+   [
+    "g_0FE2",
+    "game.h"
+   ],
+   [
+    "game_run",
     ""
    ]
   ]
@@ -192,35 +176,89 @@
   "publics",
   [
    [
-    "sub_14454",
+    "blt_restarea",
     "game.h"
    ],
    [
-    "sub_1495C",
+    "blt_savearea",
     "game.h"
    ],
    [
-    "sub_13852",
+    "blit_setup",
+    ""
+   ]
+  ]
+ ],
+ [
+  "T0BF9.C",
+  "publics",
+  [
+   [
+    "ball_up_bounce",
     "game.h"
    ],
    [
-    "sub_1165E",
+    "ball_anim_tick",
     "game.h"
    ],
    [
-    "sub_1465E",
+    "ball_keep_rect",
     "game.h"
    ],
    [
-    "sub_11E5E",
+    "ball_calc_rect",
+    ""
+   ]
+  ]
+ ],
+ [
+  "T0BF9.C",
+  "publics",
+  [
+   [
+    "ball_float_try_l",
     "game.h"
    ],
    [
-    "sub_15059",
+    "ball_float_try_r",
     "game.h"
    ],
    [
-    "sub_1535E",
+    "ball_land_slow",
+    "game.h"
+   ],
+   [
+    "ball_tile_move_r",
+    "game.h"
+   ],
+   [
+    "ball_float_hop_l",
+    "game.h"
+   ],
+   [
+    "ball_hop_right_9",
+    ""
+   ],
+   [
+    "ball_tile_move_l",
+    ""
+   ],
+   [
+    "ball_float_hop_r",
+    ""
+   ]
+  ]
+ ],
+ [
+  "T0BF9.C",
+  "publics",
+  [
+   [
+    "ball_float_keys",
+    "game.h"
+   ],
+   [
+    "board_draw",
     ""
    ]
   ]

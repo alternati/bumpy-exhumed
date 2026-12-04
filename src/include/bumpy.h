@@ -34,9 +34,9 @@ struct s_pal { char pad[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
 /* a 0xC2-byte record (the array at DS:A0D8, T0203's bumtab80 and cur_bum point into such records):
    the 6 x 8 board. moncell is the monster's start cell + 1 (0: no monster; monster_cell_ix = moncell - 1,
    0xFF tested as absent); it is drawn with pathspr (blk1), walks cell to cell on the path
-   scripts monpaths[bf0] (sub_14BC6, sub_14C14), path being its first one, and kills the ball on
-   contact (sub_150FB: monster_caught_flag, sub_1228D). monturn (monodds): where it could go on, a random byte
-   (st0, sub_193B1) below it makes it turn instead (sub_14DFA..sub_14F89). monkind picks its
+   scripts monpaths[bf0] (mon_set_path, mon_path_step), path being its first one, and kills the ball on
+   contact (mon_check_catch: monster_caught_flag, ball_caught). monturn (monodds): where it could go on, a random byte
+   (st0, sub_193B1) below it makes it turn instead (mon_try_up..mon_try_right). monkind picks its
    sprites (h3 = monsprbase[monkind - 1], counted from 1). */
 struct s_A0D8 { unsigned char tile[0x30], wall[0x30], item[0x30], startcell, exitcell, nitems, moncell, path, monturn, monkind, pad[0x2B]; };
 
@@ -46,8 +46,8 @@ struct s_32C { unsigned w[16]; unsigned char m[20][13][3]; };
 
 /* The small records every file defined alike (copies were textually identical) */
 struct s_pt { int x, y; };                      /* a screen point */
-/* what bouncing on a tile does, per tile type (tilefx, sub_12810): bounce is the ball's
-   movement script (sub_14263: fl1, ballpaths[bounce]), anim the tile's animation (sub_169AA:
+/* what bouncing on a tile does, per tile type (tilefx, ball_up_bounce): bounce is the ball's
+   movement script (ball_set_path: fl1, ballpaths[bounce]), anim the tile's animation (sub_169AA:
    tileanims[anim]; 0 none) */
 struct s_tilefx { unsigned char bounce, anim; };
 /* a sound effect on a MIDI device (drums, sub_16E30): sub_18A07 sends note-on 99h (channel

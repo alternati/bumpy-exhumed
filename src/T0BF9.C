@@ -36,23 +36,23 @@ extern struct s_pt g_03F4[96];
 extern struct s_obj blitdesc;
 
 /* T0BF9.C */
-void sub_12A78(void);
-void sub_12776(void);
-void sub_11473(void);
-void sub_14E7F(void);
-void sub_10F7A(void);
-void sub_13E74(void);
-void sub_1207D(void);
-void sub_11F7F(void);
-void sub_1467D(void);
-void sub_1457A(void);
-void sub_12470(void);
+void board_draw(void);
+void ball_hop_right_9(void);
+void ball_calc_rect(void);
+void mon_try_down(void);
+void password_enter(void);
+void pause_50(void);
+void ball_longhop_right(void);
+void ball_resume_right(void);
+void ball_tile_move_l(void);
+void ball_float_hop_r(void);
+void ball_end_0a(void);
 extern unsigned char k2;  /* DS:855C, name chosen */
 extern unsigned char k6;  /* DS:855D, name chosen */
 extern unsigned char kb;  /* DS:855E, name chosen */
 extern int cntn0;  /* DS:A0CA, name chosen */
 extern int cntn1;  /* DS:A0CC, name chosen */
-extern struct s_tilefx tilefx[48];  /* per tile type: the ball's bounce and the tile's animation (sub_12810) */
+extern struct s_tilefx tilefx[48];  /* per tile type: the ball's bounce and the tile's animation (ball_up_bounce) */
 extern struct s_hs g_08F0[7];
 extern struct fileent gamefiles[19];
 
@@ -291,19 +291,19 @@ struct s_tilefx tilefx[48] = {
     { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }
 };
 void (*g_07CA[65])(void) = {
-    sub_128F9, sub_128F9, sub_128F9, sub_123B6, sub_128F9,
-    sub_12423, sub_128F9, sub_128F9, sub_128F9, sub_128F9,
-    sub_12470, sub_1248E, sub_124D7, sub_1250A, sub_125AD,
-    sub_123B6, sub_122B0, sub_128F9, sub_128F9, sub_128F9,
-    sub_128F9, sub_128F9, sub_128F9, sub_128F9, sub_128F9,
-    sub_128F9, sub_128F9, sub_128F9, sub_14344, sub_14437,
-    sub_14437, sub_14437, sub_14437, sub_11E5E, sub_11E90,
-    sub_11EC2, sub_11F3E, sub_12138, sub_121E7, sub_128F9,
-    sub_128F9, sub_128F9, sub_128F9, sub_128F9, sub_122B0,
-    sub_122C1, sub_122D2, sub_12810, sub_11E3D, sub_128F9,
-    sub_128F9, sub_128F9, sub_128F9, sub_128F9, sub_128F9,
-    sub_128F9, sub_128F9, sub_128F9, sub_128F9, sub_128F9,
-    sub_128F9, sub_128F9, sub_128F9, sub_128F9, 0
+    ball_land, ball_land, ball_land, ball_end_03, ball_land,
+    ball_end_05, ball_land, ball_land, ball_land, ball_land,
+    ball_end_0a, ball_end_0b, ball_end_0c, ball_on_keys, ball_teleport,
+    ball_end_03, ball_kill, ball_land, ball_land, ball_land,
+    ball_land, ball_land, ball_land, ball_land, ball_land,
+    ball_land, ball_land, ball_land, ball_end_1c, ball_end_1d,
+    ball_end_1d, ball_end_1d, ball_end_1d, ball_end_21, ball_end_22,
+    ball_end_23, ball_end_24, ball_end_25, ball_end_26, ball_land,
+    ball_land, ball_land, ball_land, ball_land, ball_kill,
+    ball_kill_2d, ball_dying_step, ball_up_bounce, ball_end_30, ball_land,
+    ball_land, ball_land, ball_land, ball_land, ball_land,
+    ball_land, ball_land, ball_land, ball_land, ball_land,
+    ball_land, ball_land, ball_land, ball_land, 0
 };
 int g_084C = 0x0000;
 int g_084E = 0x0000;
@@ -313,8 +313,8 @@ int g_0854 = 0x0000;
 int g_0856 = 0x0000;
 int g_0858 = 0x0000;
 int g_085A = 0x0000;
-void (*g_085C[10])(void) = { sub_17111, sub_15025, sub_1503F, sub_15059, sub_1506F, sub_17111, sub_17111, sub_17111, sub_17111, sub_17111 };
-void (*g_0870[11])(void) = { sub_17111, sub_14DBF, sub_14E44, sub_14EC9, sub_14F4E, sub_14DBF, sub_14DBF, sub_14DBF, sub_14DBF, sub_14DBF, sub_17111 };
+void (*g_085C[10])(void) = { sub_17111, mon_cell_up, mon_cell_down, mon_cell_left, mon_cell_right, sub_17111, sub_17111, sub_17111, sub_17111, sub_17111 };
+void (*g_0870[11])(void) = { sub_17111, mon_after_up, mon_after_down, mon_after_left, mon_after_right, mon_after_up, mon_after_up, mon_after_up, mon_after_up, mon_after_up, sub_17111 };
 unsigned char g_0886[50] = {
     0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -584,109 +584,109 @@ char g_119B = 0x00;
 int g_119C = 0x1E61;
 /* @@DATA_END */
 
-void sub_10BF9(void)
+void level_setup(void)
 {
-    sub_132B0();
-    sub_12A78();
-    sub_131DE();
+    level_copy();
+    board_draw();
+    ball_reset();
     balldead = gvr0 = 0;
 }
 
-void sub_10C18(void)
+void game_run(void)
 {
     unsigned char c;
 
-    sub_133C5();
-    sub_12EF8();
+    sprites_setup();
+    files_load_game();
 restart:    /* goto kept: the original jumps back here from inside the loop below; no structured form tried matched */
     gameend = 0;
     x90 = 5;
     lvv0 = st2 = 0;
-    while ((c = sub_135A5()) != 0) {
+    while ((c = menu_run()) != 0) {
         if (c == 1)
-            sub_15681();
+            hiscore_show();
         else
-            sub_10F7A();
+            password_enter();
     }
-    sub_12D14();
+    world_load();
     while (!gameend) {
-        sub_13852();
+        map_run();
         if (gameend == 0xFF) {
-            sub_111EB();
+            gameover_show();
             goto restart;
         }
         lvlno80 = choiceno - 1;
-        sub_13467();
-        sub_10BF9();
-        sub_14BC6(bf0);
-        sub_15181(1, 0);
-        sub_11CB2();
-        sub_11CEA();
+        screen_wipe();
+        level_setup();
+        mon_set_path(bf0);
+        page_copy(1, 0);
+        ball_draw();
+        mon_draw();
         sub_10604();
         sub_17BDD(1);
         sub_105E7(1);
-        sub_1328F();
-        sub_11473();
-        sub_14B4E();
-        sub_1138C();
-        sub_113B2();
-        sub_11BD7();
-        sub_11C41();
-        sub_1138C();
-        sub_113B2();
-        sub_119A1();
-        sub_119E4();
-        sub_11473();
-        sub_14B4E();
+        key_wait();
+        ball_calc_rect();
+        mon_calc_rect();
+        ball_keep_rect();
+        mon_keep_rect();
+        ball_save_bg();
+        mon_save_bg();
+        ball_keep_rect();
+        mon_keep_rect();
+        mon_restore_bg();
+        ball_restore_bg();
+        ball_calc_rect();
+        mon_calc_rect();
         while (gameend == 0 && balldead == 0 && gvr0 == 0) {
             st0 = sub_193B1();
-            sub_1138C();
-            sub_113B2();
-            sub_113DF();
-            sub_14C14();
-            sub_11473();
-            sub_14B4E();
-            sub_114E4();
-            sub_115A1();
-            sub_119A1();
-            sub_119E4();
-            sub_11A20();
-            sub_1165E();
-            sub_117C7();
-            sub_15085();
-            sub_150C0();
-            sub_11A67();
-            sub_11B2B();
-            sub_11BD7();
-            sub_11C41();
-            sub_11CB2();
-            sub_11CEA();
+            ball_keep_rect();
+            mon_keep_rect();
+            ball_path_step();
+            mon_path_step();
+            ball_calc_rect();
+            mon_calc_rect();
+            tileanim_step();
+            wallanim_step();
+            mon_restore_bg();
+            ball_restore_bg();
+            cell_refresh();
+            tileanim_render();
+            wallanim_render();
+            ball_hitbox();
+            mon_hitbox();
+            tileanim_show();
+            wallanim_show();
+            ball_save_bg();
+            mon_save_bg();
+            ball_draw();
+            mon_draw();
             sub_17BDD(1);
-            sub_11349();
+            speed_wait();
             sub_1629C();
-            sub_11D26();
-            sub_14C99();
-            sub_150FB();
-            sub_1233A();
+            game_keys();
+            mon_think();
+            mon_check_catch();
+            exit_blink_tick();
             if (sub_17AB4(0x19))
-                sub_149D7();
+                game_pause();
         }
         if (gameend == 0xFF) {
-            sub_111EB();
-            sub_15681();
-        } else if (sub_13E8A()) {
+            gameover_show();
+            hiscore_show();
+        } else if (world_all_done()) {
             world_id++;
             if (world_id == 0x0A)
-                sub_13ED4();
+                game_won_show();
             else {
-                sub_10D9D();
-                sub_12D14();
+                password_show();
+                world_load();
             }
         }
     }
 }
 
-void sub_10D9D(void)
+void password_show(void)
 {
     char *msg[1] = { "YOUR PASSWORD" };
     char *p;
@@ -704,7 +704,7 @@ void sub_10D9D(void)
         for (i = 0; i < 16; i++)
             gvi0->map[i] = g_071E[i];
     }
-    sub_13467();
+    screen_wipe();
     sub_17B93(linku0, 0);
     sub_17BCA(0);
     sub_19864();
@@ -737,7 +737,7 @@ void sub_10D9D(void)
     sub_17307(levelfiles);
 }
 
-void sub_10F7A(void)
+void password_enter(void)
 {
     char *m1[1] = { "ENTER YOUR PASSWORD" };
     char *m2[1] = { " PASSWORD OK  " };
@@ -757,7 +757,7 @@ void sub_10F7A(void)
         for (i = 0; i < 16; i++)
             gvi0->map[i] = g_071E[i];
     }
-    sub_13467();
+    screen_wipe();
     sub_17B93(linku0, 0);
     sub_17BCA(0);
     sub_19864();
@@ -802,11 +802,11 @@ void sub_10F7A(void)
         col++;
     }
     for (j = 0; j < 3; j++)
-        sub_13E74();
+        pause_50();
     sub_19410(1);
 }
 
-void sub_111EB(void)
+void gameover_show(void)
 {
     char *msg[1] = { "GAME OVER" };
     char *p;
@@ -824,7 +824,7 @@ void sub_111EB(void)
         for (i = 0; i < 16; i++)
             gvi0->map[i] = g_071E[i];
     }
-    sub_13467();
+    screen_wipe();
     sub_17B93(linku0, 0);
     sub_17BCA(0);
     sub_19864();
@@ -840,11 +840,11 @@ void sub_111EB(void)
         col++;
     }
     for (j = 0; j < 2; j++)
-        sub_13E74();
+        pause_50();
     sub_19410(1);
 }
 
-void sub_11349(void)
+void speed_wait(void)
 {
     unsigned char b, n;
 
@@ -855,7 +855,7 @@ void sub_11349(void)
     sub_105E7(n);
 }
 
-void sub_1138C(void)
+void ball_keep_rect(void)
 {
     tb = t2;
     tf = t6;
@@ -863,7 +863,7 @@ void sub_1138C(void)
     t6 = cnt3;
 }
 
-void sub_113B2(void)
+void mon_keep_rect(void)
 {
     if (monster_cell_ix != 0xFF) {
         v2 = d2;
@@ -873,7 +873,7 @@ void sub_113B2(void)
     }
 }
 
-void sub_113DF(void)
+void ball_path_step(void)
 {
     if (!k1 && x5 && fl1 != 5 && fl1 != 0x0B && fl1 != 0x1C) {
         w1 = ball_path[0];
@@ -884,7 +884,7 @@ void sub_113DF(void)
     }
 }
 
-void sub_11473(void)
+void ball_calc_rect(void)
 {
     register int x, y;
 
@@ -902,7 +902,7 @@ void sub_11473(void)
         cnt3 = 0x16;
 }
 
-void sub_114E4(void)
+void tileanim_step(void)
 {
     int *q;
     struct s_animslot *p;
@@ -928,7 +928,7 @@ void sub_114E4(void)
     }
 }
 
-void sub_115A1(void)
+void wallanim_step(void)
 {
     int *q;
     struct s_animslot *p;
@@ -954,7 +954,7 @@ void sub_115A1(void)
     }
 }
 
-void sub_1165E(void)
+void tileanim_render(void)
 {
     unsigned char c, i, k;
     int ox, oy;
@@ -994,7 +994,7 @@ void sub_1165E(void)
     } while (c != 0xFF);
 }
 
-void sub_117C7(void)
+void wallanim_render(void)
 {
     unsigned char c, i, k;
     int ox, oy;
@@ -1048,7 +1048,7 @@ void sub_117C7(void)
     } while (c != 0xFF);
 }
 
-void sub_119A1(void)
+void mon_restore_bg(void)
 {
     if (monster_cell_ix != 0xFF) {
         blt_restarea->x = v2;
@@ -1059,7 +1059,7 @@ void sub_119A1(void)
     }
 }
 
-void sub_119E4(void)
+void ball_restore_bg(void)
 {
     blt_restl3->x = tb;
     blt_restl3->y = tf;
@@ -1068,7 +1068,7 @@ void sub_119E4(void)
     sub_180BC(blt_restl3);
 }
 
-void sub_11A20(void)
+void cell_refresh(void)
 {
     if (bfz2) {
         bfz2--;
@@ -1080,7 +1080,7 @@ void sub_11A20(void)
     }
 }
 
-void sub_11A67(void)
+void tileanim_show(void)
 {
     unsigned char c, i, k;
     unsigned char *p;
@@ -1103,7 +1103,7 @@ void sub_11A67(void)
     } while (c != 0xFF);
 }
 
-void sub_11B2B(void)
+void wallanim_show(void)
 {
     unsigned char c, i, k;
     unsigned char *p;
@@ -1123,7 +1123,7 @@ void sub_11B2B(void)
     } while (c != 0xFF);
 }
 
-void sub_11BD7(void)
+void ball_save_bg(void)
 {
     cntc1 = 4;
     if (t2 > 0x10)
@@ -1138,7 +1138,7 @@ void sub_11BD7(void)
     sub_193B8(blt_savel3);
 }
 
-void sub_11C41(void)
+void mon_save_bg(void)
 {
     if (monster_cell_ix != 0xFF) {
         cnt1 = 4;
@@ -1155,7 +1155,7 @@ void sub_11C41(void)
     }
 }
 
-void sub_11CB2(void)
+void ball_draw(void)
 {
     if (w1 != 100) {
         linku1->spr = w1;
@@ -1165,7 +1165,7 @@ void sub_11CB2(void)
     }
 }
 
-void sub_11CEA(void)
+void mon_draw(void)
 {
     if (monster_cell_ix != 0xFF) {
         pathspr->spr = h3 + monster_spr_idx;
@@ -1175,7 +1175,7 @@ void sub_11CEA(void)
     }
 }
 
-void sub_11D26(void)
+void game_keys(void)
 {
     if (sub_17AB4(0x3B))
         sel1 = 0;
@@ -1188,24 +1188,24 @@ void sub_11D26(void)
     else if (sub_17AB4(0x3F))
         sel1 = 0xFF;
     else if (sub_17AB4(1))
-        sub_122FC();
+        life_lose();
     else if (sub_17AB4(0x44)) {
         gameend = 1;
         balldead = gvr0 = 0;
     }
     if (monster_caught_flag)
-        sub_1228D();
+        ball_caught();
     else {
-        sub_1236F();
-        sub_11DDE();
+        ball_read_tile();
+        input_poll();
         if (x5)
-            sub_1238E();
+            ball_path_handler();
         else
-            sub_11E02();
+            ball_path_end();
     }
 }
 
-void sub_11DDE(void)
+void input_poll(void)
 {
     char c;
 
@@ -1213,42 +1213,42 @@ void sub_11DDE(void)
         cmd = c;
 }
 
-void sub_11E02(void)
+void ball_path_end(void)
 {
     md3 = 0;
     sel4 = fl1;
     if (dying_cnt || !bfz1)
         (*g_07CA[fl1])();
     else
-        sub_127DE();
+        ball_go_up();
 }
 
-void sub_11E3D(void)
+void ball_end_30(void)
 {
     bfz3 = gvr0 = 1;
-    sub_13A88();
+    map_entry_set();
     *pbuf1 = 1;
 }
 
-void sub_11E5E(void)
+void ball_end_21(void)
 {
     if (sel3 == 8) {
         sub_16E11(g_689C != 4 ? 0x0F : 0x2B);
-        sub_121E7();
+        ball_end_26();
     } else
         fl1 = 0x24;
 }
 
-void sub_11E90(void)
+void ball_end_22(void)
 {
     if (sel3 == 8) {
         sub_16E11(g_689C != 4 ? 0x0F : 0x2B);
-        sub_12138();
+        ball_end_25();
     } else
         fl1 = 0x23;
 }
 
-void sub_11EC2(void)
+void ball_end_23(void)
 {
     unsigned char a, b;
     int *p;
@@ -1256,12 +1256,12 @@ void sub_11EC2(void)
     a = 0x0B;
     b = 5;
     p = g_1CA4;
-    sub_1495C(a, b, p);
+    ball_anim_tick(a, b, p);
     if (cmd & 2)
-        sub_11F03();
+        ball_resume_left();
 }
 
-void sub_11F03(void)
+void ball_resume_left(void)
 {
     fl1 = 1;
     ball_path = g_140C;
@@ -1269,10 +1269,10 @@ void sub_11F03(void)
     fl0 = bflip = 9;
     bfb2 = bfb0;
     sub_16A89(0x16);
-    sub_1238E();
+    ball_path_handler();
 }
 
-void sub_11F3E(void)
+void ball_end_24(void)
 {
     unsigned char a, b;
     int *p;
@@ -1280,12 +1280,12 @@ void sub_11F3E(void)
     a = 0x0B;
     b = 5;
     p = g_1CBA;
-    sub_1495C(a, b, p);
+    ball_anim_tick(a, b, p);
     if (cmd & 2)
-        sub_11F7F();
+        ball_resume_right();
 }
 
-void sub_11F7F(void)
+void ball_resume_right(void)
 {
     fl1 = 2;
     ball_path = g_1460;
@@ -1294,162 +1294,162 @@ void sub_11F7F(void)
     bflip = 0;
     bfb2 = bfb0 - 1;
     sub_16A89(0x16);
-    sub_1238E();
+    ball_path_handler();
 }
 
-void sub_11FBE(void)
+void ball_longhop_left(void)
 {
     sel3 = 0;
     sub_16E11(g_689C != 4 ? 2 : 0x26);
     if (!kb) {
         sel3 = 0x1F;
-        sub_14263(0x38);
+        ball_set_path(0x38);
     } else {
         sub_16BD4(bfb2 = bfb0 - 1);
         if (wallpath_1a1[sel3] == 0x38)
-            sub_14263(0x38);
+            ball_set_path(0x38);
         else {
             sub_16BB5(bfb0 - 1);
             if (md1 == 0x0B)
-                sub_14263(0x3A);
+                ball_set_path(0x3A);
             else if (kb == 1) {
                 sel3 = 0x1F;
-                sub_14263(0x34);
+                ball_set_path(0x34);
             } else {
                 sub_16BD4(bfb2 = bfb0 - 2);
                 if (wallpath_1a2[sel3] == 0x34)
-                    sub_14263(0x34);
+                    ball_set_path(0x34);
                 else {
                     sub_16BB5(bfb0 - 2);
-                    sub_14263(md1 == 0x0B ? 0x36 : 0x1A);
+                    ball_set_path(md1 == 0x0B ? 0x36 : 0x1A);
                 }
             }
         }
     }
-    sub_1238E();
+    ball_path_handler();
 }
 
-void sub_1207D(void)
+void ball_longhop_right(void)
 {
     sel3 = 0;
     sub_16E11(g_689C != 4 ? 2 : 0x26);
     if (kb == 7) {
         sel3 = 0x1F;
-        sub_14263(0x39);
+        ball_set_path(0x39);
     } else {
         sub_16BD4(bfb2 = bfb0);
         if (wallpath_1b1[sel3] == 0x39)
-            sub_14263(0x39);
+            ball_set_path(0x39);
         else {
             sub_16BB5(bfb0 + 1);
             if (md1 == 0x0B)
-                sub_14263(0x3B);
+                ball_set_path(0x3B);
             else if (kb == 6) {
                 sel3 = 0x1F;
-                sub_14263(0x35);
+                ball_set_path(0x35);
             } else {
                 sub_16BD4(bfb2 = bfb0 + 1);
                 if (wallpath_1b2[sel3] == 0x35)
-                    sub_14263(0x35);
+                    ball_set_path(0x35);
                 else {
                     sub_16BB5(bfb0 + 2);
-                    sub_14263(md1 == 0x0B ? 0x37 : 0x1B);
+                    ball_set_path(md1 == 0x0B ? 0x37 : 0x1B);
                 }
             }
         }
     }
-    sub_1238E();
+    ball_path_handler();
 }
 
-void sub_12138(void)
+void ball_end_25(void)
 {
     unsigned char c;
 
     sel3 = 0;
     if (cmd & 0x12) {
         sub_16E11(g_689C != 4 ? 0x15 : 0x2A);
-        sub_14263(0x32);
+        ball_set_path(0x32);
     } else if (!kb) {
         sel3 = 0x1F;
-        sub_14263(0x27);
+        ball_set_path(0x27);
     } else {
         sub_16BD4(bfb2 = bfb0 - 1);
         c = wallpath_25[sel3];
         if (c != 0x25)
-            sub_14263(c);
+            ball_set_path(c);
         else
-            sub_121BB();
+            ball_left_25();
     }
-    sub_1238E();
+    ball_path_handler();
 }
 
-void sub_121BB(void)
+void ball_left_25(void)
 {
     sub_16BB5(bfb0 - 1);
-    sub_14263(md1 == 0x0B ? 0x29 : 0x25);
+    ball_set_path(md1 == 0x0B ? 0x29 : 0x25);
 }
 
-void sub_121E7(void)
+void ball_end_26(void)
 {
     unsigned char c;
 
     if (cmd & 0x12) {
         sub_16E11(g_689C != 4 ? 0x15 : 0x2A);
-        sub_14263(0x33);
+        ball_set_path(0x33);
     } else if (kb == 7) {
         sel3 = 0x1F;
-        sub_14263(0x28);
+        ball_set_path(0x28);
     } else {
         sub_16BD4(bfb2 = bfb0);
         c = wallpath_26[sel3];
         if (c != 0x26)
-            sub_14263(c);
+            ball_set_path(c);
         else
-            sub_12261();
+            ball_right_26();
     }
-    sub_1238E();
+    ball_path_handler();
 }
 
-void sub_12261(void)
+void ball_right_26(void)
 {
     sub_16BB5(bfb0 + 1);
-    sub_14263(md1 == 0x0B ? 0x2A : 0x26);
+    ball_set_path(md1 == 0x0B ? 0x2A : 0x26);
 }
 
-void sub_1228D(void)
+void ball_caught(void)
 {
     dying_cnt = 1;
     monster_caught_flag = fl0 = 0;
-    sub_14263(0x2E);
+    ball_set_path(0x2E);
 }
 
-void sub_122B0(void)
+void ball_kill(void)
 {
-    sub_122FC();
+    life_lose();
 }
 
-void sub_122C1(void)
+void ball_kill_2d(void)
 {
-    sub_122FC();
+    life_lose();
 }
 
-void sub_122D2(void)
+void ball_dying_step(void)
 {
     if (++dying_cnt == 3)
-        sub_122FC();
+        life_lose();
     else {
-        sub_14263(0x2E);
-        sub_1238E();
+        ball_set_path(0x2E);
+        ball_path_handler();
     }
 }
 
-char sub_122FC(void)
+char life_lose(void)
 {
     register int i;
 
     dying_cnt = 0;
     for (i = 1000; i; i--)
-        sub_1236F();
+        ball_read_tile();
     balldead = 1;
     if (!x90)
         return gameend = 0xFF;
@@ -1459,7 +1459,7 @@ char sub_122FC(void)
     }
 }
 
-void sub_1233A(void)
+void exit_blink_tick(void)
 {
     if (k7) {
         if (sel2 != 9)
@@ -1472,35 +1472,35 @@ void sub_1233A(void)
     }
 }
 
-void sub_1236F(void)
+void ball_read_tile(void)
 {
     md4 = pp60->tile[bfb0];
 }
 
-void sub_1238E(void)
+void ball_path_handler(void)
 {
     (*pathsteps[fl1][fl0])();
 }
 
-void sub_123B6(void)
+void ball_end_03(void)
 {
     if (cmd & 4)
-        sub_12634();
+        ball_hop_left();
     else if (cmd & 8)
-        sub_126A1();
+        ball_hop_right();
     else if (bfb0 >= 8 && pp60->tile[bfb0 - 8] == 0x0E)
-        sub_127DE();
+        ball_go_up();
     else if (cmd & 2) {
-        sub_14747();
+        ball_bounce();
         if (g_689C != 4)
             sub_16E11(0x14);
         else
             sub_16E11(0x2A);
     } else
-        sub_127DE();
+        ball_go_up();
 }
 
-void sub_12423(void)
+void ball_end_05(void)
 {
     unsigned char a, b;
     int *p;
@@ -1508,21 +1508,21 @@ void sub_12423(void)
     a = 0x21;
     b = 4;
     p = g_14EA;
-    sub_1495C(a, b, p);
+    ball_anim_tick(a, b, p);
     if (cmd & 4)
-        sub_12634();
+        ball_hop_left();
     else if (cmd & 8)
-        sub_126A1();
+        ball_hop_right();
 }
 
-void sub_12470(void)
+void ball_end_0a(void)
 {
     x1 = 8;
-    sub_14263(0x0B);
-    sub_1238E();
+    ball_set_path(0x0B);
+    ball_path_handler();
 }
 
-void sub_1248E(void)
+void ball_end_0b(void)
 {
     unsigned char a, b;
     int *p;
@@ -1530,41 +1530,41 @@ void sub_1248E(void)
     a = 0x25;
     b = 6;
     p = g_1664;
-    sub_1495C(a, b, p);
+    ball_anim_tick(a, b, p);
     if (cmd & 2) {
-        sub_14263(0x0C);
-        sub_1238E();
+        ball_set_path(0x0C);
+        ball_path_handler();
     }
 }
 
-void sub_124D7(void)
+void ball_end_0c(void)
 {
     if (md4 || pp60->tile[bfb0 + 8] == 0x0B)
-        sub_1250A();
+        ball_on_keys();
     else
-        sub_128E0();
+        ball_fall();
 }
 
-void sub_1250A(void)
+void ball_on_keys(void)
 {
     if (cmd & 4)
-        sub_12634();
+        ball_hop_left();
     else if (cmd & 8)
-        sub_126A1();
+        ball_hop_right();
     else if (cmd & 2)
-        sub_1253F();
+        ball_climb();
     else
-        sub_127DE();
+        ball_go_up();
 }
 
-void sub_1253F(void)
+void ball_climb(void)
 {
     if (md4 == 0x0F)
-        sub_14802();
+        ball_enter_teleport();
     else if (md4 == 0x12)
-        sub_122B0();
+        ball_kill();
     else if (md4 == 0x1F)
-        sub_122B0();
+        ball_kill();
     sub_165FB();
     sub_16E11(g_689C != 4 ? 0x14 : 9);
     x1++;
@@ -1573,11 +1573,11 @@ void sub_1253F(void)
         sub_169AA(0x24);
         x1 = 0;
     }
-    sub_14263(0x0D);
-    sub_1238E();
+    ball_set_path(0x0D);
+    ball_path_handler();
 }
 
-void sub_125AD(void)
+void ball_teleport(void)
 {
     unsigned char i, done;
 
@@ -1588,18 +1588,18 @@ void sub_125AD(void)
             i = 0;
         if (pp60->tile[i] == 0x0F) {
             bfb0 = bfb1 = i;
-            sub_14906();
+            ball_place();
             vb = vb + 0x0D;
             sub_169AA(0x27);
             sub_16E11(g_689C != 4 ? 3 : 0x28);
-            sub_14263(0x0F);
-            sub_1238E();
+            ball_set_path(0x0F);
+            ball_path_handler();
             done = 1;
         }
     }
 }
 
-void sub_12634(void)
+void ball_hop_left(void)
 {
     unsigned char c;
 
@@ -1607,20 +1607,20 @@ void sub_12634(void)
     sub_163BE();
     if (!kb) {
         sel3 = 0x1F;
-        sub_14263(0x12);
+        ball_set_path(0x12);
     } else {
         sub_16BD4(bfb2 = bfb0 - 1);
         if ((c = wallpath_01[sel3]) != 1)
-            sub_14263(c);
+            ball_set_path(c);
         else {
             sub_16BB5(bfb2);
-            sub_14263(md1 == 0x0B ? 0x16 : 1);
+            ball_set_path(md1 == 0x0B ? 0x16 : 1);
         }
     }
-    sub_1238E();
+    ball_path_handler();
 }
 
-void sub_126A1(void)
+void ball_hop_right(void)
 {
     unsigned char c;
 
@@ -1628,71 +1628,71 @@ void sub_126A1(void)
     sub_163BE();
     if (kb == 7) {
         sel3 = 0x1F;
-        sub_14263(0x13);
+        ball_set_path(0x13);
     } else {
         sub_16BD4(bfb2 = bfb0);
         if ((c = wallpath_02[sel3]) != 2)
-            sub_14263(c);
+            ball_set_path(c);
         else {
             sub_16BB5(bfb0 + 1);
-            sub_14263(md1 == 0x0B ? 0x17 : 2);
+            ball_set_path(md1 == 0x0B ? 0x17 : 2);
         }
     }
-    sub_1238E();
+    ball_path_handler();
 }
 
-void sub_1270C(void)
+void ball_hop_left_8(void)
 {
     unsigned char c;
 
     sel3 = 0;
     if (!kb) {
         sel3 = 0x1F;
-        sub_14263(0x14);
+        ball_set_path(0x14);
     } else {
         sub_16BD4(bfb2 = bfb0 - 1);
         if ((c = wallpath_08[sel3]) != 8)
-            sub_14263(c);
+            ball_set_path(c);
         else {
             sub_16BB5(bfb2);
-            sub_14263(md1 == 0x0B ? 0x18 : 8);
+            ball_set_path(md1 == 0x0B ? 0x18 : 8);
         }
     }
-    sub_1238E();
+    ball_path_handler();
 }
 
-void sub_12776(void)
+void ball_hop_right_9(void)
 {
     unsigned char c;
 
     sel3 = 0;
     if (kb == 7) {
         sel3 = 0x1F;
-        sub_14263(0x15);
+        ball_set_path(0x15);
     } else {
         sub_16BD4(bfb2 = bfb0);
         if ((c = wallpath_09[sel3]) != 9)
-            sub_14263(c);
+            ball_set_path(c);
         else {
             sub_16BB5(bfb0 + 1);
-            sub_14263(md1 == 0x0B ? 0x19 : 9);
+            ball_set_path(md1 == 0x0B ? 0x19 : 9);
         }
     }
-    sub_1238E();
+    ball_path_handler();
 }
 
-void sub_127DE(void)
+void ball_go_up(void)
 {
     bfz1 = md3 = 0;
     st6 = 0x0B;
     if (md4 == 0x11)
-        sub_14263(0x2F);
+        ball_set_path(0x2F);
     else
-        sub_12810();
-    sub_1238E();
+        ball_up_bounce();
+    ball_path_handler();
 }
 
-void sub_12810(void)
+void ball_up_bounce(void)
 {
     unsigned char t, a, b, c;
 
@@ -1702,12 +1702,12 @@ void sub_12810(void)
             sub_16E11(c);
     }
     if (bfb0 < 8)
-        sub_14263(6);
+        ball_set_path(6);
     else {
         st6 = t = pp60->tile[bfb1 = bfb0 - 8];
         a = tilefx[t].bounce;
         b = tilefx[t].anim;
-        sub_14263(a);
+        ball_set_path(a);
         if (fl1 == 0x0A)
             sub_16E11(g_689C != 4 ? 0x14 : 9);
         if (b)
@@ -1715,63 +1715,63 @@ void sub_12810(void)
     }
 }
 
-void sub_128E0(void)
+void ball_fall(void)
 {
-    sub_14263(4);
-    sub_1238E();
+    ball_set_path(4);
+    ball_path_handler();
 }
 
-void sub_128F9(void)
+void ball_land(void)
 {
     x1 = 8;
     if (st1 || md4 == 0) {
         st1 = 0;
         if (bfb0 < 0x28)
-            sub_128E0();
+            ball_fall();
         else
-            sub_142D9();
+            ball_fall_out();
     } else {
         if (md4 == 0x20)
             sub_16E11(g_689C != 4 ? 3 : 0x28);
         if (md4 == 0x16)
-            sub_14305();
+            ball_float_start();
         else if (md4 == 3)
-            sub_1463D();
+            ball_land_slow();
         else
-            sub_12965();
+            ball_land_keys();
     }
 }
 
-void sub_12965(void)
+void ball_land_keys(void)
 {
     if (cmd & 4)
-        sub_1467D();
+        ball_tile_move_l();
     else if (cmd & 8)
-        sub_1469C();
+        ball_tile_move_r();
     else if (md4 == 0x0A)
-        sub_147CB();
+        ball_end_tile0a();
     else if (md4 == 0x0F)
-        sub_14802();
+        ball_enter_teleport();
     else
-        sub_129A6();
+        ball_land_nokey();
 }
 
-void sub_129A6(void)
+void ball_land_nokey(void)
 {
     if (bfb0 < 8)
-        sub_1465E();
+        ball_tile_move();
     else if (pp60->tile[bfb1 = bfb0 - 8] != 0x0E)
-        sub_1465E();
+        ball_tile_move();
     else if (cmd & 2)
-        sub_1253F();
+        ball_climb();
     else {
         sub_16E11(g_689C != 4 ? 0x14 : 9);
         sub_169AA(0x24);
-        sub_14263(0x0A);
+        ball_set_path(0x0A);
     }
 }
 
-void sub_12A0A(void)
+void board_draw_bg(void)
 {
     unsigned char c;
     register int y, x;
@@ -1783,9 +1783,9 @@ void sub_12A0A(void)
                 sub_10A90(c, x, y, 1);
         }
 }
-#pragma option -a  /* from here to the end: sub_135A5's switch-table pad and the word-aligned local initialisers of sub_14015 need it; sub_12A0A must stay outside */
+#pragma option -a  /* from here to the end: menu_run's switch-table pad and the word-aligned local initialisers of copy_protect need it; board_draw_bg must stay outside */
 
-void sub_12A78(void)
+void board_draw(void)
 {
     unsigned char x, y, idx;
     int *q1;
@@ -1818,7 +1818,7 @@ void sub_12A78(void)
     monodds = cur_bum->monturn;
     bf0 = cur_bum->path;
     h3 = monsprbase[cur_bum->monkind - 1];   /* the table counts from 1 */
-    sub_1483C();
+    board_draw_save();
     for (y = 0; y < 6; y++)
         for (x = 0; x < 8; x++) {
             idx = (y << 3) + x;
@@ -1828,8 +1828,8 @@ void sub_12A78(void)
                 p1->cell = idx;
                 p1->dy = q1[0];
                 p1->spr = q1[1];
-                sub_1165E();
-                sub_11A67();
+                tileanim_render();
+                tileanim_show();
             }
             if ((v = *(pp60->wall + (y << 3) + x)) != 0 && x != 7) {
                 v = wallframe0[v];
@@ -1837,8 +1837,8 @@ void sub_12A78(void)
                 p2->cell = idx;
                 p2->dy = q2[0];
                 p2->spr = q2[1];
-                sub_117C7();
-                sub_11B2B();
+                wallanim_render();
+                wallanim_show();
             }
             if ((v = *(pp60->item + (y << 3) + x)) != 0) {
                 linku1->x = ((int *)cellxy)[(x << 1) + (y << 3 << 1)];
@@ -1851,7 +1851,7 @@ void sub_12A78(void)
     p2->state = p2->frame = 0;
 }
 
-void sub_12D14(void)
+void world_load(void)
 {
     long n;
     unsigned char i;
@@ -1859,7 +1859,7 @@ void sub_12D14(void)
 
     i = 1;
     if (world_id > 1 && !g_119A)
-        sub_14015();
+        copy_protect();
     if (g_119A == 0xFF)
         world_id = 1;
     ref0 = g_10C8[world_id];
@@ -1890,13 +1890,13 @@ void sub_12D14(void)
     sub_17B5A(bumbufv0, n, levelfiles[8].size);
 }
 
-void sub_12EF8(void)
+void files_load_game(void)
 {
     long n;
     register int fd;
 
     sub_17307(gamefiles);
-    sub_12FAC();
+    title_show();
     fd = sub_1736F(0, 4);
     sub_1745E(fd, gvu0, gamefiles[0].size, 0);
     sub_17319(fd);
@@ -1905,10 +1905,10 @@ void sub_12EF8(void)
     n = sub_1745E(fd, iobuf, gamefiles[1].size, 0);
     sub_17319(fd);
     sub_17B5A(iobuf, n, 0x7D63L);
-    sub_151D8();
+    tiles_cut();
 }
 
-void sub_12FAC(void)
+void title_show(void)
 {
     long n;
     unsigned char i;
@@ -1923,7 +1923,7 @@ void sub_12FAC(void)
         for (i = 0; i < 16; i++)
             gvi0->map[i] = g_063A[i];
     }
-    sub_13467();
+    screen_wipe();
     g_0574->img = (unsigned char *)iobuf + 0x63;
     g_0574->sx = 0;
     g_0574->sy = 0;
@@ -1940,10 +1940,10 @@ void sub_12FAC(void)
     sub_17BCA(0);
     sub_17BDD(1);
     sub_19864();
-    sub_130DD();
+    title_music();
 }
 
-void sub_130DD(void)
+void title_music(void)
 {
     unsigned char done;
     register int fd;
@@ -1972,13 +1972,13 @@ void sub_130DD(void)
     } else {
         cmd = 0;
         while (!cmd) {
-            sub_11DDE();
+            input_poll();
             g_119C = g_119C + 7;
         }
     }
 }
 
-void sub_131DE(void)
+void ball_reset(void)
 {
     k1 = 0;
     fl0 = 0;
@@ -2000,8 +2000,8 @@ void sub_131DE(void)
     st4 = 0;
     pbuf0 = g_0886;
     *pbuf0 = 0xFF;
-    sub_14906();
-    sub_148A9();
+    ball_place();
+    mon_place();
     vb = vb - 12;
     fl1 = 0;
     ball_path = g_1394;
@@ -2010,14 +2010,14 @@ void sub_131DE(void)
     bfz3 = 0;
 }
 
-void sub_1328F(void)
+void key_wait(void)
 {
     cmd = 0;
     while (!cmd)
-        sub_11DDE();
+        input_poll();
 }
 
-void sub_132B0(void)
+void level_copy(void)
 {
     register unsigned char i;
 
@@ -2037,7 +2037,7 @@ void sub_132B0(void)
     pp60->monturn = cur_bum->monturn;
 }
 
-void sub_133C5(void)
+void sprites_setup(void)
 {
     linku1 = (struct s_xyz *)blk0;
     linku1->bank = gvu0;
@@ -2062,7 +2062,7 @@ void sub_133C5(void)
     hud_icons->b3 = 0;
 }
 
-void sub_13467(void)
+void screen_wipe(void)
 {
     unsigned char i, w, h;
     int buf[50];
@@ -2104,7 +2104,7 @@ void sub_13467(void)
     sub_19864();
 }
 
-unsigned char sub_135A5(void)
+unsigned char menu_run(void)
 {
     long n;
     unsigned char sel = 0;
@@ -2125,7 +2125,7 @@ unsigned char sub_135A5(void)
     sub_19410(0);
     linku1->bank = fleche0;
     cmd = sel1 = 0;
-    sub_13467();
+    screen_wipe();
     g_0574->img = (unsigned char *)iobuf + 0x63;
     g_0574->sx = 0;
     g_0574->sy = 0;
@@ -2152,13 +2152,13 @@ unsigned char sub_135A5(void)
         g_0574->ch = 2;
         sub_180BC(g_0574);
         sub_17BDD(1);
-        sub_15181(0, 1);
+        page_copy(0, 1);
         linku1->spr = 0;
         linku1->x = 0x30;
         linku1->y = (sel << 4) + 0x70;
         sub_1942A(blk0);
         sub_19864();
-        sub_11DDE();
+        input_poll();
         if ((cmd & 1) && sel != 0)
             sel--;
         else if ((cmd & 2) && sel < 3)
@@ -2187,7 +2187,7 @@ unsigned char sub_135A5(void)
     return res;
 }
 
-void sub_13852(void)
+void map_run(void)
 {
     long n;
     unsigned char done, i;
@@ -2209,7 +2209,7 @@ void sub_13852(void)
         for (i = 0; i < 16; i++)
             gvi0->map[i] = pal[i];
     }
-    sub_13467();
+    screen_wipe();
     g_0574->img = (unsigned char *)iobuf + 0x63;
     g_0574->sx = 0;
     g_0574->sy = 0;
@@ -2224,34 +2224,34 @@ void sub_13852(void)
     sub_180BC(g_0574);
     sub_10816(lvv0, 7, 1, 8);
     sub_16130();
-    sub_13C4F();
+    map_marks_draw();
     choiceno = st3;
     sub_17B93(iobuf, 0);
     v6 = pos0;
     vb = pos1;
     w1 = 0x21;
-    sub_15181(1, 0);
-    sub_11CB2();
+    page_copy(1, 0);
+    ball_draw();
     sub_17BCA(0);
     sub_17BDD(1);
     sub_19864();
-    sub_11473();
-    sub_1138C();
-    sub_11BD7();
-    sub_1138C();
-    sub_13A88();
+    ball_calc_rect();
+    ball_keep_rect();
+    ball_save_bg();
+    ball_keep_rect();
+    map_entry_set();
     while (!done) {
-        sub_11DDE();
+        input_poll();
         if (cmd & 1)
-            sub_13AB2();
+            map_go_up();
         else if (cmd & 2)
-            sub_13B0F();
+            map_go_down();
         else if (cmd & 4)
-            sub_13B6C();
+            map_go_left();
         else if (cmd & 8)
-            sub_13BC9();
+            map_go_right();
         else if (cmd & 0x10)
-            done = sub_13CF7();
+            done = map_enter_level();
         else if (sub_17AB4(1))
             done = gameend = 0xFF;
         cmd = 0;
@@ -2259,12 +2259,12 @@ void sub_13852(void)
     sel1 = dn2;
 }
 
-void sub_13A88(void)
+void map_entry_set(void)
 {
     pbuf1 = ref0 + choiceno * 9;
 }
 
-void sub_13AB2(void)
+void map_go_up(void)
 {
     unsigned char c;
     unsigned char *p;
@@ -2273,15 +2273,15 @@ void sub_13AB2(void)
     c = p[1];
     if (c) {
         choiceno = c;
-        sub_13A88();
+        map_entry_set();
         for (c = p[2] >> 2; c; c--) {
             vb = vb - 4;
-            sub_13C26();
+            map_ball_frame();
         }
     }
 }
 
-void sub_13B0F(void)
+void map_go_down(void)
 {
     unsigned char c;
     unsigned char *p;
@@ -2290,15 +2290,15 @@ void sub_13B0F(void)
     c = p[3];
     if (c) {
         choiceno = c;
-        sub_13A88();
+        map_entry_set();
         for (c = p[4] >> 2; c; c--) {
             vb = vb + 4;
-            sub_13C26();
+            map_ball_frame();
         }
     }
 }
 
-void sub_13B6C(void)
+void map_go_left(void)
 {
     unsigned char c;
     unsigned char *p;
@@ -2307,15 +2307,15 @@ void sub_13B6C(void)
     c = p[5];
     if (c) {
         choiceno = c;
-        sub_13A88();
+        map_entry_set();
         for (c = p[6] >> 2; c; c--) {
             v6 = v6 - 4;
-            sub_13C26();
+            map_ball_frame();
         }
     }
 }
 
-void sub_13BC9(void)
+void map_go_right(void)
 {
     unsigned char c;
     unsigned char *p;
@@ -2324,26 +2324,26 @@ void sub_13BC9(void)
     c = p[7];
     if (c) {
         choiceno = c;
-        sub_13A88();
+        map_entry_set();
         for (c = p[8] >> 2; c; c--) {
             v6 = v6 + 4;
-            sub_13C26();
+            map_ball_frame();
         }
     }
 }
 
-void sub_13C26(void)
+void map_ball_frame(void)
 {
-    sub_1138C();
-    sub_11473();
-    sub_119E4();
-    sub_11BD7();
-    sub_11CB2();
+    ball_keep_rect();
+    ball_calc_rect();
+    ball_restore_bg();
+    ball_save_bg();
+    ball_draw();
     sub_17BDD(1);
-    sub_11349();
+    speed_wait();
 }
 
-void sub_13C4F(void)
+void map_marks_draw(void)
 {
     unsigned char done;
 
@@ -2351,16 +2351,16 @@ void sub_13C4F(void)
     st3 = choiceno;
     choiceno = 1;
     do {
-        sub_13A88();
+        map_entry_set();
         if (*pbuf1 == 0xFF)
             done = 1;
         else if (*pbuf1)
-            sub_13C9D();
+            map_mark_draw();
         choiceno++;
     } while (!done);
 }
 
-void sub_13C9D(void)
+void map_mark_draw(void)
 {
     linku1->spr = 0x1DA;
     linku1->x = link0[(choiceno - 1) * 2] - 1;
@@ -2368,16 +2368,16 @@ void sub_13C9D(void)
     sub_1942A(blk0);
 }
 
-unsigned char sub_13CF7(void)
+unsigned char map_enter_level(void)
 {
     unsigned char *p;
     unsigned char r;
 
     r = 0;
     fl1 = 0;
-    sub_13C26();
-    sub_13C26();
-    sub_13A88();
+    map_ball_frame();
+    map_ball_frame();
+    map_entry_set();
     p = pbuf1;
     if (!*p) {
         sub_16E11(g_689C != 4 ? 3 : 0x28);
@@ -2389,39 +2389,39 @@ unsigned char sub_13CF7(void)
         v6 = v6 - 15;
         vb = vb + 3;
         w1 = 0xCB;
-        sub_119E4();
-        sub_11CB2();
-        sub_11BD7();
+        ball_restore_bg();
+        ball_draw();
+        ball_save_bg();
         v6 = v6 + 15;
         vb = vb - 3;
         w1 = 0;
-        sub_1138C();
-        sub_13DFD();
-        sub_11CB2();
+        ball_keep_rect();
+        map_ball_rect();
+        ball_draw();
         sub_17BDD(1);
-        sub_11349();
-        sub_119E4();
-        sub_11BD7();
-        sub_11CB2();
+        speed_wait();
+        ball_restore_bg();
+        ball_save_bg();
+        ball_draw();
         sub_17BDD(1);
-        sub_11349();
+        speed_wait();
         do {
-            sub_1138C();
-            sub_113DF();
-            sub_11473();
-            sub_119E4();
-            sub_11BD7();
-            sub_11CB2();
+            ball_keep_rect();
+            ball_path_step();
+            ball_calc_rect();
+            ball_restore_bg();
+            ball_save_bg();
+            ball_draw();
             sub_17BDD(1);
-            sub_11349();
+            speed_wait();
         } while (x5);
-        sub_13E74();
+        pause_50();
         r = 1;
     }
     return r;
 }
 
-void sub_13DFD(void)
+void map_ball_rect(void)
 {
     register int x, y;
 
@@ -2439,12 +2439,12 @@ void sub_13DFD(void)
         cnt3 = 0x16;
 }
 
-void sub_13E74(void)
+void pause_50(void)
 {
     sub_105E7(0x32);
 }
 
-unsigned char sub_13E8A(void)
+unsigned char world_all_done(void)
 {
     register unsigned char i;
     unsigned char r;
@@ -2454,13 +2454,13 @@ unsigned char sub_13E8A(void)
     return r;
 }
 
-void sub_13ED4(void)
+void game_won_show(void)
 {
     long n;
     unsigned char i;
     register int fd;
 
-    sub_15681();
+    hiscore_show();
     fd = sub_1736F(0x11, 4);
     n = sub_1745E(fd, iobuf, gamefiles[17].size, 0);
     sub_17319(fd);
@@ -2470,7 +2470,7 @@ void sub_13ED4(void)
         for (i = 0; i < 16; i++)
             gvi0->map[i] = g_072E[i];
     }
-    sub_13467();
+    screen_wipe();
     g_0574->img = (unsigned char *)iobuf + 0x63;
     g_0574->sx = 0;
     g_0574->sy = 0;
@@ -2488,11 +2488,11 @@ void sub_13ED4(void)
     sub_17BDD(1);
     sub_19864();
     cmd = 0;
-    sub_1328F();
+    key_wait();
     gameend = world_id = 1;
 }
 
-void sub_14015(void)
+void copy_protect(void)
 {
     unsigned char i, val, done, want;
     unsigned char tries = 0;
@@ -2522,7 +2522,7 @@ void sub_14015(void)
         want = tab2[k];
         val = done = 0;
         g_119A = 1;
-        sub_13467();
+        screen_wipe();
         sub_108D1(g_0578);
         linku1->spr = tab1[k];
         linku1->x = 0x90;
@@ -2532,7 +2532,7 @@ void sub_14015(void)
         sub_10816(val, 2, 0x98, 0x96);
         while (!done) {
             cmd = 0;
-            sub_11DDE();
+            input_poll();
             if (cmd & 0x10)
                 done = 1;
             else if ((cmd & 4) && val != 0) {
@@ -2556,7 +2556,7 @@ void sub_14015(void)
     sub_19410(1);
 }
 
-void sub_14263(unsigned char a)
+void ball_set_path(unsigned char a)
 {
     struct s_path *q;
 
@@ -2573,38 +2573,38 @@ void sub_14263(unsigned char a)
     }
 }
 
-void sub_142D9(void)
+void ball_fall_out(void)
 {
     sub_16E11(g_689C != 4 ? 3 : 0x0D);
-    sub_14263(0x2D);
-    sub_1238E();
+    ball_set_path(0x2D);
+    ball_path_handler();
 }
 
-void sub_14305(void)
+void ball_float_start(void)
 {
     fl1 = 0x1C;
-    sub_14361();
+    ball_float_idle();
 }
 
-void sub_1431B(void)
+void ball_float_hold(void)
 {
     if (cmd & 4)
-        sub_12634();
+        ball_hop_left();
     else if (cmd & 8)
-        sub_126A1();
+        ball_hop_right();
     else
-        sub_14361();
+        ball_float_idle();
 }
 
-void sub_14344(void)
+void ball_end_1c(void)
 {
     if (cmd & 0x10)
-        sub_1431B();
+        ball_float_hold();
     else
-        sub_14398();
+        ball_float_keys();
 }
 
-void sub_14361(void)
+void ball_float_idle(void)
 {
     unsigned char a, b;
     int *p;
@@ -2612,132 +2612,132 @@ void sub_14361(void)
     a = 0x15;
     b = 4;
     p = g_1B70;
-    sub_1495C(a, b, p);
+    ball_anim_tick(a, b, p);
 }
 
-void sub_14398(void)
+void ball_float_keys(void)
 {
     if (cmd & 1)
-        sub_14454();
+        ball_float_up();
     else
-        sub_143B5();
+        ball_float_try_dn();
 }
 
-void sub_143B5(void)
+void ball_float_try_dn(void)
 {
     if (cmd & 2)
-        sub_1448A();
+        ball_float_down();
     else
-        sub_143D2();
+        ball_float_try_l();
 }
 
-void sub_143D2(void)
+void ball_float_try_l(void)
 {
     if (cmd & 4)
-        sub_144C0();
+        ball_float_left();
     else
-        sub_143EF();
+        ball_float_try_r();
 }
 
-void sub_143EF(void)
+void ball_float_try_r(void)
 {
     if (cmd & 8)
-        sub_14532();
+        ball_float_right();
     else
-        sub_1440C();
+        ball_float_stop();
 }
 
-void sub_1440C(void)
+void ball_float_stop(void)
 {
     bfb1 = bfb0;
-    sub_1236F();
+    ball_read_tile();
     if (md4 == 0x16)
-        sub_14305();
+        ball_float_start();
     else
         sub_16D94(0x2F);
 }
 
-void sub_14437(void)
+void ball_end_1d(void)
 {
     if (cmd & 0x10)
-        sub_1440C();
+        ball_float_stop();
     else
-        sub_14398();
+        ball_float_keys();
 }
 
-void sub_14454(void)
+void ball_float_up(void)
 {
     if (bfb0 < 8)
-        sub_143B5();
-    else if (sub_145CF(bfb0 - 8))
-        sub_143B5();
+        ball_float_try_dn();
+    else if (cell_has_tile(bfb0 - 8))
+        ball_float_try_dn();
     else
-        sub_145A0(0x1D);
+        ball_float_go(0x1D);
 }
 
-void sub_1448A(void)
+void ball_float_down(void)
 {
     if (bfb0 >= 0x28)
-        sub_143D2();
-    else if (sub_145CF(bfb0 + 8))
-        sub_143D2();
+        ball_float_try_l();
+    else if (cell_has_tile(bfb0 + 8))
+        ball_float_try_l();
     else
-        sub_145A0(0x1E);
+        ball_float_go(0x1E);
 }
 
-void sub_144C0(void)
+void ball_float_left(void)
 {
     if (!kb)
-        sub_143EF();
-    else if (sub_145CF(bfb0 - 1))
-        sub_1450C();
-    else if (sub_14605(bfb0 - 1))
-        sub_1450C();
+        ball_float_try_r();
+    else if (cell_has_tile(bfb0 - 1))
+        ball_float_hop_l();
+    else if (cell_has_wall(bfb0 - 1))
+        ball_float_hop_l();
     else
-        sub_145A0(0x1F);
+        ball_float_go(0x1F);
 }
 
-void sub_1450C(void)
+void ball_float_hop_l(void)
 {
     if (md4 != 0x16) {
         bfb1 = bfb0;
         sub_16D94(0x2F);
     }
-    sub_12634();
+    ball_hop_left();
 }
 
-void sub_14532(void)
+void ball_float_right(void)
 {
     if (kb == 7)
-        sub_1440C();
-    else if (sub_145CF(bfb0 + 1))
-        sub_1457A();
-    else if (sub_14605(bfb0))
-        sub_1457A();
+        ball_float_stop();
+    else if (cell_has_tile(bfb0 + 1))
+        ball_float_hop_r();
+    else if (cell_has_wall(bfb0))
+        ball_float_hop_r();
     else
-        sub_145A0(0x20);
+        ball_float_go(0x20);
 }
 
-void sub_1457A(void)
+void ball_float_hop_r(void)
 {
     if (md4 != 0x16) {
         bfb1 = bfb0;
         sub_16D94(0x2F);
     }
-    sub_126A1();
+    ball_hop_right();
 }
 
-void sub_145A0(unsigned char a)
+void ball_float_go(unsigned char a)
 {
-    sub_14263(a);
+    ball_set_path(a);
     if (md4) {
         bfb1 = bfb0;
         sub_16D94(0x30);
     }
-    sub_1238E();
+    ball_path_handler();
 }
 
-char sub_145CF(unsigned char i)
+char cell_has_tile(unsigned char i)
 {
     char r;
 
@@ -2747,7 +2747,7 @@ char sub_145CF(unsigned char i)
     return r;
 }
 
-char sub_14605(unsigned char i)
+char cell_has_wall(unsigned char i)
 {
     char r;
 
@@ -2757,69 +2757,69 @@ char sub_14605(unsigned char i)
     return r;
 }
 
-void sub_1463D(void)
+void ball_land_slow(void)
 {
     k1++;
     if (k1 == 3) {
         k1 = 0;
-        sub_12965();
+        ball_land_keys();
     }
 }
 
-void sub_1465E(void)
+void ball_tile_move(void)
 {
-    sub_146BB(tilemove[md4]);
+    ball_do_move(tilemove[md4]);
 }
 
-void sub_1467D(void)
+void ball_tile_move_l(void)
 {
-    sub_146BB(tilemove_l[md4]);
+    ball_do_move(tilemove_l[md4]);
 }
 
-void sub_1469C(void)
+void ball_tile_move_r(void)
 {
-    sub_146BB(tilemove_r[md4]);
+    ball_do_move(tilemove_r[md4]);
 }
 
-void sub_146BB(unsigned char a)
+void ball_do_move(unsigned char a)
 {
     switch (a) {
     case 0:
-        sub_14747();
+        ball_bounce();
         break;
     case 1:
-        sub_12634();
+        ball_hop_left();
         break;
     case 2:
-        sub_126A1();
+        ball_hop_right();
         break;
     case 3:
-        sub_127DE();
+        ball_go_up();
         break;
     case 8:
-        sub_1270C();
+        ball_hop_left_8();
         break;
     case 9:
-        sub_12776();
+        ball_hop_right_9();
         break;
     case 0x1A:
-        sub_11FBE();
+        ball_longhop_left();
         break;
     case 0x1B:
-        sub_1207D();
+        ball_longhop_right();
         break;
     default:
-        sub_1472D(a);
+        ball_path_go(a);
     }
 }
 
-void sub_1472D(unsigned char a)
+void ball_path_go(unsigned char a)
 {
-    sub_14263(a);
-    sub_1238E();
+    ball_set_path(a);
+    ball_path_handler();
 }
 
-void sub_14747(void)
+void ball_bounce(void)
 {
     unsigned char t, r;
 
@@ -2839,31 +2839,31 @@ void sub_14747(void)
         else if (st0 > 0xAF)
             r = 0x3F;
     }
-    sub_1472D(r);
+    ball_path_go(r);
 }
 
-void sub_147CB(void)
+void ball_end_tile0a(void)
 {
     if (cmd & 4)
-        sub_12634();
+        ball_hop_left();
     else if (cmd & 8)
-        sub_126A1();
+        ball_hop_right();
     else
-        sub_146BB(g_377E[fl1]);
+        ball_do_move(g_377E[fl1]);
 }
 
-void sub_14802(void)
+void ball_enter_teleport(void)
 {
     sub_16E11(g_689C != 4 ? 3 : 0x28);
     bfb1 = bfb0;
     sub_169AA(0x27);
-    sub_14263(0x0E);
-    sub_1238E();
+    ball_set_path(0x0E);
+    ball_path_handler();
 }
 
-void sub_1483C(void)
+void board_draw_save(void)
 {
-    sub_12A0A();
+    board_draw_bg();
     g_0574->spage = 1;
     g_0574->sx = 0;
     g_0574->sy = 0;
@@ -2878,7 +2878,7 @@ void sub_1483C(void)
     sub_193B8(g_0574);
 }
 
-void sub_148A9(void)
+void mon_place(void)
 {
     if (monster_cell_ix != 0xFF) {
         bf2 = monster_cell_ix - ((bf3 = monster_cell_ix >> 3) << 3);
@@ -2887,30 +2887,30 @@ void sub_148A9(void)
     }
 }
 
-void sub_14906(void)
+void ball_place(void)
 {
     kb = bfb0 - ((k2 = bfb0 >> 3) << 3);
     v6 = cellxy[bfb0].x + 7;
     vb = cellxy[bfb0].y + 0x0F;
 }
 
-void sub_1495C(unsigned char a, unsigned char b, int *p)
+void ball_anim_tick(unsigned char a, unsigned char b, int *p)
 {
     k6++;
     if (k6 == b)
-        sub_14995(a, p);
+        ball_anim_next(a, p);
     else if (k6 > b)
         k6 = 0;
 }
 
-void sub_14995(unsigned char a, int *p)
+void ball_anim_next(unsigned char a, int *p)
 {
     k6 = 0;
     bfx0 + 1 < a ? bfx0++ : (bfx0 = 0);
     w1 = p[bfx0];
 }
 
-void sub_149D7(void)
+void game_pause(void)
 {
     unsigned char i;
 
@@ -2952,7 +2952,7 @@ void sub_149D7(void)
     sub_180BC(g_0574);
 }
 
-void sub_14B4E(void)
+void mon_calc_rect(void)
 {
     register int x, y;
 
@@ -2972,7 +2972,7 @@ void sub_14B4E(void)
     }
 }
 
-void sub_14BC6(unsigned char a)
+void mon_set_path(unsigned char a)
 {
     struct s_path *q;
 
@@ -2982,7 +2982,7 @@ void sub_14BC6(unsigned char a)
     pp30 = q->steps;
 }
 
-void sub_14C14(void)
+void mon_path_step(void)
 {
     phase ^= 1;
     if (phase && monster_cell_ix != 0xFF) {
@@ -2994,11 +2994,11 @@ void sub_14C14(void)
     }
 }
 
-void sub_14C99(void)
+void mon_think(void)
 {
     if (phase && monster_cell_ix != 0xFF) {
         if (k3)
-            sub_15003();
+            mon_cell_update();
         else {
             bfy0 = bfy1 = bfy2 = right_shut = 1;
             if (monster_cell_ix >= 8 && !pp60->tile[monster_cell_ix - 8])
@@ -3016,129 +3016,129 @@ void sub_14C99(void)
                     right_shut = 1;
             }
             if (bfy0 + bfy1 + bfy2 + right_shut == 4)
-                sub_14FD3();
+                mon_boxed_in();
             else
                 (*g_0870[bf0])();
         }
     }
 }
 
-void sub_14DBF(void)
+void mon_after_up(void)
 {
     if (!bfy0)
-        sub_14DFA();
+        mon_try_up();
     else if (!right_shut)
-        sub_14F89();
+        mon_try_right();
     else if (!bfy2)
-        sub_14F04();
+        mon_try_left();
     else
-        sub_14E7F();
+        mon_try_down();
 }
 
-void sub_14DFA(void)
+void mon_try_up(void)
 {
-    st0 >= monodds ? sub_14BC6(1) :
-    (st0 & 1) ? (bfy2 ? sub_14BC6(1) : (sub_14BC6(3), (void)0)) :
-    sub_14BC6(right_shut ? 1 : 4);
+    st0 >= monodds ? mon_set_path(1) :
+    (st0 & 1) ? (bfy2 ? mon_set_path(1) : (mon_set_path(3), (void)0)) :
+    mon_set_path(right_shut ? 1 : 4);
 }
 
-void sub_14E44(void)
+void mon_after_down(void)
 {
     if (!bfy1)
-        sub_14E7F();
+        mon_try_down();
     else if (!bfy2)
-        sub_14F04();
+        mon_try_left();
     else if (!right_shut)
-        sub_14F89();
+        mon_try_right();
     else
-        sub_14DFA();
+        mon_try_up();
 }
 
-void sub_14E7F(void)
+void mon_try_down(void)
 {
-    st0 >= monodds ? sub_14BC6(2) :
-    (st0 & 1) ? (bfy2 ? sub_14BC6(2) : (sub_14BC6(3), (void)0)) :
-    sub_14BC6(right_shut ? 2 : 4);
+    st0 >= monodds ? mon_set_path(2) :
+    (st0 & 1) ? (bfy2 ? mon_set_path(2) : (mon_set_path(3), (void)0)) :
+    mon_set_path(right_shut ? 2 : 4);
 }
 
-void sub_14EC9(void)
+void mon_after_left(void)
 {
     if (!bfy2)
-        sub_14F04();
+        mon_try_left();
     else if (!bfy0)
-        sub_14DFA();
+        mon_try_up();
     else if (!bfy1)
-        sub_14E7F();
+        mon_try_down();
     else
-        sub_14F89();
+        mon_try_right();
 }
 
-void sub_14F04(void)
+void mon_try_left(void)
 {
-    st0 >= monodds ? sub_14BC6(3) :
-    (st0 & 1) ? (bfy0 ? sub_14BC6(3) : (sub_14BC6(1), (void)0)) :
-    sub_14BC6(bfy1 ? 3 : 2);
+    st0 >= monodds ? mon_set_path(3) :
+    (st0 & 1) ? (bfy0 ? mon_set_path(3) : (mon_set_path(1), (void)0)) :
+    mon_set_path(bfy1 ? 3 : 2);
 }
 
-void sub_14F4E(void)
+void mon_after_right(void)
 {
     if (!right_shut)
-        sub_14F89();
+        mon_try_right();
     else if (!bfy1)
-        sub_14E7F();
+        mon_try_down();
     else if (!bfy0)
-        sub_14DFA();
+        mon_try_up();
     else
-        sub_14F04();
+        mon_try_left();
 }
 
-void sub_14F89(void)
+void mon_try_right(void)
 {
-    st0 >= monodds ? sub_14BC6(4) :
-    (st0 & 1) ? (bfy0 ? sub_14BC6(4) : (sub_14BC6(1), (void)0)) :
-    sub_14BC6(bfy1 ? 4 : 2);
+    st0 >= monodds ? mon_set_path(4) :
+    (st0 & 1) ? (bfy0 ? mon_set_path(4) : (mon_set_path(1), (void)0)) :
+    mon_set_path(bfy1 ? 4 : 2);
 }
 
-void sub_14FD3(void)
+void mon_boxed_in(void)
 {
     unsigned char c, t;
 
     t = st0 & 3;
     c = ((st0 = sub_193B1()) & 1) + t + 5;
-    sub_14BC6(c);
+    mon_set_path(c);
 }
 
-void sub_15003(void)
+void mon_cell_update(void)
 {
     if (bf1 == 5)
         (*g_085C[bf0])();
 }
 
-void sub_15025(void)
+void mon_cell_up(void)
 {
     monster_cell_ix -= 8;
     bf3--;
 }
 
-void sub_1503F(void)
+void mon_cell_down(void)
 {
     monster_cell_ix += 8;
     bf3++;
 }
 
-void sub_15059(void)
+void mon_cell_left(void)
 {
     monster_cell_ix--;
     bf2--;
 }
 
-void sub_1506F(void)
+void mon_cell_right(void)
 {
     monster_cell_ix++;
     bf2++;
 }
 
-void sub_15085(void)
+void ball_hitbox(void)
 {
     if (!dying_cnt) {
         g_084C = v6 - 5;
@@ -3148,7 +3148,7 @@ void sub_15085(void)
     }
 }
 
-void sub_150C0(void)
+void mon_hitbox(void)
 {
     if (!dying_cnt) {
         g_0854 = mon_xpos - 5;
@@ -3158,7 +3158,7 @@ void sub_150C0(void)
     }
 }
 
-void sub_150FB(void)
+void mon_check_catch(void)
 {
     if (monster_cell_ix != 0xFF && !dying_cnt && !balldead && fl1 != 0x30) {
         if (g_0854 > g_084E)
@@ -3176,7 +3176,7 @@ void sub_150FB(void)
     }
 }
 
-void sub_15181(int a, int b)
+void page_copy(int a, int b)
 {
     g_0574->spage = a;
     g_0574->sx = 0;
@@ -3190,7 +3190,7 @@ void sub_15181(int a, int b)
     sub_193C8(g_0574);
 }
 
-void sub_151D8(void)
+void tiles_cut(void)
 {
     g_0574->img = (unsigned char *)iobuf + 0x63;
     g_0574->sx = 0;
@@ -3236,7 +3236,7 @@ void sub_151D8(void)
     sub_180AC(g_0574);
 }
 
-void sub_1535E(void)
+void blit_setup(void)
 {
     g_0574->c0 = 0;
     g_0574->c1 = 0;
@@ -3355,7 +3355,7 @@ void sub_1535E(void)
     OBJ(g_08E4)->ch = 2;
 }
 
-void sub_15681(void)
+void hiscore_show(void)
 {
     long n;
     unsigned char i;
@@ -3372,7 +3372,7 @@ void sub_15681(void)
         for (i = 0; i < 16; i++)
             gvi0->map[i] = g_071E[i];
     }
-    sub_13467();
+    screen_wipe();
     g_0574->img = linku0 + 0x63;
     g_0574->sx = 0;
     g_0574->sy = 0;
@@ -3392,10 +3392,10 @@ void sub_15681(void)
     g_0574->dpage = 0;
     g_0574->cw = 1;
     g_0574->ch = 2;
-    sub_157E1();
+    hiscore_list();
 }
 
-void sub_157E1(void)
+void hiscore_list(void)
 {
     unsigned char i, pos;
     char *save;
@@ -3430,13 +3430,13 @@ void sub_157E1(void)
         sub_1603D(recptr->score, 7, 0xB0, (i << 4) + 0x41);
     }
     if (found)
-        sub_159D3(pos);
+        hiscore_name_enter(pos);
     else
-        sub_1328F();
+        key_wait();
     sub_19410(1);
 }
 
-void sub_159D3(unsigned char row)
+void hiscore_name_enter(unsigned char row)
 {
     unsigned char key, pos, blink;
     int ch;
