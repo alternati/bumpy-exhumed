@@ -26,7 +26,7 @@ void sub_16987(unsigned char a);
 void sub_16BB5(unsigned char i);
 void sub_16D94(unsigned char a);
 extern struct s_path *monpaths[10];
-extern char * g_135C[8];
+extern char * passwords[8];
 void sub_15FDB(unsigned char a, unsigned char b, int c, unsigned char d);
 unsigned char sub_15C87(unsigned char row, unsigned char col);
 void sub_1629C(void);
@@ -82,44 +82,44 @@ void sub_16DCA(void);
 extern int monsprbase[17];  /* DS:2548, defined in T5C87 */
 
 /* DATA25AE.C */
-extern unsigned char g_25AE[48];
-extern unsigned char g_25DE[48];
-extern unsigned char g_260E[48];
-extern unsigned char g_263E[48];
-extern unsigned char g_266E[48];
-extern unsigned char g_269E[48];
-extern unsigned char g_26CE[48];
-extern unsigned char g_26FE[48];
-extern unsigned char g_272E[32];
-extern unsigned char g_274E[32];
-extern unsigned char g_276E[32];
-extern unsigned char g_278E[32];
+extern unsigned char bouncesnd_midi[48];
+extern unsigned char bouncesnd_spk[48];
+extern unsigned char hopsnd_midi[48];
+extern unsigned char hopsnd_spk[48];
+extern unsigned char upsnd_midi[48];
+extern unsigned char upsnd_spk[48];
+extern unsigned char abovesnd_midi[48];
+extern unsigned char abovesnd_spk[48];
+extern unsigned char wanimsnd_midi[32];
+extern unsigned char wanimsnd_spk[32];
+extern unsigned char wallsnd_midi[32];
+extern unsigned char wallsnd_spk[32];
 extern unsigned char g_2810;
 extern struct s_anim *tileanims[97];
 extern struct s_anim *wallanims[25];
 
 /* DATA37BE.C: (was game */
 /* DATA37BE.C */
-extern unsigned char g_3C7A[48];
-extern unsigned char g_3CAA[48];
+extern unsigned char tasel_01[48];
+extern unsigned char tasel_02[48];
 extern unsigned char g_3CDA[48];
-extern unsigned char g_3D0A[48];
-extern unsigned char g_3D3A[48];
+extern unsigned char tasel_bounce[48];
+extern unsigned char tileframe0[48];
 extern int *animframes[199];
-extern unsigned char g_4086[32];
-extern int *g_40A6[108];
-extern unsigned char g_4256[32];
-extern unsigned char g_4276[32];
-extern unsigned char g_4296[32];
-extern unsigned char g_42D6[32];
-extern unsigned char g_42F6[32];
-extern unsigned char g_4316[32];
-extern unsigned char g_4336[32];
-extern unsigned char g_4356[32];
-extern unsigned char g_4376[32];
-extern unsigned char g_4396[42];
-extern void (*g_43C0[64][17])(void);
-extern unsigned char g_42B6[32];
+extern unsigned char wallframe0[32];
+extern int *wallframes[108];
+extern unsigned char wallpath_01[32];
+extern unsigned char wallpath_02[32];
+extern unsigned char wallpath_08[32];
+extern unsigned char wallpath_25[32];
+extern unsigned char wallpath_26[32];
+extern unsigned char wallpath_1a2[32];
+extern unsigned char wallpath_1b2[32];
+extern unsigned char wallpath_1a1[32];
+extern unsigned char wallpath_1b1[32];
+extern unsigned char tasel_enter[42];
+extern void (*pathsteps[64][17])(void);
+extern unsigned char wallpath_09[32];
 
 /* DATA4C40.ASM */
 /* DATA4C40.ASM */

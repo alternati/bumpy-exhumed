@@ -54,21 +54,21 @@ void sub_1647E(void);
 extern struct s_drum drums[49];  /* sound effect n on a MIDI device (g_689C == 4): a drum note (sub_16E30) */
 extern struct s_pt tilexy[96];
 extern struct s_pt wallxy[96];
-extern unsigned char g_35BE[32];
-extern unsigned char g_35DE[32];
-extern unsigned char g_35FE[32];
-extern unsigned char g_361E[32];
-extern unsigned char g_363E[32];
-extern unsigned char g_365E[32];
-extern unsigned char g_367E[32];
-extern unsigned char g_369E[32];
-extern unsigned char g_36BE[48];
-extern unsigned char g_36EE[48];
-extern unsigned char g_371E[48];
-extern unsigned char g_374E[48];
+extern unsigned char wasel_01[32];
+extern unsigned char wasel_02[32];
+extern unsigned char wasel_08[32];
+extern unsigned char wasel_09[32];
+extern unsigned char wasel_27[32];
+extern unsigned char wasel_28[32];
+extern unsigned char wasel_34[32];
+extern unsigned char wasel_35[32];
+extern unsigned char tilemove[48];
+extern unsigned char tilemove_l[48];
+extern unsigned char tilemove_r[48];
+extern unsigned char ceilpath[48];
 extern unsigned char g_377E[64];
 
-int g_37BE[303][2] = {
+int frames[303][2] = {
     0x0005, 0x0040, 0x0005, 0x0041, 0x0004, 0x0042, 0x0002, 0x0043,
     0x0002, 0x0044, 0x0002, 0x0045, 0x0005, 0x0046, 0x0005, 0x0047,
     0x0004, 0x0048, 0x0005, 0x0049, 0x0005, 0x004A, 0x0001, 0x004B,
@@ -146,13 +146,13 @@ int g_37BE[303][2] = {
     0x0002, 0x0063, 0x0008, 0x0064, 0x0002, 0x0065, 0x0002, 0x0066,
     0x0002, 0x0067, 0x0002, 0x0068, 0x0000, 0x0200
 };
-unsigned char g_3C7A[48] = {
+unsigned char tasel_01[48] = {
     0x00, 0x01, 0x3B, 0x05, 0x00, 0x31, 0x32, 0x08, 0x0B, 0x0E, 0x14, 0x00,
     0x1A, 0x1E, 0x35, 0x25, 0x37, 0x28, 0x00, 0x2C, 0x2D, 0x2E, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x55, 0x00, 0x00, 0x5C, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 };
-unsigned char g_3CAA[48] = {
+unsigned char tasel_02[48] = {
     0x00, 0x02, 0x3C, 0x06, 0x00, 0x31, 0x32, 0x09, 0x0C, 0x0F, 0x15, 0x00,
     0x1B, 0x1F, 0x36, 0x26, 0x38, 0x29, 0x00, 0x2C, 0x2D, 0x2E, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x55, 0x00, 0x00, 0x5D, 0x00, 0x00,
@@ -164,136 +164,136 @@ unsigned char g_3CDA[48] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x5E, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 };
-unsigned char g_3D0A[48] = {
+unsigned char tasel_bounce[48] = {
     0x00, 0x04, 0x3E, 0x00, 0x00, 0x00, 0x00, 0x11, 0x12, 0x13, 0x17, 0x00,
     0x1D, 0x21, 0x23, 0x27, 0x3A, 0x2B, 0x00, 0x2C, 0x2D, 0x2E, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x55, 0x00, 0x00, 0x5F, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 };
-unsigned char g_3D3A[48] = {
+unsigned char tileframe0[48] = {
     0x00, 0x01, 0x8D, 0x07, 0x00, 0x10, 0x12, 0x14, 0x1D, 0x26, 0x32, 0xC5,
     0x45, 0x2F, 0x5C, 0x60, 0x64, 0x69, 0x74, 0x75, 0x85, 0x8B, 0x8C, 0x4A,
     0x49, 0x4B, 0x98, 0x96, 0x94, 0x92, 0x9D, 0xA4, 0x7F, 0x7E, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 };
 int *animframes[199] = {
-    0, g_37BE[0], g_37BE[1], g_37BE[2], g_37BE[3], g_37BE[4],
-    g_37BE[5], g_37BE[6], g_37BE[7], g_37BE[8], g_37BE[9], g_37BE[10],
-    g_37BE[11], g_37BE[12], g_37BE[13], g_37BE[14], g_37BE[15], g_37BE[16],
-    g_37BE[17], g_37BE[18], g_37BE[19], g_37BE[20], g_37BE[21], g_37BE[22],
-    g_37BE[23], g_37BE[24], g_37BE[25], g_37BE[26], g_37BE[27], g_37BE[28],
-    g_37BE[29], g_37BE[30], g_37BE[31], g_37BE[32], g_37BE[33], g_37BE[34],
-    g_37BE[35], g_37BE[36], g_37BE[37], g_37BE[38], g_37BE[39], g_37BE[40],
-    g_37BE[41], g_37BE[42], g_37BE[43], g_37BE[44], g_37BE[45], g_37BE[46],
-    g_37BE[47], g_37BE[48], g_37BE[49], g_37BE[50], g_37BE[51], g_37BE[52],
-    g_37BE[53], g_37BE[54], g_37BE[55], g_37BE[56], g_37BE[57], g_37BE[58],
-    g_37BE[59], g_37BE[60], g_37BE[61], g_37BE[62], g_37BE[63], g_37BE[64],
-    g_37BE[65], g_37BE[66], g_37BE[67], g_37BE[68], g_37BE[69], g_37BE[70],
-    g_37BE[71], g_37BE[72], g_37BE[73], g_37BE[74], g_37BE[75], g_37BE[76],
-    g_37BE[77], g_37BE[78], g_37BE[79], g_37BE[80], g_37BE[81], g_37BE[82],
-    g_37BE[83], g_37BE[84], g_37BE[85], g_37BE[86], g_37BE[87], g_37BE[88],
-    g_37BE[89], g_37BE[90], g_37BE[91], g_37BE[92], g_37BE[93], g_37BE[94],
-    g_37BE[97], g_37BE[98], g_37BE[99], g_37BE[100], g_37BE[101], g_37BE[102],
-    g_37BE[103], g_37BE[104], g_37BE[105], g_37BE[112], g_37BE[113], g_37BE[114],
-    g_37BE[115], g_37BE[116], g_37BE[117], g_37BE[118], g_37BE[119], g_37BE[120],
-    g_37BE[121], g_37BE[122], g_37BE[123], g_37BE[124], g_37BE[125], g_37BE[126],
-    g_37BE[127], g_37BE[128], g_37BE[129], g_37BE[130], g_37BE[131], g_37BE[132],
-    g_37BE[133], g_37BE[134], g_37BE[135], g_37BE[136], g_37BE[137], g_37BE[138],
-    g_37BE[139], g_37BE[140], g_37BE[141], g_37BE[142], g_37BE[143], g_37BE[144],
-    g_37BE[145], g_37BE[146], g_37BE[147], g_37BE[148], g_37BE[149], g_37BE[150],
-    g_37BE[151], g_37BE[152], g_37BE[159], g_37BE[160], g_37BE[161], g_37BE[162],
-    g_37BE[163], g_37BE[164], g_37BE[165], g_37BE[166], g_37BE[167], g_37BE[168],
-    g_37BE[169], g_37BE[170], g_37BE[171], g_37BE[172], g_37BE[173], g_37BE[174],
-    g_37BE[175], g_37BE[176], g_37BE[177], g_37BE[178], g_37BE[179], g_37BE[180],
-    g_37BE[181], g_37BE[182], g_37BE[95], g_37BE[96], g_37BE[106], g_37BE[107],
-    g_37BE[108], g_37BE[109], g_37BE[110], g_37BE[153], g_37BE[154], g_37BE[155],
-    g_37BE[156], g_37BE[157], g_37BE[111], g_37BE[158], g_37BE[183], g_37BE[184],
-    g_37BE[185], g_37BE[186], g_37BE[187], g_37BE[188], g_37BE[189], g_37BE[190],
-    g_37BE[191], g_37BE[192], g_37BE[193], g_37BE[194], g_37BE[195], g_37BE[196],
+    0, frames[0], frames[1], frames[2], frames[3], frames[4],
+    frames[5], frames[6], frames[7], frames[8], frames[9], frames[10],
+    frames[11], frames[12], frames[13], frames[14], frames[15], frames[16],
+    frames[17], frames[18], frames[19], frames[20], frames[21], frames[22],
+    frames[23], frames[24], frames[25], frames[26], frames[27], frames[28],
+    frames[29], frames[30], frames[31], frames[32], frames[33], frames[34],
+    frames[35], frames[36], frames[37], frames[38], frames[39], frames[40],
+    frames[41], frames[42], frames[43], frames[44], frames[45], frames[46],
+    frames[47], frames[48], frames[49], frames[50], frames[51], frames[52],
+    frames[53], frames[54], frames[55], frames[56], frames[57], frames[58],
+    frames[59], frames[60], frames[61], frames[62], frames[63], frames[64],
+    frames[65], frames[66], frames[67], frames[68], frames[69], frames[70],
+    frames[71], frames[72], frames[73], frames[74], frames[75], frames[76],
+    frames[77], frames[78], frames[79], frames[80], frames[81], frames[82],
+    frames[83], frames[84], frames[85], frames[86], frames[87], frames[88],
+    frames[89], frames[90], frames[91], frames[92], frames[93], frames[94],
+    frames[97], frames[98], frames[99], frames[100], frames[101], frames[102],
+    frames[103], frames[104], frames[105], frames[112], frames[113], frames[114],
+    frames[115], frames[116], frames[117], frames[118], frames[119], frames[120],
+    frames[121], frames[122], frames[123], frames[124], frames[125], frames[126],
+    frames[127], frames[128], frames[129], frames[130], frames[131], frames[132],
+    frames[133], frames[134], frames[135], frames[136], frames[137], frames[138],
+    frames[139], frames[140], frames[141], frames[142], frames[143], frames[144],
+    frames[145], frames[146], frames[147], frames[148], frames[149], frames[150],
+    frames[151], frames[152], frames[159], frames[160], frames[161], frames[162],
+    frames[163], frames[164], frames[165], frames[166], frames[167], frames[168],
+    frames[169], frames[170], frames[171], frames[172], frames[173], frames[174],
+    frames[175], frames[176], frames[177], frames[178], frames[179], frames[180],
+    frames[181], frames[182], frames[95], frames[96], frames[106], frames[107],
+    frames[108], frames[109], frames[110], frames[153], frames[154], frames[155],
+    frames[156], frames[157], frames[111], frames[158], frames[183], frames[184],
+    frames[185], frames[186], frames[187], frames[188], frames[189], frames[190],
+    frames[191], frames[192], frames[193], frames[194], frames[195], frames[196],
     0
 };
-unsigned char g_4086[32] = {
+unsigned char wallframe0[32] = {
     0x00, 0x01, 0x03, 0x0E, 0x18, 0x47, 0x22, 0x28, 0x2F, 0x3E, 0x3F, 0x40,
     0x46, 0x4D, 0x5C, 0x5F, 0x61, 0x63, 0x65, 0x69, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 };
-int *g_40A6[108] = {
-    0, g_37BE[197], g_37BE[198], g_37BE[199], g_37BE[200], g_37BE[201],
-    g_37BE[202], g_37BE[203], g_37BE[204], g_37BE[205], g_37BE[206], g_37BE[207],
-    g_37BE[208], g_37BE[209], g_37BE[210], g_37BE[211], g_37BE[212], g_37BE[213],
-    g_37BE[214], g_37BE[215], g_37BE[216], g_37BE[217], g_37BE[218], g_37BE[219],
-    g_37BE[220], g_37BE[221], g_37BE[222], g_37BE[223], g_37BE[224], g_37BE[225],
-    g_37BE[226], g_37BE[227], g_37BE[228], g_37BE[229], g_37BE[230], g_37BE[231],
-    g_37BE[232], g_37BE[233], g_37BE[234], g_37BE[235], g_37BE[236], g_37BE[237],
-    g_37BE[238], g_37BE[239], g_37BE[240], g_37BE[241], g_37BE[242], g_37BE[243],
-    g_37BE[244], g_37BE[245], g_37BE[246], g_37BE[247], g_37BE[248], g_37BE[249],
-    g_37BE[250], g_37BE[251], g_37BE[252], g_37BE[253], g_37BE[254], g_37BE[255],
-    g_37BE[256], g_37BE[257], g_37BE[258], g_37BE[259], g_37BE[260], g_37BE[261],
-    g_37BE[262], g_37BE[263], g_37BE[264], g_37BE[265], g_37BE[266], g_37BE[267],
-    g_37BE[268], g_37BE[269], g_37BE[270], g_37BE[271], g_37BE[272], g_37BE[273],
-    g_37BE[274], g_37BE[275], g_37BE[276], g_37BE[277], g_37BE[278], g_37BE[279],
-    g_37BE[280], g_37BE[281], g_37BE[282], g_37BE[283], g_37BE[284], g_37BE[285],
-    g_37BE[286], g_37BE[287], g_37BE[288], g_37BE[289], g_37BE[290], g_37BE[291],
-    g_37BE[292], g_37BE[293], g_37BE[294], g_37BE[295], g_37BE[296], g_37BE[297],
-    g_37BE[298], g_37BE[299], g_37BE[300], g_37BE[301], g_37BE[302], 0
+int *wallframes[108] = {
+    0, frames[197], frames[198], frames[199], frames[200], frames[201],
+    frames[202], frames[203], frames[204], frames[205], frames[206], frames[207],
+    frames[208], frames[209], frames[210], frames[211], frames[212], frames[213],
+    frames[214], frames[215], frames[216], frames[217], frames[218], frames[219],
+    frames[220], frames[221], frames[222], frames[223], frames[224], frames[225],
+    frames[226], frames[227], frames[228], frames[229], frames[230], frames[231],
+    frames[232], frames[233], frames[234], frames[235], frames[236], frames[237],
+    frames[238], frames[239], frames[240], frames[241], frames[242], frames[243],
+    frames[244], frames[245], frames[246], frames[247], frames[248], frames[249],
+    frames[250], frames[251], frames[252], frames[253], frames[254], frames[255],
+    frames[256], frames[257], frames[258], frames[259], frames[260], frames[261],
+    frames[262], frames[263], frames[264], frames[265], frames[266], frames[267],
+    frames[268], frames[269], frames[270], frames[271], frames[272], frames[273],
+    frames[274], frames[275], frames[276], frames[277], frames[278], frames[279],
+    frames[280], frames[281], frames[282], frames[283], frames[284], frames[285],
+    frames[286], frames[287], frames[288], frames[289], frames[290], frames[291],
+    frames[292], frames[293], frames[294], frames[295], frames[296], frames[297],
+    frames[298], frames[299], frames[300], frames[301], frames[302], 0
 };
-unsigned char g_4256[32] = {
+unsigned char wallpath_01[32] = {
     0x01, 0x12, 0x01, 0x01, 0x01, 0x12, 0x01, 0x12, 0x21, 0x12, 0x12, 0x12,
     0x01, 0x21, 0x12, 0x12, 0x12, 0x12, 0x12, 0x01, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 };
-unsigned char g_4276[32] = {
+unsigned char wallpath_02[32] = {
     0x02, 0x13, 0x02, 0x02, 0x02, 0x13, 0x13, 0x02, 0x22, 0x13, 0x13, 0x13,
     0x02, 0x22, 0x13, 0x13, 0x13, 0x13, 0x13, 0x02, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 };
-unsigned char g_4296[32] = {
+unsigned char wallpath_08[32] = {
     0x08, 0x14, 0x14, 0x14, 0x14, 0x14, 0x14, 0x14, 0x14, 0x14, 0x14, 0x14,
     0x08, 0x14, 0x14, 0x14, 0x14, 0x14, 0x14, 0x08, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 };
-unsigned char g_42B6[32] = {
+unsigned char wallpath_09[32] = {
     0x09, 0x15, 0x15, 0x15, 0x15, 0x15, 0x15, 0x15, 0x15, 0x15, 0x15, 0x15,
     0x09, 0x15, 0x15, 0x15, 0x15, 0x15, 0x15, 0x09, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 };
-unsigned char g_42D6[32] = {
+unsigned char wallpath_25[32] = {
     0x25, 0x27, 0x25, 0x25, 0x25, 0x27, 0x25, 0x27, 0x27, 0x27, 0x27, 0x27,
     0x27, 0x27, 0x27, 0x27, 0x27, 0x27, 0x27, 0x25, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 };
-unsigned char g_42F6[32] = {
+unsigned char wallpath_26[32] = {
     0x26, 0x28, 0x26, 0x26, 0x26, 0x28, 0x28, 0x26, 0x28, 0x28, 0x28, 0x28,
     0x28, 0x28, 0x28, 0x28, 0x28, 0x28, 0x28, 0x26, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 };
-unsigned char g_4316[32] = {
+unsigned char wallpath_1a2[32] = {
     0x1A, 0x34, 0x1A, 0x1A, 0x1A, 0x34, 0x1A, 0x34, 0x34, 0x34, 0x34, 0x34,
     0x1A, 0x34, 0x34, 0x34, 0x34, 0x34, 0x34, 0x1A, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 };
-unsigned char g_4336[32] = {
+unsigned char wallpath_1b2[32] = {
     0x1B, 0x35, 0x1B, 0x1B, 0x1B, 0x35, 0x35, 0x1B, 0x35, 0x35, 0x35, 0x35,
     0x1B, 0x35, 0x35, 0x35, 0x35, 0x35, 0x35, 0x1B, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 };
-unsigned char g_4356[32] = {
+unsigned char wallpath_1a1[32] = {
     0x1A, 0x38, 0x38, 0x38, 0x38, 0x38, 0x38, 0x38, 0x38, 0x38, 0x38, 0x38,
     0x1A, 0x38, 0x38, 0x38, 0x38, 0x38, 0x38, 0x1A, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 };
-unsigned char g_4376[32] = {
+unsigned char wallpath_1b1[32] = {
     0x1B, 0x39, 0x39, 0x39, 0x39, 0x39, 0x39, 0x39, 0x39, 0x39, 0x39, 0x39,
     0x1B, 0x39, 0x39, 0x39, 0x39, 0x39, 0x39, 0x1B, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 };
-unsigned char g_4396[42] = {
+unsigned char tasel_enter[42] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x2C, 0x2D, 0x2E, 0x00, 0x00,
     0x00, 0x3F, 0x00, 0x00, 0x00, 0x00, 0x00, 0x56, 0x5B, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 };
-void (*g_43C0[64][17])(void) = {
+void (*pathsteps[64][17])(void) = {
     { sub_16648, sub_17111, sub_17111, sub_17111, sub_17111, sub_17111, sub_17111, sub_16717, sub_1654E, sub_16587, sub_17111, sub_17111, sub_17111, sub_165FB, 0, 0, 0 },
     { sub_16699, sub_17111, sub_17111, sub_17111, sub_16326, sub_1651C, sub_16717, sub_1654E, sub_16587, sub_165E5, sub_16627, sub_17111, sub_165FB, 0, 0, 0, 0 },
     { sub_166D8, sub_17111, sub_17111, sub_17111, sub_16372, sub_16535, sub_16717, sub_1654E, sub_16587, sub_165E5, sub_16627, sub_17111, sub_165FB, 0, 0, 0, 0 },

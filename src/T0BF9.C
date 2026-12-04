@@ -63,18 +63,18 @@ void sub_1647E(void);
 extern struct s_drum drums[49];  /* sound effect n on a MIDI device (g_689C == 4): a drum note (sub_16E30) */
 extern struct s_pt tilexy[96];
 extern struct s_pt wallxy[96];
-extern unsigned char g_35BE[32];
-extern unsigned char g_35DE[32];
-extern unsigned char g_35FE[32];
-extern unsigned char g_361E[32];
-extern unsigned char g_363E[32];
-extern unsigned char g_365E[32];
-extern unsigned char g_367E[32];
-extern unsigned char g_369E[32];
-extern unsigned char g_36BE[48];
-extern unsigned char g_36EE[48];
-extern unsigned char g_371E[48];
-extern unsigned char g_374E[48];
+extern unsigned char wasel_01[32];
+extern unsigned char wasel_02[32];
+extern unsigned char wasel_08[32];
+extern unsigned char wasel_09[32];
+extern unsigned char wasel_27[32];
+extern unsigned char wasel_28[32];
+extern unsigned char wasel_34[32];
+extern unsigned char wasel_35[32];
+extern unsigned char tilemove[48];
+extern unsigned char tilemove_l[48];
+extern unsigned char tilemove_r[48];
+extern unsigned char ceilpath[48];
 extern unsigned char g_377E[64];
 
 void sub_105E7(unsigned char);
@@ -730,7 +730,7 @@ void sub_10D9D(void)
     }
     col = 7;
     row = 7;
-    p = g_135C[glk0 - 2];   /* the table starts two entries later than this index counts */
+    p = passwords[glk0 - 2];   /* the table starts two entries later than this index counts */
     linku1->y = row << 4;
     for (j = 0; j < 6; j++) {
         ch = p[j];
@@ -953,7 +953,7 @@ void sub_115A1(void)
             if (dn1 == 0xFF)
                 p->state = 0;
             else if (dn1) {
-                q = g_40A6[dn1];
+                q = wallframes[dn1];
                 p->dy = q[0];
                 p->spr = q[1];
             }
@@ -1314,7 +1314,7 @@ void sub_11FBE(void)
         sub_14263(0x38);
     } else {
         sub_16BD4(bfb2 = bfb0 - 1);
-        if (g_4356[sel3] == 0x38)
+        if (wallpath_1a1[sel3] == 0x38)
             sub_14263(0x38);
         else {
             sub_16BB5(bfb0 - 1);
@@ -1325,7 +1325,7 @@ void sub_11FBE(void)
                 sub_14263(0x34);
             } else {
                 sub_16BD4(bfb2 = bfb0 - 2);
-                if (g_4316[sel3] == 0x34)
+                if (wallpath_1a2[sel3] == 0x34)
                     sub_14263(0x34);
                 else {
                     sub_16BB5(bfb0 - 2);
@@ -1346,7 +1346,7 @@ void sub_1207D(void)
         sub_14263(0x39);
     } else {
         sub_16BD4(bfb2 = bfb0);
-        if (g_4376[sel3] == 0x39)
+        if (wallpath_1b1[sel3] == 0x39)
             sub_14263(0x39);
         else {
             sub_16BB5(bfb0 + 1);
@@ -1357,7 +1357,7 @@ void sub_1207D(void)
                 sub_14263(0x35);
             } else {
                 sub_16BD4(bfb2 = bfb0 + 1);
-                if (g_4336[sel3] == 0x35)
+                if (wallpath_1b2[sel3] == 0x35)
                     sub_14263(0x35);
                 else {
                     sub_16BB5(bfb0 + 2);
@@ -1382,7 +1382,7 @@ void sub_12138(void)
         sub_14263(0x27);
     } else {
         sub_16BD4(bfb2 = bfb0 - 1);
-        c = g_42D6[sel3];
+        c = wallpath_25[sel3];
         if (c != 0x25)
             sub_14263(c);
         else
@@ -1409,7 +1409,7 @@ void sub_121E7(void)
         sub_14263(0x28);
     } else {
         sub_16BD4(bfb2 = bfb0);
-        c = g_42F6[sel3];
+        c = wallpath_26[sel3];
         if (c != 0x26)
             sub_14263(c);
         else
@@ -1487,7 +1487,7 @@ void sub_1236F(void)
 
 void sub_1238E(void)
 {
-    (*g_43C0[fl1][fl0])();
+    (*pathsteps[fl1][fl0])();
 }
 
 void sub_123B6(void)
@@ -1618,7 +1618,7 @@ void sub_12634(void)
         sub_14263(0x12);
     } else {
         sub_16BD4(bfb2 = bfb0 - 1);
-        if ((c = g_4256[sel3]) != 1)
+        if ((c = wallpath_01[sel3]) != 1)
             sub_14263(c);
         else {
             sub_16BB5(bfb2);
@@ -1639,7 +1639,7 @@ void sub_126A1(void)
         sub_14263(0x13);
     } else {
         sub_16BD4(bfb2 = bfb0);
-        if ((c = g_4276[sel3]) != 2)
+        if ((c = wallpath_02[sel3]) != 2)
             sub_14263(c);
         else {
             sub_16BB5(bfb0 + 1);
@@ -1659,7 +1659,7 @@ void sub_1270C(void)
         sub_14263(0x14);
     } else {
         sub_16BD4(bfb2 = bfb0 - 1);
-        if ((c = g_4296[sel3]) != 8)
+        if ((c = wallpath_08[sel3]) != 8)
             sub_14263(c);
         else {
             sub_16BB5(bfb2);
@@ -1679,7 +1679,7 @@ void sub_12776(void)
         sub_14263(0x15);
     } else {
         sub_16BD4(bfb2 = bfb0);
-        if ((c = g_42B6[sel3]) != 9)
+        if ((c = wallpath_09[sel3]) != 9)
             sub_14263(c);
         else {
             sub_16BB5(bfb0 + 1);
@@ -1705,7 +1705,7 @@ void sub_12810(void)
     unsigned char t, a, b, c;
 
     if (sel4 != 3 && sel4 != 0x0D && sel4 != 0x10) {
-        c = g_689C != 4 ? g_269E[md2] : g_266E[md2];
+        c = g_689C != 4 ? upsnd_spk[md2] : upsnd_midi[md2];
         if (c)
             sub_16E11(c);
     }
@@ -1831,7 +1831,7 @@ void sub_12A78(void)
         for (x = 0; x < 8; x++) {
             idx = (y << 3) + x;
             if ((v = pp60->tile[(y << 3) + x]) != 0) {
-                v = g_3D3A[v];
+                v = tileframe0[v];
                 q1 = animframes[v];
                 p1->cell = idx;
                 p1->dy = q1[0];
@@ -1840,8 +1840,8 @@ void sub_12A78(void)
                 sub_11A67();
             }
             if ((v = *(pp60->wall + (y << 3) + x)) != 0 && x != 7) {
-                v = g_4086[v];
-                q2 = g_40A6[v];
+                v = wallframe0[v];
+                q2 = wallframes[v];
                 p2->cell = idx;
                 p2->dy = q2[0];
                 p2->spr = q2[1];
@@ -2776,17 +2776,17 @@ void sub_1463D(void)
 
 void sub_1465E(void)
 {
-    sub_146BB(g_36BE[md4]);
+    sub_146BB(tilemove[md4]);
 }
 
 void sub_1467D(void)
 {
-    sub_146BB(g_36EE[md4]);
+    sub_146BB(tilemove_l[md4]);
 }
 
 void sub_1469C(void)
 {
-    sub_146BB(g_371E[md4]);
+    sub_146BB(tilemove_r[md4]);
 }
 
 void sub_146BB(unsigned char a)
@@ -2835,7 +2835,7 @@ void sub_14747(void)
         r = 0;
     else {
         t = pp60->tile[bfb0 - 8];
-        r = g_374E[t];
+        r = ceilpath[t];
     }
     if (!r) {
         if (st0 > 0xEB)
