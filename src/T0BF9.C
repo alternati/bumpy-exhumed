@@ -2493,7 +2493,7 @@ void sub_14015(void)
 
 void sub_14263(unsigned char a)
 {
-    struct s_2520 *q;
+    struct s_path *q;
 
     gvar00 = 0;
     if (!k1) {
@@ -2501,9 +2501,9 @@ void sub_14263(unsigned char a)
         if (fl1 != 5 && fl1 != 0x0B && fl1 != 0x1C) {
             bfx0 = 0;
             q = g_2252[fl1];
-            x5 = q->a;
-            bfp0 = q->b;
-            ptr10 = q->p;
+            x5 = q->n;
+            bfp0 = q->flip;
+            ptr10 = q->steps;
         }
     }
 }
@@ -2909,12 +2909,12 @@ void sub_14B4E(void)
 
 void sub_14BC6(unsigned char a)
 {
-    struct s_2520 *q;
+    struct s_path *q;
 
     q = g_2520[bf0 = a];
-    k3 = q->a;
-    bfr0 = q->b;
-    pp30 = q->p;
+    k3 = q->n;
+    bfr0 = q->flip;
+    pp30 = q->steps;
 }
 
 void sub_14C14(void)

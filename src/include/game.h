@@ -2,7 +2,7 @@
 #ifndef GAME_H
 #define GAME_H
 
-struct s_2520;
+struct s_path;
 struct s_32C;
 struct s_A0D8;
 struct s_ch;
@@ -410,7 +410,7 @@ void sub_1695E(unsigned char a);
 void sub_16987(unsigned char a);
 void sub_16BB5(unsigned char i);
 void sub_16D94(unsigned char a);
-extern struct s_2520 *g_2520[10];
+extern struct s_path *g_2520[10];
 extern char * g_135C[8];
 void sub_15FDB(unsigned char a, unsigned char b, int c, unsigned char d);
 unsigned char sub_15C87(unsigned char row, unsigned char col);
@@ -420,7 +420,7 @@ void sub_16130(void);
 extern int g_1394[30];
 extern int g_140C[12];
 extern int g_1B70[22];
-extern struct s_2520 * g_2252[5];
+extern struct s_path * g_2252[5];
 void sub_16C95(void);
 void sub_163BE(void);
 void sub_16BD4(unsigned char i);

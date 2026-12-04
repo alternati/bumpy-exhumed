@@ -772,12 +772,12 @@ unsigned char g_224C[2] = {
 void * g_224E[1] = {
     (void *)(char *)g_21F8
 };
-struct s_2520 * g_2252[5] = {
-    (struct s_2520 *)(char *)g_13D0,
-    (struct s_2520 *)(char *)g_1424,
-    (struct s_2520 *)(char *)g_1478,
-    (struct s_2520 *)(char *)g_14AE,
-    (struct s_2520 *)(char *)g_14E4
+struct s_path * g_2252[5] = {
+    (struct s_path *)(char *)g_13D0,
+    (struct s_path *)(char *)g_1424,
+    (struct s_path *)(char *)g_1478,
+    (struct s_path *)(char *)g_14AE,
+    (struct s_path *)(char *)g_14E4
 };
 unsigned char g_2266[4] = {
     0x00, 0x00, 0x00, 0x00
@@ -956,17 +956,17 @@ unsigned char g_251A[2] = {
 void * g_251C[1] = {
     (void *)(char *)g_24C6
 };
-struct s_2520 *g_2520[10] = {
+struct s_path *g_2520[10] = {
     0,
-    (struct s_2520 *)(char *)g_2382,
-    (struct s_2520 *)(char *)g_23B8,
-    (struct s_2520 *)(char *)g_23FA,
-    (struct s_2520 *)(char *)g_2400,
-    (struct s_2520 *)(char *)g_243C,
-    (struct s_2520 *)(char *)g_2478,
-    (struct s_2520 *)(char *)g_24BA,
-    (struct s_2520 *)(char *)g_24C0,
-    (struct s_2520 *)(char *)g_251A
+    (struct s_path *)(char *)g_2382,
+    (struct s_path *)(char *)g_23B8,
+    (struct s_path *)(char *)g_23FA,
+    (struct s_path *)(char *)g_2400,
+    (struct s_path *)(char *)g_243C,
+    (struct s_path *)(char *)g_2478,
+    (struct s_path *)(char *)g_24BA,
+    (struct s_path *)(char *)g_24C0,
+    (struct s_path *)(char *)g_251A
 };
 int g_2548[17] = {
     0x015A, 0x015E, 0x0162, 0x0166, 0x016A, 0x016E, 0x0172, 0x0176,
