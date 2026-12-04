@@ -42,7 +42,7 @@ unsigned char blk0[44];                 /* DS:792E, name chosen */
 unsigned char blk1[44];                 /* DS:795A, name chosen */
 unsigned char blk2[44];                 /* DS:7986, name chosen */
 unsigned char glk0;                     /* DS:79B2, name chosen */
-unsigned char st0;                      /* DS:79B3, name chosen */
+unsigned char st0;                      /* DS:79B3: a random byte (sub_193B1), drawn every frame; keys 192-211 keep its place, no readable name found (bssorder.py --fit) */
 unsigned char st1;                      /* DS:79B4, name chosen */
 unsigned char st2;                      /* DS:79B5, name chosen */
 unsigned char st3;                      /* DS:79B6, name chosen */
@@ -77,7 +77,7 @@ unsigned char k6;                       /* DS:855D, name chosen */
 unsigned char kb;                       /* DS:855E, name chosen */
 char gapt0[1];                          /* DS:855F, name chosen */
 int numt0;                              /* DS:8560, name chosen */
-unsigned char bf0;                      /* DS:8562, name chosen */
+unsigned char bf0;                      /* DS:8562: the monster's current path script (s_A0D8.path to start); keys 591-594 only, no readable name fits (bssorder.py --fit) */
 unsigned char bf1;                      /* DS:8563, name chosen */
 unsigned char bf2;                      /* DS:8564, name chosen */
 unsigned char bf3;                      /* DS:8565, name chosen */
@@ -88,7 +88,7 @@ unsigned char gva0;                     /* DS:856D, name chosen */
 unsigned char bfb0;                     /* DS:856E, name chosen */
 unsigned char bfb1;                     /* DS:856F, name chosen */
 unsigned char bfb2;                     /* DS:8570, name chosen */
-unsigned char bfb3;                     /* DS:8571, name chosen */
+unsigned char bfb3;                     /* DS:8571: the monster's cell (0xFF: none; s_A0D8.moncell - 1); key 626 exactly, no readable name fits (bssorder.py --fit) */
 unsigned char bfb4;                     /* DS:8572, name chosen */
 char gapz0[1];                          /* DS:8573, name chosen */
 struct s_hs *refy0;                     /* DS:8574, name chosen */
@@ -147,7 +147,7 @@ long lvv0;                              /* DS:A0D4, name chosen */
 struct s_A0D8 *pp60;                    /* DS:A0D8, name chosen */
 unsigned char bfx0;                     /* DS:A0DC, name chosen */
 char pd70[1];                           /* DS:A0DD, name chosen */
-int h3;                                 /* DS:A0DE, name chosen */
+int h3;                                 /* DS:A0DE: the monster's first sprite (g_2548[monkind - 1]); keys 808-809 only, no readable name fits (bssorder.py --fit) */
 unsigned char bfy0;                     /* DS:A0E0, name chosen */
 unsigned char bfy1;                     /* DS:A0E1, name chosen */
 unsigned char bfy2;                     /* DS:A0E2, name chosen */
