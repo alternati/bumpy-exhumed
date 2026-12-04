@@ -346,5 +346,16 @@ extern char gapz0[1];  /* DS:8573, name chosen */
 extern unsigned char g_072E[16];
 extern unsigned char g_0C2C[60];
 extern unsigned char g_0C68[126];
+void board_draw(void);
+void ball_hop_right_9(void);
+void ball_calc_rect(void);
+void mon_try_down(void);
+void password_enter(void);
+void pause_50(void);
+void ball_longhop_right(void);
+void ball_resume_right(void);
+void ball_tile_move_l(void);
+void ball_float_hop_r(void);
+void ball_end_0a(void);
 
 #endif

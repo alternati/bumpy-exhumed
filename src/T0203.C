@@ -37,17 +37,6 @@ extern struct s_pt g_03F4[96];
 extern struct s_obj blitdesc;
 
 /* T0BF9.C */
-void board_draw(void);
-void ball_hop_right_9(void);
-void ball_calc_rect(void);
-void mon_try_down(void);
-void password_enter(void);
-void pause_50(void);
-void ball_longhop_right(void);
-void ball_resume_right(void);
-void ball_tile_move_l(void);
-void ball_float_hop_r(void);
-void ball_end_0a(void);
 extern unsigned char k2;  /* DS:855C, name chosen */
 extern unsigned char k6;  /* DS:855D, name chosen */
 extern unsigned char kb;  /* DS:855E, name chosen */
