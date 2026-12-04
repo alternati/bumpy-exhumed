@@ -14,42 +14,57 @@ _DATA		ends
 DGROUP		group	_DATA
 
 _DATA		segment
-		extrn	_g_4DF6:word
-		extrn	_g_4DF8:word
-		extrn	_g_4DFA:word
-		extrn	_g_4DFC:word
-		extrn	_g_4DFE:word
-		extrn	_g_4E00:word
-		extrn	_g_4E02:word
-		extrn	_g_4E04:word
-		extrn	_g_4E06:word
-		extrn	_g_4E08:word
-		extrn	_g_4E0A:word
-		extrn	_g_4E0C:word
-		extrn	_g_4E0E:word
-		extrn	_g_4E10:word
-		extrn	_g_4E12:word
-		extrn	_g_4E14:word
-		extrn	_g_4E16:word
-		extrn	_g_4E18:word
-		extrn	_g_4E1A:word
-		extrn	_g_4E1C:word
-		extrn	_g_4E1E:word
-		extrn	_g_4E20:word
-		extrn	_g_4E22:word
-		extrn	_g_4E24:word
-		extrn	_g_4E26:word
-		extrn	_g_4E28:word
-		extrn	_g_4E2A:word
-		extrn	_g_4E2C:word
-		extrn	_g_4E2D:word
-		extrn	_g_4E2F:word
-		extrn	_g_4E31:word
-		extrn	_g_4E33:word
-		extrn	_g_4E35:word
-		extrn	_g_4E37:word
-		extrn	_g_4E97:word
-		extrn	_g_4E5B:word		; table of big-endian words read by the chunk-header check
+		public	_g_4DF6, _g_4DF8, _g_4DFA, _g_4DFC, _g_4DFE, _g_4E00
+		public	_g_4E02, _g_4E04, _g_4E06, _g_4E08, _g_4E0A, _g_4E0C
+		public	_g_4E0E, _g_4E10, _g_4E12, _g_4E14, _g_4E16, _g_4E18
+		public	_g_4E1A, _g_4E1C, _g_4E1E, _g_4E20, _g_4E22, _g_4E24
+		public	_g_4E26, _g_4E28, _g_4E2A, _g_4E2C, _g_4E2D, _g_4E2F
+		public	_g_4E31, _g_4E33, _g_4E35, _g_4E37, _g_4E5B, _g_4E97
+_g_4DF6		dw	00000h
+_g_4DF8		dw	00000h
+_g_4DFA		dw	00000h
+_g_4DFC		dw	00000h
+_g_4DFE		dw	00000h
+_g_4E00		dw	00000h
+_g_4E02		dw	00000h
+_g_4E04		dw	00000h
+_g_4E06		dw	00000h
+_g_4E08		dw	00000h
+_g_4E0A		dw	00000h
+_g_4E0C		dw	00000h
+_g_4E0E		dw	00000h
+_g_4E10		dw	00000h
+_g_4E12		dw	00000h
+_g_4E14		dw	00000h
+_g_4E16		dw	00000h
+_g_4E18		dw	00000h
+_g_4E1A		dw	00000h
+_g_4E1C		dw	00000h
+_g_4E1E		dw	00000h
+_g_4E20		dw	00000h
+_g_4E22		dw	00000h
+_g_4E24		dw	00000h
+_g_4E26		dw	00000h
+_g_4E28		dw	00000h
+_g_4E2A		dw	00000h
+_g_4E2C		db	000h
+_g_4E2D		dw	00001h
+_g_4E2F		dw	00000h
+_g_4E31		dw	00000h
+_g_4E33		dw	00000h
+_g_4E35		dw	00000h
+; chunk handler offsets into S0C28_TEXT, one per chunk type
+_g_4E37		dw	00193h,00193h,00193h,00194h,00193h,00193h,00193h,00193h
+		dw	00193h,00193h,00193h,004B0h,00193h,00193h,00193h,00193h
+		dw	00193h,00193h
+; big-endian words read by the chunk-header check
+_g_4E5B		dw	0FFFFh,00000h,00000h,00000h,00000h,00000h,00000h,00001h
+		dw	00001h,00001h,00002h,00002h,00000h,00001h,00003h,00003h
+		dw	0FFFFh,0FFFFh,00001h,0FFFFh,0FFFFh,0FFFFh,0FFFFh,0FFFFh
+		dw	0FFFFh,00003h,0FFFFh,0FFFFh,00003h,00003h
+; work buffer
+_g_4E97		db	1029 dup (0)
+
 _DATA		ends
 
 		extrn	_sub_1CDA0:far

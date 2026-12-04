@@ -28,8 +28,11 @@
 		extrn	_sub_1C280:far
 
 		.data
-		extrn	_g_549C:byte		; 6 tick channels of 8 bytes: count, rate, handler (far)
-		extrn	_g_5516:byte		; 4 timeout slots of 8 bytes: count (-1 off), limit, callback (far)
+		public	_g_549C, _g_5516
+		dd	_sub_17DF9	; the two channel setters (near procs, far pointers)
+		dd	_sub_17E1F
+		dw	0951h
+_g_549C		dw	24 dup (0)	; 6 tick channels of 8 bytes: count, rate, handler (far)
 _g_54CC	dd	_g_549C		; far pointer to the channel table
 _g_54D0	dw	0000h	; old int 8 vector (offset, segment)
 _g_54D2	dw	0000h
@@ -53,6 +56,8 @@ _g_54F2	dw	003Ch
 _g_54F4	dw	003Ch
 _g_54F6	dw	0000h	; tick counter 0 (of the 16-word counter table)
 _g_54F8	dw	0000h	; tick counter 1
+		dw	14 dup (0)	; tick counters 2-15
+_g_5516		dw	16 dup (0)	; 4 timeout slots of 8 bytes: count (-1 off), limit, callback (far)
 
 		.code
 ; Stubs: C arguments into registers, then the 0AB9h (or 0C28h) routine.

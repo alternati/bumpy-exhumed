@@ -35,10 +35,10 @@ def module_order():
     # module adds to _TEXT and every S module is its own segment, each placed in order of first
     # sight). A80AC 557A-5673, A927C 5674, S0CE5 5676, S0CEC 567C-683D, A93B8 683E, S102C 6840,
     # S1036 68A2-6981, then CC.LIB's from 6982.
-    s = order.index('A927C') + 1
-    for m in ['S0AB9', 'S0C28', 'S0CD5', 'S0CDA', 'S0CE5', 'S0CEC']:
-        order.remove(m); order.insert(s, m); s += 1
-    a = order.index('A93B8'); order.remove('A97A4'); order.append('A97A4')
+    # S0AB9 4DCC, S0C28 4DF6, S0CD5 529C, A7B4A 5492, S0CDA 5536 (second agent)
+    tail = ['A7532', 'S0AB9', 'S0C28', 'S0CD5', 'A7B4A', 'S0CDA', 'A808E', 'A80AC', 'A927C',
+            'S0CE5', 'S0CEC', 'A93B8', 'S102C', 'S1036', 'A97A4']
+    order = [m for m in order if m not in tail] + tail
     assert sorted(order) == sorted(code[:i] + data + code[i:])
     return order
 
@@ -47,7 +47,7 @@ def module_order():
 # user's EXE at link time and never committed. (start, end, module it follows in link order).
 # The library's _DATA (0x238 bytes in the first link) ends where _BSS starts, DS:6BBA, so it
 # starts at DS:6982; game data runs up to there.
-GAPS = [(0x4DCC, 0x54CC, 'A7532'), (0x54FA, 0x557A, 'A7B4A')]   # DS:5587-6981 is A80AC's, A927C's, S0CE5's, S0CEC's, A93B8's, S102C's and S1036's
+GAPS = []   # Every byte of game _DATA has an owner
 DGROUP_PARA = 0x103B
 
 

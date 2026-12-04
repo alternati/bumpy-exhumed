@@ -13,13 +13,16 @@
 		JUMPS
 
 _DATA		segment word public 'DATA'
+		public	_g_4DCC, _g_4DDA, _g_4DE6
+; handler offsets in this segment, per video mode
+_g_4DCC		dw	0002Bh,00178h,000C6h,0011Dh,00115h,00125h,00072h
+_g_4DDA		dw	001AEh,00000h,00000h,001AFh,001B0h,00000h
+_g_4DE6		dw	00000h,00001h,00002h,00003h,00005h,00F07h,0FF08h,00002h
+
 _DATA		ends
 DGROUP		group	_DATA
 
 _DATA		segment
-		extrn	_g_4DCC:word
-		extrn	_g_4DDA:word
-		extrn	_g_4DE6:word
 		extrn	_g_529C:word
 		extrn	_g_52B4:word
 		extrn	_g_530E:word
