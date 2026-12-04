@@ -201,7 +201,7 @@ extern struct s_snd *g_3256[];
 extern unsigned char g_272E[], g_274E[];
 extern struct s_08C0 *g_08C0;
 extern struct s_pt g_32BE[];
-void sub_17307(void *);
+void sub_17307(struct fileent *);
 void sub_17319(int);
 int sub_1736F(int, int);
 long sub_1745E(int, void *, long, int);
@@ -264,7 +264,7 @@ void sub_1465E(void);
 extern struct s_pt g_0274[];
 extern unsigned char g_25AE[], g_25DE[], g_276E[], g_278E[], g_3D0A[];
 void sub_193C8(void *);
-void sub_17B4A(void *);
+void sub_17B4A(struct s_obj *);
 void sub_16183(void);
 void sub_13C26(void);
 
