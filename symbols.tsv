@@ -845,6 +845,7 @@ _gvu0	DS:A0C6	provisional
 _h3	DS:A0DE	provisional
 _harderr	0000:A0E9	provisional
 _hole0	DS:A1B3	provisional
+_hud_icons	DS:A0D0	provisional
 _k1	DS:8242	provisional
 _k2	DS:855C	provisional
 _k3	DS:A1B0	provisional
@@ -859,7 +860,6 @@ _limit	DS:7316	provisional
 _link0	DS:8554	provisional
 _linku0	DS:857E	provisional
 _linku1	DS:8884	provisional
-_linky0	DS:9B9E	provisional
 _lvlno80	DS:7310	provisional
 _lvv0	DS:A0D4	provisional
 _main	0000:0203	provisional
@@ -876,6 +876,7 @@ _on0	DS:928D	provisional
 _open	0000:A21C	provisional
 _pad0	DS:8245	provisional
 _pals	DS:6C42	provisional
+_pathspr	DS:9B9E	provisional
 _pave0	DS:6FA6	provisional
 _pbuf0	DS:9BA6	provisional
 _pbuf1	DS:9BAA	provisional
@@ -890,7 +891,6 @@ _pos1	DS:791E	provisional
 _pp30	DS:A0BA	provisional
 _pp31	DS:A0BE	provisional
 _pp32	DS:A0C2	provisional
-_pp50	DS:A0D0	provisional
 _pp60	DS:A0D8	provisional
 _ptr10	DS:A1AC	provisional
 _read	0000:A3AE	library

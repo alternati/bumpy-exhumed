@@ -99,7 +99,7 @@ int t6;                                 /* DS:857C, name chosen */
 unsigned char *linku0;                  /* DS:857E, name chosen */
 unsigned char tablel0[768];             /* DS:8582, name chosen */
 int tb;                                 /* DS:8882, name chosen */
-struct s_xyz *linku1;                   /* DS:8884: sprite view of blk0: text glyphs (0x175 + char) and single sprites; the name is held by Turbo C\'s _BSS order (key 660) */
+struct s_xyz *linku1;                   /* DS:8884: sprite view of blk0: text glyphs (0x175 + char) and single sprites; the name is held by Turbo C's _BSS order: it must keep key 660 exactly (a tie of six) and no readable name has it (bssorder.py --fit) */
 unsigned char tablel1[768];             /* DS:8888, name chosen */
 unsigned char tablel2[768];             /* DS:8B88, name chosen */
 int tf;                                 /* DS:8E88, name chosen */
@@ -117,7 +117,7 @@ int w2;                                 /* DS:9B94, name chosen */
 struct s_pal *gvi0;                     /* DS:9B96, name chosen */
 int w6;                                 /* DS:9B9A, name chosen */
 int wb;                                 /* DS:9B9C, name chosen */
-struct s_xyz *linky0;                   /* DS:9B9E: sprite view of blk1: the piece the path scripts (s_path) move; name held by _BSS order (key 692) */
+struct s_xyz *pathspr;                   /* DS:9B9E: sprite view of blk1: the monster, moved by the path scripts (s_path); key 692, name fitted with bssorder.py --fit */
 int cntc0;                              /* DS:9BA2, name chosen */
 int cntc1;                              /* DS:9BA4, name chosen */
 unsigned char *pbuf0;                   /* DS:9BA6, name chosen */
@@ -142,7 +142,7 @@ int cntn0;                              /* DS:A0CA, name chosen */
 int cntn1;                              /* DS:A0CC, name chosen */
 unsigned char fl60;                     /* DS:A0CE, name chosen */
 unsigned char fl61;                     /* DS:A0CF, name chosen */
-struct s_xyz *pp50;                     /* DS:A0D0: sprite view of blk2: a row of x90 icons at the top; name held by _BSS order (key 792) */
+struct s_xyz *hud_icons;                     /* DS:A0D0: sprite view of blk2: a row of x90 icons at the top; key 792, name fitted with bssorder.py --fit */
 long lvv0;                              /* DS:A0D4, name chosen */
 struct s_A0D8 *pp60;                    /* DS:A0D8, name chosen */
 unsigned char bfx0;                     /* DS:A0DC, name chosen */
@@ -1103,9 +1103,9 @@ void sub_11CB2(void)
 void sub_11CEA(void)
 {
     if (bfb3 != 0xFF) {
-        linky0->spr = h3 + numt0;
-        linky0->x = a1;
-        linky0->y = a5;
+        pathspr->spr = h3 + numt0;
+        pathspr->x = a1;
+        pathspr->y = a5;
         sub_1942A(blk1);
     }
 }
@@ -1981,20 +1981,20 @@ void sub_133C5(void)
     linku1->flip = 0;
     linku1->b4 = 0;
     linku1->b3 = 0;
-    linky0 = (struct s_xyz *)blk1;
-    linky0->bank = gvu0;
-    linky0->b7 = 1;
-    linky0->b6 = 0;
-    linky0->flip = 0;
-    linky0->b4 = 0;
-    linky0->b3 = 0;
-    pp50 = (struct s_xyz *)blk2;
-    pp50->bank = gvu0;
-    pp50->b7 = 1;
-    pp50->b6 = 0;
-    pp50->flip = 0;
-    pp50->b4 = 0;
-    pp50->b3 = 0;
+    pathspr = (struct s_xyz *)blk1;
+    pathspr->bank = gvu0;
+    pathspr->b7 = 1;
+    pathspr->b6 = 0;
+    pathspr->flip = 0;
+    pathspr->b4 = 0;
+    pathspr->b3 = 0;
+    hud_icons = (struct s_xyz *)blk2;
+    hud_icons->bank = gvu0;
+    hud_icons->b7 = 1;
+    hud_icons->b6 = 0;
+    hud_icons->flip = 0;
+    hud_icons->b4 = 0;
+    hud_icons->b3 = 0;
 }
 
 void sub_13467(void)
@@ -2892,8 +2892,8 @@ void sub_14B4E(void)
     register int x, y;
 
     if (bfb3 != 0xFF) {
-        x = linky0->hx;
-        y = linky0->hy;
+        x = pathspr->hx;
+        y = pathspr->hy;
         cntn0 = ((a1 - x) >> 4) - 1;
         cntn1 = (a5 - y) >> 3;
         if (cntn0 < 0)

@@ -33,7 +33,7 @@ struct s_pal { char pad[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
 
 /* a 0xC2-byte record (the array at DS:A0D8, T0203's bumtab80 and cur_bum point into such records):
    the 6 x 8 board. moncell is the monster's start cell + 1 (0: no monster; bfb3 = moncell - 1,
-   0xFF tested as absent); it is drawn with linky0 (blk1), walks cell to cell on the path
+   0xFF tested as absent); it is drawn with pathspr (blk1), walks cell to cell on the path
    scripts g_2520[bf0] (sub_14BC6, sub_14C14), path being its first one, and kills the ball on
    contact (sub_150FB: bfz4, sub_1228D). monturn (md0): where it could go on, a random byte
    (st0, sub_193B1) below it makes it turn instead (sub_14DFA..sub_14F89). monkind picks its
@@ -56,7 +56,7 @@ struct s_drum { unsigned char note, vel; };
 struct s_anim { unsigned char newval, pad; unsigned char *script; };      /* an animation (g_2EDE: tile grid, g_3256: wall grid): the value the cell takes, the frame script */
 struct fileent { char *name; unsigned char drive; char pad; long size; };   /* a data file: name, its drive letter ('z': none), size */
 struct s_path { unsigned char n, flip; void *steps; };     /* a movement script: n steps of 3 bytes (frame, dx, dy); flip negates dx */
-/* a sprite to draw (linku1, linky0, pp50; S0CEC's sub_1FCAD): at (x, y), sprite spr of the far
+/* a sprite to draw (linku1, pathspr, hud_icons; S0CEC's sub_1FCAD): at (x, y), sprite spr of the far
    pointer table bank; flip draws it mirrored (likely); pad holds the engine's flag byte (0x0B),
    the sprite data pointer (0x0C) and two header words (0x10); hx, hy is the hotspot (likely).
    The engine also writes past 0x18, so the blocks behind it are larger. */

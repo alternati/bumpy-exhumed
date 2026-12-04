@@ -1104,10 +1104,10 @@ void sub_16130(void)
 {
     unsigned char c;
 
-    pp50->spr = 0x1AA;
-    pp50->y = 0;
+    hud_icons->spr = 0x1AA;
+    hud_icons->y = 0;
     for (c = x90; c; c--) {
-        pp50->x = (c << 3) + 0x50;
+        hud_icons->x = (c << 3) + 0x50;
         sub_1942A(blk2);
     }
 }
