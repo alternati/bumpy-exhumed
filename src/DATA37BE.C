@@ -1,8 +1,72 @@
 /* target: DATA37BE */
 /* opts: -mc -G -O -N */
 #include "bumpy.h"
-
+#include "anim.h"
+#include "disk.h"
 #include "game.h"
+#include "start.h"
+
+/* (was game.h) */
+/* game.h: the game: the C files' functions and data. */
+
+struct s_path;
+struct s_32C;
+struct s_A0D8;
+struct s_animslot;
+struct s_hs;
+struct s_obj;
+struct s_pal;
+struct s_xyz;
+
+/* T0203.C: three tables of 96 (x, y) points */
+extern struct fileent levelfiles[10];
+extern struct s_pt g_00F4[96];
+extern struct s_pt cellxy[96];
+extern struct s_pt g_03F4[96];
+extern struct s_obj blitdesc;
+
+/* T0BF9.C */
+void sub_12A78(void);
+void sub_12776(void);
+void sub_11473(void);
+void sub_14E7F(void);
+void sub_10F7A(void);
+void sub_13E74(void);
+void sub_1207D(void);
+void sub_11F7F(void);
+void sub_1467D(void);
+void sub_1457A(void);
+void sub_12470(void);
+extern unsigned char k2;  /* DS:855C, name chosen */
+extern unsigned char k6;  /* DS:855D, name chosen */
+extern unsigned char kb;  /* DS:855E, name chosen */
+extern int cntn0;  /* DS:A0CA, name chosen */
+extern int cntn1;  /* DS:A0CC, name chosen */
+extern struct s_tilefx tilefx[48];  /* per tile type: the ball's bounce and the tile's animation (sub_12810) */
+extern struct s_hs g_08F0[7];
+extern struct fileent gamefiles[19];
+
+/* T5C87.C */
+void sub_16372(void);
+void sub_1647E(void);
+
+/* DATA25AE.C */
+extern struct s_drum drums[49];  /* sound effect n on a MIDI device (g_689C == 4): a drum note (sub_16E30) */
+extern struct s_pt tilexy[96];
+extern struct s_pt wallxy[96];
+extern unsigned char g_35BE[32];
+extern unsigned char g_35DE[32];
+extern unsigned char g_35FE[32];
+extern unsigned char g_361E[32];
+extern unsigned char g_363E[32];
+extern unsigned char g_365E[32];
+extern unsigned char g_367E[32];
+extern unsigned char g_369E[32];
+extern unsigned char g_36BE[48];
+extern unsigned char g_36EE[48];
+extern unsigned char g_371E[48];
+extern unsigned char g_374E[48];
+extern unsigned char g_377E[64];
 
 int g_37BE[303][2] = {
     0x0005, 0x0040, 0x0005, 0x0041, 0x0004, 0x0042, 0x0002, 0x0043,
