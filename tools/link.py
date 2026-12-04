@@ -1,6 +1,6 @@
 """Link BUMPY.EXE from the matched objects with TLINK (Turbo C++ 1.01), headless in DOS, and compare.
 
-    <exhume python> tools/link.py [--out DIR] [--no-diff]
+    <exhume python> tools/link.py [--out DIR] [--no-diff] [--obj STEM=PATH ...]
 
 Stage 4 first link. BUMPY has no overlays, so this is much smaller than Exhume's
 examples/uw2/link.py:
@@ -30,14 +30,24 @@ def module_order():
     code = [u[0] for u in units if u[1] in ('c', 'asm')]
     data = [u[0] for u in units if u[1] == 'data' and u[0].startswith('DATA')]
     i = code.index(DATA_AFTER) + 1
-    return code[:i] + data + code[i:]
+    order = code[:i] + data + code[i:]
+    # The asm modules' _DATA fixes their interleaving (the code order does not: every A
+    # module adds to _TEXT and every S module is its own segment, each placed in order of first
+    # sight). A80AC 557A-5673, A927C 5674, S0CE5 5676, S0CEC 567C-683D, A93B8 683E, S102C 6840,
+    # S1036 68A2-6981, then CC.LIB's from 6982.
+    s = order.index('A927C') + 1
+    for m in ['S0AB9', 'S0C28', 'S0CD5', 'S0CDA', 'S0CE5', 'S0CEC']:
+        order.remove(m); order.insert(s, m); s += 1
+    a = order.index('A93B8'); order.remove('A97A4'); order.append('A97A4')
+    assert sorted(order) == sorted(code[:i] + data + code[i:])
+    return order
 
 
 # DGROUP bytes no source defines yet: game data between files' _DATA, taken from the
 # user's EXE at link time and never committed. (start, end, module it follows in link order).
 # The library's _DATA (0x238 bytes in the first link) ends where _BSS starts, DS:6BBA, so it
 # starts at DS:6982; game data runs up to there.
-GAPS = [(0x4DCC, 0x54CC, 'A7532'), (0x54FA, 0x557A, 'A7B4A'), (0x5587, 0x6982, 'A80AC')]
+GAPS = [(0x4DCC, 0x54CC, 'A7532'), (0x54FA, 0x557A, 'A7B4A')]   # DS:5587-6981 is A80AC's, A927C's, S0CE5's, S0CEC's, A93B8's, S102C's and S1036's
 DGROUP_PARA = 0x103B
 
 
@@ -75,22 +85,19 @@ def gap_module(cfg, lo, hi):
 def main(a):
     cfg = config.load(None)
     out = a[a.index('--out') + 1] if '--out' in a else os.path.join(cfg.build, 'LINK', 'out')
+    # --obj STEM=PATH links another build of one object (a changed copy of a source, built
+    # with EXHUME_BUILD elsewhere) in place of <build>/STEM/STEM.OBJ: skills/link-and-diff step 5
+    override = dict(x.split('=', 1) for k, x in enumerate(a) if k and a[k - 1] == '--obj')
     os.makedirs(out, exist_ok=True)
     mods = module_order()
     files = []
     for m in mods:
-        p = cfg.obj(m)
+        p = override.get(m) or cfg.obj(m)
         if not os.path.exists(p): sys.exit(f'{m}: no object at {p} (run build.py --all)')
         files.append(p)
     linkdir = os.path.join(cfg.build, 'LINK'); os.makedirs(linkdir, exist_ok=True)
     batch = []
-    # _BSS no source defines: DS:75EE-7919, between T0203's and T0BF9's, which nothing
-    # references by a name; a placeholder of the right size until a source owns it
-    open(os.path.join(linkdir, 'B75EE.ASM'), 'w', newline='').write(
-        "; DS:75EE-7919: _BSS no source defines yet (tools/link.py)\r\n_BSS segment word public 'BSS'\r\n"
-        "DGROUP group _BSS\r\ndb 32Ch dup (?)\r\n_BSS ends\r\nend\r\n")
-    files.append(os.path.join(linkdir, 'B75EE.ASM')); batch.append('TASM /ml B75EE')
-    mods.insert(mods.index('T0203') + 1, 'B75EE')
+    # (an earlier pass's _BSS placeholder DS:75EE-7919 is gone: T0203 defines it)
     # the 00 at 0x711F between T5C87's code and T7120's: which file owns it is open (TC 1.01 keeps
     # _TEXT byte-aligned even under -a); a placeholder byte until a source produces it
     open(os.path.join(linkdir, 'P711F.ASM'), 'w', newline='').write(
