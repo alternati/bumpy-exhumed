@@ -12,6 +12,18 @@ initialisers are used, and a signature found more than once in _DATA is reported
 
     from frames import find
     addrs = find(dump, 'copy_protect')     # dump = DS:4 onward (rungame d:@...+0); {'tab2': 0xB1AA, ...}
+
+Any function: by its return address. The program is compact model (near code), so a call
+pushes a 2-byte IP, and BP-framed functions push BP after it: on the stack, [BP] is the saved BP,
+[BP+2] the return IP, the locals below BP. calls() lists every near call (E8 rel16) in the EXE's
+_TEXT (CS = the load segment: symbols.tsv's 0000:XXXX are IPs) with its return IP and its caller and
+callee (by symbols.tsv); stack(dump) reads the stack words above dgroup_end and keeps those that are
+return IPs: the call stack, innermost first, with each frame's BP (= the word's address - 2).
+frame(dump, func) is the BP of FUNC's newest frame (the return IP of a call to it).
+    python3 tools/frames.py --stack DUMP.bin     the live call stack in a dump (DS:4 onward; chain())
+    python3 tools/frames.py --callers FUNC       the return IPs of the calls to FUNC
+In an earlier pass's dump (on the copy-protection question): copy_protect's frame has BP = DS:B1E0 (return IP
+2D3B at DS:B1E2): val is BP-2, want BP-4, tab2 BP-36h; the array search gives the same.
 """
 import os, re, sys, glob
 
@@ -56,7 +68,74 @@ def find(dump, func, base=4):
     return got
 
 
+EXE = os.path.expanduser(os.environ.get('BUMPY_EXE', '~/game/BUMPY.EXE'))
+HEADER = 0x1200              # the EXE's header; _TEXT (CS = the load segment) follows it
+
+
+def functions():
+    """{IP: name} of the _TEXT functions in symbols.tsv (0000:XXXX)"""
+    out = {}
+    for l in open(os.path.join(ROOT, 'symbols.tsv'), encoding='latin1'):
+        f = l.rstrip('\n').split('\t')
+        if len(f) > 1 and f[1].startswith('0000:') and f[0].startswith('_'):
+            out[int(f[1][5:], 16)] = f[0][1:]
+    return out
+
+
+def calls(exe=EXE):
+    """{return IP: (caller, callee)} of every near call in _TEXT"""
+    import bisect, struct
+    fn = functions(); starts = sorted(fn)
+    t = open(exe, 'rb').read()[HEADER:HEADER + 0x10000]
+    out = {}
+    for p in range(len(t) - 2):
+        if t[p] != 0xE8: continue
+        dst = (p + 3 + struct.unpack('<h', t[p + 1:p + 3])[0]) & 0xFFFF
+        if dst not in fn: continue                    # a call must land on a function's first byte
+        k = bisect.bisect_right(starts, p) - 1
+        out[p + 3] = (fn[starts[k]] if k >= 0 else '?', fn[dst])
+    return out
+
+
+def stack(dump, base=4, exe=EXE):
+    """[(DS address of the return IP, caller, callee)] above dgroup_end, innermost (lowest) first"""
+    import struct
+    c = calls(exe); out = []
+    for i in range(max(0, DGROUP_END - base) & ~1, len(dump) - 1, 2):
+        ip = struct.unpack('<H', dump[i:i + 2])[0]
+        if ip in c: out.append((i + base, ) + c[ip])
+    return out
+
+
+def chain(dump, base=4, exe=EXE):
+    """the live call stack: the longest run of stack() entries in which each one's caller is the next
+    one's callee, ending in main (the stack also holds stale return IPs of finished calls)"""
+    st = stack(dump, base, exe); best = []
+    for i in range(len(st)):
+        run = [st[i]]
+        for e in st[i + 1:]:
+            if e[2] == run[-1][1]: run.append(e)
+            if run[-1][1] == '?' or run[-1][2] == 'main': break
+        if run[-1][2] == 'main' and len(run) > len(best): best = run
+    return best
+
+
+def frame(dump, func, base=4, exe=EXE):
+    """the BP of FUNC's innermost frame on the live call stack, or None"""
+    for a, caller, callee in chain(dump, base, exe):
+        if callee == func: return a - 2
+    return None
+
+
 def main(argv):
+    if argv[:1] == ['--stack']:
+        for a, caller, callee in chain(open(argv[1], 'rb').read()):
+            print('DS:%04X  %s called from %s  (BP = DS:%04X)' % (a, callee, caller, a - 2))
+        return 0
+    if argv[:1] == ['--callers']:
+        for ip, (caller, callee) in sorted(calls().items()):
+            if callee == argv[1]: print('%04X  from %s' % (ip, caller))
+        return 0
     if argv:
         for name, b in arrays(argv[0]): print(f'{argv[0]}: {name}: {b.hex(" ")}')
         return 0

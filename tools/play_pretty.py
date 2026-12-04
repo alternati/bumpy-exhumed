@@ -31,12 +31,23 @@ FL1, BFB0, LETTERS, SEED, ANSWER = 0x792C, 0x856E, 0x25A6, 0x119C, 0xB1DE
 QFLAG, WORLD = 0x119A, 0x79B2                # 1 while a question is up; world_id (PRETTY: 5)
 TAB2 = bytes([0, 0, 4, 6, 7, 5, 15, 16, 24, 19, 28, 26, 25, 27, 17, 18])   # copy_protect's answers
 PASSWORD = 'PRETTY'
+# Any world's password; world_id is its index + 2 (world 1 has none), D<world_id>.BUM its levels
+WORLDS = ['ACCESS', 'BUTTON', 'ISLAND', 'PRETTY', 'WINNER', 'ZOMBIE', 'LOVELY', 'SYSTEM']
 
 
 def byte(s, addr): return s.dump('m', ds(addr), 1)[0]
 
 
-def pretty(s, log=print, poke=True):
+def start_cell(world):
+    """level 1's start cell of WORLD (the record counts from 1), from tools/bumdec.py"""
+    import bumdec
+    d = os.path.expanduser(os.environ.get('BUMPY_DATA', '~/game/data'))
+    return bumdec.levels(bumdec.unpack(open(os.path.join(d, 'D%d.BUM' % world), 'rb').read()))[0]['start'] - 1
+
+
+def pretty(s, log=print, poke=True, password=PASSWORD):
+    """into level 1 of PASSWORD's world (PRETTY by default); returns (fl1, cell) at the start"""
+    PASSWORD = password; world = WORLDS.index(password) + 2; home = start_cell(world)
     s.steps('w:10000', 'k:F3', 'w:5000', 'k:F5', 'w:15000', 'k:Space', 'w:10000')
     for _ in range(3): s.steps('k:ArrowDown', 'w:300')
     s.steps('k:Enter', 'w:3000')                                   # the password screen
@@ -62,7 +73,7 @@ def pretty(s, log=print, poke=True):
             break
     got = s.dump('pw', ds(pa), 6)
     log('password', got)
-    if got != b'PRETTY':
+    if got != PASSWORD.encode():
         # the last check's Down may have stepped the next letter: put each letter right again
         raise RuntimeError(f'password reads {got!r}')
     s.steps('k:Space', 'w:9000')
@@ -92,7 +103,7 @@ def pretty(s, log=print, poke=True):
     if byte(s, QFLAG) == 0xFF: raise RuntimeError('the answer was refused (ERROR)')
     for t in range(40):                                            # the PRETTY map, then level 1
         c = byte(s, BFB0)
-        if c == 40: break
+        if c == home: break
         if t % 6 == 2: s.steps('h:Space:250')
         s.steps('w:1000')
     s.steps('w:2000')
@@ -102,7 +113,7 @@ def pretty(s, log=print, poke=True):
     log('world_id', w)
     # Cell 40 alone is not proof: a failed question falls back to world 1, whose level 1 starts
     # in cell 40 too; world_id must be PRETTY's 5
-    if c != 40 or w != 5: raise RuntimeError(f'not in PRETTY level 1 (cell {c}, world_id {w})')
+    if c != home or w != world: raise RuntimeError(f'not in {PASSWORD} level 1 (cell {c}, world_id {w})')
     return f, c
 
 
@@ -112,12 +123,13 @@ def main(argv):
     ap.add_argument('--exe', default='build/LINK/out/BUMPY.EXE')
     ap.add_argument('--out', default='build/pretty/')
     ap.add_argument('--fifo')
+    ap.add_argument('--password', default=PASSWORD, choices=WORLDS)
     a = ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)
     t = time.time()
     def log(*x): print('%5.0fs' % (time.time() - t), *x, flush=True)
     with Session(os.environ.get('BUMPY_DATA', '~/game/data'), a.exe, a.out.rstrip('/') + '/', as_name='BUMPY.EXE') as s:
-        pretty(s, log)
+        pretty(s, log, password=a.password)
         s.step('s:level')
         if not a.fifo: return 0
         fifo = os.path.abspath(a.fifo)
