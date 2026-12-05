@@ -10,7 +10,7 @@
 ; drawing mode is set by patching opcodes in place: the stores of 21h, 09h and
 ; 31h make an `es: and/or/xor` instruction of a blit loop, and 9090h / 0D0F7h
 ; turn a `not ax` on and off. Per-mode handlers are called through near-offset
-; tables in DGROUP (_g_4DDA, _g_5435 ...). DGROUP data are named _g_<offset>.
+; tables in DGROUP (_g_4DDA, _pal_store_jt ...). DGROUP data are named _g_<offset>.
 ; Generated from the EXE bytes (scratch/S0AB9/gen.py) and then named; the
 ; listing-style labels Lxxxx are segment offsets.
 		JUMPS
@@ -21,19 +21,19 @@
 
 		extrn	_sub_1CD50:far		; 0CD5:0000
 		extrn	_sub_1CE29:far		; 0CDA:0089
-		extrn	_sub_17BFA:far		; 0000:7BFA (near proc in _TEXT, called far)
-		extrn	_sub_17BFE:far		; 0000:7BFE
+		extrn	_key_test_retf:far		; 0000:7BFA (near proc in _TEXT, called far)
+		extrn	_kbd_flush_retf:far		; 0000:7BFE
 		extrn	_sub_1FBD5:far		; 0CEC:2D15
 
 _DATA		segment word public 'DATA'
 		public	_g_5550, _g_555E, _g_556A
 		extrn	_video_mode:word
-		extrn	_g_541F:word
-		extrn	_g_5420:word
-		extrn	_g_5427:word
-		extrn	_g_542B:word
-		extrn	_g_5431:word
-		extrn	_g_5433:word
+		extrn	_blt_src_kind:word
+		extrn	_blt_dst_kind:word
+		extrn	_blt_src_h:word
+		extrn	_blt_src_stride:word
+		extrn	_blt_w:word
+		extrn	_blt_h:word
 _g_5550		dw	00AD0h,00C7Fh,00B3Ch,00C05h,00BFDh,00C0Dh,00B33h
 _g_555E		dw	00C80h,00AA0h,00AA0h,00C86h,00C87h,00C88h
 _g_556A		dw	00000h,00001h,00002h,00003h,00005h,00F07h,0FF08h,00002h
@@ -51,8 +51,8 @@ _sub_1B630	proc	far
 		call	near ptr _sub_1B1DD
 		mov	cx,2
 		call	near ptr _sub_1AFB7
-		mov	ax,ds:_g_542B
-		mul	word ptr ds:_g_5427
+		mov	ax,ds:_blt_src_stride
+		mul	word ptr ds:_blt_src_h
 		mov	bp,ax
 		mov	bx,es:[di+1Ch]
 		push	bx
@@ -106,9 +106,9 @@ L0B00:
 		push	ds
 		mov	bx,DGROUP
 		mov	ds,bx
-		mov	bx,ds:_g_542B
-		mov	dx,ds:_g_5433
-		mov	cx,ds:_g_5431
+		mov	bx,ds:_blt_src_stride
+		mov	dx,ds:_blt_h
+		mov	cx,ds:_blt_w
 		mov	dh,cl
 		pop	ds
 L0B17:
@@ -147,9 +147,9 @@ L0B43:
 		push	ds
 		mov	bx,DGROUP
 		mov	ds,bx
-		mov	bx,ds:_g_542B
-		mov	dx,ds:_g_5433
-		mov	cx,ds:_g_5431
+		mov	bx,ds:_blt_src_stride
+		mov	dx,ds:_blt_h
+		mov	cx,ds:_blt_w
 		mov	dh,cl
 		pop	ds
 		jcxz	short L0B63
@@ -285,9 +285,9 @@ L0C3E:
 		push	ds
 		mov	ax,DGROUP
 		mov	ds,ax
-		mov	bx,ds:_g_542B
-		mov	dx,ds:_g_5433
-		mov	cx,ds:_g_5431
+		mov	bx,ds:_blt_src_stride
+		mov	dx,ds:_blt_h
+		mov	cx,ds:_blt_w
 		mov	dh,cl
 		pop	ds
 		jcxz	short L0C7A
@@ -363,9 +363,9 @@ L0CB9:
 		push	ds
 		mov	ax,DGROUP
 		mov	ds,ax
-		mov	bp,ds:_g_542B
-		mov	dx,ds:_g_5433
-		mov	cx,ds:_g_5431
+		mov	bp,ds:_blt_src_stride
+		mov	dx,ds:_blt_h
+		mov	cx,ds:_blt_w
 		mov	dh,cl
 		pop	ds
 L0CD2:
@@ -421,9 +421,9 @@ L0D1A:
 		push	ds
 		mov	ax,DGROUP
 		mov	ds,ax
-		mov	bp,ds:_g_542B
-		mov	dx,ds:_g_5433
-		mov	cx,ds:_g_5431
+		mov	bp,ds:_blt_src_stride
+		mov	dx,ds:_blt_h
+		mov	cx,ds:_blt_w
 		mov	dh,cl
 		pop	ds
 L0D33:
@@ -483,8 +483,8 @@ _sub_1B907	proc	far
 		mov	bp,es:[di+0Eh]
 		cmp	bp,1
 		jg	short L0DA2
-		mov	byte ptr ds:_g_541F,0
-		mov	byte ptr ds:_g_5420,1
+		mov	byte ptr ds:_blt_src_kind,0
+		mov	byte ptr ds:_blt_dst_kind,1
 		mov	bx,ds:_video_mode
 		shl	bx,1
 		call	word ptr [bx+_g_555E]

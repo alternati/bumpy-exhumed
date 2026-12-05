@@ -10,7 +10,7 @@
 ; drawing mode is set by patching opcodes in place: the stores of 21h, 09h and
 ; 31h make an `es: and/or/xor` instruction of a blit loop, and 9090h / 0D0F7h
 ; turn a `not ax` on and off. Per-mode handlers are called through near-offset
-; tables in DGROUP (_g_4DDA, _g_5435 ...). DGROUP data are named _g_<offset>.
+; tables in DGROUP (_g_4DDA, _pal_store_jt ...). DGROUP data are named _g_<offset>.
 ; Generated from the EXE bytes (scratch/S0AB9/gen.py) and then named; the
 ; listing-style labels Lxxxx are segment offsets.
 		JUMPS
@@ -21,12 +21,12 @@
 
 		extrn	_sub_1CD50:far		; 0CD5:0000
 		extrn	_sub_1CE29:far		; 0CDA:0089
-		extrn	_sub_17BFA:far		; 0000:7BFA (near proc in _TEXT, called far)
-		extrn	_sub_17BFE:far		; 0000:7BFE
+		extrn	_key_test_retf:far		; 0000:7BFA (near proc in _TEXT, called far)
+		extrn	_kbd_flush_retf:far		; 0000:7BFE
 		extrn	_sub_1FBD5:far		; 0CEC:2D15
 
 _DATA		segment word public 'DATA'
-		public	_menu_title_str, _menu_mode_strs, _g_530E, _g_530F, _rect_queue_cnt, _palette_table, _palette_table_seg, _rect_queue, _screen_pages, _screen_pages_seg, _video_mode, _g_541F, _g_5420, _g_5421, _g_5423, _g_5425, _g_5427, _g_5429, _g_542B, _g_542D, _g_542F, _g_5431, _g_5433, _g_5435, _g_5441, _g_545D, _g_5469, _g_5475, _g_5481, _mode_avail
+		public	_menu_title_str, _menu_mode_strs, _g_530E, _g_530F, _rect_queue_cnt, _palette_table, _palette_table_seg, _rect_queue, _screen_pages, _screen_pages_seg, _video_mode, _blt_src_kind, _blt_dst_kind, _blt_dst_x, _blt_src_x, _blt_dst_h, _blt_src_h, _blt_dst_stride, _blt_src_stride, _blt_dst_y, _blt_src_y, _blt_w, _blt_h, _pal_store_jt, _pal_show_jt, _mode_set_jt, _page_init_jt, _page_flip_jt, _rect_xshift_jt, _mode_avail
 _menu_title_str		db	'BUMPY (C) LORICIEL 1992$'
 _menu_mode_strs		db	'< F1 >: CGA   $'
 		db	'< F2 >: EGA   $'
@@ -43,25 +43,25 @@ _rect_queue		dw	128 dup (0)
 _screen_pages		dw	00000h
 _screen_pages_seg		dw	00000h,00000h,00000h
 _video_mode		dw	00000h
-_g_541F		db	000h
-_g_5420		db	000h
-_g_5421		dw	00000h
-_g_5423		dw	00000h
-_g_5425		dw	00000h
-_g_5427		dw	00000h
-_g_5429		dw	00000h
-_g_542B		dw	00000h
-_g_542D		dw	00000h
-_g_542F		dw	00000h
-_g_5431		dw	00000h
-_g_5433		dw	00000h
-_g_5435		dw	00605h,00606h,00620h,0064Bh,0064Ch,00620h
-_g_5441		dw	00661h,00662h,00677h,006BDh,006BEh,006BFh
+_blt_src_kind		db	000h
+_blt_dst_kind		db	000h
+_blt_dst_x		dw	00000h
+_blt_src_x		dw	00000h
+_blt_dst_h		dw	00000h
+_blt_src_h		dw	00000h
+_blt_dst_stride		dw	00000h
+_blt_src_stride		dw	00000h
+_blt_dst_y		dw	00000h
+_blt_src_y		dw	00000h
+_blt_w		dw	00000h
+_blt_h		dw	00000h
+_pal_store_jt		dw	00605h,00606h,00620h,0064Bh,0064Ch,00620h
+_pal_show_jt		dw	00661h,00662h,00677h,006BDh,006BEh,006BFh
 		dw	00000h,00001h,00002h,00003h,00005h,00F07h,0FF08h,00002h
-_g_545D		dw	0020Eh,0020Eh,0020Eh,00215h,00215h,00215h
-_g_5469		dw	00268h,00268h,00268h,00293h,00293h,00268h
-_g_5475		dw	00379h,00379h,00379h,0037Eh,0037Eh,00379h
-_g_5481		dw	003D6h,003D6h,003D6h,003DBh,003DBh
+_mode_set_jt		dw	0020Eh,0020Eh,0020Eh,00215h,00215h,00215h
+_page_init_jt		dw	00268h,00268h,00268h,00293h,00293h,00268h
+_page_flip_jt		dw	00379h,00379h,00379h,0037Eh,0037Eh,00379h
+_rect_xshift_jt		dw	003D6h,003D6h,003D6h,003DBh,003DBh
 _mode_avail		db	0,1,1,0,0,0	; mode available flags, one per menu line
 		db	0
 _DATA		ends
@@ -111,7 +111,7 @@ _sub_1AD71	proc	far
 		mov	es,bp
 		mov	bp,ds:_video_mode
 		shl	bp,1
-		call	word ptr ds:[bp+_g_5435]
+		call	word ptr ds:[bp+_pal_store_jt]
 		pop	es
 		pop	ds
 		pop	bp
@@ -130,7 +130,7 @@ _sub_1AD8F	proc	far
 		push	es
 		mov	bx,ds:_video_mode
 		shl	bx,1
-		jmp	word ptr [bx+_g_545D]
+		jmp	word ptr [bx+_mode_set_jt]
 		mov	ax,0Dh
 		int	10h
 		jmp	short L0215
@@ -190,7 +190,7 @@ L023E:
 		dec	cl
 		mov	bx,ds:_video_mode
 		shl	bx,1
-		jmp	word ptr [bx+_g_5469]
+		jmp	word ptr [bx+_page_init_jt]
 		mov	word ptr [si+2],0A000h
 		mov	word ptr [si],0
 		cmp	word ptr ds:_video_mode,5
@@ -236,7 +236,7 @@ _sub_1AE41	proc	far
 		mov	es,ax
 		mov	bp,ds:_video_mode
 		shl	bp,1
-		call	word ptr ds:[bp+_g_5441]
+		call	word ptr ds:[bp+_pal_show_jt]
 		pop	es
 		pop	ds
 		pop	bp
@@ -286,10 +286,10 @@ L0310:
 		loop	L02FD
 L0316:
 		mov	al,3Ch
-		call	far ptr _sub_17BFA
+		call	far ptr _key_test_retf
 		jne	short L032A
 		mov	al,3Dh
-		call	far ptr _sub_17BFA
+		call	far ptr _key_test_retf
 		jne	short L0338
 		jmp	L0316
 L032A:
@@ -300,7 +300,7 @@ L0338:
 		mov	word ptr ds:_video_mode,2
 		mov	word ptr ds:_g_530E,40h
 		jmp	short L034B
-		call	far ptr _sub_17BFE
+		call	far ptr _kbd_flush_retf
 L034B:
 		pop	es
 		pop	ds
@@ -328,7 +328,7 @@ _sub_1AEE1	proc	far
 		mov	si,offset DGROUP:_screen_pages
 		mov	bp,ds:_video_mode
 		shl	bp,1
-		jmp	word ptr ds:[bp+_g_5475]
+		jmp	word ptr ds:[bp+_page_flip_jt]
 		call	near ptr _sub_1B251
 		jmp	short L037E
 L037E:
@@ -379,7 +379,7 @@ L03B7:
 		inc	byte ptr [bx+_rect_queue_cnt]
 		mov	bx,ds:_video_mode
 		shl	bx,1
-		jmp	word ptr [bx+_g_5481]
+		jmp	word ptr [bx+_rect_xshift_jt]
 		mov	bx,2
 		jmp	short L03DB
 L03DB:
@@ -449,9 +449,9 @@ L0434:
 		inc	ax
 		and	word ptr es:[di+1Ch],0FDFFh
 L0444:
-		mov	ds:_g_5423,ax
+		mov	ds:_blt_src_x,ax
 		mov	ax,14h
-		cmp	byte ptr ds:_g_541F,1
+		cmp	byte ptr ds:_blt_src_kind,1
 		je	short L0455
 		mov	ax,es:[di+0Ah]
 L0455:
@@ -463,7 +463,7 @@ L0456:
 		jmp	L0456
 L045E:
 		pop	cx
-		mov	ds:_g_542B,ax
+		mov	ds:_blt_src_stride,ax
 		mov	ax,es:[di+14h]
 		push	cx
 L0467:
@@ -478,9 +478,9 @@ L046F:
 		inc	ax
 		and	word ptr es:[di+1Ch],0FBFFh
 L047F:
-		mov	ds:_g_5421,ax
+		mov	ds:_blt_dst_x,ax
 		mov	ax,14h
-		cmp	byte ptr ds:_g_5420,1
+		cmp	byte ptr ds:_blt_dst_kind,1
 		je	short L0490
 		mov	ax,es:[di+18h]
 L0490:
@@ -492,7 +492,7 @@ L0491:
 		jmp	L0491
 L0499:
 		pop	cx
-		mov	ds:_g_5429,ax
+		mov	ds:_blt_dst_stride,ax
 		mov	ax,es:[di+1Eh]
 		push	cx
 L04A2:
@@ -502,7 +502,7 @@ L04A2:
 		jmp	L04A2
 L04AA:
 		pop	cx
-		mov	ds:_g_5431,ax
+		mov	ds:_blt_w,ax
 		mov	cx,8
 		mov	ax,es:[di+8]
 		push	cx
@@ -518,9 +518,9 @@ L04BE:
 		add	ax,es:[di+26h]
 		and	word ptr es:[di+1Ch],0FEh
 L04D1:
-		mov	ds:_g_542F,ax
+		mov	ds:_blt_src_y,ax
 		mov	ax,19h
-		cmp	byte ptr ds:_g_541F,1
+		cmp	byte ptr ds:_blt_src_kind,1
 		je	short L04E2
 		mov	ax,es:[di+0Ch]
 L04E2:
@@ -532,7 +532,7 @@ L04E3:
 		jmp	L04E3
 L04EB:
 		pop	cx
-		mov	ds:_g_5427,ax
+		mov	ds:_blt_src_h,ax
 		mov	ax,es:[di+16h]
 		push	cx
 L04F4:
@@ -542,9 +542,9 @@ L04F4:
 		jmp	L04F4
 L04FC:
 		pop	cx
-		mov	ds:_g_542D,ax
+		mov	ds:_blt_dst_y,ax
 		mov	ax,19h
-		cmp	byte ptr ds:_g_5420,1
+		cmp	byte ptr ds:_blt_dst_kind,1
 		je	short L050E
 		mov	ax,es:[di+1Ah]
 L050E:
@@ -556,7 +556,7 @@ L050F:
 		jmp	L050F
 L0517:
 		pop	cx
-		mov	ds:_g_5425,ax
+		mov	ds:_blt_dst_h,ax
 		mov	ax,es:[di+20h]
 		push	cx
 L0520:
@@ -566,7 +566,7 @@ L0520:
 		jmp	L0520
 L0528:
 		pop	cx
-		mov	ds:_g_5433,ax
+		mov	ds:_blt_h,ax
 		retn
 _sub_1AFB7	endp
 
@@ -578,13 +578,13 @@ _sub_1B0BD	proc	far
 		push	dx
 		push	bp
 		mov	bx,di
-		cmp	byte ptr ds:_g_541F,2
+		cmp	byte ptr ds:_blt_src_kind,2
 		je	short L0576
-		mov	ax,ds:_g_542F
-		mul	word ptr ds:_g_542B
-		add	ax,ds:_g_5423
+		mov	ax,ds:_blt_src_y
+		mul	word ptr ds:_blt_src_stride
+		add	ax,ds:_blt_src_x
 		mov	si,ax
-		cmp	byte ptr ds:_g_541F,1
+		cmp	byte ptr ds:_blt_src_kind,1
 		jne	short L055D
 		mov	bp,es:[bx]
 		shl	bp,1
@@ -609,11 +609,11 @@ L0576:
 		push	ds
 		mov	ax,DGROUP
 		mov	ds,ax
-		mov	ax,ds:_g_542D
-		mul	word ptr ds:_g_5429
-		add	ax,ds:_g_5421
+		mov	ax,ds:_blt_dst_y
+		mul	word ptr ds:_blt_dst_stride
+		add	ax,ds:_blt_dst_x
 		mov	di,ax
-		cmp	byte ptr ds:_g_5420,1
+		cmp	byte ptr ds:_blt_dst_kind,1
 		jne	short L05A0
 		mov	bp,es:[bx+0Eh]
 		shl	bp,1

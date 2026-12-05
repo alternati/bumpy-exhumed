@@ -134,7 +134,7 @@ struct s_hs *recptr;                     /* DS:8574, name chosen */
 unsigned char slot_next0;                      /* DS:8578, name chosen */
 unsigned char slot_next1;                      /* DS:8579, name chosen */
 int s_bg_col_kept0;                                 /* DS:857A, name chosen */
-int t6;                                 /* DS:857C, name chosen */
+int s_row_of_kept0;                                 /* DS:857C, name chosen */
 unsigned char *the_io_ptr;                  /* DS:857E, name chosen */
 unsigned char the_cut_blk[768];             /* DS:8582, name chosen */
 int the_x_ball0;                                 /* DS:8882, name chosen */
@@ -832,9 +832,9 @@ void speed_wait(void)
 void ball_keep_rect(void)
 {
     the_x_ball0 = s_bg_col_kept0;
-    the_y_ball0 = t6;
+    the_y_ball0 = s_row_of_kept0;
     s_bg_col_kept0 = s_ball_save_col_at;
-    t6 = s_ball_save_row_at;
+    s_row_of_kept0 = s_ball_save_row_at;
 }
 
 void mon_keep_rect(void)
@@ -1103,10 +1103,10 @@ void ball_save_bg(void)
     if (s_bg_col_kept0 > 0x10)
         cur_ball_w = 0x14 - s_bg_col_kept0;
     wb = 4;
-    if (t6 > 0x15)
-        wb = 0x19 - t6;
+    if (s_row_of_kept0 > 0x15)
+        wb = 0x19 - s_row_of_kept0;
     blt_savel3->sx = s_bg_col_kept0;
-    blt_savel3->sy = t6;
+    blt_savel3->sy = s_row_of_kept0;
     blt_savel3->cw = cur_ball_w;
     blt_savel3->ch = wb;
     blit_page_to_mem(blt_savel3);

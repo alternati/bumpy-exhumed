@@ -31,8 +31,8 @@
 		.data
 
 		.code
-		extrn	_sub_17ABB:near		; AL = scan code; ZF clear when that key is down
-		extrn	_sub_17B01:near
+		extrn	_key_test:near		; AL = scan code; ZF clear when that key is down
+		extrn	_kbd_flush:near
 
 ; Near entry to the far start-up screen at 102C:0000.
 		public	_sound_menu
@@ -44,13 +44,13 @@ _sound_menu	endp
 ; Far entries to the near keyboard routines, for the far segment 102Ch.
 		public	_key_test_far
 _key_test_far	proc	far
-		call	_sub_17ABB
+		call	_key_test
 		ret
 _key_test_far	endp
 
 		public	_kbd_flush_far
 _kbd_flush_far	proc	far
-		call	_sub_17B01
+		call	_kbd_flush
 		ret
 _kbd_flush_far	endp
 

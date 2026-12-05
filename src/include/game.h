@@ -248,7 +248,7 @@ extern struct s_hs *recptr;  /* DS:8574, name chosen */
 extern unsigned char slot_next0;  /* DS:8578, name chosen */
 extern unsigned char slot_next1;  /* DS:8579, name chosen */
 extern int s_bg_col_kept0;  /* DS:857A, name chosen */
-extern int t6;  /* DS:857C, name chosen */
+extern int s_row_of_kept0;  /* DS:857C, name chosen */
 extern unsigned char *the_io_ptr;  /* DS:857E, name chosen */
 extern unsigned char the_cut_blk[768];  /* DS:8582, name chosen */
 extern int the_x_ball0;  /* DS:8882, name chosen */

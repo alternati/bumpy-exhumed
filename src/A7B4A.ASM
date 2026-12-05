@@ -12,8 +12,8 @@
 		LOCALS
 		.model	compact
 
-		extrn	_sub_17ABB:near
-		extrn	_sub_17B01:near
+		extrn	_key_test:near
+		extrn	_kbd_flush:near
 		extrn	_sub_1AD09:far
 		extrn	_sub_1AD50:far
 		extrn	_sub_1AD51:far
@@ -186,15 +186,15 @@ _sub_17BEA	proc	near
 _sub_17BEA	endp
 
 ; Far entries for the keyboard routines of A7532.
-		public	_sub_17BFA
-_sub_17BFA	proc	near
-		call	_sub_17ABB
+		public	_key_test_retf
+_key_test_retf	proc	near
+		call	_key_test
 		retf
-_sub_17BFA	endp
+_key_test_retf	endp
 
-		public	_sub_17BFE
-_sub_17BFE	proc	near
-		call	_sub_17B01
+		public	_kbd_flush_retf
+_kbd_flush_retf	proc	near
+		call	_kbd_flush
 		retf
 ; int 8 handler: advance the six tick channels; a channel whose count passes
 ; 500 queues its handler as a far return; then EOI and return through them.
@@ -294,7 +294,7 @@ v_7CD6	dw	0000h
 v_7CD8	dw	0000h
 v_7CDA	dw	0000h
 v_7CDC	dw	0000h
-_sub_17BFE	endp
+_kbd_flush_retf	endp
 
 ; Install the timer driver: measure the PIT, clear the channels, set the
 ; old-int-8 chain (channel 0) and the counter tick (channel 1), hook int 8.

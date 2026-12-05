@@ -523,7 +523,7 @@ _kb_install	proc	near
 		mov	ax,0
 		rep	stosw
 		pop	es
-		call	_sub_17B01
+		call	_kbd_flush
 		mov	ax,kb_installed
 		and	ax,ax
 		jnz	short @@ret
@@ -657,7 +657,7 @@ _kb_remove	proc	near
 		int	21h
 		pop	es
 		pop	ds
-		call	_sub_17B01
+		call	_kbd_flush
 @@flush:	mov	ah,0Bh
 		int	21h
 		and	al,al
@@ -671,7 +671,7 @@ _kb_remove	proc	near
 		ret
 _kb_remove	endp
 
-; Is key (scan code arg) down? C entry of _sub_17ABB.
+; Is key (scan code arg) down? C entry of _key_test.
 		public	_key_down
 _key_down	proc	near
 		push	bp
@@ -681,8 +681,8 @@ _key_down	proc	near
 _key_down	endp
 
 ; keytab[AL & 7Fh] in AX, flags set.
-		public	_sub_17ABB
-_sub_17ABB	proc	near
+		public	_key_test
+_key_test	proc	near
 		push	ds
 		push	bx
 		push	di
@@ -698,7 +698,7 @@ _sub_17ABB	proc	near
 		pop	ds
 		and	ax,ax
 		ret
-_sub_17ABB	endp
+_key_test	endp
 
 ; Wait until key (scan code arg) is down.
 		public	_sub_17AD5
@@ -708,7 +708,7 @@ _sub_17AD5	proc	near
 		mov	ax,[bp+4]
 		pop	bp
 @@wait:		push	ax
-		call	_sub_17ABB
+		call	_key_test
 		pop	ax
 		jz	@@wait
 		ret
@@ -741,8 +741,8 @@ _sub_17AF8	proc	near
 _sub_17AF8	endp
 
 ; Empty the BIOS keyboard buffer (head = tail = buffer start).
-		public	_sub_17B01
-_sub_17B01	proc	near
+		public	_kbd_flush
+_kbd_flush	proc	near
 		push	ds
 		push	ax
 		push	bx
@@ -757,7 +757,7 @@ _sub_17B01	proc	near
 		pop	ax
 		pop	ds
 		ret
-_sub_17B01	endp
+_kbd_flush	endp
 
 ; Set kb_hook from a far pointer argument.
 		public	_sub_17B1A

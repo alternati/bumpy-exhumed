@@ -326,3 +326,7 @@ BFE8	text_line_h_set_far	far target of text_line_h_set src/S0AB9G.ASM:355-368 su
 BFFB	text_str_w_far	far target of text_str_w src/S0AB9G.ASM:370-391 sure
 C063	font_glyph_ptr	AL=char, ES:DI=font -> DS:SI = glyph (font+6 table of big-endian offsets, index char-font[0]) src/S0AB9G.ASM:433-447; caller text_char_w_far S0AB9G.ASM:68 sure
 AE5E	video_menu_far	far target of video_menu: prints title and available mode lines, waits F2/F3, sets video_mode 1/2 src/S0AB9B.ASM:249-311; A7B4A.ASM:161-165 (_video_menu calls it) sure
+7ABB	key_test	AL = scan code: returns keytab[AL&7Fh] in AX, ZF clear when the key is down (register entry behind key_down) src/A7532.ASM:684-701 (and 674 'C entry of _sub_17ABB'); callers A7532.ASM:711 (wait-for-key loop), A97A4.ASM:47 key_test_far, A7B4A.ASM:191 sure
+7B01	kbd_flush	empties the BIOS keyboard buffer (0040:001A head = 001C tail = 0040:0080 buffer start) src/A7532.ASM:744-760; callers kb_install A7532.ASM:526, kb_remove 660, A97A4.ASM:53 kbd_flush_far, A7B4A.ASM:197 sure
+7BFA	key_test_retf	far entry (near proc ending in retf) to key_test for segment 0AB9h; the video menu polls F2/F3 (3Ch/3Dh) with it src/A7B4A.ASM:189-193; caller S0AB9B.ASM:289,292 (video_menu_far) (suffix _retf because key_test_far is taken by the A97A4 twin) probable
+7BFE	kbd_flush_retf	far entry (near proc ending in retf) to kbd_flush for segment 0AB9h; the proc also spans the int 8 handler code L7C02..v_7CDC src/A7B4A.ASM:195-297; caller S0AB9B.ASM:303 (dead code after jmp in video_menu_far) probable
