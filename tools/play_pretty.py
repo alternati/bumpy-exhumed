@@ -9,9 +9,9 @@
 The password is written into the "AAAAAA" string (DS:25A6) with a p: step (86 s to the level instead
 of 166 s); with poke=False each letter is stepped with
 ArrowDown/ArrowUp until its byte is right, and each ArrowRight is checked (one Down after it must change
-the next letter, not this one). The question is checked on screen (g_119A = 1), the answer read from copy_protect's own frame
+the next letter, not this one). The question is checked on screen (protect_state = 1), the answer read from copy_protect's own frame
 (the stack copy of tab2, want 50 bytes after it) and written into val (52 after it), and world_id
-(DS:79B2) must be 5 at the end. Before that: the question is drawn from the seed g_119C (DS:119C):
+(DS:79B2) must be 5 at the end. Before that: the question is drawn from the seed title_wait_seed (DS:119C):
 poked to 0x1234 it asks for 7 (k = 4). The answer is a stack byte,
 found at DS:B1DE, and when that does not count up with Right it is found again by comparing dumps.
 Space is held, not tapped (a tap was lost once). Then the PRETTY map: Space until bfb0 (DS:856E) is 40.
@@ -79,16 +79,16 @@ def pretty(s, log=print, poke=True, password=PASSWORD):
         raise RuntimeError(f'password reads {got!r}')
     s.steps('k:Space', 'w:9000')
     for _ in range(3): s.steps('k:ArrowUp', 'w:300')
-    s.step('p:' + ds(SEED) + ':3412')                              # g_119C = 0x1234: the answer is 7
+    s.step('p:' + ds(SEED) + ':3412')                              # title_wait_seed = 0x1234: the answer is 7
     s.steps('k:Enter', 'w:3000')
-    # The question is up when g_119A is 1; copy_protect's frame holds tab2 (its answers), and
+    # The question is up when protect_state is 1; copy_protect's frame holds tab2 (its answers), and
     # 50 bytes after it want, 52 after it val (found on the question screen: DS:B1AA, B1DC, B1DE)
     for t in range(40):
         if byte(s, QFLAG) == 1: break
         # The Enter was lost once (BUTTON): with no question after 10 s, Enter again
         if t in (20, 30): s.steps('k:Enter', 'w:3000'); log('no question yet: Enter again')
         s.steps('w:500')
-    else: raise RuntimeError('no question on screen (g_119A is not 1)')
+    else: raise RuntimeError('no question on screen (protect_state is not 1)')
     s.step('s:question')
     big = s.dump('frame', ds(4), 0xFFF0)
     # tools/frames.py finds the frame by copy_protect's own initialised arrays, above _DATA
