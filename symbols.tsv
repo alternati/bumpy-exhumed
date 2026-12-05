@@ -851,6 +851,7 @@ _snd_noise_sweep	0000:9502	provisional
 _snd_silence	0000:946E	provisional
 _snd_tone_sweep	0000:9488	provisional
 _song_ev_channel	0000:8626	provisional
+_song_tick	0000:864C	provisional
 _song_ev_escape	0000:85DB	provisional
 _song_ev_sysex	0000:8600	provisional
 _song_parse	0000:8809	provisional
@@ -873,6 +874,7 @@ _spk_ev_program	0000:922C	provisional
 _spk_ev_sysex	0000:91D7	provisional
 _spk_io_delay	0000:8A3B	provisional
 _spk_notes_off	0000:9115	provisional
+_spk_tick	0000:9136	provisional
 _spk_set_divisor	0000:91B9	provisional
 _spr_col	DS:6821	provisional
 _spr_dst_col	DS:6819	provisional

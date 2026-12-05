@@ -6,7 +6,7 @@
 ;    channel state, and a note period table (words, high to low);
 ;  - MPU-401 routines (status 331h, data 330h, timeout 1388h polls) and
 ;    OPL2 routines (index 388h);
-;  - a tick callback (L864C) hooked into the timer driver via _sub_17DF9.
+;  - a tick callback (_song_tick) hooked into the timer driver via _sub_17DF9.
 ; Generated from the EXE bytes by scratch/A80AC/gen2.py: labels Lxxxx are
 ; _TEXT offsets; the code keeps its state in cs: variables.
 		JUMPS
@@ -231,7 +231,11 @@ L8640:
 L864A:
 		pop	cx
 		retn
-L864C:
+_song_ev_channel	endp
+
+; the song's timer tick (was a local label in _song_ev_channel), hooked by song_timer_start
+		public	_song_tick
+_song_tick	proc	near
 		push	ax
 		push	bx
 		push	cx
@@ -323,7 +327,7 @@ L86E2:
 		pop	bx
 		pop	ax
 		retf
-_song_ev_channel	endp
+_song_tick	endp
 
 		public	_song_timer_start
 _song_timer_start	proc	near
@@ -345,7 +349,7 @@ _song_timer_start	proc	near
 		mov	ds,ax
 		mov	ax,cx
 		mov	dx,@code
-		mov	cx,offset L864C
+		mov	cx,offset _song_tick
 		mov	bx,0
 		call	_sub_17DF9
 		pop	ds
@@ -691,7 +695,7 @@ L895C:
 		mov	bx,1
 		mov	ax,64h
 		mov	dx,@code
-		mov	cx,offset L9136
+		mov	cx,offset _spk_tick
 		call	_sub_17DF9
 		xor	ax,ax
 		mov	byte ptr cs:L83EE,al
@@ -1876,7 +1880,11 @@ L9120:
 		and	al,0FCh
 		out	61h,al
 		retn
-L9136:
+_spk_notes_off	endp
+
+; the PC speaker's timer tick (was a local label in _spk_notes_off)
+		public	_spk_tick
+_spk_tick	proc	near
 		xor	cx,cx
 		mov	bx,offset L83CC
 		mov	ax,word ptr cs:L83EC
@@ -1936,7 +1944,7 @@ L91A9:
 		in	al,61h
 		and	al,0FCh
 		jmp	L91A6
-_spk_notes_off	endp
+_spk_tick	endp
 
 		public	_spk_set_divisor
 _spk_set_divisor	proc	near
