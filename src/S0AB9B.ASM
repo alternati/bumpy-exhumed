@@ -1,21 +1,21 @@
 ; /* target: S0AB9B */
 ; /* opts: /ml */
-; Seg 0AB9h was seven modules (S0AB9, S0AB9B-G), each adding to S0AB9_TEXT (para
-; public: the zero pads between them are TLINK's) and each with its own _DATA tables. The
-; description below was written for the whole segment.
-; Graphics driver: the whole far code segment at paragraph 0AB9h (hand-written).
-; EGA/VGA planar output (sequencer map mask at 3C4h, graphics controller at
-; 3CEh, video memory at 0A000h, mode set through int 10h). Most entries are far
-; routines called from the C wrappers in _TEXT (A93B8, A97A4, A7B4A); the
-; drawing mode is set by patching opcodes in place: the stores of 21h, 09h and
-; 31h make an `es: and/or/xor` instruction of a blit loop, and 9090h / 0D0F7h
-; turn a `not ax` on and off. Per-mode handlers are called through near-offset
-; tables in DGROUP (_rect_fill_mode_jt, _pal_store_jt ...). The few DGROUP data left unnamed are _g_<offset>.
-; Generated from the EXE bytes (scratch/S0AB9/gen.py) and then named; the
-; listing-style labels Lxxxx are segment offsets.
+; S0AB9B: video mode routines and the shared blit helpers.
+; Far entries (called from C): _video_menu_far (the start-up menu, sets _video_mode),
+; _gfx_mode_set_far, _screen_pages_init_far, _page_flip_far, _palette_table_set_far,
+; _palette_store_far, _palette_apply_far, _rect_queue_add_far, _rect_queue_clear_far.
+; Near helpers for the fill and blit modules: _blt_setup (request block -> _blt_* variables),
+; _blt_set_ptrs (source and destination pointers), _fill_plane_pattern, _vga_regs_load.
+; The per-mode jump tables are indexed by _video_mode.
+;
+; One of the seven modules of the graphics driver segment at paragraph 0AB9h (S0AB9, S0AB9B-G;
+; each adds to S0AB9_TEXT, para public: the zero pads between them are TLINK's). Hand-written
+; in the original; this source was generated from the EXE bytes and then named. The Lxxxx labels
+; are segment offsets, and the jump tables in _DATA hold handler offsets in this segment as
+; plain numbers. _video_mode: 0 CGA, 1 EGA, 2 VGA, 3 Tandy, 4 MCGA, 5 VGA256 (the menu's
+; order); _video_menu_far can only choose 1 or 2, which share every handler but the palette ones.
 		JUMPS
 
-; handler offsets in this segment, per video mode
 
 
 
@@ -26,6 +26,7 @@
 		extrn	_blit_desc_draw_far:far		; 0CEC:2D15
 
 _DATA		segment word public 'DATA'
+; _menu_mode_strs: six 15-byte lines, one per video mode, '$'-terminated for int 21h function 9
 		public	_menu_title_str, _menu_mode_strs, _g_530E, _g_530F, _rect_queue_cnt, _palette_table, _palette_table_seg, _rect_queue, _screen_pages, _screen_pages_seg, _video_mode, _blt_src_kind, _blt_dst_kind, _blt_dst_x, _blt_src_x, _blt_dst_h, _blt_src_h, _blt_dst_stride, _blt_src_stride, _blt_dst_y, _blt_src_y, _blt_w, _blt_h, _pal_store_jt, _pal_show_jt, _mode_set_jt, _page_init_jt, _page_flip_jt, _rect_xshift_jt, _mode_avail
 _menu_title_str		db	'BUMPY (C) LORICIEL 1992$'
 _menu_mode_strs		db	'< F1 >: CGA   $'
@@ -40,13 +41,14 @@ _menu_mode_strs		db	'< F1 >: CGA   $'
 ; _rect_queue_cnt through [bx+_g_530F] with bx = 1 (one byte before, by address arithmetic).
 _g_530E		db	000h		; set to 40h (a word) by _video_menu_far; never read
 _g_530F		db	000h		; base for [bx+_g_530F] = _rect_queue_cnt (bx = 1); never used by itself
-_rect_queue_cnt		db	000h
-_palette_table		dw	00000h
+_rect_queue_cnt		db	000h	; rectangles queued for page 1 (index = page - 1)
+_palette_table		dw	00000h	; far pointer to the palette records (99 bytes each), set by _palette_table_set_far
 _palette_table_seg		dw	00000h
-_rect_queue		dw	128 dup (0)
-_screen_pages		dw	00000h
+_rect_queue		dw	128 dup (0)	; 8 bytes per rectangle: x, y, w, h (bytes, lines, bytes, lines); room for 32
+_screen_pages		dw	00000h	; far pointers to the screen pages, 4 bytes each (pages 0 and 1 are used)
 _screen_pages_seg		dw	00000h,00000h,00000h
-_video_mode		dw	00000h
+_video_mode		dw	00000h	; 0 CGA, 1 EGA, 2 VGA, 3 Tandy, 4 MCGA, 5 VGA256
+; The blit request in bytes and lines, filled by _blt_setup. Kind: 0 memory, 1 screen page, 2 none (fill).
 _blt_src_kind		db	000h
 _blt_dst_kind		db	000h
 _blt_dst_x		dw	00000h
@@ -59,12 +61,21 @@ _blt_dst_y		dw	00000h
 _blt_src_y		dw	00000h
 _blt_w		dw	00000h
 _blt_h		dw	00000h
+; palette store per mode: 0, 3, 4 -> retn; 1 -> _palette_store_ega (0606h); 2 and 5 -> _palette_store_vga (0620h)
 _pal_store_jt		dw	00605h,00606h,00620h,0064Bh,0064Ch,00620h
+; palette show per mode: 1 -> _palette_apply_ega (0662h), 2 -> _palette_apply_vga (0677h); 0, 3, 4, 5 -> retn
 _pal_show_jt		dw	00661h,00662h,00677h,006BDh,006BEh,006BFh
+; Oddity of the original: an unnamed, unreferenced copy of the register words of _rect_fill_vga_regs
+; (the same eight values as the fill and blit modules' *_vga_regs tables); no label, nothing reads it.
 		dw	00000h,00001h,00002h,00003h,00005h,00F07h,0FF08h,00002h
+; mode set per mode: 0, 1, 2 -> 020Eh (BIOS mode 0Dh); 3, 4, 5 -> L0215 (nothing)
 _mode_set_jt		dw	0020Eh,0020Eh,0020Eh,00215h,00215h,00215h
+; page init per mode: 0, 1, 2, 5 -> 0268h (pages in video memory); 3, 4 -> 0293h (pages allocated)
 _page_init_jt		dw	00268h,00268h,00268h,00293h,00293h,00268h
+; page flip per mode: 0, 1, 2, 5 -> 0379h (_page_flip_crtc); 3, 4 -> L037E (nothing)
 _page_flip_jt		dw	00379h,00379h,00379h,0037Eh,0037Eh,00379h
+; x scale for the rectangle queue: 0, 1, 2 -> 03D6h (scale 2); 3, 4 -> L03DB (scale = mode * 2, left in BX).
+; Five entries only: mode 5 would take the first two bytes of _mode_avail as its handler.
 _rect_xshift_jt		dw	003D6h,003D6h,003D6h,003DBh,003DBh
 _mode_avail		db	0,1,1,0,0,0	; mode available flags, one per menu line
 		db	0
@@ -74,11 +85,13 @@ DGROUP		group	_DATA
 S0AB9_TEXT	segment para public 'CODE'
 		assume	cs:S0AB9_TEXT, ds:DGROUP
 		public	_text_char_end_nop, _blt_setup, _blt_set_ptrs, _fill_plane_pattern, _vga_regs_load
+; _gfx_nop_far: a far ret and nothing else.
 		public	_gfx_nop_far
 _gfx_nop_far	proc	far
 		ret
 _gfx_nop_far	endp
 
+; _rect_queue_clear_far: BX = page (only 1 is accepted): empties that page's rectangle queue.
 		public	_rect_queue_clear_far
 _rect_queue_clear_far	proc	far
 		push	di
@@ -103,6 +116,8 @@ L01DB:
 		ret
 _rect_queue_clear_far	endp
 
+; _palette_store_far: copies the colours of a palette record into the palette table. In: DX:AX = source
+; record, BX = slot in the table; per mode through _pal_store_jt. The second ret is never reached.
 		public	_palette_store_far
 _palette_store_far	proc	far
 		push	di
@@ -125,6 +140,8 @@ _palette_store_far	proc	far
 		ret
 _palette_store_far	endp
 
+; _gfx_mode_set_far: sets the graphics mode: modes 0, 1, 2 -> int 10h mode 0Dh (320x200, 16 colours);
+; modes 3, 4, 5 do nothing. Reads _video_mode through the caller's DS (DS is not loaded here).
 		public	_gfx_mode_set_far
 _gfx_mode_set_far	proc	far
 		push	di
@@ -135,7 +152,7 @@ _gfx_mode_set_far	proc	far
 		mov	bx,ds:_video_mode
 		shl	bx,1
 		jmp	word ptr [bx+_mode_set_jt]
-		mov	ax,0Dh
+		mov	ax,0Dh	; 020Eh: modes 0, 1, 2
 		int	10h
 		jmp	short L0215
 L0215:
@@ -147,6 +164,7 @@ L0215:
 		ret
 _gfx_mode_set_far	endp
 
+; _palette_table_set_far: DX:AX = far pointer to the palette records -> _palette_table.
 		public	_palette_table_set_far
 _palette_table_set_far	proc	far
 		push	di
@@ -166,6 +184,9 @@ _palette_table_set_far	proc	far
 		ret
 _palette_table_set_far	endp
 
+; _screen_pages_init_far: sets up the screen pages. In: CL = number of pages (1 or 2; anything else: nothing),
+; for modes 3 and 4 also the registers _dosmem_alloc_far takes (AX, DX are kept across each call).
+; Empties the rectangle queue.
 		public	_screen_pages_init_far
 _screen_pages_init_far	proc	far
 		push	di
@@ -187,7 +208,7 @@ L023E:
 		mov	cx,1
 		cld
 		xor	al,al
-		rep	stosb
+		rep	stosb	; _rect_queue_cnt = 0
 		pop	cx
 		mov	si,offset DGROUP:_screen_pages
 		xor	ch,ch
@@ -195,18 +216,20 @@ L023E:
 		mov	bx,ds:_video_mode
 		shl	bx,1
 		jmp	word ptr [bx+_page_init_jt]
+; 0268h, modes 0, 1, 2, 5: page 0 = A000:0000, page 1 = A200:0000 (A400:0000 in mode 5)
 		mov	word ptr [si+2],0A000h
 		mov	word ptr [si],0
 		cmp	word ptr ds:_video_mode,5
 		jne	short L0287
 		mov	word ptr [si+6],0A400h
 		mov	word ptr [si+4],0
-		call	L05CE
+		call	L05CE	; a retn in _palette_entry_ofs's proc: nothing
 		jmp	short L02AB
 L0287:
 		mov	word ptr [si+6],0A200h
 		mov	word ptr [si+4],0
 		jmp	short L02AB
+; 0293h, modes 3, 4: CL - 1 pages are allocated with _dosmem_alloc_far (DX:AX = the block)
 		cmp	cl,1
 		jl	short L02AB
 L0298:
@@ -228,6 +251,7 @@ L02AB:
 		ret
 _screen_pages_init_far	endp
 
+; _palette_apply_far: sends a palette of the table to the card. In: BX = slot; per mode through _pal_show_jt.
 		public	_palette_apply_far
 _palette_apply_far	proc	far
 		push	di
@@ -249,6 +273,9 @@ _palette_apply_far	proc	far
 		ret
 _palette_apply_far	endp
 
+; _video_menu_far: the start-up menu. Sets text mode 2, prints the title at row 1, column 1 and, from row
+; 10, column 33, the line of every mode whose _mode_avail byte is 1 (EGA and VGA); then waits for
+; F2 (scan code 3Ch: _video_mode = 1) or F3 (3Dh: _video_mode = 2).
 		public	_video_menu_far
 _video_menu_far	proc	far
 		push	di
@@ -258,14 +285,14 @@ _video_menu_far	proc	far
 		push	es
 		mov	ax,DGROUP
 		mov	ds,ax
-		mov	ax,2
+		mov	ax,2	; int 10h function 0: text mode 2 (80x25)
 		int	10h
 		mov	si,offset DGROUP:_menu_title_str
 		xor	bh,bh
 		mov	dx,101h
-		mov	ah,2
+		mov	ah,2	; set the cursor: row DH, column DL
 		int	10h
-		mov	ah,9
+		mov	ah,9	; int 21h function 9: print the '$' string at DS:DX
 		mov	dx,si
 		int	21h
 		mov	si,offset DGROUP:_menu_mode_strs
@@ -285,25 +312,26 @@ L02FD:
 		pop	dx
 		inc	dh
 L0310:
-		add	si,15
+		add	si,15	; next 15-byte line
 		inc	di
 		loop	L02FD
 L0316:
-		mov	al,3Ch
+		mov	al,3Ch	; scan code of F2
 		call	far ptr _key_test_retf
 		jne	short L032A
-		mov	al,3Dh
+		mov	al,3Dh	; scan code of F3
 		call	far ptr _key_test_retf
 		jne	short L0338
 		jmp	L0316
 L032A:
 		mov	word ptr ds:_video_mode,1
-		mov	word ptr ds:_g_530E,40h
+		mov	word ptr ds:_g_530E,40h	; never read (see _g_530E)
 		jmp	short L034B
 L0338:
 		mov	word ptr ds:_video_mode,2
 		mov	word ptr ds:_g_530E,40h
 		jmp	short L034B
+; dead code: nothing reaches this call (both branches above jump over it)
 		call	far ptr _kbd_flush_retf
 L034B:
 		pop	es
@@ -314,6 +342,9 @@ L034B:
 		ret
 _video_menu_far	endp
 
+; _page_flip_far: BX = page (only 1 is accepted). Takes the page's rectangle count into CX and zeroes it,
+; then modes 0, 1, 2, 5 swap the shown and the drawn page (_page_flip_crtc); modes 3, 4 do nothing
+; (CX is not used after that).
 		public	_page_flip_far
 _page_flip_far	proc	far
 		push	di
@@ -333,7 +364,7 @@ _page_flip_far	proc	far
 		mov	bp,ds:_video_mode
 		shl	bp,1
 		jmp	word ptr ds:[bp+_page_flip_jt]
-		call	near ptr _page_flip_crtc
+		call	near ptr _page_flip_crtc	; 0379h: modes 0, 1, 2, 5
 		jmp	short L037E
 L037E:
 		pop	es
@@ -344,6 +375,9 @@ L037E:
 		ret
 _page_flip_far	endp
 
+; _rect_queue_add_far: adds a rectangle to a page's queue. In: DX:AX -> five words: page (only 1 is
+; accepted), x, y, w, h. Stored as 8 bytes: x and w times the mode's scale (2 for modes 0-2: 16-pixel
+; words -> bytes), y and h times 8 (character rows -> lines). No check against the queue's 32 entries.
 		public	_rect_queue_add_far
 _rect_queue_add_far	proc	far
 		push	di
@@ -364,7 +398,7 @@ L03A0:
 		jg	L0421
 		dec	bx
 		mov	ax,bx
-		mov	dx,100h
+		mov	dx,100h	; AX = (page - 1) * 256: the page's part of the queue (always 0)
 		push	dx
 L03AF:
 		shr	dx,1
@@ -375,7 +409,7 @@ L03B7:
 		pop	dx
 		add	si,ax
 		xor	ax,ax
-		mov	al,byte ptr [bx+_rect_queue_cnt]
+		mov	al,byte ptr [bx+_rect_queue_cnt]	; 8 bytes per entry
 		shl	ax,1
 		shl	ax,1
 		shl	ax,1
@@ -384,10 +418,11 @@ L03B7:
 		mov	bx,ds:_video_mode
 		shl	bx,1
 		jmp	word ptr [bx+_rect_xshift_jt]
-		mov	bx,2
+		mov	bx,2	; 03D6h: modes 0, 1, 2
 		jmp	short L03DB
 L03DB:
-		mov	ax,es:[di+2]
+; the loops of this kind multiply AX by the power of two in BX (or CX): one shl per shr until it is 0
+		mov	ax,es:[di+2]	; x
 		push	bx
 L03E0:
 		shr	bx,1
@@ -397,7 +432,7 @@ L03E0:
 L03E8:
 		pop	bx
 		mov	[si],ax
-		mov	ax,es:[di+6]
+		mov	ax,es:[di+6]	; w
 		push	bx
 L03F0:
 		shr	bx,1
@@ -408,7 +443,7 @@ L03F8:
 		pop	bx
 		mov	[si+4],ax
 		mov	bx,8
-		mov	ax,es:[di+4]
+		mov	ax,es:[di+4]	; y
 		push	bx
 L0404:
 		shr	bx,1
@@ -418,7 +453,7 @@ L0404:
 L040C:
 		pop	bx
 		mov	[si+2],ax
-		mov	ax,es:[di+8]
+		mov	ax,es:[di+8]	; h
 		push	bx
 L0415:
 		shr	bx,1
@@ -437,9 +472,17 @@ L0421:
 		ret
 _rect_queue_add_far	endp
 
+; _blt_setup: converts the request block into the _blt_* variables. In: ES:DI = request block, CX = x scale
+; (2: x and widths are in 16-pixel words, stored in bytes), DS = DGROUP, _blt_src_kind/_blt_dst_kind set.
+; y and heights are times 8 (character rows -> lines). A page (kind 1) is 20 x 25 units = 40 bytes x 200 lines.
+; Request block: +0 source page, +2 source far pointer, +6 x, +8 y, +0Ah width, +0Ch height of the source
+; image; +0Eh destination page, +10h far pointer, +14h x, +16h y, +18h width, +1Ah height of the
+; destination; +1Ch draw op with flag bits (100h: add +26h lines to the source y; 200h: source x one
+; byte further; 400h: destination x one byte further; the flags are cleared once used); +1Eh w, +20h h
+; of the rectangle; +22h..+25h fill colours (_fill_plane_pattern); +26h extra source lines.
 		public	_blt_setup
 _blt_setup	proc	far
-		mov	ax,es:[di+6]
+		mov	ax,es:[di+6]	; source x
 		push	cx
 L042C:
 		shr	cx,1
@@ -448,16 +491,16 @@ L042C:
 		jmp	L042C
 L0434:
 		pop	cx
-		test	word ptr es:[di+1Ch],200h
+		test	word ptr es:[di+1Ch],200h	; flag 200h: source x + 1 byte
 		je	short L0444
 		inc	ax
 		and	word ptr es:[di+1Ch],0FDFFh
 L0444:
 		mov	ds:_blt_src_x,ax
-		mov	ax,14h
+		mov	ax,14h	; a page is 20 words wide
 		cmp	byte ptr ds:_blt_src_kind,1
 		je	short L0455
-		mov	ax,es:[di+0Ah]
+		mov	ax,es:[di+0Ah]	; source width
 L0455:
 		push	cx
 L0456:
@@ -468,7 +511,7 @@ L0456:
 L045E:
 		pop	cx
 		mov	ds:_blt_src_stride,ax
-		mov	ax,es:[di+14h]
+		mov	ax,es:[di+14h]	; destination x
 		push	cx
 L0467:
 		shr	cx,1
@@ -477,7 +520,7 @@ L0467:
 		jmp	L0467
 L046F:
 		pop	cx
-		test	word ptr es:[di+1Ch],400h
+		test	word ptr es:[di+1Ch],400h	; flag 400h: destination x + 1 byte
 		je	short L047F
 		inc	ax
 		and	word ptr es:[di+1Ch],0FBFFh
@@ -486,7 +529,7 @@ L047F:
 		mov	ax,14h
 		cmp	byte ptr ds:_blt_dst_kind,1
 		je	short L0490
-		mov	ax,es:[di+18h]
+		mov	ax,es:[di+18h]	; destination width
 L0490:
 		push	cx
 L0491:
@@ -497,7 +540,7 @@ L0491:
 L0499:
 		pop	cx
 		mov	ds:_blt_dst_stride,ax
-		mov	ax,es:[di+1Eh]
+		mov	ax,es:[di+1Eh]	; rectangle width
 		push	cx
 L04A2:
 		shr	cx,1
@@ -507,7 +550,7 @@ L04A2:
 L04AA:
 		pop	cx
 		mov	ds:_blt_w,ax
-		mov	cx,8
+		mov	cx,8	; y scale: 8 lines
 		mov	ax,es:[di+8]
 		push	cx
 L04B6:
@@ -517,16 +560,16 @@ L04B6:
 		jmp	L04B6
 L04BE:
 		pop	cx
-		test	word ptr es:[di+1Ch],100h
+		test	word ptr es:[di+1Ch],100h	; flag 100h: source y + [+26h] lines
 		je	short L04D1
 		add	ax,es:[di+26h]
-		and	word ptr es:[di+1Ch],0FEh
+		and	word ptr es:[di+1Ch],0FEh	; clears the whole high byte and bit 0
 L04D1:
 		mov	ds:_blt_src_y,ax
-		mov	ax,19h
+		mov	ax,19h	; a page is 25 rows high
 		cmp	byte ptr ds:_blt_src_kind,1
 		je	short L04E2
-		mov	ax,es:[di+0Ch]
+		mov	ax,es:[di+0Ch]	; source height
 L04E2:
 		push	cx
 L04E3:
@@ -537,7 +580,7 @@ L04E3:
 L04EB:
 		pop	cx
 		mov	ds:_blt_src_h,ax
-		mov	ax,es:[di+16h]
+		mov	ax,es:[di+16h]	; destination y
 		push	cx
 L04F4:
 		shr	cx,1
@@ -550,7 +593,7 @@ L04FC:
 		mov	ax,19h
 		cmp	byte ptr ds:_blt_dst_kind,1
 		je	short L050E
-		mov	ax,es:[di+1Ah]
+		mov	ax,es:[di+1Ah]	; destination height
 L050E:
 		push	cx
 L050F:
@@ -561,7 +604,7 @@ L050F:
 L0517:
 		pop	cx
 		mov	ds:_blt_dst_h,ax
-		mov	ax,es:[di+20h]
+		mov	ax,es:[di+20h]	; rectangle height
 		push	cx
 L0520:
 		shr	cx,1
@@ -574,6 +617,9 @@ L0528:
 		retn
 _blt_setup	endp
 
+; _blt_set_ptrs: In: ES:DI = request block, DS = DGROUP. Out: DS:SI = first source byte (page or memory,
+; normalised; left alone for kind 2), ES:DI = first destination byte (page: the page's segment, offset
+; from 0; memory: normalised). AX-DX, BP kept; DS is no longer DGROUP on return.
 		public	_blt_set_ptrs
 _blt_set_ptrs	proc	far
 		push	ax
@@ -590,13 +636,13 @@ _blt_set_ptrs	proc	far
 		mov	si,ax
 		cmp	byte ptr ds:_blt_src_kind,1
 		jne	short L055D
-		mov	bp,es:[bx]
+		mov	bp,es:[bx]	; source page number -> _screen_pages entry
 		shl	bp,1
 		shl	bp,1
 		lds	ax,dword ptr ds:[bp+_screen_pages]
 		jmp	short L0561
 L055D:
-		lds	ax,es:[bx+2]
+		lds	ax,es:[bx+2]	; source far pointer
 L0561:
 		add	si,ax
 		push	es
@@ -619,14 +665,14 @@ L0576:
 		mov	di,ax
 		cmp	byte ptr ds:_blt_dst_kind,1
 		jne	short L05A0
-		mov	bp,es:[bx+0Eh]
+		mov	bp,es:[bx+0Eh]	; destination page number
 		shl	bp,1
 		shl	bp,1
 		les	ax,dword ptr ds:[bp+_screen_pages]
 		pop	ds
 		jmp	short L05B0
 L05A0:
-		les	ax,es:[bx+10h]
+		les	ax,es:[bx+10h]	; destination far pointer
 		pop	ds
 		add	di,ax
 		call	far ptr _farptr_norm_far
@@ -641,6 +687,8 @@ L05B0:
 		retn
 _blt_set_ptrs	endp
 
+; _palette_entry_ofs: AX = BX * 99, the offset of palette record BX (DX destroyed). The retn at L05CE is
+; what _screen_pages_init_far calls in mode 5.
 		public	_palette_entry_ofs
 _palette_entry_ofs	proc	far
 		mov	dx,bx
@@ -660,6 +708,9 @@ L05CE:
 		retn
 _palette_entry_ofs	endp
 
+; _fill_plane_pattern: In: DS:SI = request block, BH = plane bit. Out: AX = the plane's fill word: bit n of
+; a nibble is set if colour byte +22h+n has the plane bit; the nibble is repeated four times (a
+; pattern of four pixel columns with one colour each). DL destroyed.
 		public	_fill_plane_pattern
 _fill_plane_pattern	proc	far
 		xor	ax,ax
@@ -695,6 +746,8 @@ L05F5:
 		retn
 _fill_plane_pattern	endp
 
+; _palette_store_ega (0606h, mode 1): copies the 16 bytes at +35 of the record DX:AX (the EGA palette
+; registers) into record BX of the palette table.
 		public	_palette_store_ega
 _palette_store_ega	proc	far
 		mov	di,offset DGROUP:_palette_table
@@ -710,6 +763,8 @@ _palette_store_ega	proc	far
 		retn
 _palette_store_ega	endp
 
+; _palette_store_vga (0620h, modes 2 and 5): copies the 48 bytes at +51 of the record DX:AX (16 colours x
+; R, G, B) into record BX of the palette table; in mode 5 the destination is 48 bytes further.
 		public	_palette_store_vga
 _palette_store_vga	proc	far
 		mov	di,offset DGROUP:_palette_table
@@ -731,10 +786,13 @@ L0644:
 		mov	cx,18h
 		rep	movsw
 		retn
-		retn
-		retn
+		retn	; 064Bh: mode 3: nothing
+		retn	; 064Ch: mode 4: nothing
 _palette_store_vga	endp
 
+; _vga_regs_load: DS:SI -> eight words: seven index/value pairs written to the graphics controller (3CEh),
+; the eighth to the sequencer (3C4h). The retn bytes after it serve as handlers (_text_char_end_nop,
+; called at the end of _text_char_planar, is one).
 		public	_vga_regs_load
 _vga_regs_load	proc	far
 		mov	dx,3CEh
@@ -754,6 +812,8 @@ _text_char_end_nop:
 		retn
 _vga_regs_load	endp
 
+; _palette_apply_ega (0662h, mode 1): int 10h AX = 1002h (set all palette registers) with the 17 bytes at
+; +35 of record BX.
 		public	_palette_apply_ega
 _palette_apply_ega	proc	far
 		mov	si,offset DGROUP:_palette_table
@@ -767,6 +827,8 @@ _palette_apply_ega	proc	far
 		retn
 _palette_apply_ega	endp
 
+; _palette_apply_vga (0677h, mode 2): writes the 16 colours at +51 of record BX to the DAC: eight to
+; registers 0-7 and eight to registers 10h-17h (3C8h index, 3C9h data, three bytes each).
 		public	_palette_apply_vga
 _palette_apply_vga	proc	far
 		mov	si,offset DGROUP:_palette_table
@@ -774,7 +836,7 @@ _palette_apply_vga	proc	far
 		call	near ptr _palette_entry_ofs
 		add	si,ax
 		add	si,51
-		mov	dx,3C8h
+		mov	dx,3C8h	; DAC write index 0
 		mov	al,0
 		out	dx,al
 		inc	dx
@@ -789,7 +851,7 @@ L068E:
 		add	si,3
 		loop	L068E
 		dec	dx
-		mov	al,10h
+		mov	al,10h	; DAC write index 10h
 		out	dx,al
 		inc	dx
 		mov	cx,8
@@ -803,22 +865,26 @@ L06A9:
 		add	si,3
 		loop	L06A9
 		retn
-		retn
-		retn
-		retn
+		retn	; 06BDh: mode 3: nothing
+		retn	; 06BEh: mode 4: nothing
+		retn	; 06BFh: mode 5: nothing
 		retn
 _palette_apply_vga	endp
 
+; _page_flip_crtc: In: BX = page (1), DS:SI = _screen_pages. Toggles bit 5 of CRTC register 0Ch (start
+; address high: the display starts at offset 0000h or 2000h, i.e. A000:0 or A200:0), then swaps the
+; segments of _screen_pages[0] and [BX]. The bit-reversal table L06E1 after it is not referenced
+; in this module.
 		public	_page_flip_crtc
 _page_flip_crtc	proc	far
 		cli
 		mov	dx,3D4h
-		mov	al,0Ch
+		mov	al,0Ch	; CRTC index 0Ch = start address high
 		out	dx,al
 		inc	dx
 		in	al,dx
 		mov	ah,20h
-		xor	al,ah
+		xor	al,ah	; toggle 20h
 		out	dx,al
 		sti
 		shl	bx,1

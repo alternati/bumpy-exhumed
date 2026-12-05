@@ -1,21 +1,22 @@
 ; /* target: S0AB9 */
 ; /* opts: /ml */
-; Seg 0AB9h was seven modules (S0AB9, S0AB9B-G), each adding to S0AB9_TEXT (para
-; public: the zero pads between them are TLINK's) and each with its own _DATA tables. The
-; description below was written for the whole segment.
-; Graphics driver: the whole far code segment at paragraph 0AB9h (hand-written).
-; EGA/VGA planar output (sequencer map mask at 3C4h, graphics controller at
-; 3CEh, video memory at 0A000h, mode set through int 10h). Most entries are far
-; routines called from the C wrappers in _TEXT (A93B8, A97A4, A7B4A); the
-; drawing mode is set by patching opcodes in place: the stores of 21h, 09h and
-; 31h make an `es: and/or/xor` instruction of a blit loop, and 9090h / 0D0F7h
-; turn a `not ax` on and off. Per-mode handlers are called through near-offset
-; tables in DGROUP (_rect_fill_mode_jt, _pal_store_jt ...). The few DGROUP data left unnamed are _g_<offset>.
-; Generated from the EXE bytes (scratch/S0AB9/gen.py) and then named; the
-; listing-style labels Lxxxx are segment offsets.
+; S0AB9: rectangle fill into a screen page.
+; _rect_fill_far is the far entry (called from C); it goes through _rect_fill_mode_jt to
+; _rect_fill_planar (EGA/VGA), which picks the draw op through _rect_fill_op_jt. Each op fills
+; the four planes in turn with the plane's 16-bit pattern word (_fill_plane_pattern, S0AB9B).
+; The proc boundaries below are artefacts of the generator: the op handlers run on into each
+; other and into the procs named after their row loops; the comments say what each really holds.
+;
+; One of the seven modules of the graphics driver segment at paragraph 0AB9h (S0AB9, S0AB9B-G;
+; each adds to S0AB9_TEXT, para public: the zero pads between them are TLINK's). Hand-written
+; in the original; this source was generated from the EXE bytes and then named. The Lxxxx labels
+; are segment offsets, and the jump tables in _DATA hold handler offsets in this segment as
+; plain numbers. _video_mode: 0 CGA, 1 EGA, 2 VGA, 3 Tandy, 4 MCGA, 5 VGA256 (the menu's
+; order); _video_menu_far can only choose 1 or 2, which share every handler but the palette ones.
+; The request block (far pointer in DX:AX at the far entries, ES:DI inside) is described at
+; _blt_setup in S0AB9B.ASM.
 		JUMPS
 
-; handler offsets in this segment, per video mode
 
 
 
@@ -33,8 +34,16 @@ _DATA		segment word public 'DATA'
 		extrn	_blt_dst_stride:word
 		extrn	_blt_w:word
 		extrn	_blt_h:word
+; draw ops (request +1Ch): 0 store (002Bh), 1 nothing (0178h, a retn), 2 clear the pattern's bits
+; (00C6h), 3 or (011Dh), 4 and (0115h), 5 xor (0125h), 6 and-not then or (0072h)
 _rect_fill_op_jt		dw	0002Bh,00178h,000C6h,0011Dh,00115h,00125h,00072h
+; per video mode: 0, 3, 4 -> a bare retn (01AEh, 01AFh, 01B0h); 1, 2 -> 0000h = _rect_fill_planar.
+; Oddity of the original: the mode 5 (VGA256) entry is 0000h too, i.e. the planar fill itself
+; (left unfilled; the four blit mode tables send mode 5 to a retn).
 _rect_fill_mode_jt		dw	001AEh,00000h,00000h,001AFh,001B0h,00000h
+; seven index/value words for the graphics controller (3CEh), then one for the sequencer (3C4h),
+; loaded by _vga_regs_load: set/reset 0, enable set/reset 0, colour compare 0, rotate/function 0
+; (plain store), mode 0 (write mode 0, read mode 0), colour don't care 0Fh, bit mask FFh; map mask 0
 _rect_fill_vga_regs		dw	00000h,00001h,00002h,00003h,00005h,00F07h,0FF08h,00002h
 _DATA		ends
 DGROUP		group	_DATA
@@ -46,74 +55,85 @@ S0AB9_TEXT	segment para public 'CODE'
 		extrn	_fill_plane_pattern:near
 		extrn	_vga_regs_load:near
 
+; _rect_fill_planar (0000h): fill for video modes 1 and 2. In: ES:DI = request block, DS = DGROUP.
+; Loads the EGA/VGA registers, converts the rectangle (_blt_setup, x and w in 16-pixel words -> bytes),
+; sets ES:DI to the first destination byte and calls the op handler with DS:SI = the request block.
+; The proc also holds the plane loop of op 0 (from 002Bh).
 		public	_rect_fill_planar
 _rect_fill_planar	proc	far
 		mov	si,offset DGROUP:_rect_fill_vga_regs
 		call	near ptr _vga_regs_load
-		mov	cx,2
+		mov	cx,2	; x unit: 2 bytes (16 pixels)
 		call	near ptr _blt_setup
-		mov	bx,es:[di+1Ch]
+		mov	bx,es:[di+1Ch]	; the draw op
 		push	bx
 		mov	bx,di
 		push	es
-		call	near ptr _blt_set_ptrs
-		pop	ds
-		mov	si,bx
+		call	near ptr _blt_set_ptrs	; ES:DI = destination in the page (no source: _blt_src_kind is 2)
+		pop	ds	; DS = the request block's segment
+		mov	si,bx	; DS:SI = request block (for _fill_plane_pattern)
 		pop	bx
 		push	ds
 		mov	ax,DGROUP
 		mov	ds,ax
 		shl	bx,1
-		mov	ax,word ptr [bx+_rect_fill_op_jt]
+		mov	ax,word ptr [bx+_rect_fill_op_jt]	; handler offset for the op
 		pop	ds
 		call	ax
 		retn
+; op 0 (002Bh), store. Plane loop: BH = map mask bit (1, 2, 4, 8), BL counts with it (1..4, not used).
 		mov	bx,101h
 L002E:
-		mov	dx,3C4h
+		mov	dx,3C4h	; sequencer
 		mov	ah,bh
-		mov	al,2
+		mov	al,2	; index 2 = map mask: write plane BH only
 		out	dx,ax
-		call	near ptr _fill_plane_pattern
+		call	near ptr _fill_plane_pattern	; AX = this plane's pattern word
 		call	near ptr _fill_plane_store
 		inc	bl
 		shl	bh,1
 		cmp	bh,8
-		jg	short L0071
+		jg	short L0071	; BH = 10h: all four planes done
 		jmp	L002E
 _rect_fill_planar	endp
 
+; _fill_plane_store: row loop of op 0. In: AX = pattern word, ES:DI = top left. Stores _blt_w/2 words
+; on each of _blt_h rows (only the low bytes of both are used); DI is kept.
 		public	_fill_plane_store
 _fill_plane_store	proc	far
 		push	di
 		push	ds
 		mov	bp,DGROUP
 		mov	ds,bp
-		mov	bp,ds:_blt_dst_stride
-		mov	dx,ds:_blt_h
+		mov	bp,ds:_blt_dst_stride	; BP = bytes per page row
+		mov	dx,ds:_blt_h	; DL = rows left
 		mov	cx,ds:_blt_w
-		mov	dh,cl
+		mov	dh,cl	; DH = width in bytes, CH = 0
 		pop	ds
 L005D:
-		cmp	dl,ch
+		cmp	dl,ch	; CH is 0: no rows left
 		je	short L006F
 		dec	dl
 		shr	cx,1
 		rep	stosw
 		mov	cl,dh
-		sub	di,cx
-		add	di,bp
+		sub	di,cx	; back to the row's start
+		add	di,bp	; next row
 		jmp	L005D
 L006F:
 		pop	di
 		retn
-L0071:
+L0071:	; end of op 0
 		retn
+; op 6 (0072h; still inside the proc _fill_plane_store): per plane, dst = (dst and not pattern) or
+; pattern, which gives the same bits as op 3 (or). The row loop is inline (L008D-L00C2).
+; The read map select (3CEh index 4) is not set anywhere in this module: the read half of ops 2 to 6
+; uses whichever plane was selected last, not the plane being written.
 		mov	bx,101h
 L0075:
 		mov	dx,3C4h
 		mov	ah,bh
-		mov	al,2
+		mov	al,2	; map mask: plane BH
 		out	dx,ax
 		call	near ptr _fill_plane_pattern
 		jmp	short L008D
@@ -134,7 +154,7 @@ L008D:
 		mov	dh,cl
 		pop	ds
 		mov	si,ax
-		not	si
+		not	si	; SI = not pattern
 L00A7:
 		cmp	dl,ch
 		je	short L00C2
@@ -152,13 +172,14 @@ L00AF:
 L00C2:
 		pop	di
 		jmp	L0082
-L00C5:
+L00C5:	; end of op 6
 		retn
+; op 2 (00C6h): per plane, dst = dst and not pattern (clears the pattern's bits).
 		mov	bx,101h
 L00C9:
 		mov	dx,3C4h
 		mov	ah,bh
-		mov	al,2
+		mov	al,2	; map mask: plane BH
 		out	dx,ax
 		call	near ptr _fill_plane_pattern
 		not	ax
@@ -170,6 +191,8 @@ L00C9:
 		jmp	L00C9
 _fill_plane_store	endp
 
+; _fill_plane_and: row loop of op 2. In: AX = mask word, ES:DI = top left; dst = dst and AX.
+; The proc also holds ops 4, 3 and 5 (from 0115h) and the retn of op 1.
 		public	_fill_plane_and
 _fill_plane_and	proc	far
 		push	di
@@ -197,8 +220,11 @@ L0102:
 L0112:
 		pop	di
 		retn
-L0114:
+L0114:	; end of op 2
 		retn
+; ops 4 (0115h, and), 3 (011Dh, or) and 5 (0125h, xor): each patches the opcode byte of the
+; `and es:[di],ax` at L0165 (26h is the es: prefix, the byte after it becomes 21h, 09h or 31h),
+; then the common plane loop L012B runs the row loop L0147.
 		mov	byte ptr cs:L0165+1,21h		; patch opcode: and
 		jmp	short L012B
 		mov	byte ptr cs:L0165+1,9		; patch opcode: or
@@ -209,7 +235,7 @@ L012B:
 L012E:
 		mov	dx,3C4h
 		mov	ah,bh
-		mov	al,2
+		mov	al,2	; map mask: plane BH
 		out	dx,ax
 		call	near ptr _fill_plane_pattern
 		call	L0147
@@ -218,6 +244,7 @@ L012E:
 		cmp	bh,8
 		jg	short L0177
 		jmp	L012E
+; row loop of ops 3, 4, 5: dst = dst <op> pattern word
 L0147:
 		push	di
 		push	ds
@@ -234,7 +261,7 @@ L015D:
 		dec	dl
 		shr	cx,1
 L0165:
-		and	es:[di],ax
+		and	es:[di],ax	; patched: and / or / xor
 		add	di,2
 		loop	L0165
 		mov	cl,dh
@@ -244,11 +271,15 @@ L0165:
 L0175:
 		pop	di
 		retn
-L0177:
+L0177:	; end of ops 3, 4, 5
 		retn
-		retn
+		retn	; 0178h: op 1 (nothing)
 _fill_plane_and	endp
 
+; _rect_fill_far: far entry. In: DX:AX = request block (destination page +0Eh, x +14h, y +16h, w +1Eh,
+; h +20h, op +1Ch, pattern colours +22h..+25h). Sets the destination size fields +18h/+1Ah to 20 x 25
+; (a whole page: 20 words by 25 character rows), source kind 2 (none), destination kind 1 (page), and
+; calls the handler for _video_mode. All registers but AX-DX kept.
 		public	_rect_fill_far
 _rect_fill_far	proc	far
 		push	di
@@ -274,9 +305,9 @@ _rect_fill_far	proc	far
 		pop	si
 		pop	di
 		ret
-		retn
-		retn
-		retn
+		retn	; 01AEh: mode 0 (CGA): nothing
+		retn	; 01AFh: mode 3 (Tandy): nothing
+		retn	; 01B0h: mode 4 (MCGA): nothing
 _rect_fill_far	endp
 
 S0AB9_TEXT	ends

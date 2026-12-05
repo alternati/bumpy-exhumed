@@ -1,21 +1,25 @@
 ; /* target: S0AB9G */
 ; /* opts: /ml */
-; Seg 0AB9h was seven modules (S0AB9, S0AB9B-G), each adding to S0AB9_TEXT (para
-; public: the zero pads between them are TLINK's) and each with its own _DATA tables. The
-; description below was written for the whole segment.
-; Graphics driver: the whole far code segment at paragraph 0AB9h (hand-written).
-; EGA/VGA planar output (sequencer map mask at 3C4h, graphics controller at
-; 3CEh, video memory at 0A000h, mode set through int 10h). Most entries are far
-; routines called from the C wrappers in _TEXT (A93B8, A97A4, A7B4A); the
-; drawing mode is set by patching opcodes in place: the stores of 21h, 09h and
-; 31h make an `es: and/or/xor` instruction of a blit loop, and 9090h / 0D0F7h
-; turn a `not ax` on and off. Per-mode handlers are called through near-offset
-; tables in DGROUP (_rect_fill_mode_jt, _pal_store_jt ...). The few DGROUP data left unnamed are _g_<offset>.
-; Generated from the EXE bytes (scratch/S0AB9/gen.py) and then named; the
-; listing-style labels Lxxxx are segment offsets.
+; S0AB9G: the text renderer (proportional font, drawn into a screen page).
+; Far entries (called from C): _font_set_far, _text_reset_far, _text_goto_far, _text_x_get_far,
+; _text_y_get_far, _text_window_set_far, _text_page_set_far, _text_line_h_set_far,
+; _text_colors_set_far, _text_putc_far, _text_print_far, _text_char_w_far, _text_str_w_far,
+; _text_widest_char_far. A character is built in _text_glyph_buf (16 x 16 pixels, 8 bytes per
+; row: for each 8-pixel column one byte per plane) by _text_char_planar and sent to the page with
+; _blit_desc_draw_far (S0CEC). _text_color_fns and _text_char_fns are indexed by _video_mode:
+; modes 1, 2 and 5 go to the planar routines, modes 0, 3, 4 to a bare retn.
+; Font, as the code reads it: +0 first character, +1 last character, +3 height, +4 spacing
+; added to every width, +6 a table of big-endian word offsets (from the font's start) to the
+; glyphs; a glyph is width, row count, first row, then the bitmap, (width+7)/8 bytes per row.
+;
+; One of the seven modules of the graphics driver segment at paragraph 0AB9h (S0AB9, S0AB9B-G;
+; each adds to S0AB9_TEXT, para public: the zero pads between them are TLINK's). Hand-written
+; in the original; this source was generated from the EXE bytes and then named. The Lxxxx labels
+; are segment offsets, and the jump tables in _DATA hold handler offsets in this segment as
+; plain numbers. _video_mode: 0 CGA, 1 EGA, 2 VGA, 3 Tandy, 4 MCGA, 5 VGA256 (the menu's
+; order); _video_menu_far can only choose 1 or 2, which share every handler but the palette ones.
 		JUMPS
 
-; handler offsets in this segment, per video mode
 
 
 
@@ -32,26 +36,30 @@ _DATA		segment word public 'DATA'
 		extrn	_video_mode:word
 _text_font		dw	00000h
 _text_font_seg		dw	00000h
-_text_fg_planes		dw	00000h,00000h,00000h,00000h
-_text_bg_planes		dw	0000Fh,0000Fh,0000Fh,0000Fh
-_text_glyph_buf		dw	64 dup (0)
+_text_fg_planes		dw	00000h,00000h,00000h,00000h	; foreground: one byte per plane, FFh if the colour has the plane
+_text_bg_planes		dw	0000Fh,0000Fh,0000Fh,0000Fh	; background, the same way
+_text_glyph_buf		dw	64 dup (0)	; the character being built: 16 rows of 8 bytes
+; the clip window in pixels (a character outside it is not drawn) and the pen
 _text_win_x0		dw	00000h
 _text_win_y0		dw	00000h
 _text_win_x1		dw	0013Fh
 _text_win_y1		dw	000C7h
-_text_line_h		dw	00008h
-_text_page		dw	00000h
+_text_line_h		dw	00008h	; font height + 2 (only the low byte is written)
+_text_page		dw	00000h	; screen page to draw into (0 or 1)
 _text_x		dw	0000Ah
 _text_y		dw	0000Ah
+; colour set per mode: 1, 2, 5 -> _text_colors_planar (14EFh); 0, 3, 4 -> retn (14EEh, 152Fh, 152Eh)
 _text_color_fns		dw	014EEh,014EFh,014EFh,0152Fh,0152Eh,014EFh
+; character draw per mode: 1, 2, 5 -> _text_char_planar (1607h); 0, 3, 4 -> retn (1606h, 16E2h, 16E1h)
 _text_char_fns		dw	01606h,01607h,01607h,016E2h,016E1h,01607h
-_page_blit_req		dw	12 dup (0)
+_page_blit_req		dw	12 dup (0)	; the descriptor _text_glyph_blit hands to _blit_desc_draw_far
 _DATA		ends
 DGROUP		group	_DATA
 
 S0AB9_TEXT	segment para public 'CODE'
 		assume	cs:S0AB9_TEXT, ds:DGROUP
 		extrn	_text_char_end_nop:near
+; _text_char_w_far: AL = character -> AX = its advance (glyph width + the font's spacing). No range check.
 		public	_text_char_w_far
 _text_char_w_far	proc	far
 		push	di
@@ -77,6 +85,7 @@ _text_char_w_far	proc	far
 		ret
 _text_char_w_far	endp
 
+; _text_widest_char_far: -> AL = the character with the largest advance, over first..last inclusive.
 		public	_text_widest_char_far
 _text_widest_char_far	proc	far
 		push	di
@@ -116,6 +125,7 @@ L12FF:
 		ret
 _text_widest_char_far	endp
 
+; _text_colors_set_far: AX = foreground colour, DX = background colour; per mode through _text_color_fns.
 		public	_text_colors_set_far
 _text_colors_set_far	proc	far
 		push	di
@@ -136,6 +146,7 @@ _text_colors_set_far	proc	far
 		ret
 _text_colors_set_far	endp
 
+; _font_set_far: DX:AX = font -> _text_font; _text_line_h = font height + 2.
 		public	_font_set_far
 _font_set_far	proc	far
 		push	di
@@ -162,6 +173,7 @@ _font_set_far	proc	far
 		ret
 _font_set_far	endp
 
+; _text_x_get_far: -> AX = _text_x.
 		public	_text_x_get_far
 _text_x_get_far	proc	far
 		push	di
@@ -180,6 +192,7 @@ _text_x_get_far	proc	far
 		ret
 _text_x_get_far	endp
 
+; _text_y_get_far: -> AX = _text_y.
 		public	_text_y_get_far
 _text_y_get_far	proc	far
 		push	di
@@ -198,6 +211,8 @@ _text_y_get_far	proc	far
 		ret
 _text_y_get_far	endp
 
+; _text_reset_far: the defaults: pen at (10,10), window 0,0-319,199, page 0, line height 8, colours 15 on 0.
+; The near calls to far procs are each preceded by a push cs.
 		public	_text_reset_far
 _text_reset_far	proc	far
 		push	di
@@ -235,6 +250,9 @@ _text_reset_far	proc	far
 		ret
 _text_reset_far	endp
 
+; _text_putc_far: AL = character: draws it at the pen and advances the pen (per mode through
+; _text_char_fns). Characters outside the font are skipped; note that the font's last character is
+; skipped too (jae), while _text_widest_char_far and the font header count it in (jbe).
 		public	_text_putc_far
 _text_putc_far	proc	far
 		push	di
@@ -252,7 +270,7 @@ _text_putc_far	proc	far
 		cmp	al,es:[di]
 		jb	short L13E6
 		cmp	al,es:[di+1]
-		jae	short L13E6
+		jae	short L13E6	; the last character itself is rejected
 		mov	bx,ds:_video_mode
 		shl	bx,1
 		call	word ptr [bx+_text_char_fns]
@@ -265,6 +283,7 @@ L13E6:
 		ret
 _text_putc_far	endp
 
+; _text_print_far: DX:AX = zero-terminated string: _text_putc_far for every character.
 		public	_text_print_far
 _text_print_far	proc	far
 		push	di
@@ -292,6 +311,7 @@ L1403:
 		ret
 _text_print_far	endp
 
+; _text_page_set_far: BX = page (0 or 1; above 1: ignored) -> _text_page.
 		public	_text_page_set_far
 _text_page_set_far	proc	far
 		push	di
@@ -313,6 +333,7 @@ L141C:
 		ret
 _text_page_set_far	endp
 
+; _text_window_set_far: AX, BX = left, top; CX, DX = right, bottom (pixels, inclusive) -> the clip window.
 		public	_text_window_set_far
 _text_window_set_far	proc	far
 		push	di
@@ -334,6 +355,7 @@ _text_window_set_far	proc	far
 		ret
 _text_window_set_far	endp
 
+; _text_goto_far: AX = x, DX = y -> the pen.
 		public	_text_goto_far
 _text_goto_far	proc	far
 		push	di
@@ -353,6 +375,7 @@ _text_goto_far	proc	far
 		ret
 _text_goto_far	endp
 
+; _text_line_h_set_far: AL -> low byte of _text_line_h.
 		public	_text_line_h_set_far
 _text_line_h_set_far	proc	far
 		push	di
@@ -371,6 +394,7 @@ _text_line_h_set_far	proc	far
 		ret
 _text_line_h_set_far	endp
 
+; _text_str_w_far: DX:AX = zero-terminated string -> AX = the sum of its characters' advances.
 		public	_text_str_w_far
 _text_str_w_far	proc	far
 		push	di
@@ -401,6 +425,10 @@ L1486:
 		ret
 _text_str_w_far	endp
 
+; _text_glyph_blit: fills _page_blit_req and calls _blit_desc_draw_far. In: AX = byte offset in the page,
+; BL, BH = descriptor words +0Ch, +0Eh (2 and 40 from the caller; 40 = bytes per page row), CL = width in
+; bytes, CH = rows, DL = x and 7 (bit shift), DS = DGROUP. Descriptor: +0 far pointer to _text_glyph_buf,
+; +8 far pointer into the page _text_page, +10h width, +12h rows, +16h shift.
 		public	_text_glyph_blit
 _text_glyph_blit	proc	far
 		mov	si,offset DGROUP:_page_blit_req
@@ -429,6 +457,8 @@ _text_glyph_blit	proc	far
 		retn
 _text_glyph_blit	endp
 
+; _font_glyph_ptr: In: AL = character, ES:DI = font. Out: DS:SI = the glyph (DS = font segment). AX, BX
+; destroyed.
 		public	_font_glyph_ptr
 _font_glyph_ptr	proc	far
 		sub	al,es:[di]
@@ -440,13 +470,15 @@ _font_glyph_ptr	proc	far
 		add	si,6
 		add	si,ax
 		mov	ax,[si]
-		xchg	ah,al
+		xchg	ah,al	; the offsets are stored high byte first
 		add	ax,di
 		mov	si,ax
 		retn
 		retn
 _font_glyph_ptr	endp
 
+; _text_colors_planar (14EFh; modes 1, 2, 5): AX = foreground, DX = background -> _text_fg_planes,
+; _text_bg_planes.
 		public	_text_colors_planar
 _text_colors_planar	proc	far
 		mov	si,offset DGROUP:_text_fg_planes
@@ -457,6 +489,7 @@ _text_colors_planar	proc	far
 		jmp	short L152D
 _text_colors_planar	endp
 
+; _text_color_to_planes: AX = colour, DS:SI -> four bytes: byte n = FFh if bit n of the colour is set, else 0.
 		public	_text_color_to_planes
 _text_color_to_planes	proc	far
 		mov	word ptr [si],0
@@ -472,6 +505,8 @@ L1519:
 		test	ax,4
 		je	short L1524
 		mov	byte ptr [si+2],0FFh
+; oddity of the original: this je jumps to the next instruction (no effect; the flags are still those of
+; the test above)
 		je	short L1524
 L1524:
 		test	ax,8
@@ -479,17 +514,19 @@ L1524:
 		mov	byte ptr [si+3],0FFh
 L152D:
 		retn
-		retn
-		retn
+		retn	; 152Eh: mode 4: nothing
+		retn	; 152Fh: mode 3: nothing
 _text_color_to_planes	endp
 
+; _text_clip_test: In: AX = x, DX = y, BH = width, BL = height (pixels), DS = DGROUP. Out: carry set if the
+; box is not wholly inside the clip window. AX, DX kept.
 		public	_text_clip_test
 _text_clip_test	proc	far
 		push	ax
 		push	dx
 		cmp	ax,ds:_text_win_x0
 		jl	short L155B
-		add	al,bh
+		add	al,bh	; AX = x + width - 1 (16-bit add done by hand)
 		jae	short L153E
 		inc	ah
 L153E:
@@ -498,7 +535,7 @@ L153E:
 		jg	short L155B
 		cmp	dx,ds:_text_win_y0
 		jl	short L155B
-		add	dl,bl
+		add	dl,bl	; DX = y + height - 1
 		jae	short L1551
 		inc	dh
 L1551:
@@ -515,6 +552,7 @@ L155C:
 		retn
 _text_clip_test	endp
 
+; _text_glyph_buf_clear: fills the 128 bytes of _text_glyph_buf with the background (4 plane bytes x 32).
 		public	_text_glyph_buf_clear
 _text_glyph_buf_clear	proc	far
 		push	ax
@@ -550,6 +588,9 @@ L1575:
 		retn
 _text_glyph_buf_clear	endp
 
+; _text_glyph_setup: In: AL = character, ES:DI = font. Clears the buffer and finds the glyph. Out: AL = font
+; byte +2, BL = font height, BH = advance (width + spacing), CL = glyph width, DL = glyph rows, DH = first
+; row, DS:SI = bitmap, ES = DGROUP, ES:DI = _text_glyph_buf, BP = offset _text_fg_planes.
 		public	_text_glyph_setup
 _text_glyph_setup	proc	far
 		call	near ptr _text_glyph_buf_clear
@@ -572,6 +613,9 @@ _text_glyph_setup	proc	far
 		retn
 _text_glyph_setup	endp
 
+; _text_glyph_edge_mask: In: CL = glyph width, BH = advance, BL = rows, ES:DI = _text_glyph_buf. In the
+; 8-pixel column number width/8, for BL rows, keeps the left (advance and 7) pixels of the four plane
+; bytes and clears the rest (colour 0); nothing if the advance is a multiple of 8. All registers kept.
 		public	_text_glyph_edge_mask
 _text_glyph_edge_mask	proc	far
 		push	ax
@@ -589,14 +633,14 @@ _text_glyph_edge_mask	proc	far
 		shr	cx,1
 		shl	cx,1
 		shl	cx,1
-		add	di,cx
+		add	di,cx	; 4 plane bytes per 8-pixel column
 		mov	cl,bh
 		and	cl,7
 		xor	al,al
 		jcxz	short L15FC
 L15DD:
 		stc
-		rcr	al,1
+		rcr	al,1	; AL = mask with the left CL bits set
 		loop	L15DD
 		mov	cx,4
 L15E5:
@@ -625,16 +669,19 @@ L15FC:
 		retn
 _text_glyph_edge_mask	endp
 
+; _text_char_planar (1607h; modes 1, 2, 5): draws character AL at the pen. Stages: build the glyph in
+; _text_glyph_buf (background, edge mask, then the bitmap rows in the foreground colour), advance
+; _text_x, test the box against the clip window, and blit the buffer to the page.
 		public	_text_char_planar
 _text_char_planar	proc	far
 		call	near ptr _text_glyph_setup
-		cmp	cl,0
+		cmp	cl,0	; glyph of width 0: nothing drawn, pen not moved
 		je	L16DD
 L1612:
 		push	ax
 		call	near ptr _text_glyph_edge_mask
 		mov	al,8
-		mul	dh
+		mul	dh	; skip to the glyph's first row (8 bytes per row)
 		xor	ah,ah
 		add	di,ax
 		xor	ch,ch
@@ -643,7 +690,7 @@ L1612:
 		shr	cx,1
 		shr	cx,1
 		inc	cx
-		mov	dh,cl
+		mov	dh,cl	; DH = CX = bitmap bytes per row = (width - 1) / 8 + 1
 		push	bx
 L162C:
 		cmp	dl,0
@@ -652,9 +699,9 @@ L162C:
 		push	di
 		push	dx
 L1635:
-		mov	al,[si]
+		mov	al,[si]	; one bitmap byte = 8 pixels
 		mov	bl,al
-		mov	bh,al
+		mov	bh,al	; BX = the byte for both plane pairs
 		mov	ax,es:[bp]
 		and	ax,bx
 		mov	dx,ax
@@ -663,11 +710,12 @@ L1635:
 		or	dx,ax
 		or	dh,dl
 		mov	dl,dh
-		not	dx
+		not	dx	; DX = not (glyph bits that have a foreground plane), per byte
 		cmp	dx,-1
-		je	short L1672
+		je	short L1672	; no foreground plane at these bits (colour 0 or an empty byte)
 		mov	ax,es:[bp]
 		and	ax,bx
+; clear the glyph's coloured bits in all four planes, then set the foreground's planes
 		and	es:[di],dx
 		or	es:[di],ax
 		mov	ax,es:[bp+2]
@@ -676,6 +724,7 @@ L1635:
 		or	es:[di+2],ax
 		jmp	short L167B
 L1672:
+; foreground colour 0: clear the glyph's bits in all four planes
 		not	bx
 		and	es:[di],bx
 		and	es:[di+2],bx
@@ -686,8 +735,10 @@ L167B:
 		pop	dx
 		mov	cl,dh
 		pop	di
-		add	di,8
+		add	di,8	; next buffer row
 		jmp	L162C
+; the box: x = _text_x (before the advance), y = _text_y - the value pushed above (font byte +2),
+; BH = advance, BL = font height
 L168A:
 		pop	bx
 		mov	ax,DGROUP
@@ -697,40 +748,40 @@ L168A:
 		neg	dx
 		add	dx,ds:_text_y
 		mov	ax,ds:_text_x
-		add	byte ptr ds:_text_x,bh
+		add	byte ptr ds:_text_x,bh	; _text_x += advance (carry by hand)
 		jae	short L16A8
 		add	word ptr ds:_text_x,100h
 L16A8:
 		call	near ptr _text_clip_test
-		jb	short L16DD
+		jb	short L16DD	; outside the clip window: not drawn (the pen has moved)
 		shl	dx,1
 		shl	dx,1
 		shl	dx,1
 		mov	cx,dx
 		shl	cx,1
 		shl	cx,1
-		add	cx,dx
+		add	cx,dx	; CX = y * 40: the row's offset in the page
 		mov	dx,ax
-		and	dx,7
+		and	dx,7	; DX = x and 7: shift within the byte
 		shr	ax,1
 		shr	ax,1
 		shr	ax,1
-		add	ax,cx
+		add	ax,cx	; AX = byte offset in the page
 		dec	bh
 		shr	bh,1
 		shr	bh,1
 		shr	bh,1
 		inc	bh
-		mov	cl,bh
+		mov	cl,bh	; CL = width in bytes, CH = rows (font height)
 		mov	ch,bl
 		mov	bl,2
-		mov	bh,28h
+		mov	bh,28h	; 40 bytes per page row
 		call	near ptr _text_glyph_blit
 L16DD:
-		call	_text_char_end_nop
+		call	_text_char_end_nop	; a retn in S0AB9B (no effect)
 		retn
-		retn
-		retn
+		retn	; 16E1h: mode 4: nothing
+		retn	; 16E2h: mode 3: nothing
 _text_char_planar	endp
 
 S0AB9_TEXT	ends

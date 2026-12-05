@@ -384,7 +384,7 @@ B1EF	text_char_end_nop	empty near hook (bare retn) called once, as the last step
 8AF6	mpu_ev_escape	F7 event on MPU: length byte, then sends the following bytes raw src/A80AC.ASM:951-962 sure
 8B04	mpu_ev_sysex	F0 event on MPU: sends F0h then the length-counted bytes src/A80AC.ASM:965-972 sure
 8B0D	mpu_ev_channel	channel event on MPU: status (channel 0 replaced by the track's channel prefix) plus 2 data bytes, 1 for Cx src/A80AC.ASM:975-991 sure
-8B2A	adlib_detect	sets g_557E: probes the OPL2 and, if found, resets it; returns g_557E; dead code after the retn sets patches 0-5 on voices 1-6 src/A80AC.ASM:994-1006 (dead :1007-1019); music_detect :639 (bit 1) sure
+8B2A	adlib_detect	sets g_557E: probes the OPL2 and, if found, resets it; returns g_557E; dead code after the retn sets patches 1-6 on voices 0-5 (corrected) src/A80AC.ASM:994-1006 (dead :1007-1019); music_detect :639 (bit 1) sure
 8B6B	adlib_program	sets patch al on voice ah, all registers kept (wrapper of sub_18B81) src/A80AC.ASM:1023-1042; called from the Cx handler :1464 sure
 8B81	adlib_bank_patch	looks program bx up in the patch bank at g_5580 ([bank+0Ch] table of 12-byte entries -> index, [bank+10h] + index*30) and loads it on voice ah src/A80AC.ASM:1045-1085 probable
 8BC8	adlib_load_patch	writes a 30-byte patch at ds:di to voice al: C0+v feedback/connection, then 40/60/80/20/E0 for the modulator and +3 for the carrier (operator offset from g_5593); patch[0] nonzero: modulator registers only at offset 1 src/A80AC.ASM:1088-1378 sure

@@ -1,21 +1,23 @@
 ; /* target: S0AB9C */
 ; /* opts: /ml */
-; Seg 0AB9h was seven modules (S0AB9, S0AB9B-G), each adding to S0AB9_TEXT (para
-; public: the zero pads between them are TLINK's) and each with its own _DATA tables. The
-; description below was written for the whole segment.
-; Graphics driver: the whole far code segment at paragraph 0AB9h (hand-written).
-; EGA/VGA planar output (sequencer map mask at 3C4h, graphics controller at
-; 3CEh, video memory at 0A000h, mode set through int 10h). Most entries are far
-; routines called from the C wrappers in _TEXT (A93B8, A97A4, A7B4A); the
-; drawing mode is set by patching opcodes in place: the stores of 21h, 09h and
-; 31h make an `es: and/or/xor` instruction of a blit loop, and 9090h / 0D0F7h
-; turn a `not ax` on and off. Per-mode handlers are called through near-offset
-; tables in DGROUP (_rect_fill_mode_jt, _pal_store_jt ...). The few DGROUP data left unnamed are _g_<offset>.
-; Generated from the EXE bytes (scratch/S0AB9/gen.py) and then named; the
-; listing-style labels Lxxxx are segment offsets.
+; S0AB9C: blit memory -> memory (a rectangle of one planar image in conventional memory into
+; another). _blit_mem_to_mem_far is the far entry; _blt_mm_mode_jt sends video modes 1 and 2
+; (EGA, VGA) to _blt_mm_planar and every other mode to a bare retn. Draw ops through
+; _blt_mm_op_jt: 0 copy, 1 nothing, 2 special (nothing here), 3 or, 4 and, 5 xor, 6 masked
+; (colour 0 transparent). A memory image is four planes one after the other, each stride x
+; height bytes; no video register is touched in this module.
+; The patched opcode: ops 3, 4, 5 store 09h, 21h or 31h into the `es: and/or/xor [di],ax` at L0972.
+;
+; One of the seven modules of the graphics driver segment at paragraph 0AB9h (S0AB9, S0AB9B-G;
+; each adds to S0AB9_TEXT, para public: the zero pads between them are TLINK's). Hand-written
+; in the original; this source was generated from the EXE bytes and then named. The Lxxxx labels
+; are segment offsets, and the jump tables in _DATA hold handler offsets in this segment as
+; plain numbers. _video_mode: 0 CGA, 1 EGA, 2 VGA, 3 Tandy, 4 MCGA, 5 VGA256 (the menu's
+; order); _video_menu_far can only choose 1 or 2, which share every handler but the palette ones.
+; The request block (far pointer in DX:AX at the far entries, ES:DI inside) is described at
+; _blt_setup in S0AB9B.ASM.
 		JUMPS
 
-; handler offsets in this segment, per video mode
 
 
 
@@ -36,7 +38,10 @@ _DATA		segment word public 'DATA'
 		extrn	_blt_src_stride:word
 		extrn	_blt_w:word
 		extrn	_blt_h:word
+; draw ops (request +1Ch): 0 _blt_mm_copy (0823h), 1 nothing (0990h, a retn), 2 nothing (091Eh, the
+; second retn after _blt_mm_masked), 3 _blt_mm_or, 4 _blt_mm_and, 5 _blt_mm_xor, 6 _blt_mm_masked
 _blt_mm_op_jt		dw	00823h,00990h,0091Eh,00927h,0091Fh,0092Fh,00892h
+; per video mode: 1, 2 -> _blt_mm_planar (07F0h); 0, 3, 4, 5 -> bare retn bytes (0991h, 0997h-0999h)
 _blt_mm_mode_jt		dw	00991h,007F0h,007F0h,00997h,00998h,00999h
 _DATA		ends
 DGROUP		group	_DATA
@@ -45,17 +50,20 @@ S0AB9_TEXT	segment para public 'CODE'
 		assume	cs:S0AB9_TEXT, ds:DGROUP
 		extrn	_blt_setup:near
 		extrn	_blt_set_ptrs:near
+; _blt_mm_planar (07F0h): modes 1 and 2. In: ES:DI = request block, DS = DGROUP. Converts the request
+; (_blt_setup), then calls the op handler with DS:SI = source, ES:DI = destination (both normalised far
+; pointers), BP = source plane size, BX = destination plane size (stride x height, bytes).
 		public	_blt_mm_planar
 _blt_mm_planar	proc	far
-		mov	cx,2
+		mov	cx,2	; x unit: 2 bytes (16 pixels)
 		call	near ptr _blt_setup
 		mov	ax,ds:_blt_src_stride
 		mul	word ptr ds:_blt_src_h
-		mov	bp,ax
+		mov	bp,ax	; BP = bytes per source plane
 		mov	ax,ds:_blt_dst_stride
 		mul	word ptr ds:_blt_dst_h
-		mov	bx,ax
-		mov	ax,es:[di+1Ch]
+		mov	bx,ax	; BX = bytes per destination plane
+		mov	ax,es:[di+1Ch]	; AX = the draw op
 		call	near ptr _blt_set_ptrs
 		push	bx
 		push	ds
@@ -63,13 +71,15 @@ _blt_mm_planar	proc	far
 		mov	ax,DGROUP
 		mov	ds,ax
 		shl	bx,1
-		mov	ax,word ptr [bx+_blt_mm_op_jt]
+		mov	ax,word ptr [bx+_blt_mm_op_jt]	; handler offset for the op
 		pop	ds
 		pop	bx
 		call	ax
 		retn
 _blt_mm_planar	endp
 
+; _blt_mm_copy: op 0. Copies the rectangle plane by plane (AH = plane 0..3); after each plane both
+; pointers move on one plane and are normalised again (_farptr_norm_far: ES:DI in, DX:AX out).
 		public	_blt_mm_copy
 _blt_mm_copy	proc	far
 		cld
@@ -78,7 +88,7 @@ L0826:
 		call	near ptr _blt_mm_copy_plane
 		inc	ah
 		cmp	ah,3
-		jg	short L0891
+		jg	short L0891	; four planes done
 		add	si,bp
 		add	di,bx
 		push	ax
@@ -89,12 +99,12 @@ L0826:
 		mov	ax,ds
 		mov	es,ax
 		mov	di,si
-		call	far ptr _farptr_norm_far
+		call	far ptr _farptr_norm_far	; normalise the source pointer
 		mov	ds,dx
 		mov	si,ax
 		pop	es
 		pop	di
-		call	far ptr _farptr_norm_far
+		call	far ptr _farptr_norm_far	; normalise the destination pointer
 		mov	es,dx
 		mov	di,ax
 		pop	dx
@@ -103,6 +113,8 @@ L0826:
 		jmp	L0826
 _blt_mm_copy	endp
 
+; _blt_mm_copy_plane: one plane of op 0. _blt_h rows of _blt_w/2 words from DS:SI to ES:DI; SI, DI, BX,
+; BP kept.
 		public	_blt_mm_copy_plane
 _blt_mm_copy_plane	proc	far
 		push	bx
@@ -116,7 +128,7 @@ _blt_mm_copy_plane	proc	far
 		mov	bp,ds:_blt_dst_stride
 		mov	dx,ds:_blt_h
 		mov	cx,ds:_blt_w
-		mov	dh,cl
+		mov	dh,cl	; DH = width in bytes, DL = rows left
 		pop	ds
 L0875:
 		cmp	dl,0
@@ -125,7 +137,7 @@ L0875:
 		shr	cx,1
 		rep	movsw
 		mov	cl,dh
-		sub	si,cx
+		sub	si,cx	; back to the row's start, then one stride down
 		sub	di,cx
 		add	si,bx
 		add	di,bp
@@ -136,19 +148,24 @@ L088C:
 		pop	bp
 		pop	bx
 		retn
-L0891:
+L0891:	; end of _blt_mm_copy
 		retn
 _blt_mm_copy_plane	endp
 
+; _blt_mm_masked: op 6. For each word: mask = not (the four source planes or'ed), then in every plane
+; dst = (dst and mask) or src: source pixels of colour 0 leave the destination alone. BP/BX = plane
+; sizes; the pointers walk up to plane 3 and back. The destination stride is kept in the code segment
+; word L0A9C (after _blit_mem_to_mem_far) because DS is the source segment in the loop.
+; No pointer normalisation here: the four planes must lie in one 64 KB segment.
 		public	_blt_mm_masked
 _blt_mm_masked	proc	far
 		push	ds
 		mov	ax,DGROUP
 		mov	ds,ax
 		mov	ax,ds:_blt_dst_stride
-		mov	word ptr cs:L0A9C,ax
+		mov	word ptr cs:L0A9C,ax	; L0A9C = destination stride
 		mov	ax,ds:_blt_src_stride
-		mov	dx,ds:_blt_h
+		mov	dx,ds:_blt_h	; AX = source stride; DL = rows
 		mov	cx,ds:_blt_w
 		mov	dh,cl
 		pop	ds
@@ -161,7 +178,7 @@ L08AF:
 		push	ax
 		push	dx
 L08BA:
-		mov	dx,[si]
+		mov	dx,[si]	; DX = plane 0 word
 		add	si,bp
 		add	di,bx
 		or	dx,[si]
@@ -171,26 +188,26 @@ L08BA:
 		add	si,bp
 		add	di,bx
 		or	dx,[si]
-		not	dx
-		mov	ax,es:[di]
+		not	dx	; DX = mask: 1 where the pixel is colour 0 (SI, DI now at plane 3)
+		mov	ax,es:[di]	; plane 3
 		and	ax,dx
 		or	ax,[si]
 		mov	es:[di],ax
 		sub	si,bp
 		sub	di,bx
-		mov	ax,es:[di]
+		mov	ax,es:[di]	; plane 2
 		and	ax,dx
 		or	ax,[si]
 		mov	es:[di],ax
 		sub	si,bp
 		sub	di,bx
-		mov	ax,es:[di]
+		mov	ax,es:[di]	; plane 1
 		and	ax,dx
 		or	ax,[si]
 		mov	es:[di],ax
 		sub	si,bp
 		sub	di,bx
-		mov	ax,es:[di]
+		mov	ax,es:[di]	; plane 0
 		and	ax,dx
 		or	ax,[si]
 		mov	es:[di],ax
@@ -207,9 +224,11 @@ L08BA:
 		jmp	L08AF
 L091D:
 		retn
-		retn
+		retn	; 091Eh: op 2 (nothing)
 _blt_mm_masked	endp
 
+; _blt_mm_and (op 4), _blt_mm_or (op 3), _blt_mm_xor (op 5): each patches the opcode byte after the es:
+; prefix at L0972 and joins L0935 in _blt_mm_xor.
 		public	_blt_mm_and
 _blt_mm_and	proc	far
 		mov	byte ptr cs:L0972+1,21h		; patch opcode: and
@@ -222,6 +241,10 @@ _blt_mm_or	proc	far
 		jmp	short L0935
 _blt_mm_or	endp
 
+; _blt_mm_xor: op 5, and the common code of ops 3, 4, 5: plane loop L0935 (AH = plane 0..3, SI += BP,
+; DI += BX per plane, no normalisation) and the per-plane row loop L0947 (dst = dst <op> src).
+; The proc also holds, as the generator left them, the retn bytes the tables point at and two
+; unreferenced routines (099Ah, 0A08h).
 		public	_blt_mm_xor
 _blt_mm_xor	proc	far
 		mov	byte ptr cs:L0972+1,31h		; patch opcode: xor
@@ -259,7 +282,7 @@ L0967:
 L0970:
 		mov	ax,[si]
 L0972:
-		and	es:[di],ax
+		and	es:[di],ax	; patched: and / or / xor
 		add	si,2
 		add	di,2
 		loop	L0970
@@ -276,18 +299,20 @@ L0989:
 		pop	bx
 		pop	ax
 		retn
-L098F:
+L098F:	; end of ops 3, 4, 5
+		retn
+		retn	; 0990h: op 1 (nothing)
+		retn	; 0991h: mode 0 (CGA): nothing
 		retn
 		retn
 		retn
 		retn
 		retn
-		retn
-		retn
-		retn
-		retn
-		retn
-		retn
+		retn	; 0997h: mode 3 (Tandy): nothing
+		retn	; 0998h: mode 4 (MCGA): nothing
+		retn	; 0999h: mode 5 (VGA256): nothing
+; Dead code: nothing reaches 099Ah-0A07h (no table entry, no call). A second copy of the plane-by-plane
+; copy of _blt_mm_copy with the row loop inline.
 		cld
 		xor	ax,ax
 L099D:
@@ -352,6 +377,9 @@ L0A01:
 		jmp	L099F
 L0A07:
 		retn
+; Dead code: nothing reaches 0A08h-0A6Fh. A byte-wise masked blit, four passes: each source byte is
+; stored through a mask made of its two nibbles (a non-zero nibble covers its four bits), i.e. for
+; images of two 4-bit pixels per byte (probably meant for the Tandy or MCGA tables).
 		cld
 		xor	ax,ax
 L0A0B:
@@ -393,7 +421,7 @@ L0A49:
 		je	short L0A51
 		or	ah,0F0h
 L0A51:
-		not	ah
+		not	ah	; AH = bits to clear: the non-empty nibbles
 		and	es:[di],ah
 		or	es:[di],al
 		inc	di
@@ -413,11 +441,14 @@ L0A68:
 		jmp	L0A0D
 L0A6F:
 		retn
-		retn
+		retn	; three unreferenced retn bytes
 		retn
 		retn
 _blt_mm_xor	endp
 
+; _blit_mem_to_mem_far: far entry. In: DX:AX = request block (source pointer +2, x +6, y +8, width +0Ah,
+; height +0Ch; destination pointer +10h, x +14h, y +16h, width +18h, height +1Ah; op +1Ch, w +1Eh,
+; h +20h). Source and destination kind 0 (memory). SI, DI, BP, DS, ES kept.
 		public	_blit_mem_to_mem_far
 _blit_mem_to_mem_far	proc	far
 		push	di
@@ -441,7 +472,7 @@ _blit_mem_to_mem_far	proc	far
 		pop	si
 		pop	di
 		ret
-L0A9C	dw	0		; self-modified word
+L0A9C	dw	0	; destination stride for _blt_mm_masked (a variable in the code segment)
 _blit_mem_to_mem_far	endp
 
 S0AB9_TEXT	ends

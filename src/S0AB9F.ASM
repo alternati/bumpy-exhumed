@@ -1,21 +1,22 @@
 ; /* target: S0AB9F */
 ; /* opts: /ml */
-; Seg 0AB9h was seven modules (S0AB9, S0AB9B-G), each adding to S0AB9_TEXT (para
-; public: the zero pads between them are TLINK's) and each with its own _DATA tables. The
-; description below was written for the whole segment.
-; Graphics driver: the whole far code segment at paragraph 0AB9h (hand-written).
-; EGA/VGA planar output (sequencer map mask at 3C4h, graphics controller at
-; 3CEh, video memory at 0A000h, mode set through int 10h). Most entries are far
-; routines called from the C wrappers in _TEXT (A93B8, A97A4, A7B4A); the
-; drawing mode is set by patching opcodes in place: the stores of 21h, 09h and
-; 31h make an `es: and/or/xor` instruction of a blit loop, and 9090h / 0D0F7h
-; turn a `not ax` on and off. Per-mode handlers are called through near-offset
-; tables in DGROUP (_rect_fill_mode_jt, _pal_store_jt ...). The few DGROUP data left unnamed are _g_<offset>.
-; Generated from the EXE bytes (scratch/S0AB9/gen.py) and then named; the
-; listing-style labels Lxxxx are segment offsets.
+; S0AB9F: blit page -> page (a rectangle of one screen page into another, or within one).
+; _blit_page_to_page_far is the far entry; _blt_pp_mode_jt sends video modes 1 and 2 (EGA, VGA) to
+; _blt_pp_planar and every other mode to a bare retn. Draw ops through _blt_pp_op_jt: 0 copy,
+; 1 nothing, 2 special (nothing here), 3 or, 4 and, 5 xor, 6 masked (colour 0 transparent).
+; Both pages have 40 bytes per row. The copy uses write mode 1 (the four planes go through the
+; latches in one pass). Patched code: 21h/09h/31h (and/or/xor) at L11B7+1.
+;
+; One of the seven modules of the graphics driver segment at paragraph 0AB9h (S0AB9, S0AB9B-G;
+; each adds to S0AB9_TEXT, para public: the zero pads between them are TLINK's). Hand-written
+; in the original; this source was generated from the EXE bytes and then named. The Lxxxx labels
+; are segment offsets, and the jump tables in _DATA hold handler offsets in this segment as
+; plain numbers. _video_mode: 0 CGA, 1 EGA, 2 VGA, 3 Tandy, 4 MCGA, 5 VGA256 (the menu's
+; order); _video_menu_far can only choose 1 or 2, which share every handler but the palette ones.
+; The request block (far pointer in DX:AX at the far entries, ES:DI inside) is described at
+; _blt_setup in S0AB9B.ASM.
 		JUMPS
 
-; handler offsets in this segment, per video mode
 
 
 
@@ -32,8 +33,15 @@ _DATA		segment word public 'DATA'
 		extrn	_blt_dst_kind:word
 		extrn	_blt_w:word
 		extrn	_blt_h:word
+; draw ops (request +1Ch): 0 _blt_pp_copy (1087h), 1 nothing (11D5h, a retn), 2 nothing (1156h, the second
+; retn after _blt_pp_masked), 3 _blt_pp_or, 4 _blt_pp_and, 5 _blt_pp_xor, 6 _blt_pp_masked (10B8h)
 _blt_pp_op_jt		dw	01087h,011D5h,01156h,0115Fh,01157h,01167h,010B8h
+; per video mode: 1, 2 -> _blt_pp_planar (1060h); 0, 3, 4, 5 -> bare retn bytes (11D6h, 11DCh-11DEh)
 _blt_pp_mode_jt		dw	011D6h,01060h,01060h,011DCh,011DDh,011DEh
+; seven index/value words for the graphics controller (3CEh), then one for the sequencer (3C4h), loaded
+; by _vga_regs_load: set/reset 0, enable set/reset 0, colour compare 0, rotate/function 0, mode 01h (WRITE MODE 1: latch copy; the other
+; three tables have mode 0),
+; colour don't care 0Fh, bit mask FFh; map mask 0
 _blt_pp_vga_regs		dw	00000h,00001h,00002h,00003h,00105h,00F07h,0FF08h,00002h
 _DATA		ends
 DGROUP		group	_DATA
@@ -43,13 +51,16 @@ S0AB9_TEXT	segment para public 'CODE'
 		extrn	_blt_setup:near
 		extrn	_blt_set_ptrs:near
 		extrn	_vga_regs_load:near
+; _blt_pp_planar (1060h): modes 1 and 2. In: ES:DI = request block, DS = DGROUP. Loads the EGA/VGA
+; registers (write mode 1), converts the request (_blt_setup) and calls the op handler with DS:SI =
+; source and ES:DI = destination, both in video memory.
 		public	_blt_pp_planar
 _blt_pp_planar	proc	far
 		mov	si,offset DGROUP:_blt_pp_vga_regs
 		call	near ptr _vga_regs_load
-		mov	cx,2
+		mov	cx,2	; x unit: 2 bytes (16 pixels)
 		call	near ptr _blt_setup
-		mov	bx,es:[di+1Ch]
+		mov	bx,es:[di+1Ch]	; the draw op
 		push	bx
 		mov	bx,di
 		call	near ptr _blt_set_ptrs
@@ -64,11 +75,13 @@ _blt_pp_planar	proc	far
 		retn
 _blt_pp_planar	endp
 
+; _blt_pp_copy: op 0. Map mask 0Fh (all planes) and write mode 1: each movsb byte read fills the latches
+; and the write stores them, so one pass copies the four planes. _blt_h rows of _blt_w bytes.
 		public	_blt_pp_copy
 _blt_pp_copy	proc	far
 		cld
 		mov	dx,3C4h
-		mov	ax,0F02h
+		mov	ax,0F02h	; sequencer index 2 = map mask, 0Fh: all four planes
 		out	dx,ax
 		push	ds
 		mov	ax,DGROUP
@@ -85,13 +98,16 @@ L10A0:
 		mov	cl,dh
 		sub	si,cx
 		sub	di,cx
-		add	si,40
+		add	si,40	; page row = 40 bytes
 		add	di,40
 		jmp	L10A0
 L10B7:
 		retn
 _blt_pp_copy	endp
 
+; _blt_pp_masked: op 6. For each word: read mode 1 (colour compare with colour 0) gives BP = 1 where the
+; source pixel is colour 0; then in read mode 0 / write mode 0, for planes 0..3 (read map select
+; and map mask set together), dst = (dst and BP) or src: colour 0 is transparent.
 		public	_blt_pp_masked
 _blt_pp_masked	proc	far
 		mov	dx,3CEh
@@ -114,43 +130,43 @@ L10D6:
 		dec	bl
 		shr	cx,1
 L10DF:
-		mov	ax,805h
+		mov	ax,805h	; index 5 = mode: read mode 1 (colour compare), write mode 0
 		out	dx,ax
 		mov	ax,[si]
-		mov	bp,ax
-		mov	ax,5
+		mov	bp,ax	; BP = mask: 1 where the pixel is colour 0
+		mov	ax,5	; mode: read mode 0, write mode 0
 		out	dx,ax
-		mov	ax,4
-		out	dx,ax
-		mov	dx,3C4h
-		mov	ax,102h
-		out	dx,ax
-		mov	ax,es:[di]
-		and	ax,bp
-		or	ax,[si]
-		mov	es:[di],ax
-		mov	ax,202h
-		out	dx,ax
-		mov	dx,3CEh
-		mov	ax,104h
-		out	dx,ax
-		mov	ax,es:[di]
-		and	ax,bp
-		or	ax,[si]
-		mov	es:[di],ax
-		mov	ax,204h
+		mov	ax,4	; read map select: plane 0
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,402h
+		mov	ax,102h	; map mask: plane 0
 		out	dx,ax
 		mov	ax,es:[di]
 		and	ax,bp
 		or	ax,[si]
 		mov	es:[di],ax
-		mov	ax,802h
+		mov	ax,202h	; map mask: plane 1
 		out	dx,ax
 		mov	dx,3CEh
-		mov	ax,304h
+		mov	ax,104h	; read map select: plane 1
+		out	dx,ax
+		mov	ax,es:[di]
+		and	ax,bp
+		or	ax,[si]
+		mov	es:[di],ax
+		mov	ax,204h	; read map select: plane 2
+		out	dx,ax
+		mov	dx,3C4h
+		mov	ax,402h	; map mask: plane 2
+		out	dx,ax
+		mov	ax,es:[di]
+		and	ax,bp
+		or	ax,[si]
+		mov	es:[di],ax
+		mov	ax,802h	; map mask: plane 3
+		out	dx,ax
+		mov	dx,3CEh
+		mov	ax,304h	; read map select: plane 3
 		out	dx,ax
 		mov	ax,es:[di]
 		and	ax,bp
@@ -162,14 +178,16 @@ L10DF:
 		mov	cl,bh
 		sub	si,cx
 		sub	di,cx
-		add	si,40
+		add	si,40	; page row = 40 bytes
 		add	di,40
 		jmp	L10D6
 L1155:
 		retn
-		retn
+		retn	; 1156h: op 2 (nothing)
 _blt_pp_masked	endp
 
+; _blt_pp_and (op 4), _blt_pp_or (op 3), _blt_pp_xor (op 5): each patches the opcode byte after the es:
+; prefix at L11B7 and joins L116D in _blt_pp_xor.
 		public	_blt_pp_and
 _blt_pp_and	proc	far
 		mov	byte ptr cs:L11B7+1,21h		; patch opcode: and
@@ -182,15 +200,21 @@ _blt_pp_or	proc	far
 		jmp	short L116D
 _blt_pp_or	endp
 
+; _blt_pp_xor: op 5 and the common code of ops 3, 4, 5. Plane loop L117D: AL = plane number to the read
+; map select (3CEh index 4), AH = its bit to the map mask (3C4h index 2); row loop L1196: dst = dst
+; <op> src. Oddity: the mode register is still 01h here (write mode 1, from _blt_pp_vga_regs; nothing
+; on this path sets write mode 0 as _blt_pp_masked does), so the card would store its latches and
+; not the computed word (read from the code only, not tried on hardware).
+; The proc also holds the retn bytes the tables point at and two unreferenced routines.
 		public	_blt_pp_xor
 _blt_pp_xor	proc	far
 		mov	byte ptr cs:L11B7+1,31h		; patch opcode: xor
 L116D:
 		mov	dx,3CEh
-		mov	al,4
+		mov	al,4	; index 4 = read map select
 		out	dx,al
 		mov	dx,3C4h
-		mov	al,2
+		mov	al,2	; index 2 = map mask
 		out	dx,al
 		mov	al,0
 		mov	ah,1
@@ -227,7 +251,7 @@ L11AC:
 L11B5:
 		mov	ax,[si]
 L11B7:
-		and	es:[di],ax
+		and	es:[di],ax	; patched: and / or / xor
 		add	si,2
 		add	di,2
 		loop	L11B5
@@ -242,18 +266,20 @@ L11D0:
 		pop	si
 		pop	ax
 		retn
-L11D4:
+L11D4:	; end of ops 3, 4, 5
+		retn
+		retn	; 11D5h: op 1 (nothing)
+		retn	; 11D6h: mode 0 (CGA): nothing
 		retn
 		retn
 		retn
 		retn
 		retn
-		retn
-		retn
-		retn
-		retn
-		retn
-		retn
+		retn	; 11DCh: mode 3 (Tandy): nothing
+		retn	; 11DDh: mode 4 (MCGA): nothing
+		retn	; 11DEh: mode 5 (VGA256): nothing
+; Dead code: nothing reaches 11DFh-120Eh (no table entry, no call). The latch copy of _blt_pp_copy with
+; rows of 80 bytes.
 		cld
 		mov	dx,3C4h
 		mov	ax,0F02h
@@ -278,6 +304,8 @@ L11F8:
 		jmp	L11F8
 L120E:
 		retn
+; Dead code: nothing reaches 120Fh-126Ah. A byte copy per plane that skips source bytes equal to 0,
+; rows of 80 bytes.
 		cld
 		mov	dx,3CEh
 		mov	al,4
@@ -334,11 +362,14 @@ L1265:
 		jmp	L1228
 L126A:
 		retn
-		retn
+		retn	; three unreferenced retn bytes
 		retn
 		retn
 _blt_pp_xor	endp
 
+; _blit_page_to_page_far: far entry. In: DX:AX = request block (source page +0, x +6, y +8; destination
+; page +0Eh, x +14h, y +16h; op +1Ch, w +1Eh, h +20h). Does nothing if either page number is above 1.
+; Source and destination kind 1 (page). SI, DI, BP, DS, ES kept.
 		public	_blit_page_to_page_far
 _blit_page_to_page_far	proc	far
 		push	di
