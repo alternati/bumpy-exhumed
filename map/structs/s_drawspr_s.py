@@ -1,6 +1,12 @@
 KIND = 'struct'; TAG = 's_drawspr'; HEADER = 'bumpy.h'
 TEXT = r'''/* a sprite to draw (txt_sprite, the_mon_spr, hud_icons; S0CEC's sprite_list_prep_far): at (x, y), sprite spr of the far
-   pointer table bank; flip draws it mirrored (likely); pad holds the engine's flag byte (0x0B),
+   pointer table bank; flip draws it mirrored; pad holds the engine's flag byte (0x0B),
    the sprite data pointer (0x0C) and two header words (0x10); hx, hy is the hotspot (likely).
-   The engine also writes past 0x18, so the blocks behind it are larger. */
-struct s_drawspr { int x, y, spr; void *bank; unsigned b0:3, b3:1, b4:1, flip:1, b6:1, b7:1; char pad[9]; int hx, hy; };'''
+   The engine also writes past 0x18, so the blocks behind it are larger.
+   The flag bits at 0x0A, as S0CEC's EGA/VGA code tests them: shown (80h): drawn at all, a
+   sprite with it clear is skipped (also the CGA and Tandy culls); swap23 (40h): ega_spr_draw takes
+   the plane patterns 1, 2, 8, 4 for 1, 2, 4, 8: planes 2 and 3 change places (other colours); flip
+   (20h): mirrored about the hotspot, and sprite_list_prep_far mirrors the image; snap8 (01h): x is
+   rounded to a byte column ((x + 4) & ~7). b1, b3, b4: the engine tests none of them; the game
+   clears b3 and b4 at start. */
+struct s_drawspr { int x, y, spr; void *bank; unsigned snap8:1, b1:2, b3:1, b4:1, flip:1, swap23:1, shown:1; char pad[9]; int hx, hy; };'''
