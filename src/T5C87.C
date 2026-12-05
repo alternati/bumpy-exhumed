@@ -1106,9 +1106,9 @@ void letter_entry_draw(unsigned char a, unsigned char b, int c, unsigned char d)
 {
     g_0574->x = b;
     rect_fill(g_0574);
-    linku1->spr = c;
-    linku1->x = b << 4;
-    linku1->y = a;
+    txt_sprite->spr = c;
+    txt_sprite->x = b << 4;
+    txt_sprite->y = a;
     if (d)
         sprite_draw(b_glyph);
     frames_wait(8);
@@ -1129,10 +1129,10 @@ void num_sprite_draw(unsigned long n, unsigned char digits, register int x, int 
         d -= (n /= 10) * 10;
         buf[digits] = d + '0';
     }
-    linku1->y = y;
+    txt_sprite->y = y;
     for (i = 0; i < len; i++) {
-        linku1->spr = buf[i] + 0x17C;
-        linku1->x = x + (i << 4);
+        txt_sprite->spr = buf[i] + 0x17C;
+        txt_sprite->x = x + (i << 4);
         sprite_draw(b_glyph);
     }
 }

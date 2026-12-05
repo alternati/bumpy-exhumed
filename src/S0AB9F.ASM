@@ -40,19 +40,19 @@ DGROUP		group	_DATA
 
 S0AB9_TEXT	segment para public 'CODE'
 		assume	cs:S0AB9_TEXT, ds:DGROUP
-		extrn	_sub_1AFB7:near
-		extrn	_sub_1B0BD:near
-		extrn	_sub_1B1DD:near
+		extrn	_blt_setup:near
+		extrn	_blt_set_ptrs:near
+		extrn	_vga_regs_load:near
 		public	_sub_1BBF0
 _sub_1BBF0	proc	far
 		mov	si,offset DGROUP:_g_56CE
-		call	near ptr _sub_1B1DD
+		call	near ptr _vga_regs_load
 		mov	cx,2
-		call	near ptr _sub_1AFB7
+		call	near ptr _blt_setup
 		mov	bx,es:[di+1Ch]
 		push	bx
 		mov	bx,di
-		call	near ptr _sub_1B0BD
+		call	near ptr _blt_set_ptrs
 		pop	bx
 		push	ds
 		mov	ax,DGROUP

@@ -330,3 +330,23 @@ AE5E	video_menu_far	far target of video_menu: prints title and available mode li
 7B01	kbd_flush	empties the BIOS keyboard buffer (0040:001A head = 001C tail = 0040:0080 buffer start) src/A7532.ASM:744-760; callers kb_install A7532.ASM:526, kb_remove 660, A97A4.ASM:53 kbd_flush_far, A7B4A.ASM:197 sure
 7BFA	key_test_retf	far entry (near proc ending in retf) to key_test for segment 0AB9h; the video menu polls F2/F3 (3Ch/3Dh) with it src/A7B4A.ASM:189-193; caller S0AB9B.ASM:289,292 (video_menu_far) (suffix _retf because key_test_far is taken by the A97A4 twin) probable
 7BFE	kbd_flush_retf	far entry (near proc ending in retf) to kbd_flush for segment 0AB9h; the proc also spans the int 8 handler code L7C02..v_7CDC src/A7B4A.ASM:195-297; caller S0AB9B.ASM:303 (dead code after jmp in video_menu_far) probable
+AD71	palette_store_far	far body of palette_store: copy palette (DX:AX) into palette_table entry BX via pal_store_jt src/A7B4A.ASM:111-119 (wrapper _palette_store); src/S0AB9B.ASM:112-114 sure
+AE41	palette_apply_far	far body of palette_apply: send palette_table entry BX to hardware via pal_show_jt src/A7B4A.ASM:151-157 (_palette_apply); src/S0AB9B.ASM:237-239; T0203.C:503-504 store then apply sure
+AD8F	gfx_mode_set_far	far body of gfx_mode_set: modes 0-2 int 10h AX=0Dh, modes 3-5 nothing (mode_set_jt) src/A7B4A.ASM:124-126 (_gfx_mode_set); src/S0AB9B.ASM:131-136,61 sure
+ADAB	palette_table_set_far	far body of palette_table_set: palette_table = DX:AX src/A7B4A.ASM:130-137 (_palette_table_set); src/S0AB9B.ASM:155-156 sure
+ADC2	screen_pages_init_far	far body of screen_pages_init(n): clear rect_queue_cnt; modes 0-2,5 pages at A000:0/A200:0 (A400 in mode 5); modes 3,4 allocate n pages with sub_1CD50 (DOS alloc) src/A7B4A.ASM:141-147 (_screen_pages_init); src/S0AB9B.ASM:182-217,62; src/S0CD5.ASM:40 sure
+AEE1	page_flip_far	far body of page_flip(1): clear rect_queue_cnt[page-1] (g_530F+bx) and flip via page_flip_jt (modes 0-2,5 -> sub_1B251; 3,4 nothing) src/A7B4A.ASM:167-173 (_page_flip); src/S0AB9B.ASM:326-332,63 sure
+AF14	rect_queue_add_far	append the rectangle record at DX:AX {page,x,y,w,h} to rect_queue[page-1], x/w scaled per mode (rect_xshift_jt), y/h *8; bumps rect_queue_cnt src/S0AB9B.ASM:354-426; wrapper src/A7B4A.ASM:177-184 sure
+7BEA	rect_queue_add	near wrapper of rect_queue_add_far (no callers found in src) src/A7B4A.ASM:177-186 probable
+AD51	rect_queue_clear_far	rect_queue_cnt[BX-1]=0 for page BX=1 src/S0AB9B.ASM:85-92 sure
+7B86	rect_queue_clear	near wrapper of rect_queue_clear_far (no callers found in src) src/A7B4A.ASM:101-108 probable
+AFB7	blt_setup	fill blt_* work words from blit object ES:DI (x/stride/w scaled by CX shift, y/h *8; flags +1Ch bits 200h/400h/100h adjust src_x/dst_x/src_y) src/S0AB9B.ASM:437-570; callers S0AB9.ASM:54, S0AB9C-F sure
+B0BD	blt_set_ptrs	compute blit pointers from blt_*: DS:SI = source (page via screen_pages or object far ptr, normalized by sub_1CE29), ES:DI = destination src/S0AB9B.ASM:580-630; called after blt_setup S0AB9.ASM:54-59 sure
+B146	palette_entry_ofs	AX = BX*99, byte offset of palette_table entry BX src/S0AB9B.ASM:642-652; used by 1B196/1B1B0/1B1F2/1B207 sure
+B196	palette_store_ega	pal_store_jt[1] (EGA): copy 16 bytes at +35 (EGA palette regs) from DS:SI source into palette_table entry src/S0AB9B.ASM:58,696-705 sure
+B1B0	palette_store_vga	pal_store_jt[2,5] (VGA, VGA256): copy 48 bytes (16 RGB triples) at +51 into palette_table entry (+48 more in mode 5) src/S0AB9B.ASM:58,711-728 sure
+B1F2	palette_apply_ega	pal_show_jt[1] (EGA): int 10h AX=1002h set all palette registers from entry+35 src/S0AB9B.ASM:59,755-762 sure
+B207	palette_apply_vga	pal_show_jt[2] (VGA): write 16 RGB triples from entry+51 to DAC 0-7 and 10h-17h (ports 3C8h/3C9h) src/S0AB9B.ASM:59,768-800 sure
+B251	page_flip_crtc	toggle CRTC start-address-high (reg 0Ch) bit 20h (0x2000: A000<->A200) and swap screen_pages[0].seg with screen_pages[BX].seg src/S0AB9B.ASM:332,810-824 sure
+B1DD	vga_regs_load	out 7 graphics-controller index/value words (3CEh) from DS:SI then one sequencer word (3C4h); sets up the blit mode src/S0AB9B.ASM:736-744; callers S0AB9.ASM:52 (_g_4DE6), S0AB9D/E/F probable
+B15F	fill_plane_pattern	AX = fill pattern for the plane in BH: bit n set if byte [SI+22h+n] (n=0..3) has the BH bit, nibble doubled into AL and AH src/S0AB9B.ASM:661-688; called after map-mask out S0AB9.ASM:74-77 probable

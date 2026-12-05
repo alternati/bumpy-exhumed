@@ -43,12 +43,12 @@ DGROUP		group	_DATA
 
 S0AB9_TEXT	segment para public 'CODE'
 		assume	cs:S0AB9_TEXT, ds:DGROUP
-		extrn	_sub_1AFB7:near
-		extrn	_sub_1B0BD:near
+		extrn	_blt_setup:near
+		extrn	_blt_set_ptrs:near
 		public	_sub_1B380
 _sub_1B380	proc	far
 		mov	cx,2
-		call	near ptr _sub_1AFB7
+		call	near ptr _blt_setup
 		mov	ax,ds:_blt_src_stride
 		mul	word ptr ds:_blt_src_h
 		mov	bp,ax
@@ -56,7 +56,7 @@ _sub_1B380	proc	far
 		mul	word ptr ds:_blt_dst_h
 		mov	bx,ax
 		mov	ax,es:[di+1Ch]
-		call	near ptr _sub_1B0BD
+		call	near ptr _blt_set_ptrs
 		push	bx
 		push	ds
 		mov	bx,ax

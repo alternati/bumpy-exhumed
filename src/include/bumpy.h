@@ -4,7 +4,7 @@
 #ifndef BUMPY_H
 #define BUMPY_H
 
-/* a blit descriptor (T0203's blitdesc), 0x26 bytes, read by sub_1AFB7/sub_1B0BD (S0AB9B.ASM). It copies
+/* a blit descriptor (T0203's blitdesc), 0x26 bytes, read by blt_setup/blt_set_ptrs (S0AB9B.ASM). It copies
    a cw x ch rectangle, in cells of 16 x 8 pixels, from (sx, sy) of the source to (x, y) of the
    destination. The four entry points pick the ends:
      blit_mem_to_mem  memory img -> memory dst        blit_mem_to_page  memory img -> screen page dpage
@@ -56,7 +56,7 @@ struct s_drum { unsigned char note, vel; };
 struct s_anim { unsigned char newval, pad; unsigned char *script; };      /* an animation (tileanims: tile grid, wallanims: wall grid): the value the cell takes, the frame script */
 struct fileent { char *name; unsigned char drive; char pad; long size; };   /* a data file: name, its drive letter ('z': none), size */
 struct s_path { unsigned char n, flip; void *steps; };     /* a movement script: n steps of 3 bytes (frame, dx, dy); flip negates dx */
-/* a sprite to draw (linku1, the_mon_spr, hud_icons; S0CEC's sub_1FCAD): at (x, y), sprite spr of the far
+/* a sprite to draw (txt_sprite, the_mon_spr, hud_icons; S0CEC's sub_1FCAD): at (x, y), sprite spr of the far
    pointer table bank; flip draws it mirrored (likely); pad holds the engine's flag byte (0x0B),
    the sprite data pointer (0x0C) and two header words (0x10); hx, hy is the hotspot (likely).
    The engine also writes past 0x18, so the blocks behind it are larger. */

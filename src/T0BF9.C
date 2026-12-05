@@ -138,7 +138,7 @@ int s_row_of_kept0;                                 /* DS:857C, name chosen */
 unsigned char *the_io_ptr;                  /* DS:857E, name chosen */
 unsigned char the_cut_blk[768];             /* DS:8582, name chosen */
 int the_x_ball0;                                 /* DS:8882, name chosen */
-struct s_xyz *linku1;                   /* DS:8884: sprite view of b_glyph: text glyphs (0x175 + char) and single sprites; the name is held by Turbo C's _BSS order: it must keep key 660 exactly (a tie of six) and no readable name has it (bssorder.py --fit) */
+struct s_xyz *txt_sprite;                   /* DS:8884: sprite view of b_glyph: text glyphs (0x175 + char) and single sprites; it must keep key 660 exactly (a tie); txt_sprite has it */
 unsigned char tmp_blk[768];             /* DS:8888, name chosen */
 unsigned char the_bar_blk[768];             /* DS:8B88, name chosen */
 int the_y_ball0;                                 /* DS:8E88, name chosen */
@@ -685,11 +685,11 @@ void password_show(void)
     col = 4;
     row = 5;
     p = msg[0];
-    linku1->y = row << 4;
+    txt_sprite->y = row << 4;
     for (j = 0; j < 0x0D; j++) {
         ch = p[j];
-        linku1->spr = ch + 0x175;
-        linku1->x = col << 4;
+        txt_sprite->spr = ch + 0x175;
+        txt_sprite->x = col << 4;
         if (ch != ' ')
             sprite_draw(b_glyph);
         col++;
@@ -697,11 +697,11 @@ void password_show(void)
     col = 7;
     row = 7;
     p = passwords[world_id - 2];   /* the table starts two entries later than this index counts */
-    linku1->y = row << 4;
+    txt_sprite->y = row << 4;
     for (j = 0; j < 6; j++) {
         ch = p[j];
-        linku1->spr = ch + 0x175;
-        linku1->x = col << 4;
+        txt_sprite->spr = ch + 0x175;
+        txt_sprite->x = col << 4;
         sprite_draw(b_glyph);
         col++;
     }
@@ -738,22 +738,22 @@ void password_enter(void)
     col = 0;
     row = 1;
     p = m1[0];
-    linku1->y = row << 4;
+    txt_sprite->y = row << 4;
     for (j = 0; j < 0x13; j++) {
         ch = p[j];
-        linku1->spr = ch + 0x175;
-        linku1->x = col << 4;
+        txt_sprite->spr = ch + 0x175;
+        txt_sprite->x = col << 4;
         if (ch != ' ')
             sprite_draw(b_glyph);
         col++;
     }
     col = 7;
     row = 0x0A;
-    linku1->y = row << 4;
+    txt_sprite->y = row << 4;
     for (j = 0; j < 6; j++) {
         ch = 'A';
-        linku1->spr = ch + 0x175;
-        linku1->x = col << 4;
+        txt_sprite->spr = ch + 0x175;
+        txt_sprite->x = col << 4;
         sprite_draw(b_glyph);
         col++;
     }
@@ -766,11 +766,11 @@ void password_enter(void)
     }
     col = 3;
     row = 6;
-    linku1->y = row << 4;
+    txt_sprite->y = row << 4;
     for (j = 0; j < 0x0E; j++) {
         ch = p[j];
-        linku1->spr = ch + 0x175;
-        linku1->x = col << 4;
+        txt_sprite->spr = ch + 0x175;
+        txt_sprite->x = col << 4;
         if (ch != ' ')
             sprite_draw(b_glyph);
         col++;
@@ -804,11 +804,11 @@ void gameover_show(void)
     vsync_wait();
     col = row = 6;
     p = msg[0];
-    linku1->y = row << 4;
+    txt_sprite->y = row << 4;
     for (j = 0; j < 9; j++) {
         ch = p[j];
-        linku1->spr = ch + 0x175;
-        linku1->x = col << 4;
+        txt_sprite->spr = ch + 0x175;
+        txt_sprite->x = col << 4;
         if (ch != ' ')
             sprite_draw(b_glyph);
         col++;
@@ -862,8 +862,8 @@ void ball_calc_rect(void)
 {
     register int x, y;
 
-    x = linku1->hx;
-    y = linku1->hy;
+    x = txt_sprite->hx;
+    y = txt_sprite->hy;
     s_ball_save_col_at = ((the_bx_cur - x) >> 4) - 1;
     s_ball_save_row_at = (the_by_cur - y) >> 3;
     if (s_ball_save_col_at < 0)
@@ -951,9 +951,9 @@ void tileanim_render(void)
             blit_mem_to_page(g_08D4);
             ox = g_00F4[k].x;
             oy = g_00F4[k].y;
-            linku1->x = ox;
-            linku1->y = oy + p->dy;
-            linku1->spr = p->spr;
+            txt_sprite->x = ox;
+            txt_sprite->y = oy + p->dy;
+            txt_sprite->spr = p->spr;
             if (!(p->spr & 0x200))
                 sprite_draw(b_glyph);
             blt_save70->sx = x;
@@ -1007,10 +1007,10 @@ void wallanim_render(void)
             blit_mem_to_page(g_08CC);
             ox = g_03F4[k].x;
             oy = g_03F4[k].y;
-            linku1->x = ox;
-            linku1->y = oy + p->dy;
+            txt_sprite->x = ox;
+            txt_sprite->y = oy + p->dy;
             if (!(p->spr & 0x200)) {
-                linku1->spr = p->spr + 0xF1;
+                txt_sprite->spr = p->spr + 0xF1;
                 sprite_draw(b_glyph);
             }
             blt_save71->sx = x;
@@ -1132,9 +1132,9 @@ void mon_save_bg(void)
 void ball_draw(void)
 {
     if (spr_now != 100) {
-        linku1->spr = spr_now;
-        linku1->x = the_bx_cur;
-        linku1->y = the_by_cur;
+        txt_sprite->spr = spr_now;
+        txt_sprite->x = the_bx_cur;
+        txt_sprite->y = the_by_cur;
         sprite_draw(b_glyph);
     }
 }
@@ -1815,9 +1815,9 @@ void board_draw(void)
                 wallanim_show();
             }
             if ((v = *(pp60->item + (y << 3) + x)) != 0) {
-                linku1->x = ((int *)cellxy)[(x << 1) + (y << 3 << 1)];
-                linku1->y = ((int *)cellxy)[(x << 1) + (y << 3 << 1) + 1];
-                linku1->spr = v + 0x179;
+                txt_sprite->x = ((int *)cellxy)[(x << 1) + (y << 3 << 1)];
+                txt_sprite->y = ((int *)cellxy)[(x << 1) + (y << 3 << 1) + 1];
+                txt_sprite->spr = v + 0x179;
                 sprite_draw(b_glyph);
             }
         }
@@ -2013,13 +2013,13 @@ void level_copy(void)
 
 void sprites_setup(void)
 {
-    linku1 = (struct s_xyz *)b_glyph;
-    linku1->bank = gvu0;
-    linku1->b7 = 1;
-    linku1->b6 = 0;
-    linku1->flip = 0;
-    linku1->b4 = 0;
-    linku1->b3 = 0;
+    txt_sprite = (struct s_xyz *)b_glyph;
+    txt_sprite->bank = gvu0;
+    txt_sprite->b7 = 1;
+    txt_sprite->b6 = 0;
+    txt_sprite->flip = 0;
+    txt_sprite->b4 = 0;
+    txt_sprite->b3 = 0;
     the_mon_spr = (struct s_xyz *)mon_spr;
     the_mon_spr->bank = gvu0;
     the_mon_spr->b7 = 1;
@@ -2097,7 +2097,7 @@ unsigned char menu_run(void)
             gvi0->map[i] = g_064A[i];
     }
     draw_page_set(0);
-    linku1->bank = fleche0;
+    txt_sprite->bank = fleche0;
     cmd = sel1 = 0;
     screen_wipe();
     g_0574->img = (unsigned char *)iobuf + 0x63;
@@ -2127,9 +2127,9 @@ unsigned char menu_run(void)
         blit_mem_to_page(g_0574);
         page_flip(1);
         page_copy(0, 1);
-        linku1->spr = 0;
-        linku1->x = 0x30;
-        linku1->y = (sel << 4) + 0x70;
+        txt_sprite->spr = 0;
+        txt_sprite->x = 0x30;
+        txt_sprite->y = (sel << 4) + 0x70;
         sprite_draw(b_glyph);
         vsync_wait();
         input_poll();
@@ -2156,7 +2156,7 @@ unsigned char menu_run(void)
             ;
     }
     sel1 = tab[st2];
-    linku1->bank = gvu0;
+    txt_sprite->bank = gvu0;
     draw_page_set(1);
     return res;
 }
@@ -2336,9 +2336,9 @@ void map_marks_draw(void)
 
 void map_mark_draw(void)
 {
-    linku1->spr = 0x1DA;
-    linku1->x = link0[(choiceno - 1) * 2] - 1;
-    linku1->y = link0[(choiceno - 1) * 2 + 1];
+    txt_sprite->spr = 0x1DA;
+    txt_sprite->x = link0[(choiceno - 1) * 2] - 1;
+    txt_sprite->y = link0[(choiceno - 1) * 2 + 1];
     sprite_draw(b_glyph);
 }
 
@@ -2399,8 +2399,8 @@ void map_ball_rect(void)
 {
     register int x, y;
 
-    x = linku1->hx;
-    y = linku1->hy;
+    x = txt_sprite->hx;
+    y = txt_sprite->hy;
     s_ball_save_col_at = ((the_bx_cur - x + 0x0E) >> 4) - 1;
     s_ball_save_row_at = (the_by_cur - y - 10) >> 3;
     if (s_ball_save_col_at < 0)
@@ -2498,9 +2498,9 @@ void copy_protect(void)
         g_119A = 1;
         screen_wipe();
         pal_set(g_0578);
-        linku1->spr = tab1[k];
-        linku1->x = 0x90;
-        linku1->y = 0x64;
+        txt_sprite->spr = tab1[k];
+        txt_sprite->x = 0x90;
+        txt_sprite->y = 0x64;
         sprite_draw(b_glyph);
         text_at("Enter the platform number", 0x54, 0x87);
         num_text_draw(val, 2, 0x98, 0x96);
@@ -3392,12 +3392,12 @@ void hiscore_list(void)
                 recptr->name[k] = 'A';
             recptr->score = lvv0;
         }
-        linku1->y = (i << 4) + 0x41;
+        txt_sprite->y = (i << 4) + 0x41;
         for (j = 0; j < 8; j++) {
             if ((ch = recptr->name[j]) == '.')
                 ch = (found && pos == i) ? 0x5B : 0x20;
-            linku1->spr = ch + 0x175;
-            linku1->x = j << 4;
+            txt_sprite->spr = ch + 0x175;
+            txt_sprite->x = j << 4;
             if (ch != ' ')
                 sprite_draw(b_glyph);
         }

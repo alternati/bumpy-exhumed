@@ -69,14 +69,14 @@ DGROUP		group	_DATA
 
 S0AB9_TEXT	segment para public 'CODE'
 		assume	cs:S0AB9_TEXT, ds:DGROUP
-		public	_sub_1B1EF, _sub_1AFB7, _sub_1B0BD, _sub_1B15F, _sub_1B1DD
+		public	_sub_1B1EF, _blt_setup, _blt_set_ptrs, _fill_plane_pattern, _vga_regs_load
 		public	_sub_1AD50
 _sub_1AD50	proc	far
 		ret
 _sub_1AD50	endp
 
-		public	_sub_1AD51
-_sub_1AD51	proc	far
+		public	_rect_queue_clear_far
+_rect_queue_clear_far	proc	far
 		push	di
 		push	si
 		push	bp
@@ -97,10 +97,10 @@ L01DB:
 		pop	si
 		pop	di
 		ret
-_sub_1AD51	endp
+_rect_queue_clear_far	endp
 
-		public	_sub_1AD71
-_sub_1AD71	proc	far
+		public	_palette_store_far
+_palette_store_far	proc	far
 		push	di
 		push	si
 		push	bp
@@ -119,10 +119,10 @@ _sub_1AD71	proc	far
 		pop	di
 		ret
 		ret
-_sub_1AD71	endp
+_palette_store_far	endp
 
-		public	_sub_1AD8F
-_sub_1AD8F	proc	far
+		public	_gfx_mode_set_far
+_gfx_mode_set_far	proc	far
 		push	di
 		push	si
 		push	bp
@@ -141,10 +141,10 @@ L0215:
 		pop	si
 		pop	di
 		ret
-_sub_1AD8F	endp
+_gfx_mode_set_far	endp
 
-		public	_sub_1ADAB
-_sub_1ADAB	proc	far
+		public	_palette_table_set_far
+_palette_table_set_far	proc	far
 		push	di
 		push	si
 		push	bp
@@ -160,10 +160,10 @@ _sub_1ADAB	proc	far
 		pop	si
 		pop	di
 		ret
-_sub_1ADAB	endp
+_palette_table_set_far	endp
 
-		public	_sub_1ADC2
-_sub_1ADC2	proc	far
+		public	_screen_pages_init_far
+_screen_pages_init_far	proc	far
 		push	di
 		push	si
 		push	bp
@@ -222,10 +222,10 @@ L02AB:
 		pop	si
 		pop	di
 		ret
-_sub_1ADC2	endp
+_screen_pages_init_far	endp
 
-		public	_sub_1AE41
-_sub_1AE41	proc	far
+		public	_palette_apply_far
+_palette_apply_far	proc	far
 		push	di
 		push	si
 		push	bp
@@ -243,7 +243,7 @@ _sub_1AE41	proc	far
 		pop	si
 		pop	di
 		ret
-_sub_1AE41	endp
+_palette_apply_far	endp
 
 		public	_video_menu_far
 _video_menu_far	proc	far
@@ -310,8 +310,8 @@ L034B:
 		ret
 _video_menu_far	endp
 
-		public	_sub_1AEE1
-_sub_1AEE1	proc	far
+		public	_page_flip_far
+_page_flip_far	proc	far
 		push	di
 		push	si
 		push	bp
@@ -329,7 +329,7 @@ _sub_1AEE1	proc	far
 		mov	bp,ds:_video_mode
 		shl	bp,1
 		jmp	word ptr ds:[bp+_page_flip_jt]
-		call	near ptr _sub_1B251
+		call	near ptr _page_flip_crtc
 		jmp	short L037E
 L037E:
 		pop	es
@@ -338,10 +338,10 @@ L037E:
 		pop	si
 		pop	di
 		ret
-_sub_1AEE1	endp
+_page_flip_far	endp
 
-		public	_sub_1AF14
-_sub_1AF14	proc	far
+		public	_rect_queue_add_far
+_rect_queue_add_far	proc	far
 		push	di
 		push	si
 		push	bp
@@ -431,10 +431,10 @@ L0421:
 		pop	si
 		pop	di
 		ret
-_sub_1AF14	endp
+_rect_queue_add_far	endp
 
-		public	_sub_1AFB7
-_sub_1AFB7	proc	far
+		public	_blt_setup
+_blt_setup	proc	far
 		mov	ax,es:[di+6]
 		push	cx
 L042C:
@@ -568,10 +568,10 @@ L0528:
 		pop	cx
 		mov	ds:_blt_h,ax
 		retn
-_sub_1AFB7	endp
+_blt_setup	endp
 
-		public	_sub_1B0BD
-_sub_1B0BD	proc	far
+		public	_blt_set_ptrs
+_blt_set_ptrs	proc	far
 		push	ax
 		push	bx
 		push	cx
@@ -635,10 +635,10 @@ L05B0:
 		pop	bx
 		pop	ax
 		retn
-_sub_1B0BD	endp
+_blt_set_ptrs	endp
 
-		public	_sub_1B146
-_sub_1B146	proc	far
+		public	_palette_entry_ofs
+_palette_entry_ofs	proc	far
 		mov	dx,bx
 		shl	dx,1
 		shl	dx,1
@@ -654,10 +654,10 @@ _sub_1B146	proc	far
 		retn
 L05CE:
 		retn
-_sub_1B146	endp
+_palette_entry_ofs	endp
 
-		public	_sub_1B15F
-_sub_1B15F	proc	far
+		public	_fill_plane_pattern
+_fill_plane_pattern	proc	far
 		xor	ax,ax
 		mov	dl,[si+22h]
 		test	dl,bh
@@ -689,30 +689,30 @@ L05F5:
 		retn
 		retn
 		retn
-_sub_1B15F	endp
+_fill_plane_pattern	endp
 
-		public	_sub_1B196
-_sub_1B196	proc	far
+		public	_palette_store_ega
+_palette_store_ega	proc	far
 		mov	di,offset DGROUP:_palette_table
 		les	di,[di]
 		mov	si,ax
 		mov	ds,dx
-		call	near ptr _sub_1B146
+		call	near ptr _palette_entry_ofs
 		add	di,ax
 		add	di,35
 		add	si,35
 		mov	cx,8
 		rep	movsw
 		retn
-_sub_1B196	endp
+_palette_store_ega	endp
 
-		public	_sub_1B1B0
-_sub_1B1B0	proc	far
+		public	_palette_store_vga
+_palette_store_vga	proc	far
 		mov	di,offset DGROUP:_palette_table
 		les	di,[di]
 		mov	si,ax
 		mov	ds,dx
-		call	near ptr _sub_1B146
+		call	near ptr _palette_entry_ofs
 		add	di,ax
 		add	di,51
 		add	si,51
@@ -729,10 +729,10 @@ L0644:
 		retn
 		retn
 		retn
-_sub_1B1B0	endp
+_palette_store_vga	endp
 
-		public	_sub_1B1DD
-_sub_1B1DD	proc	far
+		public	_vga_regs_load
+_vga_regs_load	proc	far
 		mov	dx,3CEh
 		mov	cx,7
 L0653:
@@ -748,26 +748,26 @@ _sub_1B1EF:
 		retn
 		retn
 		retn
-_sub_1B1DD	endp
+_vga_regs_load	endp
 
-		public	_sub_1B1F2
-_sub_1B1F2	proc	far
+		public	_palette_apply_ega
+_palette_apply_ega	proc	far
 		mov	si,offset DGROUP:_palette_table
 		les	si,[si]
-		call	near ptr _sub_1B146
+		call	near ptr _palette_entry_ofs
 		add	si,ax
 		add	si,35
 		mov	dx,si
 		mov	ax,1002h
 		int	10h
 		retn
-_sub_1B1F2	endp
+_palette_apply_ega	endp
 
-		public	_sub_1B207
-_sub_1B207	proc	far
+		public	_palette_apply_vga
+_palette_apply_vga	proc	far
 		mov	si,offset DGROUP:_palette_table
 		les	si,[si]
-		call	near ptr _sub_1B146
+		call	near ptr _palette_entry_ofs
 		add	si,ax
 		add	si,51
 		mov	dx,3C8h
@@ -803,10 +803,10 @@ L06A9:
 		retn
 		retn
 		retn
-_sub_1B207	endp
+_palette_apply_vga	endp
 
-		public	_sub_1B251
-_sub_1B251	proc	far
+		public	_page_flip_crtc
+_page_flip_crtc	proc	far
 		cli
 		mov	dx,3D4h
 		mov	al,0Ch
@@ -859,7 +859,7 @@ L06E1	label	byte		; bit-reversal table: L06E1[i] = i with bits 7..0 reversed, th
 		db	017h,097h,057h,0D7h,037h,0B7h,077h,0F7h
 		db	00Fh,08Fh,04Fh,0CFh,02Fh,0AFh,06Fh,0EFh
 		db	01Fh,09Fh,05Fh,0DFh,03Fh,0BFh,07Fh,0FFh
-_sub_1B251	endp
+_page_flip_crtc	endp
 
 S0AB9_TEXT	ends
 		end

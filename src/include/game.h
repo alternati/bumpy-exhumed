@@ -252,7 +252,7 @@ extern int s_row_of_kept0;  /* DS:857C, name chosen */
 extern unsigned char *the_io_ptr;  /* DS:857E, name chosen */
 extern unsigned char the_cut_blk[768];  /* DS:8582, name chosen */
 extern int the_x_ball0;  /* DS:8882, name chosen */
-extern struct s_xyz *linku1;
+extern struct s_xyz *txt_sprite;
 extern unsigned char tmp_blk[768];  /* DS:8888, name chosen */
 extern unsigned char the_bar_blk[768];  /* DS:8B88, name chosen */
 extern int the_y_ball0;  /* DS:8E88, name chosen */

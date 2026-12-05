@@ -16,15 +16,15 @@
 		extrn	_kbd_flush:near
 		extrn	_sub_1AD09:far
 		extrn	_sub_1AD50:far
-		extrn	_sub_1AD51:far
-		extrn	_sub_1AD71:far
-		extrn	_sub_1AD8F:far
-		extrn	_sub_1ADAB:far
-		extrn	_sub_1ADC2:far
-		extrn	_sub_1AE41:far
+		extrn	_rect_queue_clear_far:far
+		extrn	_palette_store_far:far
+		extrn	_gfx_mode_set_far:far
+		extrn	_palette_table_set_far:far
+		extrn	_screen_pages_init_far:far
+		extrn	_palette_apply_far:far
 		extrn	_video_menu_far:far
-		extrn	_sub_1AEE1:far
-		extrn	_sub_1AF14:far
+		extrn	_page_flip_far:far
+		extrn	_rect_queue_add_far:far
 		extrn	_sub_1C280:far
 
 		.data
@@ -98,15 +98,15 @@ _sub_17B76	proc	near
 		ret
 _sub_17B76	endp
 
-		public	_sub_17B86
-_sub_17B86	proc	near
+		public	_rect_queue_clear
+_rect_queue_clear	proc	near
 		push	bp
 		mov	bp,sp
 		mov	bx,[bp+4]
 		pop	bp
-		call	far ptr _sub_1AD51
+		call	far ptr _rect_queue_clear_far
 		ret
-_sub_17B86	endp
+_rect_queue_clear	endp
 
 		public	_palette_store
 _palette_store	proc	near
@@ -116,14 +116,14 @@ _palette_store	proc	near
 		mov	ax,[bp+4]
 		mov	bx,[bp+8]
 		pop	bp
-		call	far ptr _sub_1AD71
+		call	far ptr _palette_store_far
 		ret
 		ret
 _palette_store	endp
 
 		public	_gfx_mode_set
 _gfx_mode_set	proc	near
-		call	far ptr _sub_1AD8F
+		call	far ptr _gfx_mode_set_far
 		ret
 _gfx_mode_set	endp
 
@@ -134,7 +134,7 @@ _palette_table_set	proc	near
 		mov	dx,[bp+6]
 		mov	ax,[bp+4]
 		pop	bp
-		call	far ptr _sub_1ADAB
+		call	far ptr _palette_table_set_far
 		ret
 _palette_table_set	endp
 
@@ -144,7 +144,7 @@ _screen_pages_init	proc	near
 		mov	bp,sp
 		mov	cl,[bp+4]
 		pop	bp
-		call	far ptr _sub_1ADC2
+		call	far ptr _screen_pages_init_far
 		ret
 _screen_pages_init	endp
 
@@ -154,7 +154,7 @@ _palette_apply	proc	near
 		mov	bp,sp
 		mov	bx,[bp+4]
 		pop	bp
-		call	far ptr _sub_1AE41
+		call	far ptr _palette_apply_far
 		ret
 _palette_apply	endp
 
@@ -170,20 +170,20 @@ _page_flip	proc	near
 		mov	bp,sp
 		mov	bx,[bp+4]
 		pop	bp
-		call	far ptr _sub_1AEE1
+		call	far ptr _page_flip_far
 		ret
 _page_flip	endp
 
-		public	_sub_17BEA
-_sub_17BEA	proc	near
+		public	_rect_queue_add
+_rect_queue_add	proc	near
 		push	bp
 		mov	bp,sp
 		mov	dx,[bp+6]
 		mov	ax,[bp+4]
 		pop	bp
-		call	far ptr _sub_1AF14
+		call	far ptr _rect_queue_add_far
 		ret
-_sub_17BEA	endp
+_rect_queue_add	endp
 
 ; Far entries for the keyboard routines of A7532.
 		public	_key_test_retf

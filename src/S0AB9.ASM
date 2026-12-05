@@ -41,22 +41,22 @@ DGROUP		group	_DATA
 
 S0AB9_TEXT	segment para public 'CODE'
 		assume	cs:S0AB9_TEXT, ds:DGROUP
-		extrn	_sub_1AFB7:near
-		extrn	_sub_1B0BD:near
-		extrn	_sub_1B15F:near
-		extrn	_sub_1B1DD:near
+		extrn	_blt_setup:near
+		extrn	_blt_set_ptrs:near
+		extrn	_fill_plane_pattern:near
+		extrn	_vga_regs_load:near
 
 		public	_sub_1AB90
 _sub_1AB90	proc	far
 		mov	si,offset DGROUP:_g_4DE6
-		call	near ptr _sub_1B1DD
+		call	near ptr _vga_regs_load
 		mov	cx,2
-		call	near ptr _sub_1AFB7
+		call	near ptr _blt_setup
 		mov	bx,es:[di+1Ch]
 		push	bx
 		mov	bx,di
 		push	es
-		call	near ptr _sub_1B0BD
+		call	near ptr _blt_set_ptrs
 		pop	ds
 		mov	si,bx
 		pop	bx
@@ -74,7 +74,7 @@ L002E:
 		mov	ah,bh
 		mov	al,2
 		out	dx,ax
-		call	near ptr _sub_1B15F
+		call	near ptr _fill_plane_pattern
 		call	near ptr _sub_1ABD7
 		inc	bl
 		shl	bh,1
@@ -115,7 +115,7 @@ L0075:
 		mov	ah,bh
 		mov	al,2
 		out	dx,ax
-		call	near ptr _sub_1B15F
+		call	near ptr _fill_plane_pattern
 		jmp	short L008D
 L0082:
 		inc	bl
@@ -160,7 +160,7 @@ L00C9:
 		mov	ah,bh
 		mov	al,2
 		out	dx,ax
-		call	near ptr _sub_1B15F
+		call	near ptr _fill_plane_pattern
 		not	ax
 		call	near ptr _sub_1AC74
 		inc	bl
@@ -211,7 +211,7 @@ L012E:
 		mov	ah,bh
 		mov	al,2
 		out	dx,ax
-		call	near ptr _sub_1B15F
+		call	near ptr _fill_plane_pattern
 		call	L0147
 		inc	bl
 		shl	bh,1
