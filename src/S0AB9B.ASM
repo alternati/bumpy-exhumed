@@ -26,9 +26,9 @@
 		extrn	_sub_1FBD5:far		; 0CEC:2D15
 
 _DATA		segment word public 'DATA'
-		public	_g_529C, _g_52B4, _g_530E, _g_530F, _rect_queue_cnt, _palette_table, _palette_table_seg, _rect_queue, _screen_pages, _screen_pages_seg, _video_mode, _g_541F, _g_5420, _g_5421, _g_5423, _g_5425, _g_5427, _g_5429, _g_542B, _g_542D, _g_542F, _g_5431, _g_5433, _g_5435, _g_5441, _g_545D, _g_5469, _g_5475, _g_5481, _g_548B
-_g_529C		db	'BUMPY (C) LORICIEL 1992$'
-_g_52B4		db	'< F1 >: CGA   $'
+		public	_menu_title_str, _menu_mode_strs, _g_530E, _g_530F, _rect_queue_cnt, _palette_table, _palette_table_seg, _rect_queue, _screen_pages, _screen_pages_seg, _video_mode, _g_541F, _g_5420, _g_5421, _g_5423, _g_5425, _g_5427, _g_5429, _g_542B, _g_542D, _g_542F, _g_5431, _g_5433, _g_5435, _g_5441, _g_545D, _g_5469, _g_5475, _g_5481, _mode_avail
+_menu_title_str		db	'BUMPY (C) LORICIEL 1992$'
+_menu_mode_strs		db	'< F1 >: CGA   $'
 		db	'< F2 >: EGA   $'
 		db	'< F3 >: VGA   $'
 		db	'< F4 >: TANDY $'
@@ -62,7 +62,7 @@ _g_545D		dw	0020Eh,0020Eh,0020Eh,00215h,00215h,00215h
 _g_5469		dw	00268h,00268h,00268h,00293h,00293h,00268h
 _g_5475		dw	00379h,00379h,00379h,0037Eh,0037Eh,00379h
 _g_5481		dw	003D6h,003D6h,003D6h,003DBh,003DBh
-_g_548B		db	0,1,1,0,0,0	; mode available flags, one per menu line
+_mode_avail		db	0,1,1,0,0,0	; mode available flags, one per menu line
 		db	0
 _DATA		ends
 DGROUP		group	_DATA
@@ -245,8 +245,8 @@ _sub_1AE41	proc	far
 		ret
 _sub_1AE41	endp
 
-		public	_sub_1AE5E
-_sub_1AE5E	proc	far
+		public	_video_menu_far
+_video_menu_far	proc	far
 		push	di
 		push	si
 		push	bp
@@ -256,7 +256,7 @@ _sub_1AE5E	proc	far
 		mov	ds,ax
 		mov	ax,2
 		int	10h
-		mov	si,offset DGROUP:_g_529C
+		mov	si,offset DGROUP:_menu_title_str
 		xor	bh,bh
 		mov	dx,101h
 		mov	ah,2
@@ -264,8 +264,8 @@ _sub_1AE5E	proc	far
 		mov	ah,9
 		mov	dx,si
 		int	21h
-		mov	si,offset DGROUP:_g_52B4
-		mov	di,offset DGROUP:_g_548B
+		mov	si,offset DGROUP:_menu_mode_strs
+		mov	di,offset DGROUP:_mode_avail
 		mov	bh,0
 		mov	cx,6
 		mov	dx,0A21h
@@ -308,7 +308,7 @@ L034B:
 		pop	si
 		pop	di
 		ret
-_sub_1AE5E	endp
+_video_menu_far	endp
 
 		public	_sub_1AEE1
 _sub_1AEE1	proc	far

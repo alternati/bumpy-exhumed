@@ -20,8 +20,8 @@ _g_689C		dw	0				; the choice: 8000h, 0, 1 or 4
 _g_689E		db	1,1,1,1				; four flags: 1 = show that menu line
 _DATA		ends
 
-		extrn	_sub_197AA:far		; AL = scan code; ZF clear when that key is down
-		extrn	_sub_197AE:far
+		extrn	_key_test_far:far		; AL = scan code; ZF clear when that key is down
+		extrn	_kbd_flush_far:far
 
 S102C_TEXT	segment para public 'CODE'
 		assume	cs:S102C_TEXT, ds:DGROUP
@@ -65,16 +65,16 @@ skip_line:	add	si,11h
 		loop	next_line
 
 wait_key:	mov	al,3Fh			; F5
-		call	_sub_197AA
+		call	_key_test_far
 		jnz	short is_f5
 		mov	al,40h			; F6
-		call	_sub_197AA
+		call	_key_test_far
 		jnz	short is_f6
 		mov	al,41h			; F7
-		call	_sub_197AA
+		call	_key_test_far
 		jnz	short is_f7
 		mov	al,42h			; F8
-		call	_sub_197AA
+		call	_key_test_far
 		jnz	short is_f8
 		jmp	wait_key
 
@@ -86,7 +86,7 @@ is_f7:		mov	_g_689C,1
 		jmp	short done
 is_f8:		mov	_g_689C,4
 		jmp	short done
-		call	_sub_197AE		; never reached
+		call	_kbd_flush_far		; never reached
 
 done:		pop	es
 		pop	ds

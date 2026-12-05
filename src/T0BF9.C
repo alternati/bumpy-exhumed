@@ -136,11 +136,11 @@ unsigned char slot_next1;                      /* DS:8579, name chosen */
 int t2;                                 /* DS:857A, name chosen */
 int t6;                                 /* DS:857C, name chosen */
 unsigned char *linku0;                  /* DS:857E, name chosen */
-unsigned char tablel0[768];             /* DS:8582, name chosen */
+unsigned char the_cut_blk[768];             /* DS:8582, name chosen */
 int tb;                                 /* DS:8882, name chosen */
 struct s_xyz *linku1;                   /* DS:8884: sprite view of b_glyph: text glyphs (0x175 + char) and single sprites; the name is held by Turbo C's _BSS order: it must keep key 660 exactly (a tie of six) and no readable name has it (bssorder.py --fit) */
-unsigned char tablel1[768];             /* DS:8888, name chosen */
-unsigned char tablel2[768];             /* DS:8B88, name chosen */
+unsigned char tmp_blk[768];             /* DS:8888, name chosen */
+unsigned char the_bar_blk[768];             /* DS:8B88, name chosen */
 int tf;                                 /* DS:8E88, name chosen */
 unsigned char dn2;                      /* DS:8E8A, name chosen */
 unsigned char dn3;                      /* DS:8E8B, name chosen */
@@ -156,7 +156,7 @@ int was_row;                                 /* DS:9B94, name chosen */
 struct s_pal *gvi0;                     /* DS:9B96, name chosen */
 int w6;                                 /* DS:9B9A, name chosen */
 int wb;                                 /* DS:9B9C, name chosen */
-struct s_xyz *pathspr;                   /* DS:9B9E: sprite view of mon_spr: the monster, moved by the path scripts (s_path); key 692, name fitted with bssorder.py --fit */
+struct s_xyz *the_mon_spr;                   /* DS:9B9E: sprite view of mon_spr: the monster, moved by the path scripts (s_path); key 692, name fitted with bssorder.py --fit */
 int cell_row;                              /* DS:9BA2, name chosen */
 int cur_ball_w;                              /* DS:9BA4, name chosen */
 unsigned char *pbuf0;                   /* DS:9BA6, name chosen */
@@ -172,7 +172,7 @@ int s_ball_save_col_at;                               /* DS:9D36, name chosen */
 int s_ball_save_row_at;                               /* DS:9D38, name chosen */
 unsigned char the_cut_img_at[384];             /* DS:9D3A, name chosen */
 unsigned char the_img_cut_at[256];             /* DS:9EBA, name chosen */
-unsigned char tablez2[256];             /* DS:9FBA, name chosen */
+unsigned char the_cut_part[256];             /* DS:9FBA, name chosen */
 int *pp30;                              /* DS:A0BA, name chosen */
 unsigned char *pp31;                    /* DS:A0BE, name chosen */
 unsigned char *wanim_sp;                    /* DS:A0C2, name chosen */
@@ -255,7 +255,7 @@ int g_073E[16] = {
     0x0000, 0x0200, 0x0300, 0x5007, 0x4200, 0x0203, 0x0004, 0x2005,
     0x3006, 0x2100, 0x3200, 0x2700, 0x3702, 0x1304, 0x4304, 0x0100
 };
-unsigned char *g_075E[3] = { tablel2, taba0, tablel0 };
+unsigned char *g_075E[3] = { the_bar_blk, taba0, the_cut_blk };
 struct s_tilefx tilefx[48] = {
     { 3, 0 }, { 6, 64 }, { 6, 65 }, { 6, 66 }, { 0, 0 }, { 43, 67 }, { 43, 68 }, { 6, 69 },
     { 6, 70 }, { 6, 71 }, { 6, 72 }, { 7, 0 }, { 6, 73 }, { 6, 74 }, { 10, 36 }, { 6, 39 },
@@ -990,18 +990,18 @@ void wallanim_render(void)
             g_08CC->x = g_08CC->y = 0;
             g_08CC->mode = BLT_AND;
             if (k & 1) {
-                g_08CC->img = tablez2;
+                g_08CC->img = the_cut_part;
                 blit_mem_to_mem(g_08CC);
                 g_08CC->img = the_img_cut_at;
             } else {
                 g_08CC->img = the_img_cut_at;
                 blit_mem_to_mem(g_08CC);
-                g_08CC->img = tablez2;
+                g_08CC->img = the_cut_part;
             }
             g_08CC->x = x;
             g_08CC->y = y;
             blit_mem_to_page(g_08CC);
-            g_08CC->img = tablel1;
+            g_08CC->img = tmp_blk;
             g_08CC->w = 3;
             g_08CC->mode = BLT_OR;
             blit_mem_to_page(g_08CC);
@@ -1142,9 +1142,9 @@ void ball_draw(void)
 void mon_draw(void)
 {
     if (monster_cell_ix != 0xFF) {
-        pathspr->spr = h3 + monster_spr_idx;
-        pathspr->x = mon_xpos;
-        pathspr->y = mon_ypos;
+        the_mon_spr->spr = h3 + monster_spr_idx;
+        the_mon_spr->x = mon_xpos;
+        the_mon_spr->y = mon_ypos;
         sprite_draw(mon_spr);
     }
 }
@@ -2020,13 +2020,13 @@ void sprites_setup(void)
     linku1->flip = 0;
     linku1->b4 = 0;
     linku1->b3 = 0;
-    pathspr = (struct s_xyz *)mon_spr;
-    pathspr->bank = gvu0;
-    pathspr->b7 = 1;
-    pathspr->b6 = 0;
-    pathspr->flip = 0;
-    pathspr->b4 = 0;
-    pathspr->b3 = 0;
+    the_mon_spr = (struct s_xyz *)mon_spr;
+    the_mon_spr->bank = gvu0;
+    the_mon_spr->b7 = 1;
+    the_mon_spr->b6 = 0;
+    the_mon_spr->flip = 0;
+    the_mon_spr->b4 = 0;
+    the_mon_spr->b3 = 0;
     hud_icons = (struct s_xyz *)my_blk_hud_sprs;
     hud_icons->bank = gvu0;
     hud_icons->b7 = 1;
@@ -2931,8 +2931,8 @@ void mon_calc_rect(void)
     register int x, y;
 
     if (monster_cell_ix != 0xFF) {
-        x = pathspr->hx;
-        y = pathspr->hy;
+        x = the_mon_spr->hx;
+        y = the_mon_spr->hy;
         save_col0 = ((mon_xpos - x) >> 4) - 1;
         cur_y_cnt = (mon_ypos - y) >> 3;
         if (save_col0 < 0)
@@ -3192,11 +3192,11 @@ void tiles_cut(void)
     g_0574->ch = 4;
     blit_mem_to_mem(g_0574);
     g_0574->sy = 3;
-    g_0574->dst = tablez2;
+    g_0574->dst = the_cut_part;
     blit_mem_to_mem(g_0574);
     g_0574->sx = 0;
     g_0574->sy = 0x0D;
-    g_0574->dst = tablel2;
+    g_0574->dst = the_bar_blk;
     g_0574->dstw = 6;
     g_0574->dsth = 2;
     g_0574->cw = 6;
@@ -3206,7 +3206,7 @@ void tiles_cut(void)
     g_0574->dst = taba0;
     blit_mem_to_mem(g_0574);
     g_0574->sy = 0x15;
-    g_0574->dst = tablel0;
+    g_0574->dst = the_cut_blk;
     blit_mem_to_mem(g_0574);
 }
 
@@ -3263,7 +3263,7 @@ void blit_setup(void)
     g_08C8->img = iobuf;
     g_08C8->w = 0x14;
     g_08C8->h = 0x19;
-    g_08C8->dst = tablel1;
+    g_08C8->dst = tmp_blk;
     g_08C8->x = 0;
     g_08C8->y = 0;
     g_08C8->dstw = 3;
@@ -3274,7 +3274,7 @@ void blit_setup(void)
     g_08CC->sx = 0;
     g_08CC->sy = 0;
     g_08CC->h = 4;
-    g_08CC->dst = tablel1;
+    g_08CC->dst = tmp_blk;
     g_08CC->dpage = 1;
     g_08CC->dstw = 3;
     g_08CC->dsth = 4;
@@ -3297,7 +3297,7 @@ void blit_setup(void)
     g_08D8->img = iobuf;
     g_08D8->w = 0x14;
     g_08D8->h = 0x19;
-    g_08D8->dst = tablel1;
+    g_08D8->dst = tmp_blk;
     g_08D8->x = 0;
     g_08D8->y = 0;
     g_08D8->dstw = 3;
@@ -3309,7 +3309,7 @@ void blit_setup(void)
     g_08DC->sy = 0;
     g_08DC->w = 3;
     g_08DC->dpage = 1;
-    g_08DC->dst = tablel1;
+    g_08DC->dst = tmp_blk;
     g_08DC->dstw = 3;
     g_08DC->dsth = 4;
     g_08DC->cw = 3;

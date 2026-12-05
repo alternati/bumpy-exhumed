@@ -301,3 +301,28 @@
 9821	text_window_set	sets the text window (x0, y0, x1, y1) A97A4.ASM:147 -> S0AB9G.ASM:317 _sub_1BFB2; T0203.C:302 (0,0,319,199) sure
 9837	text_goto	moves the text cursor to pixel (x, y) A97A4.ASM:160 -> S0AB9G.ASM:338 _sub_1BFD1; T0203.C:466 sure
 9864	vsync_wait	waits for a vertical retrace (per-adapter routine) A97A4.ASM:193 -> S1036.ASM _sub_20360; T0203.C:385 sure
+97B2	text_char_w	width in pixels of char (byte arg): glyph[0] + font[4] spacing src/A97A4.ASM:60 -> src/S0AB9G.ASM:56-77 (al=char; font_glyph_ptr; al=[si]+es:[di+4]) sure
+97BF	text_widest_char	returns the char code (not the width) of the widest glyph in the font, first..last src/A97A4.ASM:70 -> src/S0AB9G.ASM:81-116 (loop es:[di]..es:[di+1], keeps max width in dl, returns cl=char) sure
+97E5	text_x_get	returns text cursor x src/A97A4.ASM:98 -> src/S0AB9G.ASM:174 (mov ax,_text_x) sure
+97EB	text_y_get	returns text cursor y src/A97A4.ASM:104 -> src/S0AB9G.ASM:192 (mov ax,_text_y) sure
+97F7	text_putc	draws one char (byte arg) through text_char_fns[video_mode] if in font range src/A97A4.ASM:116 -> src/S0AB9G.ASM:239-265; text_print's loop calls it per byte (S0AB9G.ASM:283) sure
+9847	text_line_h_set	sets text_line_h (byte arg) src/A97A4.ASM:171 -> src/S0AB9G.ASM:361 (mov byte ptr _text_line_h,al); text_reset passes 8 (S0AB9G.ASM:224) sure
+9854	text_str_w	pixel width of a NUL-terminated string (sum of text_char_w) src/A97A4.ASM:181 -> src/S0AB9G.ASM:373-386 sure
+97AA	key_test_far	far entry of the near key-down test _sub_17ABB (AL=scan code, ZF clear if down) src/A97A4.ASM:46-49; used by S102C.ASM:68-77 (F5..F8 wait loop) sure
+97AE	kbd_flush_far	far entry of _sub_17B01 (empty BIOS keyboard buffer) src/A97A4.ASM:52-55; src/A7532.ASM (comment above _sub_17B01: empties BIOS buffer) sure
+BE40	text_char_w_far	far target of text_char_w src/S0AB9G.ASM:56 sure
+BE65	text_widest_char_far	far target of text_widest_char src/S0AB9G.ASM:81 sure
+BEA1	text_colors_set_far	far target of text_colors_set (calls text_color_fns[video_mode]) src/S0AB9G.ASM:120-136; A97A4.ASM text_colors_set sure
+BEBB	font_set_far	far target of font_set: stores text_font/seg, text_line_h = font[3]+2 src/S0AB9G.ASM:140-162 sure
+BEE5	text_x_get_far	far target of text_x_get src/S0AB9G.ASM:166 sure
+BEF8	text_y_get_far	far target of text_y_get src/S0AB9G.ASM:184 sure
+BF0B	text_reset_far	far target of text_reset: goto 10,10, window 0,0,319,199, page 0, line_h 8, colors 15/0 src/S0AB9G.ASM:202-235 sure
+BF4C	text_putc_far	far target of text_putc src/S0AB9G.ASM:239 sure
+BF7C	text_print_far	far target of text_print (string loop over text_putc_far) src/S0AB9G.ASM:269-292 sure
+BF99	text_page_set_far	far target of text_page_set (bx<=1 -> text_page) src/S0AB9G.ASM:296-313 sure
+BFB2	text_window_set_far	far target of text_window_set (text_win_x0/y0/x1/y1) src/S0AB9G.ASM:317-334 sure
+BFD1	text_goto_far	far target of text_goto (text_x, text_y) src/S0AB9G.ASM:337-352 sure
+BFE8	text_line_h_set_far	far target of text_line_h_set src/S0AB9G.ASM:355-368 sure
+BFFB	text_str_w_far	far target of text_str_w src/S0AB9G.ASM:370-391 sure
+C063	font_glyph_ptr	AL=char, ES:DI=font -> DS:SI = glyph (font+6 table of big-endian offsets, index char-font[0]) src/S0AB9G.ASM:433-447; caller text_char_w_far S0AB9G.ASM:68 sure
+AE5E	video_menu_far	far target of video_menu: prints title and available mode lines, waits F2/F3, sets video_mode 1/2 src/S0AB9B.ASM:249-311; A7B4A.ASM:161-165 (_video_menu calls it) sure

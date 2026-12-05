@@ -13,20 +13,20 @@
 ; its frame from the target (inside .data they took DGROUP and overflowed at link time)
 		extrn	_sub_202C0:far		; 102C:0000 text-mode title and menu
 		extrn	_sub_20360:far		; 1036:0000
-		extrn	_sub_1BE40:far		; 0AB9:12B0
-		extrn	_sub_1BE65:far		; 0AB9:12D5
-		extrn	_sub_1BEA1:far		; 0AB9:1311
-		extrn	_sub_1BEBB:far		; 0AB9:132B
-		extrn	_sub_1BEE5:far		; 0AB9:1355
-		extrn	_sub_1BEF8:far		; 0AB9:1368
-		extrn	_sub_1BF0B:far		; 0AB9:137B
-		extrn	_sub_1BF4C:far		; 0AB9:13BC
-		extrn	_sub_1BF7C:far		; 0AB9:13EC
-		extrn	_sub_1BF99:far		; 0AB9:1409
-		extrn	_sub_1BFB2:far		; 0AB9:1422
-		extrn	_sub_1BFD1:far		; 0AB9:1441
-		extrn	_sub_1BFE8:far		; 0AB9:1458
-		extrn	_sub_1BFFB:far		; 0AB9:146B
+		extrn	_text_char_w_far:far		; 0AB9:12B0
+		extrn	_text_widest_char_far:far		; 0AB9:12D5
+		extrn	_text_colors_set_far:far		; 0AB9:1311
+		extrn	_font_set_far:far		; 0AB9:132B
+		extrn	_text_x_get_far:far		; 0AB9:1355
+		extrn	_text_y_get_far:far		; 0AB9:1368
+		extrn	_text_reset_far:far		; 0AB9:137B
+		extrn	_text_putc_far:far		; 0AB9:13BC
+		extrn	_text_print_far:far		; 0AB9:13EC
+		extrn	_text_page_set_far:far		; 0AB9:1409
+		extrn	_text_window_set_far:far		; 0AB9:1422
+		extrn	_text_goto_far:far		; 0AB9:1441
+		extrn	_text_line_h_set_far:far		; 0AB9:1458
+		extrn	_text_str_w_far:far		; 0AB9:146B
 
 		.data
 
@@ -42,35 +42,35 @@ _sound_menu	proc	near
 _sound_menu	endp
 
 ; Far entries to the near keyboard routines, for the far segment 102Ch.
-		public	_sub_197AA
-_sub_197AA	proc	far
+		public	_key_test_far
+_key_test_far	proc	far
 		call	_sub_17ABB
 		ret
-_sub_197AA	endp
+_key_test_far	endp
 
-		public	_sub_197AE
-_sub_197AE	proc	far
+		public	_kbd_flush_far
+_kbd_flush_far	proc	far
 		call	_sub_17B01
 		ret
-_sub_197AE	endp
+_kbd_flush_far	endp
 
 ; C-callable wrappers for segment 0AB9h: the arguments go in registers
 ; (a byte in AL, a word in AX or BX, a long in DX:AX).
-		public	_sub_197B2
-_sub_197B2	proc	near
+		public	_text_char_w
+_text_char_w	proc	near
 		push	bp
 		mov	bp,sp
 		mov	al,[bp+4]
 		pop	bp
-		call	_sub_1BE40
+		call	_text_char_w_far
 		ret
-_sub_197B2	endp
+_text_char_w	endp
 
-		public	_sub_197BF
-_sub_197BF	proc	near
-		call	_sub_1BE65
+		public	_text_widest_char
+_text_widest_char	proc	near
+		call	_text_widest_char_far
 		ret
-_sub_197BF	endp
+_text_widest_char	endp
 
 		public	_text_colors_set
 _text_colors_set	proc	near
@@ -79,7 +79,7 @@ _text_colors_set	proc	near
 		mov	ax,[bp+4]
 		mov	dx,[bp+6]
 		pop	bp
-		call	_sub_1BEA1
+		call	_text_colors_set_far
 		ret
 _text_colors_set	endp
 
@@ -90,37 +90,37 @@ _font_set	proc	near
 		mov	dx,[bp+6]
 		mov	ax,[bp+4]
 		pop	bp
-		call	_sub_1BEBB
+		call	_font_set_far
 		ret
 _font_set	endp
 
-		public	_sub_197E5
-_sub_197E5	proc	near
-		call	_sub_1BEE5
+		public	_text_x_get
+_text_x_get	proc	near
+		call	_text_x_get_far
 		ret
-_sub_197E5	endp
+_text_x_get	endp
 
-		public	_sub_197EB
-_sub_197EB	proc	near
-		call	_sub_1BEF8
+		public	_text_y_get
+_text_y_get	proc	near
+		call	_text_y_get_far
 		ret
-_sub_197EB	endp
+_text_y_get	endp
 
 		public	_text_reset
 _text_reset	proc	near
-		call	_sub_1BF0B
+		call	_text_reset_far
 		ret
 _text_reset	endp
 
-		public	_sub_197F7
-_sub_197F7	proc	near
+		public	_text_putc
+_text_putc	proc	near
 		push	bp
 		mov	bp,sp
 		mov	al,[bp+4]
 		pop	bp
-		call	_sub_1BF4C
+		call	_text_putc_far
 		ret
-_sub_197F7	endp
+_text_putc	endp
 
 		public	_text_print
 _text_print	proc	near
@@ -129,7 +129,7 @@ _text_print	proc	near
 		mov	dx,[bp+6]
 		mov	ax,[bp+4]
 		pop	bp
-		call	_sub_1BF7C
+		call	_text_print_far
 		ret
 _text_print	endp
 
@@ -139,7 +139,7 @@ _text_page_set	proc	near
 		mov	bp,sp
 		mov	bx,[bp+4]
 		pop	bp
-		call	_sub_1BF99
+		call	_text_page_set_far
 		ret
 _text_page_set	endp
 
@@ -152,7 +152,7 @@ _text_window_set	proc	near
 		mov	cx,[bp+8]
 		mov	dx,[bp+0Ah]
 		pop	bp
-		call	_sub_1BFB2
+		call	_text_window_set_far
 		ret
 _text_window_set	endp
 
@@ -163,30 +163,30 @@ _text_goto	proc	near
 		mov	ax,[bp+4]
 		mov	dx,[bp+6]
 		pop	bp
-		call	_sub_1BFD1
+		call	_text_goto_far
 		ret
 _text_goto	endp
 
-		public	_sub_19847
-_sub_19847	proc	near
+		public	_text_line_h_set
+_text_line_h_set	proc	near
 		push	bp
 		mov	bp,sp
 		mov	al,[bp+4]
 		pop	bp
-		call	_sub_1BFE8
+		call	_text_line_h_set_far
 		ret
-_sub_19847	endp
+_text_line_h_set	endp
 
-		public	_sub_19854
-_sub_19854	proc	near
+		public	_text_str_w
+_text_str_w	proc	near
 		push	bp
 		mov	bp,sp
 		mov	dx,[bp+6]
 		mov	ax,[bp+4]
 		pop	bp
-		call	_sub_1BFFB
+		call	_text_str_w_far
 		ret
-_sub_19854	endp
+_text_str_w	endp
 
 ; Near entry to the far routine at 1036:0000.
 		public	_vsync_wait

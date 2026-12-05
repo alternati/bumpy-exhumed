@@ -250,11 +250,11 @@ extern unsigned char slot_next1;  /* DS:8579, name chosen */
 extern int t2;  /* DS:857A, name chosen */
 extern int t6;  /* DS:857C, name chosen */
 extern unsigned char *linku0;  /* DS:857E, name chosen */
-extern unsigned char tablel0[768];  /* DS:8582, name chosen */
+extern unsigned char the_cut_blk[768];  /* DS:8582, name chosen */
 extern int tb;  /* DS:8882, name chosen */
 extern struct s_xyz *linku1;
-extern unsigned char tablel1[768];  /* DS:8888, name chosen */
-extern unsigned char tablel2[768];  /* DS:8B88, name chosen */
+extern unsigned char tmp_blk[768];  /* DS:8888, name chosen */
+extern unsigned char the_bar_blk[768];  /* DS:8B88, name chosen */
 extern int tf;  /* DS:8E88, name chosen */
 extern unsigned char dn2;  /* DS:8E8A, name chosen */
 extern unsigned char dn3;  /* DS:8E8B, name chosen */
@@ -270,7 +270,7 @@ extern int was_row;  /* DS:9B94, name chosen */
 extern struct s_pal *gvi0;  /* DS:9B96, name chosen */
 extern int w6;  /* DS:9B9A, name chosen */
 extern int wb;  /* DS:9B9C, name chosen */
-extern struct s_xyz *pathspr;
+extern struct s_xyz *the_mon_spr;
 extern int cell_row;  /* DS:9BA2, name chosen */
 extern int cur_ball_w;  /* DS:9BA4, name chosen */
 extern unsigned char *pbuf0;  /* DS:9BA6, name chosen */
@@ -286,7 +286,7 @@ extern int s_ball_save_col_at;  /* DS:9D36, name chosen */
 extern int s_ball_save_row_at;  /* DS:9D38, name chosen */
 extern unsigned char the_cut_img_at[384];  /* DS:9D3A, name chosen */
 extern unsigned char the_img_cut_at[256];  /* DS:9EBA, name chosen */
-extern unsigned char tablez2[256];  /* DS:9FBA, name chosen */
+extern unsigned char the_cut_part[256];  /* DS:9FBA, name chosen */
 extern int *pp30;  /* DS:A0BA, name chosen */
 extern unsigned char *pp31;  /* DS:A0BE, name chosen */
 extern unsigned char *wanim_sp;  /* DS:A0C2, name chosen */

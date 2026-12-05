@@ -52,8 +52,8 @@ DGROUP		group	_DATA
 S0AB9_TEXT	segment para public 'CODE'
 		assume	cs:S0AB9_TEXT, ds:DGROUP
 		extrn	_sub_1B1EF:near
-		public	_sub_1BE40
-_sub_1BE40	proc	far
+		public	_text_char_w_far
+_text_char_w_far	proc	far
 		push	di
 		push	si
 		push	bp
@@ -65,7 +65,7 @@ _sub_1BE40	proc	far
 		mov	bx,[di+2]
 		mov	es,bx
 		mov	di,[di]
-		call	near ptr _sub_1C063
+		call	near ptr _font_glyph_ptr
 		xor	ax,ax
 		mov	al,[si]
 		add	al,es:[di+4]
@@ -75,10 +75,10 @@ _sub_1BE40	proc	far
 		pop	si
 		pop	di
 		ret
-_sub_1BE40	endp
+_text_char_w_far	endp
 
-		public	_sub_1BE65
-_sub_1BE65	proc	far
+		public	_text_widest_char_far
+_text_widest_char_far	proc	far
 		push	di
 		push	si
 		push	bp
@@ -97,7 +97,7 @@ _sub_1BE65	proc	far
 L12F1:
 		mov	dh,al
 		push	cs
-		call	near ptr _sub_1BE40
+		call	near ptr _text_char_w_far
 		cmp	al,dl
 		jbe	short L12FF
 		mov	dl,al
@@ -114,10 +114,10 @@ L12FF:
 		pop	di
 		mov	al,cl
 		ret
-_sub_1BE65	endp
+_text_widest_char_far	endp
 
-		public	_sub_1BEA1
-_sub_1BEA1	proc	far
+		public	_text_colors_set_far
+_text_colors_set_far	proc	far
 		push	di
 		push	si
 		push	bp
@@ -134,10 +134,10 @@ _sub_1BEA1	proc	far
 		pop	si
 		pop	di
 		ret
-_sub_1BEA1	endp
+_text_colors_set_far	endp
 
-		public	_sub_1BEBB
-_sub_1BEBB	proc	far
+		public	_font_set_far
+_font_set_far	proc	far
 		push	di
 		push	si
 		push	bp
@@ -160,10 +160,10 @@ _sub_1BEBB	proc	far
 		pop	si
 		pop	di
 		ret
-_sub_1BEBB	endp
+_font_set_far	endp
 
-		public	_sub_1BEE5
-_sub_1BEE5	proc	far
+		public	_text_x_get_far
+_text_x_get_far	proc	far
 		push	di
 		push	si
 		push	bp
@@ -178,10 +178,10 @@ _sub_1BEE5	proc	far
 		pop	si
 		pop	di
 		ret
-_sub_1BEE5	endp
+_text_x_get_far	endp
 
-		public	_sub_1BEF8
-_sub_1BEF8	proc	far
+		public	_text_y_get_far
+_text_y_get_far	proc	far
 		push	di
 		push	si
 		push	bp
@@ -196,10 +196,10 @@ _sub_1BEF8	proc	far
 		pop	si
 		pop	di
 		ret
-_sub_1BEF8	endp
+_text_y_get_far	endp
 
-		public	_sub_1BF0B
-_sub_1BF0B	proc	far
+		public	_text_reset_far
+_text_reset_far	proc	far
 		push	di
 		push	si
 		push	bp
@@ -210,33 +210,33 @@ _sub_1BF0B	proc	far
 		mov	ax,0Ah
 		mov	dx,0Ah
 		push	cs
-		call	near ptr _sub_1BFD1
+		call	near ptr _text_goto_far
 		mov	ax,0
 		mov	bx,0
 		mov	cx,13Fh
 		mov	dx,0C7h
 		push	cs
-		call	near ptr _sub_1BFB2
+		call	near ptr _text_window_set_far
 		mov	bx,0
 		push	cs
-		call	near ptr _sub_1BF99
+		call	near ptr _text_page_set_far
 		mov	al,8
 		push	cs
-		call	near ptr _sub_1BFE8
+		call	near ptr _text_line_h_set_far
 		mov	ax,0Fh
 		mov	dx,0
 		push	cs
-		call	near ptr _sub_1BEA1
+		call	near ptr _text_colors_set_far
 		pop	es
 		pop	ds
 		pop	bp
 		pop	si
 		pop	di
 		ret
-_sub_1BF0B	endp
+_text_reset_far	endp
 
-		public	_sub_1BF4C
-_sub_1BF4C	proc	far
+		public	_text_putc_far
+_text_putc_far	proc	far
 		push	di
 		push	si
 		push	bp
@@ -263,10 +263,10 @@ L13E6:
 		pop	si
 		pop	di
 		ret
-_sub_1BF4C	endp
+_text_putc_far	endp
 
-		public	_sub_1BF7C
-_sub_1BF7C	proc	far
+		public	_text_print_far
+_text_print_far	proc	far
 		push	di
 		push	si
 		push	bp
@@ -280,7 +280,7 @@ L13F6:
 		cmp	al,0
 		je	short L1403
 		push	cs
-		call	near ptr _sub_1BF4C
+		call	near ptr _text_putc_far
 		inc	si
 		jmp	L13F6
 L1403:
@@ -290,10 +290,10 @@ L1403:
 		pop	si
 		pop	di
 		ret
-_sub_1BF7C	endp
+_text_print_far	endp
 
-		public	_sub_1BF99
-_sub_1BF99	proc	far
+		public	_text_page_set_far
+_text_page_set_far	proc	far
 		push	di
 		push	si
 		push	bp
@@ -311,10 +311,10 @@ L141C:
 		pop	si
 		pop	di
 		ret
-_sub_1BF99	endp
+_text_page_set_far	endp
 
-		public	_sub_1BFB2
-_sub_1BFB2	proc	far
+		public	_text_window_set_far
+_text_window_set_far	proc	far
 		push	di
 		push	si
 		push	bp
@@ -332,10 +332,10 @@ _sub_1BFB2	proc	far
 		pop	si
 		pop	di
 		ret
-_sub_1BFB2	endp
+_text_window_set_far	endp
 
-		public	_sub_1BFD1
-_sub_1BFD1	proc	far
+		public	_text_goto_far
+_text_goto_far	proc	far
 		push	di
 		push	si
 		push	bp
@@ -351,10 +351,10 @@ _sub_1BFD1	proc	far
 		pop	si
 		pop	di
 		ret
-_sub_1BFD1	endp
+_text_goto_far	endp
 
-		public	_sub_1BFE8
-_sub_1BFE8	proc	far
+		public	_text_line_h_set_far
+_text_line_h_set_far	proc	far
 		push	di
 		push	si
 		push	bp
@@ -369,10 +369,10 @@ _sub_1BFE8	proc	far
 		pop	si
 		pop	di
 		ret
-_sub_1BFE8	endp
+_text_line_h_set_far	endp
 
-		public	_sub_1BFFB
-_sub_1BFFB	proc	far
+		public	_text_str_w_far
+_text_str_w_far	proc	far
 		push	di
 		push	si
 		push	bp
@@ -387,7 +387,7 @@ L1477:
 		cmp	al,0
 		je	short L1486
 		push	cs
-		call	near ptr _sub_1BE40
+		call	near ptr _text_char_w_far
 		add	cx,ax
 		inc	si
 		jmp	L1477
@@ -399,7 +399,7 @@ L1486:
 		pop	si
 		pop	di
 		ret
-_sub_1BFFB	endp
+_text_str_w_far	endp
 
 		public	_sub_1C01E
 _sub_1C01E	proc	far
@@ -429,8 +429,8 @@ _sub_1C01E	proc	far
 		retn
 _sub_1C01E	endp
 
-		public	_sub_1C063
-_sub_1C063	proc	far
+		public	_font_glyph_ptr
+_font_glyph_ptr	proc	far
 		sub	al,es:[di]
 		xor	ah,ah
 		shl	ax,1
@@ -445,7 +445,7 @@ _sub_1C063	proc	far
 		mov	si,ax
 		retn
 		retn
-_sub_1C063	endp
+_font_glyph_ptr	endp
 
 		public	_sub_1C07F
 _sub_1C07F	proc	far
@@ -553,7 +553,7 @@ _sub_1C0EF	endp
 		public	_sub_1C11E
 _sub_1C11E	proc	far
 		call	near ptr _sub_1C0EF
-		call	near ptr _sub_1C063
+		call	near ptr _font_glyph_ptr
 		mov	al,es:[di+2]
 		mov	bl,es:[di+3]
 		mov	bh,[si]

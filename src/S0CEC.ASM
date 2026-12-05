@@ -5182,7 +5182,7 @@ L283C:
 ; L283D: the Tandy driver's clip setup (video_mode 3). A latent bug in the original: it
 ; reads clip_rect_set's arguments as left, right, top, bottom (they are left, top, right, bottom) and
 ; writes only _clip_x2_or_w/_clip_y2_or_h, while its clipper reads _clip_w_or_x2/_clip_h_or_y2 (left at
-; EGA's 28h, C8h). Never seen: only EGA and VGA can be chosen (S0AB9B's _g_548B, keys F2/F3).
+; EGA's 28h, C8h). Never seen: only EGA and VGA can be chosen (S0AB9B's _mode_avail, keys F2/F3).
 L283D:
 		mov	cx,[bp+6]
 		shr	cx,1

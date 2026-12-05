@@ -22,7 +22,7 @@
 		extrn	_sub_1ADAB:far
 		extrn	_sub_1ADC2:far
 		extrn	_sub_1AE41:far
-		extrn	_sub_1AE5E:far
+		extrn	_video_menu_far:far
 		extrn	_sub_1AEE1:far
 		extrn	_sub_1AF14:far
 		extrn	_sub_1C280:far
@@ -160,7 +160,7 @@ _palette_apply	endp
 
 		public	_video_menu
 _video_menu	proc	near
-		call	far ptr _sub_1AE5E
+		call	far ptr _video_menu_far
 		ret
 _video_menu	endp
 
