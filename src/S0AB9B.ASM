@@ -26,7 +26,7 @@
 		extrn	_sub_1FBD5:far		; 0CEC:2D15
 
 _DATA		segment word public 'DATA'
-		public	_g_529C, _g_52B4, _g_530E, _g_530F, _g_5310, _g_5311, _g_5313, _rect_queue, _screen_pages, _screen_pages_seg, _g_541D, _g_541F, _g_5420, _g_5421, _g_5423, _g_5425, _g_5427, _g_5429, _g_542B, _g_542D, _g_542F, _g_5431, _g_5433, _g_5435, _g_5441, _g_545D, _g_5469, _g_5475, _g_5481, _g_548B
+		public	_g_529C, _g_52B4, _g_530E, _g_530F, _rect_queue_cnt, _palette_table, _palette_table_seg, _rect_queue, _screen_pages, _screen_pages_seg, _g_541D, _g_541F, _g_5420, _g_5421, _g_5423, _g_5425, _g_5427, _g_5429, _g_542B, _g_542D, _g_542F, _g_5431, _g_5433, _g_5435, _g_5441, _g_545D, _g_5469, _g_5475, _g_5481, _g_548B
 _g_529C		db	'BUMPY (C) LORICIEL 1992$'
 _g_52B4		db	'< F1 >: CGA   $'
 		db	'< F2 >: EGA   $'
@@ -36,9 +36,9 @@ _g_52B4		db	'< F1 >: CGA   $'
 		db	'< F6 >: VGA256$'
 _g_530E		db	000h
 _g_530F		db	000h
-_g_5310		db	000h
-_g_5311		dw	00000h
-_g_5313		dw	00000h
+_rect_queue_cnt		db	000h
+_palette_table		dw	00000h
+_palette_table_seg		dw	00000h
 _rect_queue		dw	128 dup (0)
 _screen_pages		dw	00000h
 _screen_pages_seg		dw	00000h,00000h,00000h
@@ -89,7 +89,7 @@ _sub_1AD51	proc	far
 		mov	ax,DGROUP
 		mov	ds,ax
 		dec	bx
-		mov	byte ptr [bx+_g_5310],0
+		mov	byte ptr [bx+_rect_queue_cnt],0
 L01DB:
 		pop	es
 		pop	ds
@@ -152,8 +152,8 @@ _sub_1ADAB	proc	far
 		push	es
 		mov	bx,DGROUP
 		mov	ds,bx
-		mov	ds:_g_5313,dx
-		mov	ds:_g_5311,ax
+		mov	ds:_palette_table_seg,dx
+		mov	ds:_palette_table,ax
 		pop	es
 		pop	ds
 		pop	bp
@@ -179,7 +179,7 @@ L023E:
 		mov	ds,ax
 		mov	es,ax
 		push	cx
-		mov	di,offset DGROUP:_g_5310
+		mov	di,offset DGROUP:_rect_queue_cnt
 		mov	cx,1
 		cld
 		xor	al,al
@@ -371,12 +371,12 @@ L03B7:
 		pop	dx
 		add	si,ax
 		xor	ax,ax
-		mov	al,byte ptr [bx+_g_5310]
+		mov	al,byte ptr [bx+_rect_queue_cnt]
 		shl	ax,1
 		shl	ax,1
 		shl	ax,1
 		add	si,ax
-		inc	byte ptr [bx+_g_5310]
+		inc	byte ptr [bx+_rect_queue_cnt]
 		mov	bx,ds:_g_541D
 		shl	bx,1
 		jmp	word ptr [bx+_g_5481]
@@ -693,7 +693,7 @@ _sub_1B15F	endp
 
 		public	_sub_1B196
 _sub_1B196	proc	far
-		mov	di,offset DGROUP:_g_5311
+		mov	di,offset DGROUP:_palette_table
 		les	di,[di]
 		mov	si,ax
 		mov	ds,dx
@@ -708,7 +708,7 @@ _sub_1B196	endp
 
 		public	_sub_1B1B0
 _sub_1B1B0	proc	far
-		mov	di,offset DGROUP:_g_5311
+		mov	di,offset DGROUP:_palette_table
 		les	di,[di]
 		mov	si,ax
 		mov	ds,dx
@@ -752,7 +752,7 @@ _sub_1B1DD	endp
 
 		public	_sub_1B1F2
 _sub_1B1F2	proc	far
-		mov	si,offset DGROUP:_g_5311
+		mov	si,offset DGROUP:_palette_table
 		les	si,[si]
 		call	near ptr _sub_1B146
 		add	si,ax
@@ -765,7 +765,7 @@ _sub_1B1F2	endp
 
 		public	_sub_1B207
 _sub_1B207	proc	far
-		mov	si,offset DGROUP:_g_5311
+		mov	si,offset DGROUP:_palette_table
 		les	si,[si]
 		call	near ptr _sub_1B146
 		add	si,ax

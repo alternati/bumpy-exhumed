@@ -271,8 +271,8 @@ extern struct s_pal *gvi0;  /* DS:9B96, name chosen */
 extern int w6;  /* DS:9B9A, name chosen */
 extern int wb;  /* DS:9B9C, name chosen */
 extern struct s_xyz *pathspr;
-extern int cntc0;  /* DS:9BA2, name chosen */
-extern int cntc1;  /* DS:9BA4, name chosen */
+extern int cell_row;  /* DS:9BA2, name chosen */
+extern int cur_ball_w;  /* DS:9BA4, name chosen */
 extern unsigned char *pbuf0;  /* DS:9BA6, name chosen */
 extern unsigned char *pbuf1;  /* DS:9BAA, name chosen */
 extern unsigned char bflip;
@@ -280,10 +280,10 @@ extern unsigned char arr0[384];  /* DS:9BAF, name chosen */
 extern unsigned char mflip;
 extern unsigned char gvr0;  /* DS:9D30, name chosen */
 extern char pd10[1];  /* DS:9D31, name chosen */
-extern int cnt0;  /* DS:9D32, name chosen */
-extern int cnt1;  /* DS:9D34, name chosen */
-extern int cnt2;  /* DS:9D36, name chosen */
-extern int cnt3;  /* DS:9D38, name chosen */
+extern int rest_h_id;  /* DS:9D32, name chosen */
+extern int rest_w_id;  /* DS:9D34, name chosen */
+extern int s_ball_save_col_at;  /* DS:9D36, name chosen */
+extern int s_ball_save_row_at;  /* DS:9D38, name chosen */
 extern unsigned char tablez0[384];  /* DS:9D3A, name chosen */
 extern unsigned char tablez1[256];  /* DS:9EBA, name chosen */
 extern unsigned char tablez2[256];  /* DS:9FBA, name chosen */

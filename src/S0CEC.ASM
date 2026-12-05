@@ -19,9 +19,9 @@ _DATA		segment
 		public	_g_56EC, _g_56EE, _g_56F0, _g_66F0, _g_67F0, _g_67F2
 		public	_g_67F9, _g_6809, _g_680B, _g_680D, _g_680F, _g_6811
 		public	_g_6813, _g_6815, _g_6817, _g_6819, _g_681B, _g_681D
-		public	_g_681F, _g_6821, _g_6823, _blit_desc, _g_6827, _g_6829
-		public	_g_682B, _g_682D, _blit_desc_seg2, _g_6831, _g_6833, _g_6835
-		public	_g_6837, _g_683A, _g_683B, _g_683C
+		public	_g_681F, _g_6821, _g_6823, _blit_desc, _blit_src_seg, _blit_mask_off
+		public	_blit_mask_seg, _blit_dst_off, _blit_dst_seg, _blit_src_stride, _blit_dst_stride, _blit_width
+		public	_blit_rows, _blit_mode, _blit_shift, _blit_clip_flags
 ; DS:567C-56DD: near tables used only by S0AB9 (the graphics segment): offsets of S0AB9
 ; code (mov ax,[bx+_g_568A]; call [bx+_g_5698]; call [si+_g_56C2]) and EGA graphics
 ; controller index/value words (_g_56A4, _g_56CE). DS:567C itself is not referenced.
@@ -55,19 +55,19 @@ _g_681F		dw	00000h
 _g_6821		dw	00000h
 _g_6823		dw	00000h
 _blit_desc		dw	00000h
-_g_6827		dw	00000h
-_g_6829		dw	00000h
-_g_682B		dw	00000h
-_g_682D		dw	00000h
-_blit_desc_seg2		dw	00000h
-_g_6831		dw	00000h
-_g_6833		dw	00000h
-_g_6835		dw	00000h
-_g_6837		dw	0000h
+_blit_src_seg		dw	00000h
+_blit_mask_off		dw	00000h
+_blit_mask_seg		dw	00000h
+_blit_dst_off		dw	00000h
+_blit_dst_seg		dw	00000h
+_blit_src_stride		dw	00000h
+_blit_dst_stride		dw	00000h
+_blit_width		dw	00000h
+_blit_rows		dw	0000h
 		db	000h
-_g_683A		db	000h
-_g_683B		db	000h
-_g_683C		dw	00000h
+_blit_mode		db	000h
+_blit_shift		db	000h
+_blit_clip_flags		dw	00000h
 _DATA		ends
 
 		public	_sub_1CEC0
@@ -438,7 +438,7 @@ L029B:
 		mov	bx,ax
 		and	bx,3
 		add	bx,bx
-		mov	byte ptr _g_683B,bl
+		mov	byte ptr _blit_shift,bl
 		sar	ax,1
 		sar	ax,1
 		mov	word ptr _g_6821,ax
@@ -506,7 +506,7 @@ L031F:
 
 ; _sub_1D20C: computes the clipped source/destination window of one object.
 _sub_1D20C	label	far
-		mov	byte ptr _g_683C,0
+		mov	byte ptr _blit_clip_flags,0
 		mov	word ptr _g_6819,0
 		mov	ax,word ptr _g_680D
 		sub	ax,word ptr _g_6821
@@ -518,30 +518,30 @@ L0367:
 		mov	word ptr _g_681F,ax
 		and	ax,ax
 		je	short L0373
-		or	byte ptr _g_683C,2
+		or	byte ptr _blit_clip_flags,2
 L0373:
 		mov	ax,word ptr _g_6815
 		sub	ax,word ptr _g_6821
 		js	short L0398
 		sub	ax,es:[di+10h]
 		js	short L0398
-		or	byte ptr _g_683C,1
+		or	byte ptr _blit_clip_flags,1
 		mov	ax,word ptr _g_681F
 		neg	ax
 		add	ax,es:[di+10h]
-		mov	word ptr _g_6835,ax
+		mov	word ptr _blit_width,ax
 		jmp	short L03AA
 L0395:
 		xor	ax,ax
 		retn
 L0398:
-		or	byte ptr _g_683C,1
+		or	byte ptr _blit_clip_flags,1
 		mov	ax,word ptr _g_681F
 		neg	ax
 		add	ax,word ptr _g_6815
 		sub	ax,word ptr _g_6821
 L03AA:
-		mov	word ptr _g_6835,ax
+		mov	word ptr _blit_width,ax
 		mov	word ptr _g_681B,0
 		mov	ax,word ptr _g_6811
 		sub	ax,word ptr _g_6823
@@ -566,7 +566,7 @@ L03E0:
 		add	ax,word ptr _g_6817
 		sub	ax,word ptr _g_6823
 L03ED:
-		mov	word ptr _g_6837,ax
+		mov	word ptr _blit_rows,ax
 		mov	ax,word ptr _g_681B
 		add	ax,word ptr _g_6811
 		test	ax,ax
@@ -578,10 +578,10 @@ L03FF:
 		add	ax,word ptr _g_6819
 		add	ax,word ptr _g_680D
 		mov	word ptr _g_56E8,ax
-		cmp	word ptr _g_6835,0FFFFh
+		cmp	word ptr _blit_width,0FFFFh
 		je	short L0423
 		js	short L0423
-		test	word ptr _g_6837,0FFFFh
+		test	word ptr _blit_rows,0FFFFh
 		je	short L0423
 		js	short L0423
 		or	ax,1
@@ -603,27 +603,27 @@ _sub_1D2E6	label	far
 L0436:
 		add	ax,_g_681F
 		mov	_g_56E6,ax
-		mov	ax,_g_6837
-		mov	_g_6837,ax
-		mov	ax,_g_6835
+		mov	ax,_blit_rows
+		mov	_blit_rows,ax
+		mov	ax,_blit_width
 		mov	dx,es:[di+10h]
-		mov	_g_6831,dx
+		mov	_blit_src_stride,dx
 		mov	cx,50h
-		mov	_g_6833,cx
-		mov	_g_6835,ax
+		mov	_blit_dst_stride,cx
+		mov	_blit_width,ax
 		les	di,[di+0Ch]
 		mov	ax,es
-		mov	_g_6827,ax
+		mov	_blit_src_seg,ax
 		sub	ax,[di+8]
 		add	ax,_g_56EC
-		mov	_g_682B,ax
+		mov	_blit_mask_seg,ax
 		add	di,_g_56E6
 		mov	_blit_desc,di
-		mov	_g_6829,di
+		mov	_blit_mask_off,di
 		mov	si,_g_56E8
-		mov	_g_682D,si
+		mov	_blit_dst_off,si
 		mov	ax,ds
-		mov	_blit_desc_seg2,ax
+		mov	_blit_dst_seg,ax
 		mov	si,offset _blit_desc
 		push	es
 		push	di
@@ -2060,7 +2060,7 @@ L0F0B:
 
 ; _sub_1DE10: the 16-colour twin of _sub_1D20C (clip window).
 _sub_1DE10	label	far
-		mov	byte ptr _g_683C,0
+		mov	byte ptr _blit_clip_flags,0
 		mov	word ptr _g_6819,0
 		mov	ax,word ptr _g_680D
 		sub	ax,word ptr _g_6821
@@ -2072,7 +2072,7 @@ L0F6B:
 		mov	word ptr _g_681F,ax
 		and	ax,ax
 		je	short L0F77
-		or	byte ptr _g_683C,2
+		or	byte ptr _blit_clip_flags,2
 L0F77:
 		mov	ax,word ptr _g_680F
 		sub	ax,word ptr _g_6821
@@ -2088,7 +2088,7 @@ L0F77:
 		jns	short L0F99
 		xor	ax,ax
 L0F99:
-		mov	word ptr _g_6835,ax
+		mov	word ptr _blit_width,ax
 		jmp	short L0FB3
 L0F9E:
 		xor	ax,ax
@@ -2098,9 +2098,9 @@ L0FA1:
 		neg	ax
 		add	ax,word ptr _g_680F
 		sub	ax,word ptr _g_6821
-		or	byte ptr _g_683C,1
+		or	byte ptr _blit_clip_flags,1
 L0FB3:
-		mov	word ptr _g_6835,ax
+		mov	word ptr _blit_width,ax
 		mov	word ptr _g_681B,0
 		mov	ax,word ptr _g_6811
 		sub	ax,word ptr _g_6823
@@ -2127,7 +2127,7 @@ L0FED:
 		add	ax,word ptr _g_6817
 		sub	ax,word ptr _g_6823
 L0FFE:
-		mov	word ptr _g_6837,ax
+		mov	word ptr _blit_rows,ax
 		mov	ax,word ptr _g_681B
 		add	ax,word ptr _g_6811
 		test	ax,ax
@@ -2139,11 +2139,11 @@ L1010:
 		add	ax,word ptr _g_6819
 		add	ax,word ptr _g_680D
 		mov	word ptr _g_56E8,ax
-		mov	ax,word ptr _g_6835
+		mov	ax,word ptr _blit_width
 		and	ax,ax
 		je	short L103A
 		js	short L103A
-		mov	ax,word ptr _g_6837
+		mov	ax,word ptr _blit_rows
 		and	ax,ax
 		je	short L103A
 		js	short L103A
@@ -2169,14 +2169,14 @@ L104F:
 		add	ax,word ptr _g_681F
 		add	ax,word ptr _g_681F
 		mov	word ptr _g_56E6,ax
-		mov	ax,word ptr _g_6835
+		mov	ax,word ptr _blit_width
 		mov	dx,es:[di+10h]
 		shr	dx,1
 		mov	cl,28h
 		sub	cl,al
 		xor	ch,ch
 		mov	dh,ch
-		mov	byte ptr _g_683A,0
+		mov	byte ptr _blit_mode,0
 		jmp	short L10A6
 		mov	ax,word ptr _g_681D
 		test	ax,ax
@@ -2187,29 +2187,29 @@ L1087:
 		add	ax,word ptr _g_681F
 		add	ax,word ptr _g_681F
 		mov	word ptr _g_56E6,ax
-		mov	ax,word ptr _g_6835
+		mov	ax,word ptr _blit_width
 		mov	dx,es:[di+10h]
 		shr	dx,1
 		mov	cl,28h
 		sub	cl,al
 		xor	ch,ch
-		mov	byte ptr _g_683A,1
+		mov	byte ptr _blit_mode,1
 L10A6:
 		push	es
 		push	di
 		mov	al,cs:b_3216
-		mov	byte ptr _g_683B,al
+		mov	byte ptr _blit_shift,al
 		les	bp,es:[di+0Ch]
 		add	bp,word ptr _g_56E6
 		mov	word ptr _blit_desc,bp
 		mov	ax,es
-		mov	word ptr _g_6827,ax
+		mov	word ptr _blit_src_seg,ax
 		mov	si,word ptr _g_56E8
-		mov	word ptr _g_682D,si
+		mov	word ptr _blit_dst_off,si
 		mov	ax,word ptr _draw_base_seg
-		mov	word ptr _blit_desc_seg2,ax
-		mov	word ptr _g_6833,28h
-		mov	word ptr _g_6831,dx
+		mov	word ptr _blit_dst_seg,ax
+		mov	word ptr _blit_dst_stride,28h
+		mov	word ptr _blit_src_stride,dx
 		mov	si,offset _blit_desc
 		call	near ptr _sub_1DFA1
 		pop	di
@@ -5312,7 +5312,7 @@ L2939:
 		cmp	ax,_g_6823
 		jle	short L29C3
 L2975:
-		mov	byte ptr _g_683C,0
+		mov	byte ptr _blit_clip_flags,0
 		mov	word ptr _g_6819,0
 		mov	ax,_g_680D
 		sub	ax,_g_6821
@@ -5324,7 +5324,7 @@ L2990:
 		mov	_g_681F,ax
 		and	ax,ax
 		je	short L299C
-		or	byte ptr _g_683C,2
+		or	byte ptr _blit_clip_flags,2
 L299C:
 		mov	ax,_g_6815
 		sub	ax,_g_6821
@@ -5340,7 +5340,7 @@ L299C:
 		jns	short L29BE
 		xor	ax,ax
 L29BE:
-		mov	_g_6835,ax
+		mov	_blit_width,ax
 		jmp	short L29D8
 L29C3:
 		xor	ax,ax
@@ -5350,9 +5350,9 @@ L29C6:
 		neg	ax
 		add	ax,_g_6815
 		sub	ax,_g_6821
-		or	byte ptr _g_683C,1
+		or	byte ptr _blit_clip_flags,1
 L29D8:
-		mov	_g_6835,ax
+		mov	_blit_width,ax
 		mov	word ptr _g_681B,0
 		mov	ax,_g_6811
 		sub	ax,_g_6823
@@ -5377,7 +5377,7 @@ L2A0E:
 		add	ax,_g_6817
 		sub	ax,_g_6823
 L2A1B:
-		mov	_g_6837,ax
+		mov	_blit_rows,ax
 		mov	ax,_g_681B
 		add	ax,_g_6811
 		test	ax,ax
@@ -5389,11 +5389,11 @@ L2A2D:
 		add	ax,_g_6819
 		add	ax,_g_680D
 		mov	_g_56E8,ax
-		mov	ax,_g_6835
+		mov	ax,_blit_width
 		and	ax,ax
 		je	short L2A56
 		js	short L2A56
-		mov	ax,_g_6837
+		mov	ax,_blit_rows
 		and	ax,ax
 		je	short L2A56
 		js	short L2A56
@@ -5414,14 +5414,14 @@ L2A59:
 L2A6B:
 		add	ax,_g_681F
 		mov	_g_56E6,ax
-		mov	ax,_g_6835
+		mov	ax,_blit_width
 		mov	dx,es:[di+10h]
 		shr	dx,1
 		mov	cl,0A0h
 		sub	cl,al
 		xor	ch,ch
 		mov	dh,ch
-		mov	byte ptr _g_683A,0
+		mov	byte ptr _blit_mode,0
 		jmp	short L2AB6
 		mov	ax,_g_681D
 		test	ax,ax
@@ -5432,29 +5432,29 @@ L2A97:
 		add	ax,_g_681F
 		add	ax,_g_681F
 		mov	_g_56E6,ax
-		mov	ax,_g_6835
+		mov	ax,_blit_width
 		mov	dx,es:[di+10h]
 		shr	dx,1
 		mov	cl,0A0h
 		sub	cl,al
 		xor	ch,ch
-		mov	byte ptr _g_683A,1
+		mov	byte ptr _blit_mode,1
 L2AB6:
 		push	es
 		push	di
 		mov	al,cs:b_3216
-		mov	byte ptr _g_683B,al
+		mov	byte ptr _blit_shift,al
 		les	bp,[di+0Ch]
 		add	bp,_g_56E6
 		mov	_blit_desc,bp
 		mov	ax,es
-		mov	_g_6827,ax
+		mov	_blit_src_seg,ax
 		mov	si,_g_56E8
-		mov	_g_682D,si
+		mov	_blit_dst_off,si
 		mov	ax,DGROUP
-		mov	_blit_desc_seg2,ax
-		mov	word ptr _g_6833,0A0h
-		mov	_g_6831,dx
+		mov	_blit_dst_seg,ax
+		mov	word ptr _blit_dst_stride,0A0h
+		mov	_blit_src_stride,dx
 		mov	si,offset _blit_desc
 		call	near ptr _sub_1F9B0
 		pop	di

@@ -1597,7 +1597,7 @@ void item_score(void)
 {
     bfz2 = 2;
     w6 = cellxy[cell_ix].x >> 4;
-    cntc0 = cellxy[cell_ix].y >> 3;
+    cell_row = cellxy[cell_ix].y >> 3;
     g_08E4->cw = (cell_ix & 1) ? 1 : 2;
     lvv0 += 0xFA;
     if (st5 == 0x23)

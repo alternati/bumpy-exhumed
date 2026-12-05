@@ -157,8 +157,8 @@ struct s_pal *gvi0;                     /* DS:9B96, name chosen */
 int w6;                                 /* DS:9B9A, name chosen */
 int wb;                                 /* DS:9B9C, name chosen */
 struct s_xyz *pathspr;                   /* DS:9B9E: sprite view of blk1: the monster, moved by the path scripts (s_path); key 692, name fitted with bssorder.py --fit */
-int cntc0;                              /* DS:9BA2, name chosen */
-int cntc1;                              /* DS:9BA4, name chosen */
+int cell_row;                              /* DS:9BA2, name chosen */
+int cur_ball_w;                              /* DS:9BA4, name chosen */
 unsigned char *pbuf0;                   /* DS:9BA6, name chosen */
 unsigned char *pbuf1;                   /* DS:9BAA, name chosen */
 unsigned char bflip;                     /* DS:9BAE: the ball path's flip (negates dx); fitted with bssorder.py --fit */
@@ -166,10 +166,10 @@ unsigned char arr0[384];                /* DS:9BAF, name chosen */
 unsigned char mflip;                     /* DS:9D2F: the monster path's flip (negates dx); fitted with bssorder.py --fit */
 unsigned char gvr0;                     /* DS:9D30, name chosen */
 char pd10[1];                           /* DS:9D31, name chosen */
-int cnt0;                               /* DS:9D32, name chosen */
-int cnt1;                               /* DS:9D34, name chosen */
-int cnt2;                               /* DS:9D36, name chosen */
-int cnt3;                               /* DS:9D38, name chosen */
+int rest_h_id;                               /* DS:9D32, name chosen */
+int rest_w_id;                               /* DS:9D34, name chosen */
+int s_ball_save_col_at;                               /* DS:9D36, name chosen */
+int s_ball_save_row_at;                               /* DS:9D38, name chosen */
 unsigned char tablez0[384];             /* DS:9D3A, name chosen */
 unsigned char tablez1[256];             /* DS:9EBA, name chosen */
 unsigned char tablez2[256];             /* DS:9FBA, name chosen */
@@ -833,8 +833,8 @@ void ball_keep_rect(void)
 {
     tb = t2;
     tf = t6;
-    t2 = cnt2;
-    t6 = cnt3;
+    t2 = s_ball_save_col_at;
+    t6 = s_ball_save_row_at;
 }
 
 void mon_keep_rect(void)
@@ -864,16 +864,16 @@ void ball_calc_rect(void)
 
     x = linku1->hx;
     y = linku1->hy;
-    cnt2 = ((the_bx_cur - x) >> 4) - 1;
-    cnt3 = (the_by_cur - y) >> 3;
-    if (cnt2 < 0)
-        cnt2 = 0;
-    else if (cnt2 > 0x12)
-        cnt2 = 0x12;
-    if (cnt3 < 0)
-        cnt3 = 0;
-    else if (cnt3 > 0x16)
-        cnt3 = 0x16;
+    s_ball_save_col_at = ((the_bx_cur - x) >> 4) - 1;
+    s_ball_save_row_at = (the_by_cur - y) >> 3;
+    if (s_ball_save_col_at < 0)
+        s_ball_save_col_at = 0;
+    else if (s_ball_save_col_at > 0x12)
+        s_ball_save_col_at = 0x12;
+    if (s_ball_save_row_at < 0)
+        s_ball_save_row_at = 0;
+    else if (s_ball_save_row_at > 0x16)
+        s_ball_save_row_at = 0x16;
 }
 
 void tileanim_step(void)
@@ -1027,8 +1027,8 @@ void mon_restore_bg(void)
     if (monster_cell_ix != 0xFF) {
         blt_restarea->x = s_prev_col_cur;
         blt_restarea->y = was_row;
-        blt_restarea->cw = cnt1;
-        blt_restarea->ch = cnt0;
+        blt_restarea->cw = rest_w_id;
+        blt_restarea->ch = rest_h_id;
         blit_mem_to_page(blt_restarea);
     }
 }
@@ -1037,7 +1037,7 @@ void ball_restore_bg(void)
 {
     blt_restl3->x = tb;
     blt_restl3->y = tf;
-    blt_restl3->cw = cntc1;
+    blt_restl3->cw = cur_ball_w;
     blt_restl3->ch = wb;
     blit_mem_to_page(blt_restl3);
 }
@@ -1047,9 +1047,9 @@ void cell_refresh(void)
     if (bfz2) {
         bfz2--;
         g_08E4->sx = w6;
-        g_08E4->sy = cntc0;
+        g_08E4->sy = cell_row;
         g_08E4->x = w6;
-        g_08E4->y = cntc0;
+        g_08E4->y = cell_row;
         blit_mem_to_page(g_08E4);
     }
 }
@@ -1099,15 +1099,15 @@ void wallanim_show(void)
 
 void ball_save_bg(void)
 {
-    cntc1 = 4;
+    cur_ball_w = 4;
     if (t2 > 0x10)
-        cntc1 = 0x14 - t2;
+        cur_ball_w = 0x14 - t2;
     wb = 4;
     if (t6 > 0x15)
         wb = 0x19 - t6;
     blt_savel3->sx = t2;
     blt_savel3->sy = t6;
-    blt_savel3->cw = cntc1;
+    blt_savel3->cw = cur_ball_w;
     blt_savel3->ch = wb;
     blit_page_to_mem(blt_savel3);
 }
@@ -1115,16 +1115,16 @@ void ball_save_bg(void)
 void mon_save_bg(void)
 {
     if (monster_cell_ix != 0xFF) {
-        cnt1 = 4;
+        rest_w_id = 4;
         if (the_col_bg > 0x10)
-            cnt1 = 0x14 - the_col_bg;
-        cnt0 = 4;
+            rest_w_id = 0x14 - the_col_bg;
+        rest_h_id = 4;
         if (the_row_bg > 0x15)
-            cnt0 = 0x19 - the_row_bg;
+            rest_h_id = 0x19 - the_row_bg;
         blt_savearea->sx = the_col_bg;
         blt_savearea->sy = the_row_bg;
-        blt_savearea->cw = cnt1;
-        blt_savearea->ch = cnt0;
+        blt_savearea->cw = rest_w_id;
+        blt_savearea->ch = rest_h_id;
         blit_page_to_mem(blt_savearea);
     }
 }
@@ -2401,16 +2401,16 @@ void map_ball_rect(void)
 
     x = linku1->hx;
     y = linku1->hy;
-    cnt2 = ((the_bx_cur - x + 0x0E) >> 4) - 1;
-    cnt3 = (the_by_cur - y - 10) >> 3;
-    if (cnt2 < 0)
-        cnt2 = 0;
-    else if (cnt2 > 0x12)
-        cnt2 = 0x12;
-    if (cnt3 < 0)
-        cnt3 = 0;
-    else if (cnt3 > 0x16)
-        cnt3 = 0x16;
+    s_ball_save_col_at = ((the_bx_cur - x + 0x0E) >> 4) - 1;
+    s_ball_save_row_at = (the_by_cur - y - 10) >> 3;
+    if (s_ball_save_col_at < 0)
+        s_ball_save_col_at = 0;
+    else if (s_ball_save_col_at > 0x12)
+        s_ball_save_col_at = 0x12;
+    if (s_ball_save_row_at < 0)
+        s_ball_save_row_at = 0;
+    else if (s_ball_save_row_at > 0x16)
+        s_ball_save_row_at = 0x16;
 }
 
 void pause_50(void)
