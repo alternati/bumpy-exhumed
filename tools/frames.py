@@ -11,7 +11,7 @@ tab2 at DS:B1AA, want +50, val +52). Only arrays of 4 bytes or more with numeric
 initialisers are used, and a signature found more than once in _DATA is reported as weak.
 
     from frames import find
-    addrs = find(dump, 'copy_protect')     # dump = DS:4 onward (rungame d:@...+0); {'tab2': 0xB1AA, ...}
+    addrs = find(dump, names.COPY_PROTECT)   # dump = DS:4 onward (rungame d:@...+0); {'tab2': 0xB1AA, ...}
 
 Any function: by its return address. The program is compact model (near code), so a call
 pushes a 2-byte IP, and BP-framed functions push BP after it: on the stack, [BP] is the saved BP,
@@ -37,6 +37,8 @@ In an earlier pass's dump (on the copy-protection question): copy_protect's fram
 2D3B at DS:B1E2): val is BP-2, want BP-4, tab2 BP-36h; the array search gives the same.
 """
 import os, re, sys, glob
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import names                 # Symbol names, carried by make rename ([rename] also)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DGROUP_END = 0xA202          # exhume.toml [layout] dgroup_end
@@ -126,8 +128,8 @@ def chain(dump, base=4, exe=EXE):
         run = [st[i]]
         for e in st[i + 1:]:
             if e[2] == run[-1][1]: run.append(e)
-            if run[-1][1] == '?' or run[-1][2] == 'main': break
-        if run[-1][2] == 'main' and len(run) > len(best): best = run
+            if run[-1][1] == '?' or run[-1][2] == names.MAIN: break
+        if run[-1][2] == names.MAIN and len(run) > len(best): best = run
     return best
 
 

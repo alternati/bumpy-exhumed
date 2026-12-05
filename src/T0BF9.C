@@ -109,8 +109,8 @@ unsigned char the_wall;                     /* DS:8551, name chosen */
 unsigned char done_path_no;                     /* DS:8552, name chosen */
 char gapz[1];                           /* DS:8553, name chosen */
 int *link0;                             /* DS:8554, name chosen */
-int d2;                                 /* DS:8558, name chosen */
-int d6;                                 /* DS:855A, name chosen */
+int the_col_bg;                                 /* DS:8558, name chosen */
+int the_row_bg;                                 /* DS:855A, name chosen */
 unsigned char k2;                       /* DS:855C, name chosen */
 unsigned char s_anim_timer0;                       /* DS:855D, name chosen */
 unsigned char column_of_ball;                       /* DS:855E, name chosen */
@@ -147,12 +147,12 @@ unsigned char dn3;                      /* DS:8E8B, name chosen */
 unsigned char dn4;                      /* DS:8E8C, name chosen */
 unsigned char tablel3[1024];            /* DS:8E8D, name chosen */
 unsigned char gameend;                      /* DS:928D, name chosen */
-int v2;                                 /* DS:928E, name chosen */
+int s_prev_col_cur;                                 /* DS:928E, name chosen */
 int v6;                                 /* DS:9290, name chosen */
 int vb;                                 /* DS:9292, name chosen */
 unsigned char area0[1024];              /* DS:9294, name chosen */
 unsigned char area1[1280];              /* DS:9694, name chosen */
-int w2;                                 /* DS:9B94, name chosen */
+int was_row;                                 /* DS:9B94, name chosen */
 struct s_pal *gvi0;                     /* DS:9B96, name chosen */
 int w6;                                 /* DS:9B9A, name chosen */
 int wb;                                 /* DS:9B9C, name chosen */
@@ -840,10 +840,10 @@ void ball_keep_rect(void)
 void mon_keep_rect(void)
 {
     if (monster_cell_ix != 0xFF) {
-        v2 = d2;
-        w2 = d6;
-        d2 = cntn0;
-        d6 = cntn1;
+        s_prev_col_cur = the_col_bg;
+        was_row = the_row_bg;
+        the_col_bg = cntn0;
+        the_row_bg = cntn1;
     }
 }
 
@@ -1025,8 +1025,8 @@ void wallanim_render(void)
 void mon_restore_bg(void)
 {
     if (monster_cell_ix != 0xFF) {
-        blt_restarea->x = v2;
-        blt_restarea->y = w2;
+        blt_restarea->x = s_prev_col_cur;
+        blt_restarea->y = was_row;
         blt_restarea->cw = cnt1;
         blt_restarea->ch = cnt0;
         blit_mem_to_page(blt_restarea);
@@ -1116,13 +1116,13 @@ void mon_save_bg(void)
 {
     if (monster_cell_ix != 0xFF) {
         cnt1 = 4;
-        if (d2 > 0x10)
-            cnt1 = 0x14 - d2;
+        if (the_col_bg > 0x10)
+            cnt1 = 0x14 - the_col_bg;
         cnt0 = 4;
-        if (d6 > 0x15)
-            cnt0 = 0x19 - d6;
-        blt_savearea->sx = d2;
-        blt_savearea->sy = d6;
+        if (the_row_bg > 0x15)
+            cnt0 = 0x19 - the_row_bg;
+        blt_savearea->sx = the_col_bg;
+        blt_savearea->sy = the_row_bg;
         blt_savearea->cw = cnt1;
         blt_savearea->ch = cnt0;
         blit_page_to_mem(blt_savearea);

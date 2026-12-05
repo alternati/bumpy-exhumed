@@ -227,8 +227,8 @@ extern unsigned char the_wall;  /* DS:8551, name chosen */
 extern unsigned char done_path_no;  /* DS:8552, name chosen */
 extern char gapz[1];  /* DS:8553, name chosen */
 extern int *link0;  /* DS:8554, name chosen */
-extern int d2;  /* DS:8558, name chosen */
-extern int d6;  /* DS:855A, name chosen */
+extern int the_col_bg;  /* DS:8558, name chosen */
+extern int the_row_bg;  /* DS:855A, name chosen */
 extern char gapt0[1];  /* DS:855F, name chosen */
 extern int monster_spr_idx;  /* DS:8560, name chosen */
 extern unsigned char g_monpath_cur;
@@ -261,12 +261,12 @@ extern unsigned char dn3;  /* DS:8E8B, name chosen */
 extern unsigned char dn4;  /* DS:8E8C, name chosen */
 extern unsigned char tablel3[1024];  /* DS:8E8D, name chosen */
 extern unsigned char gameend;  /* DS:928D, name chosen */
-extern int v2;  /* DS:928E, name chosen */
+extern int s_prev_col_cur;  /* DS:928E, name chosen */
 extern int v6;  /* DS:9290, name chosen */
 extern int vb;  /* DS:9292, name chosen */
 extern unsigned char area0[1024];  /* DS:9294, name chosen */
 extern unsigned char area1[1280];  /* DS:9694, name chosen */
-extern int w2;  /* DS:9B94, name chosen */
+extern int was_row;  /* DS:9B94, name chosen */
 extern struct s_pal *gvi0;  /* DS:9B96, name chosen */
 extern int w6;  /* DS:9B9A, name chosen */
 extern int wb;  /* DS:9B9C, name chosen */

@@ -213,7 +213,10 @@ def hold_at_start(s, func=N.LOOP_A, log=print, key='ArrowDown'):
     raise RuntimeError(f'not held in {func} after the key')
 
 
-def step_frames(s, phys, n, log=print, ms=20, other=None, keys=()):
+BSS = (0x791A, 0xA1B4)       # T0BF9's _BSS (the game state a trace records), from map/bss.tsv
+
+
+def step_frames(s, phys, n, log=print, ms=20, other=None, keys=(), trace=None):
     """From a hold at PHYS (hold_at_start), N times: let the game go for about a frame and hold it
     again (Exhume's Session.step_frame), then log the ball and tile-animation slot 0 when they change.
     Returns the lines logged: 'fl1 00 cell 40 tileu 08 slot0 00/47/00 next 00'"""
@@ -236,7 +239,9 @@ def step_frames(s, phys, n, log=print, ms=20, other=None, keys=()):
             s.step('u:%X' % phys); s.steps(*ks); s.step('b:%X' % phys)     # go for the key, hold again
             held = s.wait_held(phys, st, ln)
         else: held = s.step_loop(phys, ob, st, ln) if other else s.step_frame(phys, st, ln, ms)
-        d = s.dump('fr', ds(4), 0x8600)
+        d = s.dump('fr', ds(4), 0xA1B0)
+        if trace:                                       # Pass, held, _BSS DS:791A-A1B3 in hex
+            trace.write('%d\t%d\t%s\n' % (i, held, d[BSS[0] - 4:BSS[1] - 4].hex())); trace.flush()
         b = lambda name: d[sym[name] - 4]
         sl = d[0x4C40 - 4:0x4C40 + 8]
         line = 'fl1 %02X cell %d tileu %02X slot0 %02X/%d/%02X next %02X' % (
@@ -262,6 +267,7 @@ def main(argv):
     ap.add_argument('--run', action='store_true', help='then start play and wait for the main loop')
     ap.add_argument('--hold', nargs='?', const=N.LOOP_A, help='start play held in FUNC (mon_think)')
     ap.add_argument('--steps', type=int, default=0, help='with --hold, step N frames and log each change')
+    ap.add_argument('--trace', help='write each step\'s _BSS to this file (tools/tracediff.py compares two)')
     ap.add_argument('--key', action='append', default=[], help='N:STEP, a key step before step N (the game runs for it); N:D:Key:P, exact: the key down while held at step N, up P passes later')
     ap.add_argument('--exact', nargs='?', const=N.LOOP_B,
                     help='exact steps, one loop pass each, holding at this later function in turn')
@@ -274,7 +280,9 @@ def main(argv):
         if a.run: start_play(s, log)
         if a.hold:
             ph = hold_at_start(s, a.hold, log)
-            if a.steps: step_frames(s, ph, a.steps, log, other=a.exact, keys=a.key)
+            tr = open(a.trace, 'w') if a.trace else None
+            if a.steps: step_frames(s, ph, a.steps, log, other=a.exact, keys=a.key, trace=tr)
+            if tr: tr.close()
         s.step('s:level')
         if a.fifo: serve(s, a.fifo)
     return 0

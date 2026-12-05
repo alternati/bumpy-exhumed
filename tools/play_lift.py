@@ -70,7 +70,8 @@ def main(argv):
     ap.add_argument('--exe', default='build/LINK/out/BUMPY.EXE')
     ap.add_argument('--out', default='build/lift/')
     ap.add_argument('--fifo', help='then serve steps from this named pipe, the ball waiting on the lift')
-    ap.add_argument('--hold', help='hold the route\'s Left at cell 15 in this function (ball_hop_left)')
+    import names
+    ap.add_argument('--hold', nargs='?', const=names.HOP_LEFT, help='hold the route\'s Left at cell 15 in this function (ball_hop_left)')
     a = ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)
     t = time.time()

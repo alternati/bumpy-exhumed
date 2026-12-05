@@ -17,3 +17,7 @@ LOOP_A = 'mon_think'                # called once a main-loop pass: the hold poi
 LOOP_B = 'mon_check_catch'    # called right after it: step_loop's second point
 COPY_PROTECT = 'copy_protect'
 HOP_LEFT = 'ball_hop_left'
+MAIN = 'main'                          # the call stack's outermost C function (frames.chain)
+# Quoted words in tools/*.py that are symbols.tsv names but not lookups (controls/rename.sh skips
+# them): a level record's field (bumdec) and a file mode
+NOT_LOOKUPS = ('exit', 'wb')

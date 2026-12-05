@@ -341,8 +341,6 @@ _cur_bum	DS:75D0	provisional
 _cur_drop_anim_no	DS:79B4	provisional
 _cur_path_step_ch	DS:792A	provisional
 _curlvl10	DS:6BCA	provisional
-_d2	DS:8558	provisional
-_d6	DS:855A	provisional
 _decbuf60	DS:6BE8	provisional
 _dir_list	0000:712C	provisional
 _disk_chdir	0000:74C3	provisional
@@ -827,6 +825,7 @@ _rnd_seed	0000:93A4	provisional
 _rnd_word	0000:93B1	provisional
 _rowcnt0	DS:6BC4	provisional
 _s_anim_timer0	DS:855D	provisional
+_s_prev_col_cur	DS:928E	provisional
 _screen_pages_init	0000:7BBD	provisional
 _screen_wipe	0000:3467	provisional
 _sel1	DS:854F	provisional
@@ -1350,6 +1349,8 @@ _text_reset	0000:97F1	provisional
 _text_window_set	0000:9821	provisional
 _tf	DS:8E88	provisional
 _the_aframe_no	DS:A0DC	provisional
+_the_col_bg	DS:8558	provisional
+_the_row_bg	DS:855A	provisional
 _the_slot0	DS:856C	provisional
 _the_wall	DS:8551	provisional
 _tileanim_at_ball	0000:6D94	provisional
@@ -1380,7 +1381,6 @@ _unused10	DS:7376	provisional
 _unusedea	DS:75EE	provisional
 _upsnd_midi	DS:266E	provisional
 _upsnd_spk	DS:269E	provisional
-_v2	DS:928E	provisional
 _v6	DS:9290	provisional
 _value0	DS:75C8	provisional
 _value70	DS:6BD0	provisional
@@ -1391,7 +1391,6 @@ _vb	DS:9292	provisional
 _video_menu	0000:7BD7	provisional
 _video_mode_set	0000:7120	provisional
 _vsync_wait	0000:9864	provisional
-_w2	DS:9B94	provisional
 _w6	DS:9B9A	provisional
 _wall_match_check	0000:6183	provisional
 _wall_open_step	0000:629C	provisional
@@ -1444,6 +1443,7 @@ _wanim_slots	DS:4CBC	provisional
 _wanim_sp	DS:A0C2	provisional
 _wanimsnd_midi	DS:272E	provisional
 _wanimsnd_spk	DS:274E	provisional
+_was_row	DS:9B94	provisional
 _wascript_01	DS:3062	provisional
 _wascript_02	DS:3070	provisional
 _wascript_03	DS:3088	provisional
