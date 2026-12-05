@@ -23,7 +23,6 @@ _adlib_status	0000:9056	provisional
 _adlib_write	0000:9007	provisional
 _all_paltab	DS:6FAC	provisional
 _animframes	DS:3D6A	provisional
-_area0	DS:9294	provisional
 _b_enemy_col_no	DS:8564	provisional
 _b_enemy_row_no	DS:8565	provisional
 _b_glyph	DS:792E	provisional
@@ -32,6 +31,7 @@ _b_mon_step_cnt	DS:8563	provisional
 _b_mon_steps_left0	DS:A1B0	provisional
 _b_never_used_f0	DS:8567	provisional
 _b_speed1_img	DS:824E	provisional
+_b_tanim_step_cur	DS:A0BE	provisional
 _b_unread_byte_w0	DS:75E2	provisional
 _b_wall_slot_no	DS:8566	provisional
 _b_wanim_square	DS:8570	provisional
@@ -93,6 +93,7 @@ _ball_lift_wait	0000:4344	provisional
 _ball_longhop_left	0000:1FBE	provisional
 _ball_longhop_right	0000:207D	provisional
 _ball_on_keys	0000:250A	provisional
+_ball_out_b0	DS:A1A9	provisional
 _ball_path	DS:A1AC	provisional
 _ball_path_end	0000:1E02	provisional
 _ball_path_go	0000:472D	provisional
@@ -134,9 +135,6 @@ _ballpaths_1D	DS:22C6	provisional
 _ballpaths_23	DS:22DE	provisional
 _ballpaths_25	DS:22E6	provisional
 _bflip	DS:9BAE	provisional
-_bfz0	DS:A1A6	provisional
-_bfz2	DS:A1A8	provisional
-_bfz3	DS:A1A9	provisional
 _bgcell_clear	0000:0B88	provisional
 _bgcell_draw	0000:0A90	provisional
 _blit_clip_flags	DS:683C	provisional
@@ -236,6 +234,7 @@ _blt_work	DS:0574	provisional
 _board_draw	0000:2A78	provisional
 _board_draw_bg	0000:2A0A	provisional
 _board_draw_save	0000:483C	provisional
+_board_wall_color0	DS:A1A6	provisional
 _boardsr0	DS:6BD2	provisional
 _bouncesnd_midi	DS:25AE	provisional
 _bouncesnd_spk	DS:25DE	provisional
@@ -534,7 +533,6 @@ _fill_plane_pattern	0AB9:05CF	provisional
 _fill_plane_store	0AB9:0047	provisional
 _findfirst	0000:9FD3	provisional
 _findnext	0000:A006	provisional
-_fl1	DS:792C	provisional
 _flip_table	DS:66F0	provisional
 _flip_table_init	0000:9424	provisional
 _flip_table_init_far	0CEC:3137	provisional
@@ -556,10 +554,12 @@ _g_filler_x0	DS:6FAB	provisional
 _g_filler_x1	DS:8553	provisional
 _g_filler_z0	DS:731C	provisional
 _g_finished_board	DS:9D30	provisional
+_g_mon_script_ptr	DS:A0BA	provisional
 _g_monpath_cur	DS:8562	provisional
 _g_never_used_j0	DS:8573	provisional
 _g_padding_w0	DS:75CA	provisional
 _g_palette_of_pic	DS:9B96	provisional
+_g_path	DS:792C	provisional
 _g_row_of_ball	DS:855C	provisional
 _g_spare_y0	DS:6C35	provisional
 _g_tanim_cell_ix	DS:856F	provisional
@@ -825,7 +825,6 @@ _password_show	0000:0D9D	provisional
 _passwords	DS:135C	provisional
 _pathsteps	DS:43C0	provisional
 _pause_50	0000:3E74	provisional
-_pbuf0	DS:9BA6	provisional
 _phase	DS:8243	provisional
 _pit_io_delay	0000:7F90	provisional
 _pit_io_delay_2	0000:7F93	provisional
@@ -834,8 +833,6 @@ _pit_io_delay_ret	0000:7F99	provisional
 _pit_measure	0000:7FB0	provisional
 _pit_set_500hz	0000:7DB2	provisional
 _pit_set_divisor	0000:7F9A	provisional
-_pp30	DS:A0BA	provisional
-_pp31	DS:A0BE	provisional
 _protect_pal	DS:073E	provisional
 _protect_state	DS:119A	provisional
 _protect_state_pad	DS:119B	provisional
@@ -858,6 +855,7 @@ _rect_queue_cnt	DS:5310	provisional
 _rect_show	0000:93F2	provisional
 _rect_show_far	0CEC:2D43	provisional
 _rect_xshift_jt	DS:5481	provisional
+_redraw_p2	DS:A1A8	provisional
 _rest_h_id	DS:9D32	provisional
 _rest_sprites	DS:14EA	provisional
 _rest_w_id	DS:9D34	provisional
@@ -874,6 +872,7 @@ _s_ball_save_col_at	DS:9D36	provisional
 _s_ball_save_row_at	DS:9D38	provisional
 _s_bg_col_kept0	DS:857A	provisional
 _s_cnt_down	DS:824C	provisional
+_s_exit_cnt0	DS:8550	provisional
 _s_game_score_cur	DS:A0D4	provisional
 _s_map_table	DS:8246	provisional
 _s_never_read90	DS:6BBE	provisional
@@ -890,7 +889,6 @@ _screen_pages_init_far	0AB9:0232	provisional
 _screen_pages_seg	DS:5417	provisional
 _screen_save_pos	DS:9694	provisional
 _screen_wipe	0000:3467	provisional
-_sel2	DS:8550	provisional
 _set_once_50	DS:6FAA	provisional
 _set_once_80	DS:7312	provisional
 _set_once_81	DS:7314	provisional
@@ -1263,6 +1261,7 @@ _text_y_get	0000:97EB	provisional
 _text_y_get_far	0AB9:1368	provisional
 _the_aframe_no	DS:A0DC	provisional
 _the_bar_blk	DS:8B88	provisional
+_the_bg_mon0	DS:9294	provisional
 _the_bx_cur	DS:9290	provisional
 _the_by_cur	DS:9292	provisional
 _the_col_bg	DS:8558	provisional
@@ -1278,6 +1277,7 @@ _the_row_bg	DS:855A	provisional
 _the_slot0	DS:856C	provisional
 _the_stage	DS:7310	provisional
 _the_wall	DS:8551	provisional
+_the_wall_open	DS:9BA6	provisional
 _the_x_ball0	DS:8882	provisional
 _the_y_ball0	DS:8E88	provisional
 _tick_chan_start	0000:7DF9	provisional

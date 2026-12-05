@@ -1153,30 +1153,30 @@ void wall_match_check(void)
     unsigned char found, n;
     register unsigned char i, c;
 
-    pbuf0 = wall_open_queue;
-    *pbuf0 = 0xFF;
-    bfz0 = 0;
-    for (i = 0; i < 0x30 && !bfz0; i++) {
+    the_wall_open = wall_open_queue;
+    *the_wall_open = 0xFF;
+    board_wall_color0 = 0;
+    for (i = 0; i < 0x30 && !board_wall_color0; i++) {
         c = level_now->wall[i];
         if (c >= 0x0E && c < 0x12)
-            bfz0 = c;
+            board_wall_color0 = c;
     }
-    if (bfz0) {
+    if (board_wall_color0) {
         for (i = found = 0; i < 0x30 && !found; i++) {
             c = level_now->wall[i];
-            if (c >= 0x0E && c < 0x12 && c != bfz0)
+            if (c >= 0x0E && c < 0x12 && c != board_wall_color0)
                 found = 1;
         }
         if (!found) {
             found = n = 0;
             for (i = 0; i < 0x30 && !found; i++)
                 if (level_now->wall[i] == 5) {
-                    pbuf0[n] = i;
+                    the_wall_open[n] = i;
                     n++;
                 }
-            if (pbuf0[n] != 0xFF) {
-                pbuf0[n] = 0xFF;
-                pbuf0 = wall_open_queue;
+            if (the_wall_open[n] != 0xFF) {
+                the_wall_open[n] = 0xFF;
+                the_wall_open = wall_open_queue;
                 cur_open_wait_no = 0;
             }
         }
@@ -1185,15 +1185,15 @@ void wall_match_check(void)
 
 void wall_open_step(void)
 {
-    if (*pbuf0 == 0xFF) {
-        pbuf0 = wall_open_queue;
-        *pbuf0 = 0xFF;
+    if (*the_wall_open == 0xFF) {
+        the_wall_open = wall_open_queue;
+        *the_wall_open = 0xFF;
     } else if (!cur_open_wait_no) {
         cur_open_wait_no = 0x0A;
-        b_wanim_square = *pbuf0;
+        b_wanim_square = *the_wall_open;
         wallanim_start(0x18);
         sfx_play(sound_dev != 4 ? 0x11 : 0x0E);
-        pbuf0++;
+        the_wall_open++;
     } else
         cur_open_wait_no--;
 }
@@ -1586,7 +1586,7 @@ void item_collect(void)
             g_tanim_cell_ix = exitsquare;
             tileanim_start(0x59);
             exit_open_cur = 1;
-            sel2 = 0xF2;
+            s_exit_cnt0 = 0xF2;
         } else
             sfx_play(sound_dev != 4 ? 0x0E : 0x21);
     }
@@ -1594,7 +1594,7 @@ void item_collect(void)
 
 void item_score(void)
 {
-    bfz2 = 2;
+    redraw_p2 = 2;
     g_col_of_cell_ix = cellxy[cell_ix].x >> 4;
     cell_row = cellxy[cell_ix].y >> 3;
     blt_cell_bg->cw = (cell_ix & 1) ? 1 : 2;

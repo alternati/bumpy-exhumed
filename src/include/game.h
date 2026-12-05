@@ -193,7 +193,7 @@ extern unsigned char g_tileu;  /* DS:7924, name chosen */
 extern char pad40[1];  /* DS:7925, name chosen */
 extern void *iobuf;  /* DS:7926, name chosen */
 extern char fill41[1];  /* DS:792B, name chosen */
-extern unsigned char fl1;  /* DS:792C, name chosen */
+extern unsigned char g_path;  /* DS:792C, name chosen */
 extern char pad_30[1];  /* DS:792D, name chosen */
 extern unsigned char b_glyph[44];  /* DS:792E, name chosen */
 extern unsigned char mon_spr[44];  /* DS:795A, name chosen */
@@ -222,7 +222,7 @@ extern unsigned char steps_val;  /* DS:824D, name chosen */
 extern unsigned char b_speed1_img[768];  /* DS:824E, name chosen */
 extern unsigned char choiceno;  /* DS:854E, name chosen */
 extern unsigned char s_slow_bits;  /* DS:854F, name chosen */
-extern unsigned char sel2;  /* DS:8550, name chosen */
+extern unsigned char s_exit_cnt0;  /* DS:8550, name chosen */
 extern unsigned char the_wall;  /* DS:8551, name chosen */
 extern unsigned char done_path_no;  /* DS:8552, name chosen */
 extern char g_filler_x1[1];  /* DS:8553, name chosen */
@@ -264,7 +264,7 @@ extern unsigned char gameend;  /* DS:928D, name chosen */
 extern int s_prev_col_cur;  /* DS:928E, name chosen */
 extern int the_bx_cur;  /* DS:9290, name chosen */
 extern int the_by_cur;  /* DS:9292, name chosen */
-extern unsigned char area0[1024];  /* DS:9294, name chosen */
+extern unsigned char the_bg_mon0[1024];  /* DS:9294, name chosen */
 extern unsigned char screen_save_pos[1280];  /* DS:9694, name chosen */
 extern int was_row;  /* DS:9B94, name chosen */
 extern struct s_pal *g_palette_of_pic;  /* DS:9B96, name chosen */
@@ -273,7 +273,7 @@ extern int wb;  /* DS:9B9C, name chosen */
 extern struct s_xyz *the_mon_spr;
 extern int cell_row;  /* DS:9BA2, name chosen */
 extern int cur_ball_w;  /* DS:9BA4, name chosen */
-extern unsigned char *pbuf0;  /* DS:9BA6, name chosen */
+extern unsigned char *the_wall_open;  /* DS:9BA6, name chosen */
 extern unsigned char *map_spot;  /* DS:9BAA, name chosen */
 extern unsigned char bflip;
 extern unsigned char tile_cut_b[384];  /* DS:9BAF, name chosen */
@@ -287,8 +287,8 @@ extern int s_ball_save_row_at;  /* DS:9D38, name chosen */
 extern unsigned char the_cut_img_at[384];  /* DS:9D3A, name chosen */
 extern unsigned char the_img_cut_at[256];  /* DS:9EBA, name chosen */
 extern unsigned char the_cut_part[256];  /* DS:9FBA, name chosen */
-extern int *pp30;  /* DS:A0BA, name chosen */
-extern unsigned char *pp31;  /* DS:A0BE, name chosen */
+extern int *g_mon_script_ptr;  /* DS:A0BA, name chosen */
+extern unsigned char *b_tanim_step_cur;  /* DS:A0BE, name chosen */
 extern unsigned char *wanim_sp;  /* DS:A0C2, name chosen */
 extern void *game_sheet;  /* DS:A0C6, name chosen */
 extern unsigned char dying_cnt;
@@ -304,10 +304,10 @@ extern unsigned char shut_down_now;  /* DS:A0E1, name chosen */
 extern unsigned char shut_left_now;  /* DS:A0E2, name chosen */
 extern char h_fill90[1];  /* DS:A0E3, name chosen */
 extern unsigned char buf_board[194];  /* DS:A0E4, name chosen */
-extern unsigned char bfz0;  /* DS:A1A6, name chosen */
+extern unsigned char board_wall_color0;  /* DS:A1A6, name chosen */
 extern unsigned char jump_fx_val;  /* DS:A1A7, name chosen */
-extern unsigned char bfz2;  /* DS:A1A8, name chosen */
-extern unsigned char bfz3;  /* DS:A1A9, name chosen */
+extern unsigned char redraw_p2;  /* DS:A1A8, name chosen */
+extern unsigned char ball_out_b0;  /* DS:A1A9, name chosen */
 extern unsigned char monster_caught_flag;  /* DS:A1AA, name chosen */
 extern char p_fill90[1];  /* DS:A1AB, name chosen */
 extern int *ball_path;

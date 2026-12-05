@@ -74,7 +74,7 @@ char pad40[1];                            /* DS:7925, name chosen */
 void *iobuf;                             /* DS:7926, name chosen */
 unsigned char cur_path_step_ch;                      /* DS:792A, name chosen */
 char fill41[1];                         /* DS:792B, name chosen */
-unsigned char fl1;                      /* DS:792C, name chosen */
+unsigned char g_path;                      /* DS:792C, name chosen */
 char pad_30[1];                           /* DS:792D, name chosen */
 unsigned char b_glyph[44];                 /* DS:792E, name chosen */
 unsigned char mon_spr[44];                 /* DS:795A, name chosen */
@@ -103,7 +103,7 @@ unsigned char steps_val;                       /* DS:824D, name chosen */
 unsigned char b_speed1_img[768];               /* DS:824E, name chosen */
 unsigned char choiceno;                     /* DS:854E, name chosen */
 unsigned char s_slow_bits;                     /* DS:854F, name chosen */
-unsigned char sel2;                     /* DS:8550, name chosen */
+unsigned char s_exit_cnt0;                     /* DS:8550, name chosen */
 unsigned char the_wall;                     /* DS:8551, name chosen */
 unsigned char done_path_no;                     /* DS:8552, name chosen */
 char g_filler_x1[1];                           /* DS:8553, name chosen */
@@ -149,7 +149,7 @@ unsigned char gameend;                      /* DS:928D, name chosen */
 int s_prev_col_cur;                                 /* DS:928E, name chosen */
 int the_bx_cur;                                 /* DS:9290, name chosen */
 int the_by_cur;                                 /* DS:9292, name chosen */
-unsigned char area0[1024];              /* DS:9294, name chosen */
+unsigned char the_bg_mon0[1024];              /* DS:9294, name chosen */
 unsigned char screen_save_pos[1280];              /* DS:9694, name chosen */
 int was_row;                                 /* DS:9B94, name chosen */
 struct s_pal *g_palette_of_pic;                     /* DS:9B96, name chosen */
@@ -158,7 +158,7 @@ int wb;                                 /* DS:9B9C, name chosen */
 struct s_xyz *the_mon_spr;                   /* DS:9B9E: sprite view of mon_spr: the monster, moved by the path scripts (s_path); key 692, name fitted with bssorder.py --fit */
 int cell_row;                              /* DS:9BA2, name chosen */
 int cur_ball_w;                              /* DS:9BA4, name chosen */
-unsigned char *pbuf0;                   /* DS:9BA6, name chosen */
+unsigned char *the_wall_open;                   /* DS:9BA6, name chosen */
 unsigned char *map_spot;                   /* DS:9BAA, name chosen */
 unsigned char bflip;                     /* DS:9BAE: the ball path's flip (negates dx); fitted with bssorder.py --fit */
 unsigned char tile_cut_b[384];                /* DS:9BAF, name chosen */
@@ -172,8 +172,8 @@ int s_ball_save_row_at;                               /* DS:9D38, name chosen */
 unsigned char the_cut_img_at[384];             /* DS:9D3A, name chosen */
 unsigned char the_img_cut_at[256];             /* DS:9EBA, name chosen */
 unsigned char the_cut_part[256];             /* DS:9FBA, name chosen */
-int *pp30;                              /* DS:A0BA, name chosen */
-unsigned char *pp31;                    /* DS:A0BE, name chosen */
+int *g_mon_script_ptr;                              /* DS:A0BA, name chosen */
+unsigned char *b_tanim_step_cur;                    /* DS:A0BE, name chosen */
 unsigned char *wanim_sp;                    /* DS:A0C2, name chosen */
 void *game_sheet;                             /* DS:A0C6, name chosen */
 int save_col0;                              /* DS:A0CA, name chosen */
@@ -191,10 +191,10 @@ unsigned char shut_down_now;                     /* DS:A0E1, name chosen */
 unsigned char shut_left_now;                     /* DS:A0E2, name chosen */
 char h_fill90[1];                           /* DS:A0E3, name chosen */
 unsigned char buf_board[194];               /* DS:A0E4, name chosen */
-unsigned char bfz0;                     /* DS:A1A6, name chosen */
+unsigned char board_wall_color0;                     /* DS:A1A6, name chosen */
 unsigned char jump_fx_val;                     /* DS:A1A7, name chosen */
-unsigned char bfz2;                     /* DS:A1A8, name chosen */
-unsigned char bfz3;                     /* DS:A1A9, name chosen */
+unsigned char redraw_p2;                     /* DS:A1A8, name chosen */
+unsigned char ball_out_b0;                     /* DS:A1A9, name chosen */
 unsigned char monster_caught_flag;                     /* DS:A1AA, name chosen */
 char p_fill90[1];                           /* DS:A1AB, name chosen */
 int *ball_path;                             /* DS:A1AC: the ball's movement script, 3 bytes a step; fitted with bssorder.py --fit */
@@ -846,7 +846,7 @@ void mon_keep_rect(void)
 
 void ball_path_step(void)
 {
-    if (!cur_land_rest_cnt && steps_val && fl1 != 5 && fl1 != 0x0B && fl1 != 0x1C) {
+    if (!cur_land_rest_cnt && steps_val && g_path != 5 && g_path != 0x0B && g_path != 0x1C) {
         spr_now = ball_path[0];
         bflip ? (the_bx_cur = the_bx_cur + -ball_path[1]) : (the_bx_cur += ball_path[1]);
         the_by_cur += ball_path[2];
@@ -883,8 +883,8 @@ void tileanim_step(void)
     for (i = 0; i < 3; i++) {
         p = tanim_slots[the_slot0];
         if (p->state) {
-            pp31 = p->script;
-            slot_next0 = *pp31;
+            b_tanim_step_cur = p->script;
+            slot_next0 = *b_tanim_step_cur;
             p->script++;
             p->frame = slot_next0;
             if (slot_next0 == 0xFF)
@@ -1041,8 +1041,8 @@ void ball_restore_bg(void)
 
 void cell_refresh(void)
 {
-    if (bfz2) {
-        bfz2--;
+    if (redraw_p2) {
+        redraw_p2--;
         blt_cell_bg->sx = g_col_of_cell_ix;
         blt_cell_bg->sy = cell_row;
         blt_cell_bg->x = g_col_of_cell_ix;
@@ -1187,16 +1187,16 @@ void input_poll(void)
 void ball_path_end(void)
 {
     enter_cur = 0;
-    done_path_no = fl1;
+    done_path_no = g_path;
     if (dying_cnt || !jump_fx_val)
-        (*ball_after_path[fl1])();
+        (*ball_after_path[g_path])();
     else
         ball_go_up();
 }
 
 void ball_exit_end(void)
 {
-    bfz3 = g_finished_board = 1;
+    ball_out_b0 = g_finished_board = 1;
     map_entry_set();
     *map_spot = 1;
 }
@@ -1207,7 +1207,7 @@ void ball_wall_l_end(void)
         sfx_play(sound_dev != 4 ? 0x0F : 0x2B);
         ball_fly_r_end();
     } else
-        fl1 = 0x24;
+        g_path = 0x24;
 }
 
 void ball_wall_r_end(void)
@@ -1216,7 +1216,7 @@ void ball_wall_r_end(void)
         sfx_play(sound_dev != 4 ? 0x0F : 0x2B);
         ball_fly_l_end();
     } else
-        fl1 = 0x23;
+        g_path = 0x23;
 }
 
 void ball_stuck_r_wait(void)
@@ -1234,7 +1234,7 @@ void ball_stuck_r_wait(void)
 
 void ball_unstick_l(void)
 {
-    fl1 = 1;
+    g_path = 1;
     ball_path = unstick_l_path;
     steps_val = 4;
     cur_path_step_ch = bflip = 9;
@@ -1258,7 +1258,7 @@ void ball_stuck_l_wait(void)
 
 void ball_unstick_r(void)
 {
-    fl1 = 2;
+    g_path = 2;
     ball_path = unstick_r_path;
     steps_val = 4;
     cur_path_step_ch = 9;
@@ -1433,10 +1433,10 @@ char life_lose(void)
 void exit_blink_tick(void)
 {
     if (exit_open_cur) {
-        if (sel2 != 9)
-            sel2++;
+        if (s_exit_cnt0 != 9)
+            s_exit_cnt0++;
         else {
-            sel2 = 0;
+            s_exit_cnt0 = 0;
             g_tanim_cell_ix = exitsquare;
             tileanim_start(0x5A);
         }
@@ -1450,7 +1450,7 @@ void ball_read_tile(void)
 
 void ball_path_handler(void)
 {
-    (*pathsteps[fl1][cur_path_step_ch])();
+    (*pathsteps[g_path][cur_path_step_ch])();
 }
 
 void ball_rise_end(void)
@@ -1679,7 +1679,7 @@ void ball_up_path(void)
         bounce = tilefx[above].bounce;
         tanim = tilefx[above].anim;
         ball_set_path(bounce);
-        if (fl1 == 0x0A)
+        if (g_path == 0x0A)
             sfx_play(sound_dev != 4 ? 0x14 : 9);
         if (tanim)
             tileanim_start(tanim);
@@ -1962,23 +1962,23 @@ void ball_reset(void)
     cur_drop_anim_no = 0;
     enter_cur = 0;
     s_cnt_down = 0;
-    bfz2 = 0;
+    redraw_p2 = 0;
     exit_open_cur = 0;
-    sel2 = 0;
+    s_exit_cnt0 = 0;
     b_mon_step_cnt = 0;
     b_mon_steps_left0 = 0;
     phase = 0;
     cur_open_wait_no = 0;
-    pbuf0 = wall_open_queue;
-    *pbuf0 = 0xFF;
+    the_wall_open = wall_open_queue;
+    *the_wall_open = 0xFF;
     ball_place();
     mon_place();
     the_by_cur = the_by_cur - 12;
-    fl1 = 0;
+    g_path = 0;
     ball_path = ball_reset_path;
     steps_val = 0x0A;
     cur_path_step_ch = bflip = 4;
-    bfz3 = 0;
+    ball_out_b0 = 0;
 }
 
 void key_wait(void)
@@ -2345,7 +2345,7 @@ unsigned char map_enter_level(void)
     unsigned char r;
 
     r = 0;
-    fl1 = 0;
+    g_path = 0;
     map_ball_frame();
     map_ball_frame();
     map_entry_set();
@@ -2533,10 +2533,10 @@ void ball_set_path(unsigned char a)
 
     cmd = 0;
     if (!cur_land_rest_cnt) {
-        fl1 = a;
-        if (fl1 != 5 && fl1 != 0x0B && fl1 != 0x1C) {
+        g_path = a;
+        if (g_path != 5 && g_path != 0x0B && g_path != 0x1C) {
             the_aframe_no = 0;
-            q = ballpaths[fl1];
+            q = ballpaths[g_path];
             steps_val = q->n;
             bflip = q->flip;
             ball_path = q->steps;
@@ -2553,7 +2553,7 @@ void ball_fall_off(void)
 
 void ball_lift_start(void)
 {
-    fl1 = 0x1C;
+    g_path = 0x1C;
     ball_lift_idle();
 }
 
@@ -2820,7 +2820,7 @@ void ball_end_tile0a(void)
     else if (cmd & 8)
         ball_hop_right();
     else
-        ball_do_move(tile0a_next_move[fl1]);
+        ball_do_move(tile0a_next_move[g_path]);
 }
 
 void ball_enter_teleport(void)
@@ -2950,17 +2950,17 @@ void mon_set_path(unsigned char a)
     q = monpaths[g_monpath_cur = a];
     b_mon_steps_left0 = q->n;
     mflip = q->flip;
-    pp30 = q->steps;
+    g_mon_script_ptr = q->steps;
 }
 
 void mon_path_step(void)
 {
     phase ^= 1;
     if (phase && monster_cell_ix != 0xFF) {
-        monster_spr_idx = pp30[0];
-        mflip ? (mon_xpos = mon_xpos + -pp30[1]) : (mon_xpos += pp30[1]);
-        mon_ypos += pp30[2];
-        pp30 += 3;
+        monster_spr_idx = g_mon_script_ptr[0];
+        mflip ? (mon_xpos = mon_xpos + -g_mon_script_ptr[1]) : (mon_xpos += g_mon_script_ptr[1]);
+        mon_ypos += g_mon_script_ptr[2];
+        g_mon_script_ptr += 3;
         !--b_mon_steps_left0 ? (b_mon_step_cnt = 0) : b_mon_step_cnt++;
     }
 }
@@ -3131,7 +3131,7 @@ void mon_hitbox(void)
 
 void mon_check_catch(void)
 {
-    if (monster_cell_ix != 0xFF && !dying_cnt && !balldead && fl1 != 0x30) {
+    if (monster_cell_ix != 0xFF && !dying_cnt && !balldead && g_path != 0x30) {
         if (mon_hit_l > ball_hit_r)
             monster_caught_flag = 0;
         else if (ball_hit_l > mon_hit_r)
@@ -3221,7 +3221,7 @@ void blit_setup(void)
     OBJ(blt_savel3)->dsth = 4;
     OBJ(blt_savel3)->mode = BLT_COPY;
     OBJ(blt_savearea)->spage = 1;
-    OBJ(blt_savearea)->dst = area0;
+    OBJ(blt_savearea)->dst = the_bg_mon0;
     OBJ(blt_savearea)->x = 0;
     OBJ(blt_savearea)->y = 0;
     OBJ(blt_savearea)->dstw = 4;
@@ -3250,7 +3250,7 @@ void blit_setup(void)
     OBJ(blt_restl3)->h = 4;
     OBJ(blt_restl3)->dpage = 1;
     OBJ(blt_restl3)->mode = BLT_COPY;
-    OBJ(blt_restarea)->img = area0;
+    OBJ(blt_restarea)->img = the_bg_mon0;
     OBJ(blt_restarea)->sx = 0;
     OBJ(blt_restarea)->sy = 0;
     OBJ(blt_restarea)->w = 4;
