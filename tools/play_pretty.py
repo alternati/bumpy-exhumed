@@ -119,6 +119,33 @@ def pretty(s, log=print, poke=True, password=PASSWORD):
     return f, c
 
 
+def code_phys(s, ip):
+    """(physical address of _TEXT's IP, CS) in session S, from C0's string (DS:4)"""
+    r = [l for l in s.step('m:' + M[1:-1]) if l.startswith('memory ')]
+    ds4 = int(r[0].split(': ')[1].split()[0], 16)
+    return ds4 - 4 - frames.DS0_IMAGE + ip, (ds4 - 4 - frames.DS0_IMAGE) >> 4
+
+
+def is_held(s, ip, cs):
+    """Is the game spinning at IP (a b: step there)? The timer interrupt pushes IP, CS above it"""
+    import struct
+    d = s.dump('loop', ds(0xA200), 0x2000)
+    w = [struct.unpack('<H', d[i:i + 2])[0] for i in range(0, len(d) - 1, 2)]
+    return any(w[i] == ip and w[i + 1] == cs for i in range(len(w) - 1))
+
+
+def hold_read(s, func, log=print, tries=8, ms=100):
+    """With a b: step already at FUNC's epilogue, wait until the game is held there; then FUNC's
+    locals and globals by name (frames.watch on a dump of DS:4 onward), or None if it never got there"""
+    ip = frames.exit_ip(func); phys, cs = code_phys(s, ip)
+    for _ in range(tries):
+        s.step('w:%d' % ms)
+        if is_held(s, ip, cs):
+            d = s.dump('held', ds(4), 0xFFF0)
+            return frames.watch(d, func, stopped=True)
+    return None
+
+
 def in_loop(s, func='mon_think', ms=200):
     """Is the game in its main loop? Held a moment in FUNC (called once a frame by game_run's
     loop) with Exhume's b:/u: steps, the timer interrupt pushes FUNC's held IP and CS on the stack"""
@@ -168,6 +195,21 @@ def serve(s, fifo):
             os.remove(fifo)
 
 
+def hold_at_start(s, func='mon_think', log=print, key='ArrowDown'):
+    """Hold the game in FUNC (called every frame) in its first frames after the level starts,
+    before the ball's first bounce on PRETTY's crumbling start tiles: b: at FUNC's epilogue, then the key
+    key_wait waits for; the game stays held (a fifo client's u: step, or a --watch --break poll, lets it go)"""
+    ip = frames.exit_ip(func); phys, cs = code_phys(s, ip)
+    s.step('b:%X' % phys)
+    s.steps(f'h:{key}:100')
+    for _ in range(20):
+        if is_held(s, ip, cs):
+            log(f'held in {func} at the level start (b:{phys:X}; u:{phys:X} lets it go)'); return phys
+        s.step('w:100')
+    s.step('u:%X' % phys)
+    raise RuntimeError(f'not held in {func} after the key')
+
+
 def main(argv):
     import argparse
     ap = argparse.ArgumentParser(prog='play_pretty.py')
@@ -176,6 +218,7 @@ def main(argv):
     ap.add_argument('--fifo')
     ap.add_argument('--password', default=PASSWORD, choices=WORLDS)
     ap.add_argument('--run', action='store_true', help='then start play and wait for the main loop')
+    ap.add_argument('--hold', nargs='?', const='mon_think', help='start play held in FUNC (mon_think)')
     a = ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)
     t = time.time()
@@ -183,6 +226,7 @@ def main(argv):
     with Session(os.environ.get('BUMPY_DATA', '~/game/data'), a.exe, a.out.rstrip('/') + '/', as_name='BUMPY.EXE') as s:
         pretty(s, log, password=a.password)
         if a.run: start_play(s, log)
+        if a.hold: hold_at_start(s, a.hold, log)
         s.step('s:level')
         if a.fifo: serve(s, a.fifo)
     return 0

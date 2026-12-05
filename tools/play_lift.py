@@ -20,7 +20,10 @@ LOST = (0x2D, 0x2E)
 LIFT = (0x1C, 0x1D, 0x1E, 0x1F, 0x20)
 
 
-def lift(s, log=print):
+def lift(s, log=print, hold=None):
+    """HOLD: a function name; the route's Left at cell 15 is pressed with the game set to be held
+    in HOLD's epilogue (ball_hop_left: the hop that Left starts), its locals and globals are logged, and
+    the game goes on. Returns as without HOLD; the reading is in lift.held"""
     seen = []
     def st():
         f, c = byte(s, FL1), byte(s, BFB0)
@@ -42,7 +45,15 @@ def lift(s, log=print):
         if f in LIFT: break
         if f == 0x0B: raise RuntimeError('hanging at cell %d (a dead end)' % c)
         if c == 31 and f in (0, 5, 0x0D) and 'u' not in did: s.steps('h:ArrowUp:300'); did.add('u')
-        elif f == 0x03 and c == 15 and 'l' not in did: s.steps('h:ArrowLeft:200'); did.add('l')
+        elif f == 0x03 and c == 15 and 'l' not in did:
+            if hold:
+                import frames
+                from play_pretty import code_phys, hold_read
+                phys, _ = code_phys(s, frames.exit_ip(hold)); s.step('b:%X' % phys)
+                s.steps('h:ArrowLeft:200'); r = hold_read(s, hold, log); s.step('u:%X' % phys)
+                lift.held = r; log(f'held in {hold}: {r}')
+            else: s.steps('h:ArrowLeft:200')
+            did.add('l')
     else: raise RuntimeError('not on the lift: ' + ' '.join('%02X/%d' % x for x in seen[-10:]))
     for _ in range(40):                                  # until it waits for a key on 14
         f, c = st()
@@ -59,13 +70,14 @@ def main(argv):
     ap.add_argument('--exe', default='build/LINK/out/BUMPY.EXE')
     ap.add_argument('--out', default='build/lift/')
     ap.add_argument('--fifo', help='then serve steps from this named pipe, the ball waiting on the lift')
+    ap.add_argument('--hold', help='hold the route\'s Left at cell 15 in this function (ball_hop_left)')
     a = ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)
     t = time.time()
     def log(*x): print('%5.0fs' % (time.time() - t), *x, flush=True)
     with Session(os.environ.get('BUMPY_DATA', '~/game/data'), a.exe, a.out.rstrip('/') + '/', as_name='BUMPY.EXE') as s:
         pretty(s, log)
-        lift(s, log)
+        lift(s, log, hold=a.hold)
         if a.fifo: s.step('s:lift'); return serve(s, a.fifo)
         s.steps('h:ArrowRight:60')                       # one move: 20h to cell 15, back to 1Ch
         moved = []

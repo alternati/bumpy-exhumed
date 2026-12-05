@@ -682,7 +682,6 @@ _joy_init	0000:7532	provisional
 _joy_test	0000:75A2	provisional
 _jump_fx_val	DS:A1A7	provisional
 _k2	DS:855C	provisional
-_k6	DS:855D	provisional
 _k7	DS:A1B1	provisional
 _kb_install	0000:798A	provisional
 _kb_remove	0000:7A77	provisional
@@ -833,6 +832,7 @@ _right_shut	DS:A1B2	provisional
 _rnd_seed	0000:93A4	provisional
 _rnd_word	0000:93B1	provisional
 _rowcnt0	DS:6BC4	provisional
+_s_anim_timer0	DS:855D	provisional
 _screen_pages_init	0000:7BBD	provisional
 _screen_wipe	0000:3467	provisional
 _sel1	DS:854F	provisional

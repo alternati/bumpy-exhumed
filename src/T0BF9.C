@@ -42,7 +42,7 @@ extern struct s_obj blitdesc;
 
 /* T0BF9.C */
 extern unsigned char k2;  /* DS:855C, name chosen */
-extern unsigned char k6;  /* DS:855D, name chosen */
+extern unsigned char s_anim_timer0;  /* DS:855D, name chosen */
 extern unsigned char column_of_ball;  /* DS:855E, name chosen */
 extern int cntn0;  /* DS:A0CA, name chosen */
 extern int cntn1;  /* DS:A0CC, name chosen */
@@ -112,7 +112,7 @@ int *link0;                             /* DS:8554, name chosen */
 int d2;                                 /* DS:8558, name chosen */
 int d6;                                 /* DS:855A, name chosen */
 unsigned char k2;                       /* DS:855C, name chosen */
-unsigned char k6;                       /* DS:855D, name chosen */
+unsigned char s_anim_timer0;                       /* DS:855D, name chosen */
 unsigned char column_of_ball;                       /* DS:855E, name chosen */
 char gapt0[1];                          /* DS:855F, name chosen */
 int monster_spr_idx;                              /* DS:8560, name chosen */
@@ -2870,16 +2870,16 @@ void ball_place(void)
 
 void ball_anim_tick(unsigned char nframes, unsigned char ticks, int *sprites)
 {
-    k6++;
-    if (k6 == ticks)
+    s_anim_timer0++;
+    if (s_anim_timer0 == ticks)
         ball_anim_next(nframes, sprites);
-    else if (k6 > ticks)
-        k6 = 0;
+    else if (s_anim_timer0 > ticks)
+        s_anim_timer0 = 0;
 }
 
 void ball_anim_next(unsigned char nframes, int *sprites)
 {
-    k6 = 0;
+    s_anim_timer0 = 0;
     the_aframe_no + 1 < nframes ? the_aframe_no++ : (the_aframe_no = 0);
     spr_now = sprites[the_aframe_no];
 }
