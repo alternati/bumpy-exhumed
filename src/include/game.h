@@ -192,7 +192,6 @@ extern unsigned char md3;  /* DS:7923, name chosen */
 extern unsigned char g_tileu;  /* DS:7924, name chosen */
 extern char pd0[1];  /* DS:7925, name chosen */
 extern void *iobuf;  /* DS:7926, name chosen */
-extern unsigned char fl0;  /* DS:792A, name chosen */
 extern char fill40[1];  /* DS:792B, name chosen */
 extern unsigned char fl1;  /* DS:792C, name chosen */
 extern char pdc0[1];  /* DS:792D, name chosen */
@@ -206,7 +205,7 @@ extern unsigned char st2;  /* DS:79B5, name chosen */
 extern unsigned char st3;  /* DS:79B6, name chosen */
 extern unsigned char st4;  /* DS:79B7, name chosen */
 extern unsigned char st5;  /* DS:79B8, name chosen */
-extern unsigned char st6;  /* DS:79B9, name chosen */
+extern unsigned char g_above;  /* DS:79B9, name chosen */
 extern int mon_xpos;
 extern int mon_ypos;
 extern unsigned char table70[3][0x180];  /* DS:79BE, name chosen */
@@ -225,7 +224,7 @@ extern unsigned char choiceno;  /* DS:854E, name chosen */
 extern unsigned char sel1;  /* DS:854F, name chosen */
 extern unsigned char sel2;  /* DS:8550, name chosen */
 extern unsigned char sel3;  /* DS:8551, name chosen */
-extern unsigned char sel4;  /* DS:8552, name chosen */
+extern unsigned char done_path_no;  /* DS:8552, name chosen */
 extern char gapz[1];  /* DS:8553, name chosen */
 extern int *link0;  /* DS:8554, name chosen */
 extern int d2;  /* DS:8558, name chosen */

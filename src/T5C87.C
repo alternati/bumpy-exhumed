@@ -11,6 +11,8 @@
 #include "start.h"
 #include "sys.h"
 
+extern unsigned char cur_path_step_ch;  /* DS:792A, name chosen */
+
 void step_wall_left_kill(void);
 void step_keys_fire_only(void);
 
@@ -1205,7 +1207,7 @@ void step_kill_sound(void)
 void step_wall_left_kill(void)
 {
     if (column_of_ball && *(pp60->tile + cell_ix + 0x2F) == 0x0C) {
-        fl0 = 0;
+        cur_path_step_ch = 0;
         dying_cnt = 1;
         ball_set_path(0x2E);
         sfx_play(g_689C != 4 ? 3 : 0x0D);
@@ -1215,7 +1217,7 @@ void step_wall_left_kill(void)
 void step_wall_right_kill(void)
 {
     if (column_of_ball != 7 && pp60->wall[cell_ix] == 0x0C) {
-        fl0 = 0;
+        cur_path_step_ch = 0;
         dying_cnt = 1;
         ball_set_path(0x2E);
         sfx_play(g_689C != 4 ? 3 : 0x0D);
@@ -1226,7 +1228,7 @@ void ball_hop_sound(void)
 {
     unsigned char c;
 
-    if (sel4 != 3 && sel4 != 0x0F) {
+    if (done_path_no != 3 && done_path_no != 0x0F) {
         c = g_689C != 4 ? hopsnd_spk[g_tileu] : hopsnd_midi[g_tileu];
         if (c)
             sfx_play(c);
@@ -1253,7 +1255,7 @@ void step_above_sound(void)
 {
     unsigned char c;
 
-    c = g_689C != 4 ? abovesnd_spk[st6] : abovesnd_midi[st6];
+    c = g_689C != 4 ? abovesnd_spk[g_above] : abovesnd_midi[g_above];
     if (c)
         sfx_play(c);
     step_jump_key();
@@ -1347,7 +1349,7 @@ void step_bounce(void)
 
 void step_hop_left(void)
 {
-    if (sel4 != 3 && sel4 != 0x0F)
+    if (done_path_no != 3 && done_path_no != 0x0F)
         tileanim_ball_sel(tasel_01);
     if (column_of_ball)
         wallanim_start(wasel_01[sel3]);
@@ -1355,7 +1357,7 @@ void step_hop_left(void)
 
 void step_hop_right(void)
 {
-    if (sel4 != 3 && sel4 != 0x0F)
+    if (done_path_no != 3 && done_path_no != 0x0F)
         tileanim_ball_sel(tasel_02);
     if (column_of_ball != 7)
         wallanim_start(wasel_02[sel3]);

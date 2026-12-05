@@ -12,6 +12,8 @@
 #include "start.h"
 #include "sys.h"
 
+extern unsigned char cur_path_step_ch;  /* DS:792A, name chosen */
+
 void step_wall_left_kill(void);
 void step_keys_fire_only(void);
 

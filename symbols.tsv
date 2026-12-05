@@ -340,6 +340,7 @@ _ctrn0	DS:6BE2	provisional
 _ctrq0	DS:6BF8	provisional
 _cur_bum	DS:75D0	provisional
 _cur_drop_anim_no	DS:79B4	provisional
+_cur_path_step_ch	DS:792A	provisional
 _curlvl10	DS:6BCA	provisional
 _d2	DS:8558	provisional
 _d6	DS:855A	provisional
@@ -358,6 +359,7 @@ _dn1	DS:8579	provisional
 _dn2	DS:8E8A	provisional
 _dn3	DS:8E8B	provisional
 _dn4	DS:8E8C	provisional
+_done_path_no	DS:8552	provisional
 _dosmem_alloc	0000:808E	provisional
 _dosmem_free	0000:809E	provisional
 _draw_page_set	0000:9410	provisional
@@ -378,7 +380,6 @@ _files_load_game	0000:2EF8	provisional
 _fill40	DS:792B	provisional
 _findfirst	0000:9FD3	provisional
 _findnext	0000:A006	provisional
-_fl0	DS:792A	provisional
 _fl1	DS:792C	provisional
 _flag0	DS:6BC5	provisional
 _flag00	DS:75EA	provisional
@@ -635,6 +636,7 @@ _g_6976	DS:6976	provisional
 _g_A1B4	DS:A1B4	provisional
 _g_A1B8	DS:A1B8	provisional
 _g_A1BA	DS:A1BA	provisional
+_g_above	DS:79B9	provisional
 _g_tanim_cell_ix	DS:856F	provisional
 _g_tileu	DS:7924	provisional
 _game_keys	0000:1D26	provisional
@@ -836,7 +838,6 @@ _screen_wipe	0000:3467	provisional
 _sel1	DS:854F	provisional
 _sel2	DS:8550	provisional
 _sel3	DS:8551	provisional
-_sel4	DS:8552	provisional
 _setdisk	0000:9F8B	provisional
 _sfx_out	0000:6E30	provisional
 _sfx_play	0000:6E11	provisional
@@ -863,7 +864,6 @@ _st2	DS:79B5	provisional
 _st3	DS:79B6	provisional
 _st4	DS:79B7	provisional
 _st5	DS:79B8	provisional
-_st6	DS:79B9	provisional
 _stall	DS:8242	provisional
 _state0	DS:6BEC	provisional
 _stateav0	DS:75CE	provisional

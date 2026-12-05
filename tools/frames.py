@@ -262,8 +262,9 @@ class Break:
         r = [l for l in fifo_step(fifo, 'm:' + M[1:-1]) if l.startswith('memory ')]
         ds4 = int(r[0].split(': ')[1].split()[0], 16)
         self.phys = ds4 - 4 - DS0_IMAGE + self.ip
-    def arm(self): return 'p:%X:EBFE' % self.phys
-    def disarm(self): return 'p:%X:%s' % (self.phys, self.orig.hex().upper())
+    # Exhume's rungame_session b:/u: steps (they save and restore the bytes themselves)
+    def arm(self): return 'b:%X' % self.phys
+    def disarm(self): return 'u:%X' % self.phys
 
 
 def watch(dump, func, objs=None, base=4, stopped=False):

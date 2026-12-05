@@ -11,6 +11,8 @@
 #include "start.h"
 #include "sys.h"
 
+extern unsigned char cur_path_step_ch;  /* DS:792A, name chosen */
+
 void step_wall_left_kill(void);
 void step_keys_fire_only(void);
 
@@ -71,7 +73,7 @@ unsigned char md3;                      /* DS:7923, name chosen */
 unsigned char g_tileu;                      /* DS:7924, name chosen */
 char pd0[1];                            /* DS:7925, name chosen */
 void *iobuf;                             /* DS:7926, name chosen */
-unsigned char fl0;                      /* DS:792A, name chosen */
+unsigned char cur_path_step_ch;                      /* DS:792A, name chosen */
 char fill40[1];                         /* DS:792B, name chosen */
 unsigned char fl1;                      /* DS:792C, name chosen */
 char pdc0[1];                           /* DS:792D, name chosen */
@@ -85,7 +87,7 @@ unsigned char st2;                      /* DS:79B5, name chosen */
 unsigned char st3;                      /* DS:79B6, name chosen */
 unsigned char st4;                      /* DS:79B7, name chosen */
 unsigned char st5;                      /* DS:79B8, name chosen */
-unsigned char st6;                      /* DS:79B9, name chosen */
+unsigned char g_above;                      /* DS:79B9, name chosen */
 int mon_xpos;                                 /* DS:79BA: the monster's x on screen (cell x + 7, then its path steps); fitted with bssorder.py --fit */
 int mon_ypos;                                 /* DS:79BC: the monster's y (cell y + 7); fitted with bssorder.py --fit */
 unsigned char table70[3][0x180];        /* DS:79BE, name chosen */
@@ -104,7 +106,7 @@ unsigned char choiceno;                     /* DS:854E, name chosen */
 unsigned char sel1;                     /* DS:854F, name chosen */
 unsigned char sel2;                     /* DS:8550, name chosen */
 unsigned char sel3;                     /* DS:8551, name chosen */
-unsigned char sel4;                     /* DS:8552, name chosen */
+unsigned char done_path_no;                     /* DS:8552, name chosen */
 char gapz[1];                           /* DS:8553, name chosen */
 int *link0;                             /* DS:8554, name chosen */
 int d2;                                 /* DS:8558, name chosen */
@@ -852,7 +854,7 @@ void ball_path_step(void)
         bflip ? (v6 = v6 + -ball_path[1]) : (v6 += ball_path[1]);
         vb += ball_path[2];
         ball_path += 3;
-        !--steps_val ? (fl0 = 0) : fl0++;
+        !--steps_val ? (cur_path_step_ch = 0) : cur_path_step_ch++;
     }
 }
 
@@ -1188,7 +1190,7 @@ void input_poll(void)
 void ball_path_end(void)
 {
     md3 = 0;
-    sel4 = fl1;
+    done_path_no = fl1;
     if (dying_cnt || !jump_fx_val)
         (*g_07CA[fl1])();
     else
@@ -1238,7 +1240,7 @@ void ball_unstick_l(void)
     fl1 = 1;
     ball_path = g_140C;
     steps_val = 4;
-    fl0 = bflip = 9;
+    cur_path_step_ch = bflip = 9;
     bfb2 = cell_ix;
     wallanim_start(0x16);
     ball_path_handler();
@@ -1262,7 +1264,7 @@ void ball_unstick_r(void)
     fl1 = 2;
     ball_path = g_1460;
     steps_val = 4;
-    fl0 = 9;
+    cur_path_step_ch = 9;
     bflip = 0;
     bfb2 = cell_ix - 1;
     wallanim_start(0x16);
@@ -1391,7 +1393,7 @@ void ball_right_26(void)
 void ball_caught(void)
 {
     dying_cnt = 1;
-    monster_caught_flag = fl0 = 0;
+    monster_caught_flag = cur_path_step_ch = 0;
     ball_set_path(0x2E);
 }
 
@@ -1451,7 +1453,7 @@ void ball_read_tile(void)
 
 void ball_path_handler(void)
 {
-    (*pathsteps[fl1][fl0])();
+    (*pathsteps[fl1][cur_path_step_ch])();
 }
 
 void ball_rise_end(void)
@@ -1656,7 +1658,7 @@ void ball_hop_right_9(void)
 void ball_go_up(void)
 {
     jump_fx_val = md3 = 0;
-    st6 = 0x0B;
+    g_above = 0x0B;
     if (g_tileu == 0x11)
         ball_set_path(0x2F);
     else
@@ -1666,24 +1668,24 @@ void ball_go_up(void)
 
 void ball_up_path(void)
 {
-    unsigned char t, a, b, c;
+    unsigned char above, bounce, tanim, snd;
 
-    if (sel4 != 3 && sel4 != 0x0D && sel4 != 0x10) {
-        c = g_689C != 4 ? upsnd_spk[md2] : upsnd_midi[md2];
-        if (c)
-            sfx_play(c);
+    if (done_path_no != 3 && done_path_no != 0x0D && done_path_no != 0x10) {
+        snd = g_689C != 4 ? upsnd_spk[md2] : upsnd_midi[md2];
+        if (snd)
+            sfx_play(snd);
     }
     if (cell_ix < 8)
         ball_set_path(6);
     else {
-        st6 = t = pp60->tile[g_tanim_cell_ix = cell_ix - 8];
-        a = tilefx[t].bounce;
-        b = tilefx[t].anim;
-        ball_set_path(a);
+        g_above = above = pp60->tile[g_tanim_cell_ix = cell_ix - 8];
+        bounce = tilefx[above].bounce;
+        tanim = tilefx[above].anim;
+        ball_set_path(bounce);
         if (fl1 == 0x0A)
             sfx_play(g_689C != 4 ? 0x14 : 9);
-        if (b)
-            tileanim_start(b);
+        if (tanim)
+            tileanim_start(tanim);
     }
 }
 
@@ -1953,7 +1955,7 @@ void title_music(void)
 void ball_reset(void)
 {
     stall = 0;
-    fl0 = 0;
+    cur_path_step_ch = 0;
     spr_now = 0;
     dying_cnt = 0;
     dn3 = dn0 = 0;
@@ -1978,7 +1980,7 @@ void ball_reset(void)
     fl1 = 0;
     ball_path = g_1394;
     steps_val = 0x0A;
-    fl0 = bflip = 4;
+    cur_path_step_ch = bflip = 4;
     bfz3 = 0;
 }
 
