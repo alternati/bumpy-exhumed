@@ -6,7 +6,7 @@ differ and the variables (symbols.tsv names) whose bytes differ.
     python3 tools/tracediff.py A.tsv B.tsv [--all]        exit 0: identical; 1: they differ
     python3 tools/tracediff.py --show A.tsv NAME...        NAME's value at every pass (1 byte, or the
                                                            bytes up to the next variable, at most 2)
-    python3 tools/tracediff.py --names A.tsv B.tsv [--map-a MAP] [--map-b MAP] [--all]
+    python3 tools/tracediff.py --names A.tsv B.tsv [--map-a MAP] [--map-b MAP] [--clock] [--all]
                                                            by name, _DATA too, each side's own map
     python3 tools/tracediff.py --golden A.tsv > G.tsv      an earlier pass: a golden file, `pass<TAB>held<TAB>SHA-1
                                                            of the _BSS bytes`: no game state in it (_BSS
@@ -59,6 +59,8 @@ def by_name(argv):
         st = sorted((a, k) for k, a in sym.items() if 4 <= a < n + 4)
         return {k: (a, (st[i + 1][0] if i + 1 < len(st) else n + 4)) for i, (a, k) in enumerate(st)}
     pa, pb = spans(sa, len(A[0][2])), spans(sb, len(B[0][2])); common = sorted(set(pa) & set(pb))
+    if '--clock' in argv:                                     # Skip page-flip and timer state
+        import names; common = [k for k in common if k not in names.CLOCK]
     diff = 0
     for (p, ha, a), (q, hb, b) in zip(A, B):
         d = [k for k in common if a[pa[k][0] - 4:pa[k][1] - 4] != b[pb[k][0] - 4:pb[k][1] - 4]]

@@ -325,7 +325,6 @@ _cnt2	DS:9D36	provisional
 _cnt3	DS:9D38	provisional
 _cntc0	DS:9BA2	provisional
 _cntc1	DS:9BA4	provisional
-_cntn1	DS:A0CC	provisional
 _col_b	DS:75ED	provisional
 _col_g	DS:75EC	provisional
 _col_r	DS:75EB	provisional
@@ -344,6 +343,7 @@ _cur_bum	DS:75D0	provisional
 _cur_drop_anim_no	DS:79B4	provisional
 _cur_mon_odds0	DS:7920	provisional
 _cur_path_step_ch	DS:792A	provisional
+_cur_y_cnt	DS:A0CC	provisional
 _curlvl10	DS:6BCA	provisional
 _decbuf60	DS:6BE8	provisional
 _dir_list	0000:712C	provisional

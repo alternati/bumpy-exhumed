@@ -45,7 +45,7 @@ extern unsigned char k2;  /* DS:855C, name chosen */
 extern unsigned char s_anim_timer0;  /* DS:855D, name chosen */
 extern unsigned char column_of_ball;  /* DS:855E, name chosen */
 extern int save_col0;  /* DS:A0CA, name chosen */
-extern int cntn1;  /* DS:A0CC, name chosen */
+extern int cur_y_cnt;  /* DS:A0CC, name chosen */
 extern struct s_tilefx tilefx[48];  /* per tile type: the ball's bounce and the tile's animation (ball_up_path) */
 extern struct s_hs g_08F0[7];
 extern struct fileent gamefiles[19];
@@ -178,7 +178,7 @@ unsigned char *pp31;                    /* DS:A0BE, name chosen */
 unsigned char *wanim_sp;                    /* DS:A0C2, name chosen */
 void *gvu0;                             /* DS:A0C6, name chosen */
 int save_col0;                              /* DS:A0CA, name chosen */
-int cntn1;                              /* DS:A0CC, name chosen */
+int cur_y_cnt;                              /* DS:A0CC, name chosen */
 unsigned char dying_cnt;                     /* DS:A0CE: 1 when the ball dies, +1 per run of death script 0x2E; at 3 a life is lost (likely); fitted with bssorder.py --fit */
 unsigned char num_items;                     /* DS:A0CF, name chosen */
 struct s_xyz *hud_icons;                     /* DS:A0D0: sprite view of blk2: a row of x90 icons at the top; key 792, name fitted with bssorder.py --fit */
@@ -843,7 +843,7 @@ void mon_keep_rect(void)
         s_prev_col_cur = the_col_bg;
         was_row = the_row_bg;
         the_col_bg = save_col0;
-        the_row_bg = cntn1;
+        the_row_bg = cur_y_cnt;
     }
 }
 
@@ -2934,15 +2934,15 @@ void mon_calc_rect(void)
         x = pathspr->hx;
         y = pathspr->hy;
         save_col0 = ((mon_xpos - x) >> 4) - 1;
-        cntn1 = (mon_ypos - y) >> 3;
+        cur_y_cnt = (mon_ypos - y) >> 3;
         if (save_col0 < 0)
             save_col0 = 0;
         else if (save_col0 > 0x12)
             save_col0 = 0x12;
-        if (cntn1 < 0)
-            cntn1 = 0;
-        else if (cntn1 > 0x16)
-            cntn1 = 0x16;
+        if (cur_y_cnt < 0)
+            cur_y_cnt = 0;
+        else if (cur_y_cnt > 0x16)
+            cur_y_cnt = 0x16;
     }
 }
 

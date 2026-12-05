@@ -45,7 +45,7 @@ extern unsigned char k2;  /* DS:855C, name chosen */
 extern unsigned char s_anim_timer0;  /* DS:855D, name chosen */
 extern unsigned char column_of_ball;  /* DS:855E, name chosen */
 extern int save_col0;  /* DS:A0CA, name chosen */
-extern int cntn1;  /* DS:A0CC, name chosen */
+extern int cur_y_cnt;  /* DS:A0CC, name chosen */
 extern struct s_tilefx tilefx[48];  /* per tile type: the ball's bounce and the tile's animation (ball_up_path) */
 extern struct s_hs g_08F0[7];
 extern struct fileent gamefiles[19];
