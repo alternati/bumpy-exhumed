@@ -15,6 +15,7 @@ for a key (ball_lift_wait); then Right 20h, Down 1Eh, Up 1Dh, Left 1Fh move it o
 import os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from play_pretty import pretty, byte, Session, FL1, BFB0, serve
+import names as N      # The log label follows a rename
 
 LOST = (0x2D, 0x2E)
 LIFT = (0x1C, 0x1D, 0x1E, 0x1F, 0x20)
@@ -59,7 +60,7 @@ def lift(s, log=print, hold=None):
         f, c = st()
         if f == 0x1C and c == 14: break
     log('route', ' '.join('%02X/%d' % x for x in seen))
-    log('on the lift: fl1 %02X cell %d' % (f, c))
+    log('on the lift: %s %02X cell %d' % (N.PATH, f, c))   # Follows a rename
     if (f, c) != (0x1C, 14): raise RuntimeError('the lift is not waiting on cell 14')
     return f, c
 

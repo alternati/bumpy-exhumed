@@ -111,7 +111,7 @@ def pretty(s, log=print, poke=True, password=PASSWORD):
         s.steps('w:1000')
     s.steps('w:2000')
     f, c = byte(s, FL1), byte(s, BFB0)
-    log('in level: fl1 %02X cell %d' % (f, c))
+    log('in level: %s %02X cell %d' % (N.PATH, f, c))   # The label is the symbol's name (it follows a rename)
     w = byte(s, WORLD)
     log('world_id', w)  # a log label, not a lookup
     # Cell 40 alone is not proof: a failed question falls back to world 1, whose level 1 starts
@@ -251,7 +251,7 @@ def step_frames(s, phys, n, log=print, ms=20, other=None, keys=(), trace=None, m
                                               d[:bs[0] - 4].hex())); trace.flush()   # (_DATA: hit boxes)
         b = lambda name: d[sym[name] - 4]
         sl = d[0x4C40 - 4:0x4C40 + 8]
-        line = 'fl1 %02X cell %d tileu %02X slot0 %02X/%d/%02X next %02X' % (
+        line = N.PATH + ' %02X cell %d tileu %02X slot0 %02X/%d/%02X next %02X' % (
             b(N.PATH), b(N.CELL), b(N.TILE_UNDER), sl[0], sl[1], sl[6], b(N.TILE_FRAME))
         if other:                                       # exact: log every pass, phase must alternate
             line = 'phase %d step %d ' % (b(N.PHASE), b(N.PATH_STEP)) + line
