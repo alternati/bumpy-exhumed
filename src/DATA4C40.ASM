@@ -23,6 +23,7 @@ _wanim_slot2		db	12 dup (0)
 _wanim_slot3		db	12 dup (0)
 _wanim_slot_end		db	0FFh, 11 dup (0)
 _wanim_slots		dd	DGROUP:_wanim_slot0, DGROUP:_wanim_slot1, DGROUP:_wanim_slot2, DGROUP:_wanim_slot3, DGROUP:_wanim_slot_end
-_joy0_def		db	000h,0FEh,001h,048h,0FDh,002h,050h,0FDh,004h,04Bh,0FDh,008h
+_joy0_def		db	000h,0FEh,001h,048h,0FDh,002h,050h,0FDh,004h,04Bh,0FDh,008h	; logical joystick 0: stick 0, then keys: 1 up (48h), 2 down (50h), 4 left (4Bh),
+								; 8 right (4Dh), 10h fire (1Ch Enter, 74h, 39h Space)
 		db	04Dh,0FDh,010h,01Ch,074h,039h,0FDh,0FEh,0FFh,000h
 		end

@@ -13,15 +13,15 @@ joy_defs	dd	16 dup(0)	; far pointers to the logical joystick definitions
 calib_count	dw	0		; PIT ticks counted while reading the port
 joy0_buttons	db	0		; last direction/button bits of joystick 0
 joy1_buttons	db	0		; and of joystick 1
-joy0_lim	db	4 dup(0)	; joystick 0: x low, y low, x high, y high
-joy1_lim	db	4 dup(0)	; joystick 1: x low, y low, x high, y high
+joy0_lim	db	4 dup(0)	; joystick 0 limits: Y low, X low, Y high, X high (see _joy_calibrate)
+joy1_lim	db	4 dup(0)	; joystick 1 limits: Y low, X low, Y high, X high
 old_int9_off	dw	0		; previous int 9 vector
 old_int9_seg	dw	0
 keytab_ptr	dw	offset DGROUP:keytab
 keytab		db	128 dup(0)	; nonzero while the key (scan code) is down
 kb_installed	dw	0		; nonzero while our int 9 handler is installed
-joy_tx		dw	0		; port timing of the bh axis
-joy_ty		dw	0		; port timing of the bl axis
+joy_tx		dw	0		; port timing of the X axis (BH: port bit 0, or 2 for stick B)
+joy_ty		dw	0		; port timing of the Y axis (BL: port bit 1, or 3 for stick B)
 joy0_mode	db	0	; 1 = joystick 0 present, 0 = absent (probed again at the next read), FFh = bad reading at calibration (never read)
 joy1_mode	db	0
 
@@ -109,7 +109,8 @@ _joy_def_set	endp
 
 ; TstJoy(int n): test logical joystick n. Its definition is a list of
 ; physical tests (bytes below FDh, see _joy_stick_bits) and key lists; returns
-; the OR of the matching bits.
+; the OR of the matching bits (1 up, 2 down, 4 left, 8 right, 10h/20h fire, as
+; joy0_def in DATA4C40.ASM pairs them with the arrow keys).
 		public	_joy_test
 _joy_test	proc	near
 		push	bp
@@ -222,8 +223,10 @@ _joy_status	proc	near
 		ret
 _joy_status	endp
 
-; Read joystick AL & 1; return in CH its direction bits (1 left, 2 right,
-; 4 up, 8 down) and buttons (10h, 20h), also kept in joyN_buttons.
+; Read joystick AL & 1; return in CH its direction bits (1 up, 2 down from the
+; Y axis in AL; 4 left, 8 right from the X axis in AH) and buttons (10h = button 1,
+; 20h = button 2, port bits 4/5 or 6/7), also kept in joyN_buttons. The labels
+; notup/notleft name the bits the other way round; the bits are as above.
 		public	_joy_stick_bits
 _joy_stick_bits	proc	near
 		push	ds
@@ -237,18 +240,18 @@ _joy_stick_bits	proc	near
 		je	short @@ret
 		and	bx,1
 		jz	short @@joy0
-		cmp	ah,joy1_lim+1
+		cmp	ah,joy1_lim+1		; X below its low limit: left
 		jae	short @@1notup
 		or	ch,4
 		jmp	short @@1x
-@@1notup:	cmp	ah,joy1_lim+3
+@@1notup:	cmp	ah,joy1_lim+3		; X at or above its high limit: right
 		jb	short @@1x
 		or	ch,8
-@@1x:		cmp	al,joy1_lim
+@@1x:		cmp	al,joy1_lim		; Y below its low limit: up
 		jae	short @@1notleft
 		or	ch,1
 		jmp	short @@1btn
-@@1notleft:	cmp	al,joy1_lim+2
+@@1notleft:	cmp	al,joy1_lim+2		; Y at or above its high limit: down
 		jb	short @@1btn
 		or	ch,2
 @@1btn:		mov	dx,201h
@@ -264,18 +267,18 @@ _joy_stick_bits	proc	near
 		jmp	short @@ret
 @@ret:		pop	ds
 		ret
-@@joy0:		cmp	ah,joy0_lim+1
+@@joy0:		cmp	ah,joy0_lim+1		; X below its low limit: left
 		jae	short @@0notup
 		or	ch,4
 		jmp	short @@0x
-@@0notup:	cmp	ah,joy0_lim+3
+@@0notup:	cmp	ah,joy0_lim+3		; X at or above its high limit: right
 		jb	short @@0x
 		or	ch,8
-@@0x:		cmp	al,joy0_lim
+@@0x:		cmp	al,joy0_lim		; Y below its low limit: up
 		jae	short @@0notleft
 		or	ch,1
 		jmp	short @@0btn
-@@0notleft:	cmp	al,joy0_lim+2
+@@0notleft:	cmp	al,joy0_lim+2		; Y at or above its high limit: down
 		jb	short @@0btn
 		or	ch,2
 @@0btn:		mov	dx,201h
@@ -292,7 +295,9 @@ _joy_stick_bits	proc	near
 _joy_stick_bits	endp
 
 ; Calibrate joystick AX (0 or 1): read the centre position and set the
-; direction thresholds at half and three halves of it. Marks the joystick
+; direction thresholds at half and three halves of it: joyN_lim = Y/2, X/2, then
+; the bytes of 2*AX - AX/2 (Y*3/2, X*3/2; a carry or borrow crosses from the Y byte
+; into the X byte as the word is doubled and subtracted). Marks the joystick
 ; present (1) first; no answer: mode 0, AX = FF00h; a reading below 2 on
 ; either axis: mode FFh, AX = FFFFh.
 		public	_joy_calibrate
@@ -363,8 +368,8 @@ _joy_read_pos	proc	near
 		pop	bp
 _joy_read_pos	endp
 
-; Read the position of joystick AL & 1 from the game port: AH = timing of the bh axis
-; (port bit 0 or 2), AL = of the bl axis (bit 1 or 3), both halved; or AX = FFFFh when
+; Read the position of joystick AL & 1 from the game port: AH = X (timing of the BH
+; axis, port bit 0 or 2), AL = Y (BL axis, bit 1 or 3), both halved, low bytes; or AX = FFFFh when
 ; it does not answer. Mode 1 is read, mode 0 is probed first, any other mode fails.
 		public	_joy_port_read
 _joy_port_read	proc	near
@@ -375,7 +380,7 @@ _joy_port_read	proc	near
 		mov	ds,bx
 		and	al,1
 		jz	short @@stick0
-		mov	bx,408h
+		mov	bx,408h			; BH = 4 stick B X, BL = 8 stick B Y
 		mov	al,joy1_mode
 		dec	al
 		jz	short @@read
@@ -383,7 +388,7 @@ _joy_port_read	proc	near
 		jz	short @@probe1x
 		jmp	joy_fail
 @@probe1x:	jmp	joy_probe1
-@@stick0:	mov	bx,102h
+@@stick0:	mov	bx,102h			; BH = 1 stick A X, BL = 2 stick A Y
 		mov	al,joy0_mode
 		dec	al
 		jz	short @@read
@@ -464,7 +469,7 @@ _joy_port_read	proc	near
 		jmp	@@tock
 joy_fail:	mov	ax,0FFFFh
 		jmp	short joy_ret
-@@result:	mov	dx,joy_tx
+@@result:	mov	dx,joy_tx		; X (despite the ypos label below)
 		and	dx,dx
 		jns	short @@map_ypos_cur
 		xor	dx,dx
@@ -476,7 +481,7 @@ joy_fail:	mov	ax,0FFFFh
 		xor	ax,ax
 @@pos2:		mov	cl,1
 		shr	ax,cl
-		mov	ah,dl
+		mov	ah,dl			; AH = X/2, AL = Y/2
 joy_ret:	pop	ds
 		popf
 		ret

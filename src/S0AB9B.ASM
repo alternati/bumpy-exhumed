@@ -34,8 +34,12 @@ _menu_mode_strs		db	'< F1 >: CGA   $'
 		db	'< F4 >: TANDY $'
 		db	'< F5 >: MCGA  $'
 		db	'< F6 >: VGA256$'
-_g_530E		db	000h
-_g_530F		db	000h
+; The two bytes before _rect_queue_cnt keep their placeholder names on purpose. _g_530E: the video
+; menu stores the WORD 40h here (EGA and VGA alike), which also zeroes _g_530F; nothing reads it (a leftover
+; setting, perhaps a page or row count). _g_530F: no variable of its own; _page_flip_far reaches
+; _rect_queue_cnt through [bx+_g_530F] with bx = 1 (one byte before, by address arithmetic).
+_g_530E		db	000h		; set to 40h (a word) by _video_menu_far; never read
+_g_530F		db	000h		; base for [bx+_g_530F] = _rect_queue_cnt (bx = 1); never used by itself
 _rect_queue_cnt		db	000h
 _palette_table		dw	00000h
 _palette_table_seg		dw	00000h
@@ -324,7 +328,7 @@ _page_flip_far	proc	far
 		mov	ax,DGROUP
 		mov	ds,ax
 		xor	cx,cx
-		xchg	cl,byte ptr [bx+_g_530F]
+		xchg	cl,byte ptr [bx+_g_530F]	; bx = 1: _rect_queue_cnt
 		mov	si,offset DGROUP:_screen_pages
 		mov	bp,ds:_video_mode
 		shl	bp,1

@@ -253,7 +253,7 @@
 7111	step_none	empty: the do-nothing path step and monster-path handler (pathsteps, g_085C, g_0870) src/T5C87.C:1756 sure
 7532	joy_init	clears the 16 logical joystick slots and calibrates game-port joysticks 0 and 1 A7532.ASM:32 (calls _sub_177D9 twice); T0203.C:295 sure
 7563	joy_define	DefJoy: stores a far pointer as logical joystick n (0-15) definition A7532.ASM:68 (-> _sub_1757B, 'DefJoy' error text); T0203.C:297 sure
-75A2	joy_test	TstJoy: returns the OR of the direction/button bits (1 L,2 R,4 U,8 D,10h/20h fire) of logical joystick n from stick and key tests A7532.ASM:114 ('TstJoy' error text); T0BF9.C:723 sure
+75A2	joy_test	TstJoy: returns the OR of the direction/button bits (1 up, 2 down, 4 left, 8 right, 10h/20h fire) of logical joystick n from stick and key tests A7532.ASM:114 ('TstJoy' error text); T0BF9.C:723 sure
 798A	kb_install	clears the key-down table and installs the int 9 keyboard handler once A7532.ASM:512 (int 21h 35h/25h vector 9); T0203.C:294 sure
 7A77	kb_remove	restores the old int 9 vector and flushes the keyboard A7532.ASM:639; T0203.C:271 (exit path) sure
 7AB4	key_down	nonzero while the key with the given scan code is held (keytab lookup) A7532.ASM:676 (falls into _sub_17ABB); T0BF9.C:660 sure
@@ -497,11 +497,11 @@ C197	text_char_planar	text_char_fns entry for modes 1,2,5: renders one character
 7FDE	timer_int8_replace	C entry (rate index, far int 8 handler) of the register routine below; no caller found src/A7B4A.ASM:787-797 probable
 7FEF	tick_int8_replace	register entry (ax rate index, dx:cx handler), only when the driver is installed: points int 8 at the caller's handler, hooks int 0Fh (IRQ 7) with an EOI-only stub and runs the PIT at the divisor of the table at DS:54DE (about 5 to 20 kHz: sample playback rates, likely); the unlabelled dead code behind its ret undoes it (500 Hz, int 8 = L7C02, int 0Fh back) src/A7B4A.ASM:801-886; divisor table :45-56 probable
 757B	joy_def_set	register entry behind joy_define (DefJoy): stores ES:SI as the definition of logical joystick AL (0-15); out of range prints the DefJoy message and hangs src/A7532.ASM:88-108; caller :78 sure
-7717	joy_status	C function (n): returns the mode byte of game-port joystick n&1 (1 present, 0 absent, FFh not tested); no caller found src/A7532.ASM:200-222 probable
-773C	joy_stick_bits	reads game-port joystick AL&1 and returns in CH its direction bits (1 left, 2 right, 4 up, 8 down, against the calibrated limits) and buttons (10h, 20h from port 201h); kept in joy0_buttons/joy1_buttons src/A7532.ASM:226-291; caller joy_test :147 sure
+7717	joy_status	C function (n): returns the mode byte of game-port joystick n&1 (1 present, 0 absent, FFh a bad reading at calibration); no caller found src/A7532.ASM:200-222 probable
+773C	joy_stick_bits	reads game-port joystick AL&1 and returns in CH its direction bits (1 up, 2 down from Y in AL; 4 left, 8 right from X in AH; against the calibrated limits) and buttons (10h, 20h from port 201h); kept in joy0_buttons/joy1_buttons src/A7532.ASM:226-291; caller joy_test :147 sure
 77D9	joy_calibrate	calibrates joystick AX (0/1): reads the centre position and sets the direction limits at half and three halves of it; marks the stick present (1), absent (0) or untested (FFh) src/A7532.ASM:296-353; callers joy_init :51,53 sure
 785A	joy_read_pos	C entry (n) of the game-port read below (falls through); no caller found src/A7532.ASM:356-362 sure
-7861	joy_port_read	register entry: times the two axes of joystick AL&1 on port 201h against PIT channel 0; AL = x, AH = y (halved counts), AX = FFFFh when absent; probes an untested stick first src/A7532.ASM:367-508; callers :232,310,505 sure
+7861	joy_port_read	register entry: times the two axes of joystick AL&1 on port 201h against PIT channel 0; AH = x, AL = y (halved counts, low bytes), AX = FFFFh when absent; probes an untested stick first src/A7532.ASM:367-508; callers :232,310,505 sure
 7AD5	key_wait_down	C function (scan code): busy-waits until that key is down in keytab (key_test loop); the proc also holds an unlabelled DOS kbhit (int 21h fn 0Bh, then dos_getch); no caller found src/A7532.ASM:704-729 sure
 7AF8	dos_getch	reads one character from DOS without echo (int 21h fn 08h), AL = the character src/A7532.ASM:732-741; caller :723 sure
 7B1A	kb_hook_set	C function (far pointer): sets kb_hook, the far routine the int 9 handler calls on every key event; a register twin (DX:AX) follows unlabelled; no caller found src/A7532.ASM:763-790; hook called :602 sure

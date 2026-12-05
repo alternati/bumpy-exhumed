@@ -545,12 +545,6 @@ _font_set	0000:97D5	provisional
 _font_set_far	0AB9:132B	provisional
 _frames	DS:37BE	provisional
 _frames_wait	0000:05E7	provisional
-_g_4DF6	DS:4DF6	provisional
-_g_4DF8	DS:4DF8	provisional
-_g_4DFA	DS:4DFA	provisional
-_g_4DFC	DS:4DFC	provisional
-_g_4DFE	DS:4DFE	provisional
-_g_4E00	DS:4E00	provisional
 _g_530E	DS:530E	provisional
 _g_530F	DS:530F	provisional
 _g_above	DS:79B9	provisional
@@ -1355,6 +1349,12 @@ _upk_n_hi	DS:4E14	provisional
 _upk_n_lo	DS:4E12	provisional
 _upk_outlen_hi	DS:4E35	provisional
 _upk_outlen_lo	DS:4E33	provisional
+_upk_ptr_a_off	DS:4DF6	provisional
+_upk_ptr_a_seg	DS:4DF8	provisional
+_upk_ptr_b_off	DS:4DFA	provisional
+_upk_ptr_b_seg	DS:4DFC	provisional
+_upk_ptr_c_off	DS:4DFE	provisional
+_upk_ptr_c_seg	DS:4E00	provisional
 _upk_size_hi	DS:4E26	provisional
 _upk_size_lo	DS:4E24	provisional
 _upk_src_off	DS:4E06	provisional

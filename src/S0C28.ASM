@@ -7,7 +7,7 @@
 ; DGROUP table _upk_handlers (near offsets into this segment): 4 is RLE with an escape byte,
 ; 12 a bitmask (1 = the fill byte, 0 = the next literal); bit 15 marks the last pass.
 ; Pointers go through the huge-pointer routines of segment 0CDAh. State lives in DGROUP
-; words _g_4DF6.._upk_outlen_hi (_g_4DF6.._g_4E00: three far pointers, a role per routine).
+; words _upk_ptr_a_off.._upk_outlen_hi (_upk_ptr_a_off.._upk_ptr_c_seg: three far pointers, a role per routine).
 ; DGROUP data are named _g_<offset> by extern; _upk_check_header is the probe TA0C28.ASM
 ; verbatim, which still writes its DGROUP addresses as numbers.
 		JUMPS
@@ -17,18 +17,18 @@ _DATA		ends
 DGROUP		group	_DATA
 
 _DATA		segment
-		public	_g_4DF6, _g_4DF8, _g_4DFA, _g_4DFC, _g_4DFE, _g_4E00
+		public	_upk_ptr_a_off, _upk_ptr_a_seg, _upk_ptr_b_off, _upk_ptr_b_seg, _upk_ptr_c_off, _upk_ptr_c_seg
 		public	_upk_srcend_off, _upk_srcend_seg, _upk_src_off, _upk_src_seg, _upk_limit_off, _upk_limit_seg
 		public	_upk_buf_off, _upk_buf_seg, _upk_n_lo, _upk_n_hi, _upk_tmp_lo, _upk_tmp_hi
 		public	_upk_wrap_lo, _upk_wrap_hi, _upk_aux_lo, _upk_aux_hi, _upk_key, _upk_size_lo
 		public	_upk_size_hi, _upk_inlen_lo, _upk_inlen_hi, _upk_cur_byte, _upk_stop_off, _upk_stop_seg
 		public	_upk_type, _upk_outlen_lo, _upk_outlen_hi, _upk_handlers, _upk_type_ok, _upk_tail_buf
-_g_4DF6		dw	00000h
-_g_4DF8		dw	00000h
-_g_4DFA		dw	00000h
-_g_4DFC		dw	00000h
-_g_4DFE		dw	00000h
-_g_4E00		dw	00000h
+_upk_ptr_a_off		dw	00000h
+_upk_ptr_a_seg		dw	00000h
+_upk_ptr_b_off		dw	00000h
+_upk_ptr_b_seg		dw	00000h
+_upk_ptr_c_off		dw	00000h
+_upk_ptr_c_seg		dw	00000h
 _upk_srcend_off		dw	00000h
 _upk_srcend_seg		dw	00000h
 _upk_src_off		dw	00000h
@@ -177,27 +177,27 @@ L00A8:
 		mov	bx,_upk_n_hi
 		mov	ax,_upk_n_lo
 		call	far ptr _farptr_add_far
-		mov	_g_4DFC,dx
-		mov	_g_4DFA,ax
+		mov	_upk_ptr_b_seg,dx
+		mov	_upk_ptr_b_off,ax
 		mov	ax,_upk_buf_seg
 		mov	es,ax
 		mov	di,_upk_buf_off
 		mov	bx,_upk_n_hi
 		mov	ax,_upk_n_lo
 		call	far ptr _farptr_add_far
-		mov	_g_4DF8,dx
-		mov	_g_4DF6,ax
+		mov	_upk_ptr_a_seg,dx
+		mov	_upk_ptr_a_off,ax
 		mov	es,dx
 		mov	di,ax
 		xor	bx,bx
 		mov	ax,10h
 		call	far ptr _farptr_add_far
-		mov	_g_4E00,dx
-		mov	_g_4DFE,ax
-		cmp	dx,_g_4DFC
+		mov	_upk_ptr_c_seg,dx
+		mov	_upk_ptr_c_off,ax
+		cmp	dx,_upk_ptr_b_seg
 		jb	short L0135
 		jne	short L0128
-		cmp	ax,_g_4DFA
+		cmp	ax,_upk_ptr_b_off
 		jbe	short L0135
 L0128:
 		mov	_upk_n_hi,0
@@ -206,11 +206,11 @@ L0128:
 L0135:
 		mov	cx,_upk_n_hi
 		mov	bx,_upk_n_lo
-		mov	ax,_g_4DFC
+		mov	ax,_upk_ptr_b_seg
 		mov	es,ax
-		mov	di,_g_4DFA
-		mov	si,_g_4DF6
-		mov	ax,_g_4DF8
+		mov	di,_upk_ptr_b_off
+		mov	si,_upk_ptr_a_off
+		mov	ax,_upk_ptr_a_seg
 		mov	ds,ax
 L014F:
 		sub	si,2
@@ -275,13 +275,13 @@ _upk_type4_rle	proc	near
 		mov	bx,_upk_size_hi
 		mov	ax,_upk_size_lo
 		call	far ptr _farptr_add_far
-		mov	_g_4DF8,dx
-		mov	_g_4DF6,ax
+		mov	_upk_ptr_a_seg,dx
+		mov	_upk_ptr_a_off,ax
 		mov	bx,_upk_inlen_hi
 		mov	ax,_upk_inlen_lo
 		call	far ptr _farptr_add_far
-		mov	_g_4DFC,dx
-		mov	_g_4DFA,ax
+		mov	_upk_ptr_b_seg,dx
+		mov	_upk_ptr_b_off,ax
 		mov	ax,DGROUP
 		mov	es,ax
 		mov	di,offset DGROUP:_upk_tail_buf
@@ -294,8 +294,8 @@ _upk_type4_rle	proc	near
 		mov	di,ax
 		mov	_upk_stop_seg,dx
 		mov	_upk_stop_off,ax
-		mov	si,_g_4DFA
-		mov	ax,_g_4DFC
+		mov	si,_upk_ptr_b_off
+		mov	ax,_upk_ptr_b_seg
 		mov	ds,ax
 		mov	cx,400h
 L0220:
@@ -332,9 +332,9 @@ L025A:
 		mov	bp,ds
 		mov	ax,DGROUP
 		mov	ds,ax
-		mov	ax,_g_4DF8
+		mov	ax,_upk_ptr_a_seg
 		mov	_upk_srcend_seg,ax
-		mov	di,_g_4DF6
+		mov	di,_upk_ptr_a_off
 		mov	_upk_srcend_off,di
 		mov	es,ax
 		mov	ds,bp
@@ -369,9 +369,9 @@ L02AF:
 		mov	ax,DGROUP
 		mov	ds,ax
 		mov	ax,_upk_buf_seg
-		mov	_g_4E00,ax
+		mov	_upk_ptr_c_seg,ax
 		mov	ax,_upk_buf_off
-		mov	_g_4DFE,ax
+		mov	_upk_ptr_c_off,ax
 		mov	ax,es
 		mov	ds,ax
 		mov	si,di
@@ -398,8 +398,8 @@ L02C6:
 		pop	di
 		mov	bx,ds
 		mov	ds,bp
-		mov	dx,_g_4DF8
-		mov	cx,_g_4DF6
+		mov	dx,_upk_ptr_a_seg
+		mov	cx,_upk_ptr_a_off
 		mov	ds,bx
 		cmp	bx,dx
 		jne	short L0315
@@ -441,8 +441,8 @@ L032C:
 		pop	di
 		mov	bx,ds
 		mov	ds,bp
-		mov	dx,_g_4DF8
-		mov	cx,_g_4DF6
+		mov	dx,_upk_ptr_a_seg
+		mov	cx,_upk_ptr_a_off
 		mov	ds,bx
 		cmp	bx,dx
 		jne	short L0376
@@ -484,8 +484,8 @@ L038D:
 		pop	di
 		mov	bx,ds
 		mov	ds,bp
-		mov	dx,_g_4DF8
-		mov	cx,_g_4DF6
+		mov	dx,_upk_ptr_a_seg
+		mov	cx,_upk_ptr_a_off
 		mov	ds,bx
 		cmp	bx,dx
 		jne	short L03D7
@@ -501,17 +501,17 @@ L03D7:
 		mov	bp,ds
 		mov	bx,DGROUP
 		mov	ds,bx
-		mov	ax,_g_4E00
+		mov	ax,_upk_ptr_c_seg
 		mov	es,ax
-		mov	di,_g_4DFE
+		mov	di,_upk_ptr_c_off
 		mov	al,byte ptr _upk_aux_lo
 		mov	es:[di],al
 		add	di,1
 		call	far ptr _farptr_norm_far
 		mov	es,dx
 		mov	di,ax
-		mov	_g_4E00,dx
-		mov	_g_4DFE,ax
+		mov	_upk_ptr_c_seg,dx
+		mov	_upk_ptr_c_off,ax
 		cmp	bp,dx
 		jne	short L040B
 		cmp	si,di
@@ -525,17 +525,17 @@ L0415:
 		mov	bp,ds
 		mov	ax,DGROUP
 		mov	ds,ax
-		mov	ax,_g_4E00
+		mov	ax,_upk_ptr_c_seg
 		mov	es,ax
-		mov	di,_g_4DFE
+		mov	di,_upk_ptr_c_off
 		mov	al,byte ptr _upk_cur_byte
 		mov	es:[di],al
 		add	di,1
 		call	far ptr _farptr_norm_far
 		mov	es,dx
 		mov	di,ax
-		mov	_g_4E00,dx
-		mov	_g_4DFE,ax
+		mov	_upk_ptr_c_seg,dx
+		mov	_upk_ptr_c_off,ax
 		mov	ds,bp
 L0440:
 		mov	bp,ds
@@ -616,14 +616,14 @@ L04D8:
 		xor	bx,bx
 		mov	ax,0Ch
 		call	far ptr _farptr_add_far
-		mov	_g_4DF8,dx
-		mov	_g_4DF6,ax
+		mov	_upk_ptr_a_seg,dx
+		mov	_upk_ptr_a_off,ax
 		mov	es,dx
 		mov	di,ax
 		mov	ax,es:[di]
 		xchg	ah,al
 		mov	_upk_key,ax
-		add	_g_4DF6,2
+		add	_upk_ptr_a_off,2
 		mov	dx,_upk_size_hi
 		mov	_upk_aux_hi,dx
 		mov	ax,_upk_size_lo
@@ -660,19 +660,19 @@ L052F:
 		mov	_upk_tmp_lo,ax
 		and	byte ptr _upk_tmp_lo,0FEh
 		mov	dx,_upk_tmp_hi
-		mov	_g_4DFC,dx
+		mov	_upk_ptr_b_seg,dx
 		mov	ax,_upk_tmp_lo
-		mov	_g_4DFA,ax
-		mov	_g_4E00,dx
-		mov	_g_4DFE,ax
+		mov	_upk_ptr_b_off,ax
+		mov	_upk_ptr_c_seg,dx
+		mov	_upk_ptr_c_off,ax
 		mov	es,dx
 		mov	di,ax
 		mov	ax,_upk_aux_hi
 		mov	_upk_tmp_hi,ax
 		mov	ax,_upk_aux_lo
 		mov	_upk_tmp_lo,ax
-		mov	si,_g_4DF6
-		mov	ax,_g_4DF8
+		mov	si,_upk_ptr_a_off
+		mov	ax,_upk_ptr_a_seg
 		mov	ds,ax
 L0598:
 		mov	ax,[si+2]
@@ -718,26 +718,26 @@ L0598:
 		jne	L0598
 		mov	ax,DGROUP
 		mov	ds,ax
-		mov	_g_4DF8,bp
-		mov	_g_4DF6,si
+		mov	_upk_ptr_a_seg,bp
+		mov	_upk_ptr_a_off,si
 		mov	ax,es
-		mov	_g_4E00,ax
-		mov	_g_4DFE,di
+		mov	_upk_ptr_c_seg,ax
+		mov	_upk_ptr_c_off,di
 		mov	ax,_upk_size_hi
 		push	ax
 		mov	ax,_upk_size_lo
 		push	ax
-		mov	ax,_g_4DFC
+		mov	ax,_upk_ptr_b_seg
 		push	ax
-		mov	ax,_g_4DFA
+		mov	ax,_upk_ptr_b_off
 		push	ax
 		mov	ax,_upk_limit_seg
 		push	ax
 		mov	ax,_upk_limit_off
 		push	ax
-		mov	ax,_g_4DFC
+		mov	ax,_upk_ptr_b_seg
 		mov	_upk_limit_seg,ax
-		mov	ax,_g_4DFA
+		mov	ax,_upk_ptr_b_off
 		mov	_upk_limit_off,ax
 		mov	ax,_upk_inlen_hi
 		mov	_upk_size_hi,ax
@@ -749,9 +749,9 @@ L0598:
 		pop	ax
 		mov	_upk_limit_seg,ax
 		pop	ax
-		mov	_g_4DFA,ax
+		mov	_upk_ptr_b_off,ax
 		pop	ax
-		mov	_g_4DFC,ax
+		mov	_upk_ptr_b_seg,ax
 		pop	ax
 		mov	_upk_size_lo,ax
 		pop	ax
@@ -793,23 +793,23 @@ L066B:
 		mov	_upk_src_seg,dx
 		mov	_upk_src_off,ax
 		mov	ax,_upk_limit_seg
-		mov	_g_4E00,ax
+		mov	_upk_ptr_c_seg,ax
 		mov	di,_upk_limit_off
-		mov	_g_4DFE,di
+		mov	_upk_ptr_c_off,di
 		mov	es,ax
 		xor	bx,bx
 		mov	ax,400h
 		call	far ptr _farptr_sub_far
-		mov	_g_4E00,dx
-		mov	_g_4DFE,ax
-		mov	ax,_g_4DFC
+		mov	_upk_ptr_c_seg,dx
+		mov	_upk_ptr_c_off,ax
+		mov	ax,_upk_ptr_b_seg
 		mov	_upk_limit_seg,ax
-		mov	ax,_g_4DFA
+		mov	ax,_upk_ptr_b_off
 		mov	_upk_limit_off,ax
 		mov	ax,_upk_buf_seg
-		mov	_g_4DF8,ax
+		mov	_upk_ptr_a_seg,ax
 		mov	ax,_upk_buf_off
-		mov	_g_4DF6,ax
+		mov	_upk_ptr_a_off,ax
 		mov	_upk_wrap_hi,0
 		mov	_upk_wrap_lo,0
 		mov	_upk_n_hi,0
@@ -861,9 +861,9 @@ L0772:
 		mov	_upk_size_lo,ax
 		jb	L08D7
 L0789:
-		mov	ax,_g_4DF8
+		mov	ax,_upk_ptr_a_seg
 		mov	es,ax
-		mov	di,_g_4DF6
+		mov	di,_upk_ptr_a_off
 		mov	si,_upk_src_off
 		mov	ax,_upk_src_seg
 		mov	ds,ax
@@ -892,22 +892,22 @@ L0789:
 		mov	_upk_src_seg,bp
 		mov	_upk_src_off,si
 		mov	ax,es
-		mov	_g_4DF8,ax
-		mov	_g_4DF6,di
+		mov	_upk_ptr_a_seg,ax
+		mov	_upk_ptr_a_off,di
 		add	_upk_n_lo,1
 		jae	short L07E7
 		inc	_upk_n_hi
 L07E7:
-		mov	dx,_g_4E00
-		mov	ax,_g_4DFE
-		cmp	dx,_g_4DF8
+		mov	dx,_upk_ptr_c_seg
+		mov	ax,_upk_ptr_c_off
+		cmp	dx,_upk_ptr_a_seg
 		jne	short L0812
-		cmp	ax,_g_4DF6
+		cmp	ax,_upk_ptr_a_off
 		jne	short L0812
 		mov	ax,DGROUP
-		mov	_g_4DF8,ax
+		mov	_upk_ptr_a_seg,ax
 		mov	ax,offset DGROUP:_upk_tail_buf
-		mov	_g_4DF6,ax
+		mov	_upk_ptr_a_off,ax
 		mov	_upk_wrap_hi,0
 		mov	_upk_wrap_lo,1
 L0812:
@@ -920,12 +920,12 @@ L0812:
 L0828:
 		mov	dx,_upk_src_seg
 		mov	ax,_upk_src_off
-		cmp	dx,_g_4DF8
+		cmp	dx,_upk_ptr_a_seg
 		jbe	short L0838
 		jmp	L071D
 L0838:
 		jne	short L0843
-		cmp	ax,_g_4DF6
+		cmp	ax,_upk_ptr_a_off
 		jbe	short L0843
 		jmp	L071D
 L0843:
@@ -938,14 +938,14 @@ L084D:
 		jmp	L071D
 L0857:
 		mov	ax,_upk_limit_seg
-		mov	_g_4DFC,ax
+		mov	_upk_ptr_b_seg,ax
 		mov	ax,_upk_limit_off
-		mov	_g_4DFA,ax
+		mov	_upk_ptr_b_off,ax
 		mov	dx,_upk_src_seg
 		mov	cx,_upk_src_off
-		mov	ax,_g_4DFC
+		mov	ax,_upk_ptr_b_seg
 		mov	es,ax
-		mov	di,_g_4DFA
+		mov	di,_upk_ptr_b_off
 		mov	si,_upk_srcend_off
 		mov	ax,_upk_srcend_seg
 		mov	ds,ax
@@ -976,11 +976,11 @@ L0897:
 		mov	_upk_srcend_seg,bp
 		mov	_upk_srcend_off,si
 		mov	ax,es
-		mov	_g_4DFC,ax
-		mov	_g_4DFA,di
-		mov	ax,_g_4DFC
+		mov	_upk_ptr_b_seg,ax
+		mov	_upk_ptr_b_off,di
+		mov	ax,_upk_ptr_b_seg
 		mov	_upk_src_seg,ax
-		mov	ax,_g_4DFA
+		mov	ax,_upk_ptr_b_off
 		mov	_upk_src_off,ax
 		mov	ax,_upk_limit_seg
 		mov	_upk_srcend_seg,ax
@@ -988,9 +988,9 @@ L0897:
 		mov	_upk_srcend_off,ax
 		jmp	L071D
 L08D7:
-		mov	ax,_g_4DF8
+		mov	ax,_upk_ptr_a_seg
 		mov	es,ax
-		mov	di,_g_4DF6
+		mov	di,_upk_ptr_a_off
 		mov	al,byte ptr _upk_key
 		mov	es:[di],al
 		add	di,1
@@ -998,22 +998,22 @@ L08D7:
 		mov	es,dx
 		mov	di,ax
 		mov	ax,es
-		mov	_g_4DF8,ax
-		mov	_g_4DF6,di
+		mov	_upk_ptr_a_seg,ax
+		mov	_upk_ptr_a_off,di
 		add	_upk_n_lo,1
 		jae	short L0906
 		inc	_upk_n_hi
 L0906:
-		mov	dx,_g_4E00
-		mov	ax,_g_4DFE
-		cmp	dx,_g_4DF8
+		mov	dx,_upk_ptr_c_seg
+		mov	ax,_upk_ptr_c_off
+		cmp	dx,_upk_ptr_a_seg
 		jne	short L0931
-		cmp	ax,_g_4DF6
+		cmp	ax,_upk_ptr_a_off
 		jne	short L0931
 		mov	ax,DGROUP
-		mov	_g_4DF8,ax
+		mov	_upk_ptr_a_seg,ax
 		mov	ax,offset DGROUP:_upk_tail_buf
-		mov	_g_4DF6,ax
+		mov	_upk_ptr_a_off,ax
 		mov	_upk_wrap_hi,0
 		mov	_upk_wrap_lo,1
 L0931:
@@ -1042,16 +1042,16 @@ L094C:
 		jae	short L0969
 		inc	_upk_n_hi
 L0969:
-		mov	dx,_g_4E00
-		mov	ax,_g_4DFE
-		cmp	dx,_g_4DF8
+		mov	dx,_upk_ptr_c_seg
+		mov	ax,_upk_ptr_c_off
+		cmp	dx,_upk_ptr_a_seg
 		jne	short L0994
-		cmp	ax,_g_4DF6
+		cmp	ax,_upk_ptr_a_off
 		jne	short L0994
 		mov	ax,DGROUP
-		mov	_g_4DF8,ax
+		mov	_upk_ptr_a_seg,ax
 		mov	ax,offset DGROUP:_upk_tail_buf
-		mov	_g_4DF6,ax
+		mov	_upk_ptr_a_off,ax
 		mov	_upk_wrap_hi,0
 		mov	_upk_wrap_lo,1
 L0994:
@@ -1064,17 +1064,17 @@ L0994:
 		ja	L094C
 L09A9:
 		mov	ax,DGROUP
-		mov	_g_4DF8,ax
+		mov	_upk_ptr_a_seg,ax
 		mov	ax,offset DGROUP:_upk_tail_buf
-		mov	_g_4DF6,ax
+		mov	_upk_ptr_a_off,ax
 		mov	cx,400h
 		shr	cx,1
 		shr	cx,1
-		mov	ax,_g_4E00
+		mov	ax,_upk_ptr_c_seg
 		mov	es,ax
-		mov	di,_g_4DFE
-		mov	si,_g_4DF6
-		mov	ax,_g_4DF8
+		mov	di,_upk_ptr_c_off
+		mov	si,_upk_ptr_a_off
+		mov	ax,_upk_ptr_a_seg
 		mov	ds,ax
 L09CE:
 		mov	ax,[si+2]
