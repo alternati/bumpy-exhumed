@@ -208,8 +208,8 @@ extern unsigned char st5;  /* DS:79B8, name chosen */
 extern unsigned char g_above;  /* DS:79B9, name chosen */
 extern int mon_xpos;
 extern int mon_ypos;
-extern unsigned char table70[3][0x180];  /* DS:79BE, name chosen */
-extern unsigned char table71[4][256];  /* DS:7E3E, name chosen */
+extern unsigned char cur_glyph_imgs_id[3][0x180];  /* DS:79BE, name chosen */
+extern unsigned char cur_glyph_imgs2_at[4][256];  /* DS:7E3E, name chosen */
 extern char xx0[4];  /* DS:823E, name chosen */
 extern unsigned char stall;  /* DS:8242, name chosen */
 extern unsigned char phase;
@@ -259,13 +259,13 @@ extern int tf;  /* DS:8E88, name chosen */
 extern unsigned char dn2;  /* DS:8E8A, name chosen */
 extern unsigned char dn3;  /* DS:8E8B, name chosen */
 extern unsigned char dn4;  /* DS:8E8C, name chosen */
-extern unsigned char tablel3[1024];  /* DS:8E8D, name chosen */
+extern unsigned char m_tile_img_cur[1024];  /* DS:8E8D, name chosen */
 extern unsigned char gameend;  /* DS:928D, name chosen */
 extern int s_prev_col_cur;  /* DS:928E, name chosen */
 extern int the_bx_cur;  /* DS:9290, name chosen */
 extern int the_by_cur;  /* DS:9292, name chosen */
 extern unsigned char area0[1024];  /* DS:9294, name chosen */
-extern unsigned char area1[1280];  /* DS:9694, name chosen */
+extern unsigned char screen_save_pos[1280];  /* DS:9694, name chosen */
 extern int was_row;  /* DS:9B94, name chosen */
 extern struct s_pal *gvi0;  /* DS:9B96, name chosen */
 extern int w6;  /* DS:9B9A, name chosen */
@@ -284,8 +284,8 @@ extern int rest_h_id;  /* DS:9D32, name chosen */
 extern int rest_w_id;  /* DS:9D34, name chosen */
 extern int s_ball_save_col_at;  /* DS:9D36, name chosen */
 extern int s_ball_save_row_at;  /* DS:9D38, name chosen */
-extern unsigned char tablez0[384];  /* DS:9D3A, name chosen */
-extern unsigned char tablez1[256];  /* DS:9EBA, name chosen */
+extern unsigned char the_cut_img_at[384];  /* DS:9D3A, name chosen */
+extern unsigned char the_img_cut_at[256];  /* DS:9EBA, name chosen */
 extern unsigned char tablez2[256];  /* DS:9FBA, name chosen */
 extern int *pp30;  /* DS:A0BA, name chosen */
 extern unsigned char *pp31;  /* DS:A0BE, name chosen */

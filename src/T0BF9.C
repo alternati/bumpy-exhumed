@@ -90,8 +90,8 @@ unsigned char st5;                      /* DS:79B8, name chosen */
 unsigned char g_above;                      /* DS:79B9, name chosen */
 int mon_xpos;                                 /* DS:79BA: the monster's x on screen (cell x + 7, then its path steps); fitted with bssorder.py --fit */
 int mon_ypos;                                 /* DS:79BC: the monster's y (cell y + 7); fitted with bssorder.py --fit */
-unsigned char table70[3][0x180];        /* DS:79BE, name chosen */
-unsigned char table71[4][256];          /* DS:7E3E, name chosen */
+unsigned char cur_glyph_imgs_id[3][0x180];        /* DS:79BE, name chosen */
+unsigned char cur_glyph_imgs2_at[4][256];          /* DS:7E3E, name chosen */
 char xx0[4];                            /* DS:823E, name chosen */
 unsigned char stall;                       /* DS:8242, name chosen */
 unsigned char phase;                       /* DS:8243: flips every frame; the monster moves on every other frame (likely); fitted with bssorder.py --fit */
@@ -145,13 +145,13 @@ int tf;                                 /* DS:8E88, name chosen */
 unsigned char dn2;                      /* DS:8E8A, name chosen */
 unsigned char dn3;                      /* DS:8E8B, name chosen */
 unsigned char dn4;                      /* DS:8E8C, name chosen */
-unsigned char tablel3[1024];            /* DS:8E8D, name chosen */
+unsigned char m_tile_img_cur[1024];            /* DS:8E8D, name chosen */
 unsigned char gameend;                      /* DS:928D, name chosen */
 int s_prev_col_cur;                                 /* DS:928E, name chosen */
 int the_bx_cur;                                 /* DS:9290, name chosen */
 int the_by_cur;                                 /* DS:9292, name chosen */
 unsigned char area0[1024];              /* DS:9294, name chosen */
-unsigned char area1[1280];              /* DS:9694, name chosen */
+unsigned char screen_save_pos[1280];              /* DS:9694, name chosen */
 int was_row;                                 /* DS:9B94, name chosen */
 struct s_pal *gvi0;                     /* DS:9B96, name chosen */
 int w6;                                 /* DS:9B9A, name chosen */
@@ -170,8 +170,8 @@ int rest_h_id;                               /* DS:9D32, name chosen */
 int rest_w_id;                               /* DS:9D34, name chosen */
 int s_ball_save_col_at;                               /* DS:9D36, name chosen */
 int s_ball_save_row_at;                               /* DS:9D38, name chosen */
-unsigned char tablez0[384];             /* DS:9D3A, name chosen */
-unsigned char tablez1[256];             /* DS:9EBA, name chosen */
+unsigned char the_cut_img_at[384];             /* DS:9D3A, name chosen */
+unsigned char the_img_cut_at[256];             /* DS:9EBA, name chosen */
 unsigned char tablez2[256];             /* DS:9FBA, name chosen */
 int *pp30;                              /* DS:A0BA, name chosen */
 unsigned char *pp31;                    /* DS:A0BE, name chosen */
@@ -958,7 +958,7 @@ void tileanim_render(void)
                 sprite_draw(blk0);
             blt_save70->sx = x;
             blt_save70->sy = y;
-            blt_save70->dst = table70[i];
+            blt_save70->dst = cur_glyph_imgs_id[i];
             blt_save70->mode = BLT_COPY;
             if (k & 1)
                 blt_save70->mode = blt_save70->mode | BLT_SXHALF;
@@ -992,9 +992,9 @@ void wallanim_render(void)
             if (k & 1) {
                 g_08CC->img = tablez2;
                 blit_mem_to_mem(g_08CC);
-                g_08CC->img = tablez1;
+                g_08CC->img = the_img_cut_at;
             } else {
-                g_08CC->img = tablez1;
+                g_08CC->img = the_img_cut_at;
                 blit_mem_to_mem(g_08CC);
                 g_08CC->img = tablez2;
             }
@@ -1015,7 +1015,7 @@ void wallanim_render(void)
             }
             blt_save71->sx = x;
             blt_save71->sy = y;
-            blt_save71->dst = table71[i];
+            blt_save71->dst = cur_glyph_imgs2_at[i];
             blit_page_to_mem(blt_save71);
         }
         i++;
@@ -1065,7 +1065,7 @@ void tileanim_show(void)
         c = p[0];
         if (c != 0 && c != 0xFF) {
             k = p[1];
-            blt_rest70->img = table70[i];
+            blt_rest70->img = cur_glyph_imgs_id[i];
             blt_rest70->x = tilexy[k].x;
             blt_rest70->y = tilexy[k].y;
             blt_rest70->mode = BLT_COPY;
@@ -1088,7 +1088,7 @@ void wallanim_show(void)
         c = p[0];
         if (c != 0 && c != 0xFF) {
             k = p[1];
-            blt_rest71->img = table71[i];
+            blt_rest71->img = cur_glyph_imgs2_at[i];
             blt_rest71->x = wallxy[k].x;
             blt_rest71->y = wallxy[k].y;
             blit_mem_to_page(blt_rest71);
@@ -2891,7 +2891,7 @@ void game_pause(void)
     g_0574->spage = 0;
     g_0574->sx = 0;
     g_0574->sy = 0;
-    g_0574->dst = area1;
+    g_0574->dst = screen_save_pos;
     g_0574->x = 0;
     g_0574->y = 0;
     g_0574->dstw = 0x14;
@@ -2915,7 +2915,7 @@ void game_pause(void)
     }
     while (key_down(0x19) || joy_test(0))
         ;
-    g_0574->img = area1;
+    g_0574->img = screen_save_pos;
     g_0574->sx = 0;
     g_0574->sy = 0;
     g_0574->w = 0x14;
@@ -3171,7 +3171,7 @@ void tiles_cut(void)
     g_0574->sy = 0;
     g_0574->w = 0x14;
     g_0574->h = 0x19;
-    g_0574->dst = tablez0;
+    g_0574->dst = the_cut_img_at;
     g_0574->x = 0;
     g_0574->y = 0;
     g_0574->dstw = 3;
@@ -3185,7 +3185,7 @@ void tiles_cut(void)
     blit_mem_to_mem(g_0574);
     g_0574->sx = 0;
     g_0574->sy = 8;
-    g_0574->dst = tablez1;
+    g_0574->dst = the_img_cut_at;
     g_0574->dstw = 1;
     g_0574->dsth = 4;
     g_0574->cw = 1;
@@ -3217,7 +3217,7 @@ void blit_setup(void)
     g_0574->c2 = 0;
     g_0574->c3 = 0;
     OBJ(blt_savel3)->spage = 1;
-    OBJ(blt_savel3)->dst = tablel3;
+    OBJ(blt_savel3)->dst = m_tile_img_cur;
     OBJ(blt_savel3)->x = 0;
     OBJ(blt_savel3)->y = 0;
     OBJ(blt_savel3)->dstw = 4;
@@ -3246,7 +3246,7 @@ void blit_setup(void)
     OBJ(blt_rest70)->mode = BLT_COPY;
     OBJ(blt_rest70)->cw = 2;
     OBJ(blt_rest70)->ch = 2;
-    OBJ(blt_restl3)->img = tablel3;
+    OBJ(blt_restl3)->img = m_tile_img_cur;
     OBJ(blt_restl3)->sx = 0;
     OBJ(blt_restl3)->sy = 0;
     OBJ(blt_restl3)->w = 4;
