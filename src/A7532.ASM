@@ -48,9 +48,9 @@ _joy_init	proc	near
 		xor	ax,ax
 		rep	stosw
 		mov	ax,0
-		call	_sub_177D9
+		call	_joy_calibrate
 		mov	ax,1
-		call	_sub_177D9
+		call	_joy_calibrate
 		pop	es
 		pop	ds
 		pop	di
@@ -63,7 +63,7 @@ _joy_init	proc	near
 		ret
 _joy_init	endp
 
-; DefJoy(int n, void far *def): C entry of _sub_1757B.
+; DefJoy(int n, void far *def): C entry of _joy_def_set.
 		public	_joy_define
 _joy_define	proc	near
 		push	bp
@@ -75,7 +75,7 @@ _joy_define	proc	near
 		mov	ax,[bp+4]
 		xor	ah,ah
 		les	si,[bp+6]
-		call	_sub_1757B
+		call	_joy_def_set
 		pop	di
 		pop	si
 		pop	es
@@ -85,8 +85,8 @@ _joy_define	proc	near
 _joy_define	endp
 
 ; DefJoy: store ES:SI as logical joystick AL (0-15).
-		public	_sub_1757B
-_sub_1757B	proc	near
+		public	_joy_def_set
+_joy_def_set	proc	near
 		push	ds
 		mov	dx,DGROUP
 		mov	ds,dx
@@ -105,10 +105,10 @@ _sub_1757B	proc	near
 		mov	[bx+2],ax
 		pop	ds
 		ret
-_sub_1757B	endp
+_joy_def_set	endp
 
 ; TstJoy(int n): test logical joystick n. Its definition is a list of
-; physical tests (bytes below FDh, see _sub_1773C) and key lists; returns
+; physical tests (bytes below FDh, see _joy_stick_bits) and key lists; returns
 ; the OR of the matching bits.
 		public	_joy_test
 _joy_test	proc	near
@@ -144,7 +144,7 @@ _joy_test	proc	near
 		jae	short @@special
 		push	dx
 		push	si
-		call	_sub_1773C
+		call	_joy_stick_bits
 		pop	si
 		pop	dx
 		or	dl,ch
@@ -197,8 +197,8 @@ msg_tstjoy_range db	"Erreur dans TstJoy: tentative d'utilisation d'un joystick l
 _joy_test	endp
 
 ; Returns the mode byte of joystick (arg & 1), negative values as 0.
-		public	_sub_17717
-_sub_17717	proc	near
+		public	_joy_status
+_joy_status	proc	near
 		push	bp
 		mov	bp,sp
 		mov	ax,[bp+4]
@@ -219,17 +219,17 @@ _sub_17717	proc	near
 @@ret:		pop	bx
 		pop	ds
 		ret
-_sub_17717	endp
+_joy_status	endp
 
 ; Read joystick AL & 1; return in CH its direction bits (1 left, 2 right,
 ; 4 up, 8 down) and buttons (10h, 20h), also kept in joyN_buttons.
-		public	_sub_1773C
-_sub_1773C	proc	near
+		public	_joy_stick_bits
+_joy_stick_bits	proc	near
 		push	ds
 		mov	bx,DGROUP
 		mov	ds,bx
 		push	ax
-		call	_sub_17861
+		call	_joy_port_read
 		pop	bx
 		xor	ch,ch
 		cmp	ax,0FFFFh
@@ -288,13 +288,13 @@ _sub_1773C	proc	near
 		or	ch,20h
 @@0st:		mov	joy0_buttons,ch
 		jmp	@@ret
-_sub_1773C	endp
+_joy_stick_bits	endp
 
 ; Calibrate joystick AX (0 or 1): read the centre position and set the
 ; direction thresholds at half and three halves of it. Marks the joystick
 ; present (1) or absent (0); FFFFh in AX when absent.
-		public	_sub_177D9
-_sub_177D9	proc	near
+		public	_joy_calibrate
+_joy_calibrate	proc	near
 		push	ds
 		mov	bx,DGROUP
 		mov	ds,bx
@@ -307,7 +307,7 @@ _sub_177D9	proc	near
 		mov	bx,ax
 		push	ax
 		push	bx
-		call	_sub_17861
+		call	_joy_port_read
 		pop	bx
 		pop	cx
 		cmp	ax,0FFFFh
@@ -350,22 +350,22 @@ _sub_177D9	proc	near
 		mov	bx,offset DGROUP:joy1_mode
 @@put:		mov	[bx],al
 		jmp	@@ret
-_sub_177D9	endp
+_joy_calibrate	endp
 
-; C entry of _sub_17861.
-		public	_sub_1785A
-_sub_1785A	proc	near
+; C entry of _joy_port_read.
+		public	_joy_read_pos
+_joy_read_pos	proc	near
 		push	bp
 		mov	bp,sp
 		mov	ax,[bp+4]
 		pop	bp
-_sub_1785A	endp
+_joy_read_pos	endp
 
 ; Read the position of joystick AL & 1 from the game port: AL = x, AH = y
 ; (timings halved), or AX = FFFFh when it does not answer. A joystick not
 ; yet tested (mode FFh) is probed first.
-		public	_sub_17861
-_sub_17861	proc	near
+		public	_joy_port_read
+_joy_port_read	proc	near
 		pushf
 		cli
 		push	ds
@@ -502,10 +502,10 @@ joy_probe1:	mov	dx,201h
 		pop	bx
 		je	@@fail
 		push	bx
-		call	_sub_17861
+		call	_joy_port_read
 		pop	bx
 		jmp	joy_ret
-_sub_17861	endp
+_joy_port_read	endp
 
 ; Clear the key table and install the int 9 handler (once).
 		public	_kb_install
@@ -701,8 +701,8 @@ _key_test	proc	near
 _key_test	endp
 
 ; Wait until key (scan code arg) is down.
-		public	_sub_17AD5
-_sub_17AD5	proc	near
+		public	_key_wait_down
+_key_wait_down	proc	near
 		push	bp
 		mov	bp,sp
 		mov	ax,[bp+4]
@@ -720,17 +720,17 @@ kbhit_dos:	push	si
 		int	21h
 		and	al,al
 		jz	short @@none
-		call	_sub_17AF8
+		call	_dos_getch
 @@none:		xor	ah,ah
 		and	ax,ax
 		pop	di
 		pop	si
 		ret
-_sub_17AD5	endp
+_key_wait_down	endp
 
 ; Read a character from DOS without echo.
-		public	_sub_17AF8
-_sub_17AF8	proc	near
+		public	_dos_getch
+_dos_getch	proc	near
 		push	si
 		push	di
 		mov	ah,8
@@ -738,7 +738,7 @@ _sub_17AF8	proc	near
 		pop	di
 		pop	si
 		ret
-_sub_17AF8	endp
+_dos_getch	endp
 
 ; Empty the BIOS keyboard buffer (head = tail = buffer start).
 		public	_kbd_flush
@@ -760,8 +760,8 @@ _kbd_flush	proc	near
 _kbd_flush	endp
 
 ; Set kb_hook from a far pointer argument.
-		public	_sub_17B1A
-_sub_17B1A	proc	near
+		public	_kb_hook_set
+_kb_hook_set	proc	near
 		push	bp
 		mov	bp,sp
 		push	ax
@@ -787,6 +787,6 @@ set_hook_regs:	push	ds
 		mov	word ptr cs:kb_hook+2,dx
 		pop	ds
 		ret
-_sub_17B1A	endp
+_kb_hook_set	endp
 
 		end

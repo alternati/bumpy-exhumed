@@ -35,9 +35,9 @@ struct s_xyz;
 
 /* T0203.C: three tables of 96 (x, y) points */
 extern struct fileent levelfiles[10];
-extern struct s_pt g_00F4[96];
+extern struct s_pt tile_spr_xy[96];
 extern struct s_pt cellxy[96];
-extern struct s_pt g_03F4[96];
+extern struct s_pt wall_spr_xy[96];
 extern struct s_obj blitdesc;
 
 /* T0BF9.C */
@@ -47,7 +47,7 @@ extern unsigned char column_of_ball;  /* DS:855E, name chosen */
 extern int save_col0;  /* DS:A0CA, name chosen */
 extern int cur_y_cnt;  /* DS:A0CC, name chosen */
 extern struct s_tilefx tilefx[48];  /* per tile type: the ball's bounce and the tile's animation (ball_up_path) */
-extern struct s_hs g_08F0[7];
+extern struct s_hs hiscores[7];
 extern struct fileent gamefiles[19];
 
 /* DATA25AE.C */
@@ -1019,18 +1019,18 @@ unsigned char password_input(unsigned char row, unsigned char col)
     char *q;
     int ch;
 
-    g_0574->dpage = 0;
-    g_0574->mode = BLT_COPY;
-    g_0574->cw = 1;
-    g_0574->ch = 2;
+    blt_work->dpage = 0;
+    blt_work->mode = BLT_COPY;
+    blt_work->cw = 1;
+    blt_work->ch = 2;
     pos = blink = 0;
     p = msg[0];
     for (k = 0; k < 6; k++)
         p[k] = 'A';
     ch = 0x1B6;
     p[pos] = 'A';
-    g_0574->x = col;
-    g_0574->y = row << 1;
+    blt_work->x = col;
+    blt_work->y = row << 1;
     letter_entry_draw(row << 4, col, ch, 1);
     while (((key = joy_test(0)) & 0x10) != 0x10) {
         if ((key & 1) && ch > 0x1AC) {
@@ -1082,7 +1082,7 @@ unsigned char password_input(unsigned char row, unsigned char col)
         } else {
             blink++;
             if (blink & 8)
-                rect_fill(g_0574);
+                rect_fill(blt_work);
             else
                 sprite_draw(b_glyph);
             frames_wait(1);
@@ -1104,8 +1104,8 @@ unsigned char password_input(unsigned char row, unsigned char col)
 
 void letter_entry_draw(unsigned char a, unsigned char b, int c, unsigned char d)
 {
-    g_0574->x = b;
-    rect_fill(g_0574);
+    blt_work->x = b;
+    rect_fill(blt_work);
     txt_sprite->spr = c;
     txt_sprite->x = b << 4;
     txt_sprite->y = a;
@@ -1154,7 +1154,7 @@ void wall_match_check(void)
     unsigned char found, n;
     register unsigned char i, c;
 
-    pbuf0 = g_0886;
+    pbuf0 = wall_open_queue;
     *pbuf0 = 0xFF;
     bfz0 = 0;
     for (i = 0; i < 0x30 && !bfz0; i++) {
@@ -1177,7 +1177,7 @@ void wall_match_check(void)
                 }
             if (pbuf0[n] != 0xFF) {
                 pbuf0[n] = 0xFF;
-                pbuf0 = g_0886;
+                pbuf0 = wall_open_queue;
                 st4 = 0;
             }
         }
@@ -1187,7 +1187,7 @@ void wall_match_check(void)
 void wall_open_step(void)
 {
     if (*pbuf0 == 0xFF) {
-        pbuf0 = g_0886;
+        pbuf0 = wall_open_queue;
         *pbuf0 = 0xFF;
     } else if (!st4) {
         st4 = 0x0A;
@@ -1598,7 +1598,7 @@ void item_score(void)
     bfz2 = 2;
     w6 = cellxy[cell_ix].x >> 4;
     cell_row = cellxy[cell_ix].y >> 3;
-    g_08E4->cw = (cell_ix & 1) ? 1 : 2;
+    blt_cell_bg->cw = (cell_ix & 1) ? 1 : 2;
     lvv0 += 0xFA;
     if (st5 == 0x23)
         x90++;

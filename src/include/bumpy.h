@@ -16,7 +16,7 @@
    c0-c3: four colour numbers of the pattern the rectangle fill uses (likely). */
 struct s_obj { int spage; void *img; int sx, sy, w, h, dpage; void *dst; int x, y, dstw, dsth, mode, cw, ch; unsigned char c0, c1, c2, c3; };
 
-/* s_obj.mode (from the handler table g_5550 in S0AB9D.ASM): the raster operation in the low
+/* s_obj.mode (from the handler table blt_mp_op_jt in S0AB9D.ASM): the raster operation in the low
    byte, flags above it that the blitter clears after use */
 #define BLT_COPY    0
 #define BLT_MASKN   2       /* masked copy, mask inverted */
@@ -56,7 +56,7 @@ struct s_drum { unsigned char note, vel; };
 struct s_anim { unsigned char newval, pad; unsigned char *script; };      /* an animation (tileanims: tile grid, wallanims: wall grid): the value the cell takes, the frame script */
 struct fileent { char *name; unsigned char drive; char pad; long size; };   /* a data file: name, its drive letter ('z': none), size */
 struct s_path { unsigned char n, flip; void *steps; };     /* a movement script: n steps of 3 bytes (frame, dx, dy); flip negates dx */
-/* a sprite to draw (txt_sprite, the_mon_spr, hud_icons; S0CEC's sub_1FCAD): at (x, y), sprite spr of the far
+/* a sprite to draw (txt_sprite, the_mon_spr, hud_icons; S0CEC's sprite_list_prep_far): at (x, y), sprite spr of the far
    pointer table bank; flip draws it mirrored (likely); pad holds the engine's flag byte (0x0B),
    the sprite data pointer (0x0C) and two header words (0x10); hx, hy is the hotspot (likely).
    The engine also writes past 0x18, so the blocks behind it are larger. */

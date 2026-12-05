@@ -15,8 +15,8 @@
 		extrn	_sub_1CE6F:far
 
 		.data
-		public	_g_5674
-_g_5674		db	0		; nonzero when a mouse driver is present (al of int 33h fn 0)
+		public	_mouse_present
+_mouse_present		db	0		; nonzero when a mouse driver is present (al of int 33h fn 0)
 
 
 		.code
@@ -32,7 +32,7 @@ _mouse_init	proc	near
 		push	es
 		mov	ax,0			; reset driver
 		int	33h
-		mov	_g_5674,al
+		mov	_mouse_present,al
 		xor	ax,0FFFFh
 		push	ax
 		mov	ax,4			; set pointer position
@@ -57,8 +57,8 @@ _mouse_init	proc	near
 _mouse_init	endp
 
 ; Move the pointer's x to 2*arg (keeping y).
-		public	_sub_192B4
-_sub_192B4	proc	near
+		public	_mouse_set_x
+_mouse_set_x	proc	near
 		push	bp
 		mov	bp,sp
 		push	ax
@@ -70,7 +70,7 @@ _sub_192B4	proc	near
 		push	si
 		push	ds
 		push	es
-		mov	al,_g_5674
+		mov	al,_mouse_present
 		test	al,0FFh
 		je	short @@done
 		mov	ax,3			; read position and buttons
@@ -90,11 +90,11 @@ _sub_192B4	proc	near
 		pop	ax
 		pop	bp
 		ret
-_sub_192B4	endp
+_mouse_set_x	endp
 
 ; Move the pointer's y to arg (keeping x).
-		public	_sub_192E1
-_sub_192E1	proc	near
+		public	_mouse_set_y
+_mouse_set_y	proc	near
 		push	bp
 		mov	bp,sp
 		push	ax
@@ -106,7 +106,7 @@ _sub_192E1	proc	near
 		push	si
 		push	ds
 		push	es
-		mov	al,_g_5674
+		mov	al,_mouse_present
 		test	al,0FFh
 		je	short @@done
 		mov	ax,3
@@ -125,17 +125,17 @@ _sub_192E1	proc	near
 		pop	ax
 		pop	bp
 		ret
-_sub_192E1	endp
+_mouse_set_y	endp
 
 ; Pointer x / 2. With no mouse AL is 0 and AH is left as it was (also below).
-		public	_sub_1930C
-_sub_1930C	proc	near
+		public	_mouse_get_x
+_mouse_get_x	proc	near
 		push	di
 		push	si
 		push	bp
 		push	ds
 		push	es
-		mov	al,_g_5674
+		mov	al,_mouse_present
 		test	al,0FFh
 		je	short @@done
 		mov	ax,3
@@ -148,17 +148,17 @@ _sub_1930C	proc	near
 		pop	si
 		pop	di
 		ret
-_sub_1930C	endp
+_mouse_get_x	endp
 
 ; Pointer y.
-		public	_sub_19327
-_sub_19327	proc	near
+		public	_mouse_get_y
+_mouse_get_y	proc	near
 		push	di
 		push	si
 		push	bp
 		push	ds
 		push	es
-		mov	al,_g_5674
+		mov	al,_mouse_present
 		test	al,0FFh
 		je	short @@done
 		mov	ax,3
@@ -170,17 +170,17 @@ _sub_19327	proc	near
 		pop	si
 		pop	di
 		ret
-_sub_19327	endp
+_mouse_get_y	endp
 
 ; Left and right button state (bits 0 and 1).
-		public	_sub_19340
-_sub_19340	proc	near
+		public	_mouse_buttons
+_mouse_buttons	proc	near
 		push	di
 		push	si
 		push	bp
 		push	ds
 		push	es
-		mov	al,_g_5674
+		mov	al,_mouse_present
 		test	al,0FFh
 		je	short @@done
 		mov	ax,3
@@ -193,7 +193,7 @@ _sub_19340	proc	near
 		pop	si
 		pop	di
 		ret
-_sub_19340	endp
+_mouse_buttons	endp
 
 ; C wrappers: far pointer argument into ES:DI, a long into BX:AX.
 		public	_farptr_add

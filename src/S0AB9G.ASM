@@ -10,7 +10,7 @@
 ; drawing mode is set by patching opcodes in place: the stores of 21h, 09h and
 ; 31h make an `es: and/or/xor` instruction of a blit loop, and 9090h / 0D0F7h
 ; turn a `not ax` on and off. Per-mode handlers are called through near-offset
-; tables in DGROUP (_g_4DDA, _pal_store_jt ...). DGROUP data are named _g_<offset>.
+; tables in DGROUP (_rect_fill_mode_jt, _pal_store_jt ...). DGROUP data are named _g_<offset>.
 ; Generated from the EXE bytes (scratch/S0AB9/gen.py) and then named; the
 ; listing-style labels Lxxxx are segment offsets.
 		JUMPS
@@ -23,7 +23,7 @@
 		extrn	_farptr_norm_far:far		; 0CDA:0089
 		extrn	_key_test_retf:far		; 0000:7BFA (near proc in _TEXT, called far)
 		extrn	_kbd_flush_retf:far		; 0000:7BFE
-		extrn	_sub_1FBD5:far		; 0CEC:2D15
+		extrn	_blit_desc_draw_far:far		; 0CEC:2D15
 
 _DATA		segment word public 'DATA'
 		public	_text_font, _text_font_seg, _text_fg_planes, _text_bg_planes, _text_glyph_buf, _text_win_x0, _text_win_y0, _text_win_x1, _text_win_y1, _text_line_h, _text_page, _text_x, _text_y, _text_color_fns, _text_char_fns, _page_blit_req
@@ -401,8 +401,8 @@ L1486:
 		ret
 _text_str_w_far	endp
 
-		public	_sub_1C01E
-_sub_1C01E	proc	far
+		public	_text_glyph_blit
+_text_glyph_blit	proc	far
 		mov	si,offset DGROUP:_page_blit_req
 		mov	word ptr [si],offset DGROUP:_text_glyph_buf
 		mov	[si+2],ds
@@ -425,9 +425,9 @@ _sub_1C01E	proc	far
 		mov	[si+16h],dl
 		mov	dx,ds
 		mov	ax,si
-		call	far ptr _sub_1FBD5
+		call	far ptr _blit_desc_draw_far
 		retn
-_sub_1C01E	endp
+_text_glyph_blit	endp
 
 		public	_font_glyph_ptr
 _font_glyph_ptr	proc	far
@@ -447,18 +447,18 @@ _font_glyph_ptr	proc	far
 		retn
 _font_glyph_ptr	endp
 
-		public	_sub_1C07F
-_sub_1C07F	proc	far
+		public	_text_colors_planar
+_text_colors_planar	proc	far
 		mov	si,offset DGROUP:_text_fg_planes
-		call	near ptr _sub_1C08F
+		call	near ptr _text_color_to_planes
 		mov	si,offset DGROUP:_text_bg_planes
 		mov	ax,dx
-		call	near ptr _sub_1C08F
+		call	near ptr _text_color_to_planes
 		jmp	short L152D
-_sub_1C07F	endp
+_text_colors_planar	endp
 
-		public	_sub_1C08F
-_sub_1C08F	proc	far
+		public	_text_color_to_planes
+_text_color_to_planes	proc	far
 		mov	word ptr [si],0
 		mov	word ptr [si+2],0
 		test	ax,1
@@ -481,10 +481,10 @@ L152D:
 		retn
 		retn
 		retn
-_sub_1C08F	endp
+_text_color_to_planes	endp
 
-		public	_sub_1C0C0
-_sub_1C0C0	proc	far
+		public	_text_clip_test
+_text_clip_test	proc	far
 		push	ax
 		push	dx
 		cmp	ax,ds:_text_win_x0
@@ -513,10 +513,10 @@ L155C:
 		pop	dx
 		pop	ax
 		retn
-_sub_1C0C0	endp
+_text_clip_test	endp
 
-		public	_sub_1C0EF
-_sub_1C0EF	proc	far
+		public	_text_glyph_buf_clear
+_text_glyph_buf_clear	proc	far
 		push	ax
 		push	bx
 		push	cx
@@ -548,11 +548,11 @@ L1575:
 		pop	bx
 		pop	ax
 		retn
-_sub_1C0EF	endp
+_text_glyph_buf_clear	endp
 
-		public	_sub_1C11E
-_sub_1C11E	proc	far
-		call	near ptr _sub_1C0EF
+		public	_text_glyph_setup
+_text_glyph_setup	proc	far
+		call	near ptr _text_glyph_buf_clear
 		call	near ptr _font_glyph_ptr
 		mov	al,es:[di+2]
 		mov	bl,es:[di+3]
@@ -570,10 +570,10 @@ _sub_1C11E	proc	far
 		mov	di,offset DGROUP:_text_glyph_buf
 		pop	ds
 		retn
-_sub_1C11E	endp
+_text_glyph_setup	endp
 
-		public	_sub_1C14D
-_sub_1C14D	proc	far
+		public	_text_glyph_edge_mask
+_text_glyph_edge_mask	proc	far
 		push	ax
 		push	bx
 		push	cx
@@ -623,16 +623,16 @@ L15FC:
 		pop	ax
 		retn
 		retn
-_sub_1C14D	endp
+_text_glyph_edge_mask	endp
 
-		public	_sub_1C197
-_sub_1C197	proc	far
-		call	near ptr _sub_1C11E
+		public	_text_char_planar
+_text_char_planar	proc	far
+		call	near ptr _text_glyph_setup
 		cmp	cl,0
 		je	L16DD
 L1612:
 		push	ax
-		call	near ptr _sub_1C14D
+		call	near ptr _text_glyph_edge_mask
 		mov	al,8
 		mul	dh
 		xor	ah,ah
@@ -701,7 +701,7 @@ L168A:
 		jae	short L16A8
 		add	word ptr ds:_text_x,100h
 L16A8:
-		call	near ptr _sub_1C0C0
+		call	near ptr _text_clip_test
 		jb	short L16DD
 		shl	dx,1
 		shl	dx,1
@@ -725,13 +725,13 @@ L16A8:
 		mov	ch,bl
 		mov	bl,2
 		mov	bh,28h
-		call	near ptr _sub_1C01E
+		call	near ptr _text_glyph_blit
 L16DD:
 		call	_text_char_end_nop
 		retn
 		retn
 		retn
-_sub_1C197	endp
+_text_char_planar	endp
 
 S0AB9_TEXT	ends
 		end

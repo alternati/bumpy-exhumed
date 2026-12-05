@@ -10,7 +10,7 @@
 ; drawing mode is set by patching opcodes in place: the stores of 21h, 09h and
 ; 31h make an `es: and/or/xor` instruction of a blit loop, and 9090h / 0D0F7h
 ; turn a `not ax` on and off. Per-mode handlers are called through near-offset
-; tables in DGROUP (_g_4DDA, _pal_store_jt ...). DGROUP data are named _g_<offset>.
+; tables in DGROUP (_rect_fill_mode_jt, _pal_store_jt ...). DGROUP data are named _g_<offset>.
 ; Generated from the EXE bytes (scratch/S0AB9/gen.py) and then named; the
 ; listing-style labels Lxxxx are segment offsets.
 		JUMPS
@@ -23,7 +23,7 @@
 		extrn	_farptr_norm_far:far		; 0CDA:0089
 		extrn	_key_test_retf:far		; 0000:7BFA (near proc in _TEXT, called far)
 		extrn	_kbd_flush_retf:far		; 0000:7BFE
-		extrn	_sub_1FBD5:far		; 0CEC:2D15
+		extrn	_blit_desc_draw_far:far		; 0CEC:2D15
 
 _DATA		segment word public 'DATA'
 		public	_menu_title_str, _menu_mode_strs, _g_530E, _g_530F, _rect_queue_cnt, _palette_table, _palette_table_seg, _rect_queue, _screen_pages, _screen_pages_seg, _video_mode, _blt_src_kind, _blt_dst_kind, _blt_dst_x, _blt_src_x, _blt_dst_h, _blt_src_h, _blt_dst_stride, _blt_src_stride, _blt_dst_y, _blt_src_y, _blt_w, _blt_h, _pal_store_jt, _pal_show_jt, _mode_set_jt, _page_init_jt, _page_flip_jt, _rect_xshift_jt, _mode_avail

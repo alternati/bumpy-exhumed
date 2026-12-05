@@ -15,30 +15,30 @@ S0CEC_TEXT	segment para public 'CODE'
 _DATA		segment
 		extrn	_video_mode:word
 		extrn	_screen_pages:word
-		public	_draw_page_ptr, _g_56E0, _draw_base_off, _draw_base_seg, _spr_src_off, _spr_dst_off
-		public	_g_56EC, _g_56EE, _g_56F0, _g_66F0, _g_67F0, _g_67F2
-		public	_g_67F9, _sprite_list, _sprite_list_seg, _clip_left, _clip_x2_or_w, _clip_top
+		public	_draw_page_ptr, _draw_page_ptr_seg, _draw_base_off, _draw_base_seg, _spr_src_off, _spr_dst_off
+		public	_cga_mask_seg_add, _spr_work_ptr, _spr_work_buf, _flip_table, _spr_one_list, _spr_one_list_seg
+		public	_cga_color_map, _sprite_list, _sprite_list_seg, _clip_left, _clip_x2_or_w, _clip_top
 		public	_clip_y2_or_h, _clip_w_or_x2, _clip_h_or_y2, _spr_dst_col, _spr_dst_row, _spr_skip_rows
 		public	_spr_skip_cols, _spr_col, _spr_row, _blit_desc, _blit_src_seg, _blit_mask_off
 		public	_blit_mask_seg, _blit_dst_off, _blit_dst_seg, _blit_src_stride, _blit_dst_stride, _blit_width
 		public	_blit_rows, _blit_mode, _blit_shift, _blit_clip_flags
 ; DS:567C-56DD: near tables used only by S0AB9 (the graphics segment): offsets of S0AB9
-; code (mov ax,[bx+_g_568A]; call [bx+_g_5698]; call [si+_g_56C2]) and EGA graphics
-; controller index/value words (_g_56A4, _g_56CE). DS:567C itself is not referenced.
+; code (mov ax,[bx+_blt_pm_op_jt]; call [bx+_blt_pm_mode_jt]; call [si+_blt_pp_mode_jt]) and EGA graphics
+; controller index/value words (_blt_pm_vga_regs, _blt_pp_vga_regs). DS:567C itself is not referenced.
 _draw_page_ptr		dd	_screen_pages		; far pointer to _screen_pages
-_g_56E0		equ	word ptr _draw_page_ptr+2	; its segment word
+_draw_page_ptr_seg		equ	word ptr _draw_page_ptr+2	; its segment word
 _draw_base_off		dw	00000h
 _draw_base_seg		dw	00000h
 _spr_src_off		dw	00000h
 _spr_dst_off		dw	00000h,00000h
-_g_56EC		dw	00000h
-_g_56EE		dw	offset DGROUP:_g_56F0	; near pointer to the 4 KB buffer below
-_g_56F0		dw	2048 dup (0)
-_g_66F0		dw	128 dup (0)
-_g_67F0		dw	00000h
-_g_67F2		dw	0000h
+_cga_mask_seg_add		dw	00000h
+_spr_work_ptr		dw	offset DGROUP:_spr_work_buf	; near pointer to the 4 KB buffer below
+_spr_work_buf		dw	2048 dup (0)
+_flip_table		dw	128 dup (0)
+_spr_one_list		dw	00000h
+_spr_one_list_seg		dw	0000h
 		db	000h,000h,000h,000h,001h
-_g_67F9		dw	00003h,00000h,00003h,00101h,00103h,00202h,00100h,00302h
+_cga_color_map		dw	00003h,00000h,00003h,00101h,00103h,00202h,00100h,00302h
 _sprite_list		label	dword
 		dw	00000h
 _sprite_list_seg		dw	00000h
@@ -70,34 +70,34 @@ _blit_shift		db	000h
 _blit_clip_flags		dw	00000h
 _DATA		ends
 
-		public	_sub_1CEC0
-		public	_sub_1D12D
-		public	_sub_1D141
-		public	_sub_1D20C
-		public	_sub_1D2E6
-		public	_sub_1DB37
-		public	_sub_1DCF4
-		public	_sub_1DD08
-		public	_sub_1DE10
-		public	_sub_1DEFD
-		public	_sub_1DFA1
-		public	_sub_1F9B0
-		public	_sub_1FBAD
-		public	_sub_1FBD5
-		public	_sub_1FC03
-		public	_sub_1FC2D
-		public	_sub_1FC68
-		public	_sub_1FC92
-		public	_sub_1FCAD
-		public	_sub_1FFF7
-		public	_sub_20077
+		public	_cga_rect_show
+		public	_cga_spr_list_set
+		public	_cga_spr_list_draw
+		public	_cga_spr_clip
+		public	_cga_spr_draw
+		public	_ega_spr_image_fixup
+		public	_ega_spr_list_set
+		public	_ega_spr_list_draw
+		public	_ega_spr_clip
+		public	_ega_spr_draw
+		public	_ega_blit
+		public	_tdy_blit
+		public	_sprite_bank_fixup_far
+		public	_blit_desc_draw_far
+		public	_rect_show_far
+		public	_sprite_list_draw_far
+		public	_clip_rect_set_far
+		public	_draw_page_set_far
+		public	_sprite_list_prep_far
+		public	_flip_table_init_far
+		public	_sprite_draw_far
 
-; _sub_1CEC0: copies a rectangle of 4-plane words (cols [bp+4..6], rows [bp+8..10])
+; _cga_rect_show: copies a rectangle of 4-plane words (cols [bp+4..6], rows [bp+8..10])
 ; into the planar buffer; then plane converters and the clip setup L0228.
-; _sub_1CEC0: copies a rectangle (x [bp+4..6], y [bp+8..10]) of the 4-plane
+; _cga_rect_show: copies a rectangle (x [bp+4..6], y [bp+8..10]) of the 4-plane
 ; buffer at _draw_base_off to video memory; L006A, L0228, L0262 are the 4-colour
 ; plane converter, clip setup and list walker (dispatched through T2D09..T2DC6).
-_sub_1CEC0	label	far
+_cga_rect_show	label	far
 		mov	cx,[bp+6]
 		shr	cx,1
 		shr	cx,1
@@ -208,12 +208,12 @@ L00DD:
 		rcl	bp,1
 		shl	al,1
 		rcl	bp,1
-		add	bp,offset _g_67F9
+		add	bp,offset _cga_color_map
 		shl	si,1
 		shl	si,1
 		shl	dx,1
 		shl	dx,1
-		cmp	bp,offset _g_67F9
+		cmp	bp,offset _cga_color_map
 		mov	bp,[bp]
 		je	short L010B
 		and	bp,3
@@ -244,12 +244,12 @@ L0132:
 		rcl	bp,1
 		shl	al,1
 		rcl	bp,1
-		add	bp,offset _g_67F9
+		add	bp,offset _cga_color_map
 		shl	si,1
 		shl	si,1
 		shl	dx,1
 		shl	dx,1
-		cmp	bp,offset _g_67F9
+		cmp	bp,offset _cga_color_map
 		mov	bp,[bp]
 		je	short L0160
 		and	bp,3
@@ -397,24 +397,24 @@ L0262:
 		les	bx,[bp+4]
 		or	bx,bx
 		je	short L026C
-		call	near ptr _sub_1D12D
+		call	near ptr _cga_spr_list_set
 L026C:
 		retf
 
-; _sub_1D12D (es:bx = object list): stores it in _sprite_list and draws it.
-_sub_1D12D	label	far
+; _cga_spr_list_set (es:bx = object list): stores it in _sprite_list and draws it.
+_cga_spr_list_set	label	far
 		mov	word ptr _sprite_list,bx
 		mov	si,es
 		mov	word ptr _sprite_list_seg,si
 		mov	ax,bx
 		or	ax,si
 		je	short L0280
-		call	near ptr _sub_1D141
+		call	near ptr _cga_spr_list_draw
 L0280:
 		retn
 
-; _sub_1D141: walks the object list at _sprite_list, clips and draws each object.
-_sub_1D141	label	far
+; _cga_spr_list_draw: walks the object list at _sprite_list, clips and draws each object.
+_cga_spr_list_draw	label	far
 		les	bx,dword ptr _sprite_list
 L0285:
 		push	es
@@ -470,7 +470,7 @@ L029B:
 		jle	short L0309
 		push	bx
 		push	di
-		call	near ptr _sub_1D2E6
+		call	near ptr _cga_spr_draw
 		pop	di
 		pop	bx
 L0309:
@@ -504,8 +504,8 @@ L031F:
 		cmp	ax,word ptr _spr_row
 		jle	short L0395
 
-; _sub_1D20C: computes the clipped source/destination window of one object.
-_sub_1D20C	label	far
+; _cga_spr_clip: computes the clipped source/destination window of one object.
+_cga_spr_clip	label	far
 		mov	byte ptr _blit_clip_flags,0
 		mov	word ptr _spr_dst_col,0
 		mov	ax,word ptr _clip_left
@@ -589,12 +589,12 @@ L03FF:
 L0423:
 		jmp	L0395
 
-; _sub_1D2E6: sets up the clip window and the blit descriptor at _blit_desc, then
+; _cga_spr_draw: sets up the clip window and the blit descriptor at _blit_desc, then
 ; L048E blits it: patches the row entry (L051D/L08B5) and the shift handlers
 ; (L053E/L08D6, from T3217/T324F) for the x parity, and loops w_3213 rows.
 ; L0C24 aborts to DOS (text mode, print dl, int 20h).
-_sub_1D2E6	label	far
-		call	near ptr _sub_1D20C
+_cga_spr_draw	label	far
+		call	near ptr _cga_spr_clip
 		mov	ax,_spr_skip_rows
 		test	ax,ax
 		je	short L0436
@@ -615,7 +615,7 @@ L0436:
 		mov	ax,es
 		mov	_blit_src_seg,ax
 		sub	ax,[di+8]
-		add	ax,_g_56EC
+		add	ax,_cga_mask_seg_add
 		mov	_blit_mask_seg,ax
 		add	di,_spr_src_off
 		mov	_blit_desc,di
@@ -1720,15 +1720,15 @@ L0C34:
 		add	ax,bx
 		mov	es:[di+2],ax
 		mov	es:[di],cx
-		call	near ptr _sub_1DB37
+		call	near ptr _ega_spr_image_fixup
 		add	di,4
 		jmp	L0C34
 L0C76:
 		retn
 
-; _sub_1DB37: reorders the bytes of an image's 8-byte groups in place for the
+; _ega_spr_image_fixup: reorders the bytes of an image's 8-byte groups in place for the
 ; video mode in _video_mode (saved in w_0DED).
-_sub_1DB37	label	far
+_ega_spr_image_fixup	label	far
 		push	ds
 		push	di
 		push	si
@@ -1903,7 +1903,7 @@ L0DE7:
 		pop	di
 		pop	ds
 		retn
-w_0DED		dw	0		; saved by _sub_1DB37 (cs: variable)
+w_0DED		dw	0		; saved by _ega_spr_image_fixup (cs: variable)
 L0DEF:
 		mov	ax,[bp+4]
 		shr	ax,1
@@ -1931,24 +1931,24 @@ L0E29:
 		les	bx,[bp+4]
 		or	bx,bx
 		je	short L0E33
-		call	near ptr _sub_1DCF4
+		call	near ptr _ega_spr_list_set
 L0E33:
 		retn
 
-; _sub_1DCF4 (es:bx = object list): the 16-colour twin of _sub_1D12D.
-_sub_1DCF4	label	far
+; _ega_spr_list_set (es:bx = object list): the 16-colour twin of _cga_spr_list_set.
+_ega_spr_list_set	label	far
 		mov	word ptr _sprite_list,bx
 		mov	si,es
 		mov	word ptr _sprite_list_seg,si
 		mov	ax,bx
 		or	ax,si
 		je	short L0E47
-		call	near ptr _sub_1DD08
+		call	near ptr _ega_spr_list_draw
 L0E47:
 		retn
 
-; _sub_1DD08: walks the object list at _sprite_list and clips each against the view.
-_sub_1DD08	label	far
+; _ega_spr_list_draw: walks the object list at _sprite_list and clips each against the view.
+_ega_spr_list_draw	label	far
 		les	bx,_sprite_list
 L0E4C:
 		push	es
@@ -2019,7 +2019,7 @@ L0E92:
 		jl	short L0EF7
 		push	bx
 		push	di
-		call	near ptr _sub_1DEFD
+		call	near ptr _ega_spr_draw
 		pop	di
 		pop	bx
 		jmp	L0E5C
@@ -2058,8 +2058,8 @@ L0F0B:
 		cmp	ax,_spr_row
 		jle	short L0F9E
 
-; _sub_1DE10: the 16-colour twin of _sub_1D20C (clip window).
-_sub_1DE10	label	far
+; _ega_spr_clip: the 16-colour twin of _cga_spr_clip (clip window).
+_ega_spr_clip	label	far
 		mov	byte ptr _blit_clip_flags,0
 		mov	word ptr _spr_dst_col,0
 		mov	ax,word ptr _clip_left
@@ -2154,9 +2154,9 @@ L1010:
 L103A:
 		jmp	L0F9E
 
-; _sub_1DEFD: sets up the blit descriptor at _blit_desc and calls _sub_1DFA1.
-_sub_1DEFD	label	far
-		call	near ptr _sub_1DE10
+; _ega_spr_draw: sets up the blit descriptor at _blit_desc and calls _ega_blit.
+_ega_spr_draw	label	far
+		call	near ptr _ega_spr_clip
 		mov	ax,word ptr _spr_skip_rows
 		test	ax,ax
 		je	short L104F
@@ -2211,15 +2211,15 @@ L10A6:
 		mov	word ptr _blit_dst_stride,28h
 		mov	word ptr _blit_src_stride,dx
 		mov	si,offset _blit_desc
-		call	near ptr _sub_1DFA1
+		call	near ptr _ega_blit
 		pop	di
 		pop	es
 		retn
 
-; _sub_1DFA1 (near, ds:si -> blit descriptor): EGA planar blit; programs the
+; _ega_blit (near, ds:si -> blit descriptor): EGA planar blit; programs the
 ; graphics controller, picks a row handler from T328F by mode, patches L25E1 and
 ; the plane pattern words below, then runs the row handlers (L11EA on).
-_sub_1DFA1	label	far
+_ega_blit	label	far
 		push	ds
 		mov	al,[si+17h]
 		mov	cs:b_3215,al
@@ -4873,7 +4873,7 @@ L25E1:
 		jmp	ax
 
 ; L25E6: copies a CGA-interleaved rectangle; L266A converts planar words;
-; L27F2/L283D/L286B: the 16-colour variants of L006A, L0228, L0262 and _sub_1DD08.
+; L27F2/L283D/L286B: the 16-colour variants of L006A, L0228, L0262 and _ega_spr_list_draw.
 L25E6:
 		mov	cx,[bp+6]
 		shr	cx,1
@@ -5460,15 +5460,15 @@ L2AB6:
 		mov	word ptr _blit_dst_stride,0A0h
 		mov	_blit_src_stride,dx
 		mov	si,offset _blit_desc
-		call	near ptr _sub_1F9B0
+		call	near ptr _tdy_blit
 		pop	di
 		pop	es
 		retn
 
-; _sub_1F9B0 (near, ds:si -> blit descriptor): draws a byte-plane image row by row;
+; _tdy_blit (near, ds:si -> blit descriptor): draws a byte-plane image row by row;
 ; selects a row routine from T3335 by mode [si+15h], patches the mov ax at L2BE3
 ; with the per-row handler, and loops w_3213 rows.
-_sub_1F9B0	label	far
+_tdy_blit	label	far
 		push	ds
 		mov	al,[si+17h]
 		mov	cs:b_3215,al
@@ -5575,7 +5575,7 @@ L2BDF:
 L2BE3:
 		mov	ax,0
 		jmp	ax
-T2BE8		db	0FFh,15 dup (0F0h)	; 16x16 nibble mask table for _sub_1F9B0
+T2BE8		db	0FFh,15 dup (0F0h)	; 16x16 nibble mask table for _tdy_blit
 		db	0Fh,15 dup (0)
 		db	0Fh,15 dup (0)
 		db	0Fh,15 dup (0)
@@ -5602,9 +5602,9 @@ L2CEB:
 L2CEC:
 		retn
 
-; _sub_1FBAD..._sub_1FC92: far entries that dispatch by video mode (_video_mode)
+; _sprite_bank_fixup_far..._draw_page_set_far: far entries that dispatch by video mode (_video_mode)
 ; through T2D09/T2D61/T2DC6.
-_sub_1FBAD	label	far
+_sprite_bank_fixup_far	label	far
 		push	di
 		push	si
 		push	bp
@@ -5624,7 +5624,7 @@ _sub_1FBAD	label	far
 		retf
 T2D09	dw	L006A,L0C34,L0C34,L27F2,L0C24,L2CE8
 
-_sub_1FBD5	label	far
+_blit_desc_draw_far	label	far
 		push	di
 		push	si
 		push	bp
@@ -5645,9 +5645,9 @@ _sub_1FBD5	label	far
 		pop	si
 		pop	di
 		retf
-T2D37	dw	L048E,_sub_1DFA1,_sub_1DFA1,_sub_1F9B0,L0C24,L2CE9
+T2D37	dw	L048E,_ega_blit,_ega_blit,_tdy_blit,L0C24,L2CE9
 
-_sub_1FC03	label	far
+_rect_show_far	label	far
 		push	di
 		push	si
 		push	bp
@@ -5666,9 +5666,9 @@ _sub_1FC03	label	far
 		pop	si
 		pop	di
 		retf
-T2D61	dw	_sub_1CEC0,L0C33,L0C33,L25E6,L0C24,L2CEA
+T2D61	dw	_cga_rect_show,L0C33,L0C33,L25E6,L0C24,L2CEA
 
-_sub_1FC2D	label	far
+_sprite_list_draw_far	label	far
 		push	di
 		push	si
 		push	bp
@@ -5696,7 +5696,7 @@ _sub_1FC2D	label	far
 		retf
 T2D9C	dw	L0262,L0E29,L0E29,L286B,L0C24,L2CEB
 
-_sub_1FC68	label	far
+_clip_rect_set_far	label	far
 		push	di
 		push	si
 		push	bp
@@ -5717,7 +5717,7 @@ _sub_1FC68	label	far
 		retf
 T2DC6	dw	L0228,L0DEF,L0DEF,L283D,L0C24,L2CEC
 
-_sub_1FC92	label	far
+_draw_page_set_far	label	far
 		push	ds
 		mov	ax,DGROUP
 		mov	ds,ax
@@ -5727,13 +5727,13 @@ _sub_1FC92	label	far
 		add	ax,offset _screen_pages	; table of far pointers
 		mov	word ptr _draw_page_ptr,ax
 		mov	ax,DGROUP
-		mov	word ptr _g_56E0,ax
+		mov	word ptr _draw_page_ptr_seg,ax
 		pop	ds
 		retf
 
-; _sub_1FCAD (far ptr at [bp+4]): points _g_56EE at the buffer _g_56F0 and
-; fills it from the descriptor (called by _sub_20077).
-_sub_1FCAD	label	far
+; _sprite_list_prep_far (far ptr at [bp+4]): points _spr_work_ptr at the buffer _spr_work_buf and
+; fills it from the descriptor (called by _sprite_draw_far).
+_sprite_list_prep_far	label	far
 		push	di
 		push	si
 		push	bp
@@ -5742,7 +5742,7 @@ _sub_1FCAD	label	far
 		mov	ax,DGROUP
 		mov	ds,ax
 		les	si,[bp+4]
-		mov	word ptr _g_56EE,offset _g_56F0
+		mov	word ptr _spr_work_ptr,offset _spr_work_buf
 L2E00:
 		push	es
 		les	bx,es:[si]
@@ -5835,7 +5835,7 @@ L2EA9:
 		push	si
 		push	di
 		mov	dh,es:[bx+0Ah]
-		mov	ax,es:_g_56EE
+		mov	ax,es:_spr_work_ptr
 		mov	si,di
 		sub	si,12
 		mov	di,ax
@@ -5882,7 +5882,7 @@ L2F07:
 		test	cl,80h
 		je	short L2F20
 		mov	al,[si]
-		mov	bx,offset _g_66F0
+		mov	bx,offset _flip_table
 		add	bx,ax
 		mov	al,es:[bx]
 		inc	si
@@ -5892,7 +5892,7 @@ L2F20:
 		test	cl,40h
 		je	short L2F34
 		mov	al,[si]
-		mov	bx,offset _g_66F0
+		mov	bx,offset _flip_table
 		add	bx,ax
 		mov	al,es:[bx]
 		inc	si
@@ -5902,7 +5902,7 @@ L2F34:
 		test	cl,20h
 		je	short L2F47
 		mov	al,[si]
-		mov	bx,offset _g_66F0
+		mov	bx,offset _flip_table
 		add	bx,ax
 		mov	al,es:[bx]
 		inc	si
@@ -5912,7 +5912,7 @@ L2F47:
 		test	cl,10h
 		je	short L2F5B
 		mov	al,[si]
-		mov	bx,offset _g_66F0
+		mov	bx,offset _flip_table
 		add	bx,ax
 		mov	al,es:[bx]
 		inc	si
@@ -5922,7 +5922,7 @@ L2F5B:
 		test	cl,8
 		je	short L2F6E
 		mov	al,[si]
-		mov	bx,offset _g_66F0
+		mov	bx,offset _flip_table
 		add	bx,ax
 		mov	al,es:[bx]
 		inc	si
@@ -5932,7 +5932,7 @@ L2F6E:
 		test	cl,4
 		je	short L2F82
 		mov	al,[si]
-		mov	bx,offset _g_66F0
+		mov	bx,offset _flip_table
 		add	bx,ax
 		mov	al,es:[bx]
 		inc	si
@@ -5942,7 +5942,7 @@ L2F82:
 		test	cl,2
 		je	short L2F95
 		mov	al,[si]
-		mov	bx,offset _g_66F0
+		mov	bx,offset _flip_table
 		add	bx,ax
 		mov	al,es:[bx]
 		inc	si
@@ -5952,7 +5952,7 @@ L2F95:
 		test	cl,1
 		je	short L2FAC
 		mov	al,[si]
-		mov	bx,offset _g_66F0
+		mov	bx,offset _flip_table
 		add	bl,al
 		adc	bh,0
 		mov	al,es:[bx]
@@ -5997,7 +5997,7 @@ L2FF2:
 		shl	bp,1
 		add	di,bp
 		add	di,8
-		mov	es:_g_56EE,di
+		mov	es:_spr_work_ptr,di
 		pop	di
 		pop	si
 		jmp	L2E9B
@@ -6065,7 +6065,7 @@ L305A:
 		stosb
 		pop	cx
 		loop	L3003
-		mov	es:_g_56EE,di
+		mov	es:_spr_work_ptr,di
 		pop	di
 		pop	si
 		jmp	L2E9B
@@ -6073,7 +6073,7 @@ L3068:
 		jmp	L2E9B
 		push	si
 		push	di
-		mov	ax,es:_g_56EE
+		mov	ax,es:_spr_work_ptr
 		mov	si,di
 		sub	si,12
 		mov	di,ax
@@ -6094,7 +6094,7 @@ L3068:
 		mov	dx,ds
 		mov	es,dx
 		mov	ds,ax
-		mov	bx,offset _g_66F0
+		mov	bx,offset _flip_table
 L30A7:
 		push	cx
 		mov	cx,bp
@@ -6168,13 +6168,13 @@ L3110:
 		shl	bp,1
 		add	di,bp
 		add	di,8
-		mov	es:_g_56EE,di
+		mov	es:_spr_work_ptr,di
 		pop	di
 		pop	si
 		jmp	L2E9B
 
-; _sub_1FFF7: works through the table at _g_66F0.
-_sub_1FFF7	label	far
+; _flip_table_init_far: works through the table at _flip_table.
+_flip_table_init_far	label	far
 		push	di
 		push	si
 		push	bp
@@ -6182,7 +6182,7 @@ _sub_1FFF7	label	far
 		push	es
 		mov	ax,DGROUP
 		mov	ds,ax
-		mov	bx,offset _g_66F0
+		mov	bx,offset _flip_table
 		mov	cx,0
 		mov	ax,word ptr _video_mode
 		cmp	ax,0
@@ -6246,9 +6246,9 @@ L31B1:
 		pop	di
 		retf
 
-; _sub_20077(far ptr p): saves p in _g_67F0, its mode byte p[10] in b_320E,
-; then calls _sub_1FCAD and _sub_1FC2D with &_g_67F0.
-_sub_20077	label	far
+; _sprite_draw_far(far ptr p): saves p in _spr_one_list, its mode byte p[10] in b_320E,
+; then calls _sprite_list_prep_far and _sprite_list_draw_far with &_spr_one_list.
+_sprite_draw_far	label	far
 		push	di
 		push	si
 		push	bp
@@ -6257,9 +6257,9 @@ _sub_20077	label	far
 		mov	ax,DGROUP
 		mov	ds,ax
 		mov	ax,[bp+4]
-		mov	_g_67F0,ax
+		mov	_spr_one_list,ax
 		mov	dx,[bp+6]
-		mov	_g_67F2,dx
+		mov	_spr_one_list_seg,dx
 		mov	es,dx
 		mov	di,ax
 		mov	al,es:[di+0Ah]
@@ -6267,23 +6267,23 @@ _sub_20077	label	far
 		mov	bp,sp
 		mov	ax,DGROUP
 		push	ax
-		mov	ax,offset _g_67F0
+		mov	ax,offset _spr_one_list
 		push	ax
 		push	bp
 		mov	bp,sp
 		sub	bp,2
-		call	far ptr _sub_1FCAD
+		call	far ptr _sprite_list_prep_far
 		pop	bp
 		mov	sp,bp
 		mov	bp,sp
 		mov	ax,DGROUP
 		push	ax
-		mov	ax,offset _g_67F0
+		mov	ax,offset _spr_one_list
 		push	ax
 		push	bp
 		mov	bp,sp
 		sub	bp,2
-		call	far ptr _sub_1FC2D
+		call	far ptr _sprite_list_draw_far
 		pop	bp
 		mov	sp,bp
 		pop	es
@@ -6292,15 +6292,15 @@ _sub_20077	label	far
 		pop	si
 		pop	di
 		retf
-b_320E		db	0		; mode byte (p[10]) from _sub_20077
+b_320E		db	0		; mode byte (p[10]) from _sprite_draw_far
 w_320F		dw	0
 w_3211		dw	0
 w_3213		dw	0
 b_3215		db	0
 b_3216		db	0		; bit shift (x & 7)
 
-; Tables: T3217/T324F/T3287 are code offsets into _sub_1D2E6's blitter (patched in),
-; T3335 holds (table, entry) pairs per blit mode for _sub_1F9B0, T33FB the edge masks.
+; Tables: T3217/T324F/T3287 are code offsets into _cga_spr_draw's blitter (patched in),
+; T3335 holds (table, entry) pairs per blit mode for _tdy_blit, T33FB the edge masks.
 T3217		dw	L0879,L084F,L0831,L0813,L07F5,L07D7,L07B9,L079B	; shift handlers in L048E, even x
 		dw	L077D,L075F,L0741,L0723,L0705,L06E7,L06C9,L06AB
 		dw	L068D,L066F,L0651,L0633,L0615,L05F7,L05D9,L05BB
@@ -6323,7 +6323,7 @@ T32ED		dw	L25CB,L25A0,L2575,L254A,L251F,L24F4,L24C9,L249E
 		dw	L231B,L22F0,L22C5,L229A,L226F,L2244,L2219,L21EE
 		dw	L21C3,L2198,L216D,L2142
 T3325		dw	0FFFFh,7F7Fh,3F3Fh,1F1Fh,0F0Fh,0707h,0303h,0101h	; edge masks
-T3335		dw	offset T333B,L2BBF,4	; _sub_1F9B0: handler list, entry, step
+T3335		dw	offset T333B,L2BBF,4	; _tdy_blit: handler list, entry, step
 T333B		dw	L2BAE,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E
 		dw	L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E
 		dw	L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E

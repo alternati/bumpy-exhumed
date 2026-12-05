@@ -35,9 +35,9 @@ struct s_xyz;
 
 /* T0203.C: three tables of 96 (x, y) points */
 extern struct fileent levelfiles[10];
-extern struct s_pt g_00F4[96];
+extern struct s_pt tile_spr_xy[96];
 extern struct s_pt cellxy[96];
-extern struct s_pt g_03F4[96];
+extern struct s_pt wall_spr_xy[96];
 extern struct s_obj blitdesc;
 
 /* T0BF9.C */
@@ -47,7 +47,7 @@ extern unsigned char column_of_ball;  /* DS:855E, name chosen */
 extern int save_col0;  /* DS:A0CA, name chosen */
 extern int cur_y_cnt;  /* DS:A0CC, name chosen */
 extern struct s_tilefx tilefx[48];  /* per tile type: the ball's bounce and the tile's animation (ball_up_path) */
-extern struct s_hs g_08F0[7];
+extern struct s_hs hiscores[7];
 extern struct fileent gamefiles[19];
 
 /* DATA25AE.C */
@@ -205,15 +205,15 @@ unsigned char right_shut;                       /* DS:A1B2, name chosen */
 char hole0[1];                          /* DS:A1B3, name chosen */
 
 /* _DATA, DS:063A-1359, in address order. */
-unsigned char g_063A[16] = {
+unsigned char ega_map_title[16] = {
     0x00, 0x00, 0x00, 0x04, 0x06, 0x0C, 0x0C, 0x0B, 0x09, 0x04, 0x06, 0x0C,
     0x0E, 0x0E, 0x0F, 0x0F
 };
-unsigned char g_064A[16] = {
+unsigned char ega_map_menu[16] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x0A, 0x04, 0x06, 0x06,
     0x0C, 0x0E, 0x0F, 0x0F
 };
-unsigned char g_065A[140] = {
+unsigned char ega_map_worlds[140] = {
     0x00, 0x00, 0x01, 0x09, 0x0B, 0x05, 0x04, 0x06, 0x0C, 0x02, 0x0A, 0x09,
     0x0B, 0x05, 0x07, 0x00, 0x00, 0x00, 0x06, 0x0E, 0x07, 0x08, 0x04, 0x06,
     0x0B, 0x02, 0x0A, 0x01, 0x09, 0x07, 0x0B, 0x00, 0x00, 0x00, 0x04, 0x0B,
@@ -227,35 +227,35 @@ unsigned char g_065A[140] = {
     0x0C, 0x02, 0x0A, 0x09, 0x09, 0x09, 0x07, 0x00, 0x00, 0x07, 0x09, 0x09,
     0x0D, 0x00, 0x04, 0x06, 0x09, 0x02, 0x0A, 0x07
 };
-unsigned char *g_06E6[10] = {
+unsigned char *ega_map_world_tab[10] = {
     (unsigned char *)0x00070509L,
-    g_065A + 0x00,
-    g_065A + 0x10,
-    g_065A + 0x20,
-    g_065A + 0x30,
-    g_065A + 0x40,
-    g_065A + 0x50,
-    g_065A + 0x60,
-    g_065A + 0x70,
-    g_065A + 0x80
+    ega_map_worlds + 0x00,
+    ega_map_worlds + 0x10,
+    ega_map_worlds + 0x20,
+    ega_map_worlds + 0x30,
+    ega_map_worlds + 0x40,
+    ega_map_worlds + 0x50,
+    ega_map_worlds + 0x60,
+    ega_map_worlds + 0x70,
+    ega_map_worlds + 0x80
 };
-unsigned char g_070E[16] = {
+unsigned char ega_map_game[16] = {
     0x00, 0x01, 0x09, 0x0E, 0x0A, 0x05, 0x04, 0x06, 0x0C, 0x02, 0x0A, 0x09,
     0x0B, 0x05, 0x07, 0x00
 };
-unsigned char g_071E[16] = {
+unsigned char ega_map_score[16] = {
     0x00, 0x01, 0x08, 0x08, 0x07, 0x0B, 0x0B, 0x09, 0x01, 0x09, 0x04, 0x04,
     0x06, 0x0C, 0x0C, 0x01
 };
-unsigned char g_072E[16] = {
+unsigned char ega_map_ending[16] = {
     0x00, 0x00, 0x00, 0x04, 0x06, 0x0C, 0x0C, 0x0B, 0x09, 0x04, 0x06, 0x0C,
     0x0E, 0x0E, 0x0F, 0x0F
 };
-int g_073E[16] = {
+int protect_pal[16] = {
     0x0000, 0x0200, 0x0300, 0x5007, 0x4200, 0x0203, 0x0004, 0x2005,
     0x3006, 0x2100, 0x3200, 0x2700, 0x3702, 0x1304, 0x4304, 0x0100
 };
-unsigned char *g_075E[3] = { the_bar_blk, taba0, the_cut_blk };
+unsigned char *menu_speed_imgs[3] = { the_bar_blk, taba0, the_cut_blk };
 struct s_tilefx tilefx[48] = {
     { 3, 0 }, { 6, 64 }, { 6, 65 }, { 6, 66 }, { 0, 0 }, { 43, 67 }, { 43, 68 }, { 6, 69 },
     { 6, 70 }, { 6, 71 }, { 6, 72 }, { 7, 0 }, { 6, 73 }, { 6, 74 }, { 10, 36 }, { 6, 39 },
@@ -264,7 +264,7 @@ struct s_tilefx tilefx[48] = {
     { 6, 0 }, { 6, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 },
     { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }
 };
-void (*g_07CA[65])(void) = {
+void (*ball_after_path[65])(void) = {
     ball_land, ball_land, ball_land, ball_rise_end, ball_land,
     ball_rest_wait, ball_land, ball_land, ball_land, ball_land,
     ball_hang_end, ball_hang_wait, ball_unhang_end, ball_on_keys, ball_teleport,
@@ -287,9 +287,9 @@ int mon_hit_l = 0x0000;
 int mon_hit_r = 0x0000;
 int mon_hit_t = 0x0000;
 int mon_hit_b = 0x0000;
-void (*g_085C[10])(void) = { step_none, mon_cell_up, mon_cell_down, mon_cell_left, mon_cell_right, step_none, step_none, step_none, step_none, step_none };
+void (*mon_cell_by_path[10])(void) = { step_none, mon_cell_up, mon_cell_down, mon_cell_left, mon_cell_right, step_none, step_none, step_none, step_none, step_none };
 void (*mon_after_path[11])(void) = { step_none, mon_after_up, mon_after_down, mon_after_left, mon_after_right, mon_after_up, mon_after_up, mon_after_up, mon_after_up, mon_after_up, step_none };
-unsigned char g_0886[50] = {
+unsigned char wall_open_queue[50] = {
     0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -300,17 +300,17 @@ struct s_obj *blt_savel3 = (struct s_obj *)(unused10 + 0x4);
 struct s_obj *blt_rest71 = (struct s_obj *)(unused10 + 0x2E);
 struct s_obj *blt_rest70 = (struct s_obj *)(unused10 + 0x58);
 struct s_obj *blt_restl3 = (struct s_obj *)(unused10 + 0x82);
-struct s_obj *g_08C8 = (struct s_obj *)(unused10 + 0xAC);
-struct s_obj *g_08CC = (struct s_obj *)(unused10 + 0xD6);
+struct s_obj *blt_wall_bg = (struct s_obj *)(unused10 + 0xAC);
+struct s_obj *blt_wall_mask = (struct s_obj *)(unused10 + 0xD6);
 struct s_obj *blt_save71 = (struct s_obj *)(unused10 + 0x100);
-struct s_obj *g_08D4 = (struct s_obj *)(unused10 + 0x12A);
-struct s_obj *g_08D8 = (struct s_obj *)(gapk0);
-struct s_obj *g_08DC = (struct s_obj *)(gapk1);
+struct s_obj *blt_tile_bg = (struct s_obj *)(unused10 + 0x12A);
+struct s_obj *blt_tile_bg_tmp = (struct s_obj *)(gapk0);
+struct s_obj *blt_tile_mask = (struct s_obj *)(gapk1);
 struct s_obj *blt_save70 = (struct s_obj *)(gapk1 + 0x2A);
-struct s_obj *g_08E4 = (struct s_obj *)(gapk1 + 0x54);
+struct s_obj *blt_cell_bg = (struct s_obj *)(gapk1 + 0x54);
 struct s_obj *blt_restarea = (struct s_obj *)(gapk1 + 0x7E);
 struct s_obj *blt_savearea = (struct s_obj *)(gapk1 + 0xA8);
-struct s_hs g_08F0[7] = {
+struct s_hs hiscores[7] = {
     { "BIG JIM.", 5000000L },
     { "SUPER JO", 3000000L },
     { "STEVE...", 1000000L },
@@ -340,7 +340,7 @@ struct fileent gamefiles[19] = {
     { "DESSFIN.VEC", 0x62, 0, 32099L },
     { "TITRE.VEC", 0x62, 0, 32099L }
 };
-unsigned char g_09E6[154] = {
+unsigned char map_nodes_w1[154] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x02, 0x50, 0x00, 0x00, 0x00, 0x09, 0x60, 0x01,
     0x50, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x50,
@@ -355,14 +355,14 @@ unsigned char g_09E6[154] = {
     0x50, 0x0F, 0x50, 0x00, 0x0B, 0x30, 0x00, 0x00, 0x0E, 0x50, 0x00, 0x00,
     0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 };
-unsigned char g_0A80[60] = {
+unsigned char map_marks_w1[60] = {
     0x20, 0x00, 0x20, 0x00, 0x70, 0x00, 0x20, 0x00, 0xC0, 0x00, 0x20, 0x00,
     0x10, 0x01, 0x20, 0x00, 0x20, 0x00, 0x50, 0x00, 0xC0, 0x00, 0x50, 0x00,
     0x10, 0x01, 0x50, 0x00, 0x20, 0x00, 0x80, 0x00, 0x70, 0x00, 0x80, 0x00,
     0xC0, 0x00, 0x80, 0x00, 0x10, 0x01, 0x80, 0x00, 0x20, 0x00, 0xB0, 0x00,
     0x70, 0x00, 0xB0, 0x00, 0xC0, 0x00, 0xB0, 0x00, 0x10, 0x01, 0xB0, 0x00
 };
-unsigned char g_0ABC[154] = {
+unsigned char map_nodes_w2[154] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x05, 0x30, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x06, 0x30, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x30, 0x00, 0x00, 0x00, 0x00,
@@ -377,14 +377,14 @@ unsigned char g_0ABC[154] = {
     0x50, 0x0F, 0x50, 0x00, 0x0B, 0x30, 0x00, 0x00, 0x0E, 0x50, 0x00, 0x00,
     0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 };
-unsigned char g_0B56[60] = {
+unsigned char map_marks_w2[60] = {
     0x70, 0x00, 0x20, 0x00, 0xC0, 0x00, 0x20, 0x00, 0x10, 0x01, 0x20, 0x00,
     0x20, 0x00, 0x50, 0x00, 0x70, 0x00, 0x50, 0x00, 0xC0, 0x00, 0x50, 0x00,
     0x10, 0x01, 0x50, 0x00, 0x20, 0x00, 0x80, 0x00, 0x70, 0x00, 0x80, 0x00,
     0xC0, 0x00, 0x80, 0x00, 0x10, 0x01, 0x80, 0x00, 0x20, 0x00, 0xB0, 0x00,
     0x70, 0x00, 0xB0, 0x00, 0xC0, 0x00, 0xB0, 0x00, 0x10, 0x01, 0xB0, 0x00
 };
-unsigned char g_0B92[154] = {
+unsigned char map_nodes_w3[154] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x05, 0x30, 0x00, 0x00, 0x02, 0x50, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01,
     0x50, 0x03, 0x50, 0x00, 0x00, 0x00, 0x06, 0x30, 0x02, 0x50, 0x00, 0x00,
@@ -399,14 +399,14 @@ unsigned char g_0B92[154] = {
     0x00, 0x00, 0x00, 0x00, 0x0B, 0x30, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 };
-unsigned char g_0C2C[60] = {
+unsigned char map_marks_w3[60] = {
     0x20, 0x00, 0x20, 0x00, 0x70, 0x00, 0x20, 0x00, 0xC0, 0x00, 0x20, 0x00,
     0x10, 0x01, 0x20, 0x00, 0x20, 0x00, 0x50, 0x00, 0xC0, 0x00, 0x50, 0x00,
     0x10, 0x01, 0x50, 0x00, 0x20, 0x00, 0x80, 0x00, 0x70, 0x00, 0x80, 0x00,
     0xC0, 0x00, 0x80, 0x00, 0x10, 0x01, 0x80, 0x00, 0x20, 0x00, 0xB0, 0x00,
     0x70, 0x00, 0xB0, 0x00, 0xC0, 0x00, 0xB0, 0x00, 0x10, 0x01, 0xB0, 0x00
 };
-unsigned char g_0C68[126] = {
+unsigned char map_nodes_w4[126] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x03, 0x30, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x09, 0x60, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x01, 0x30, 0x06, 0x30, 0x00, 0x00, 0x00, 0x00,
@@ -419,13 +419,13 @@ unsigned char g_0C68[126] = {
     0x00, 0x08, 0x30, 0x00, 0x00, 0x0B, 0x50, 0x00, 0x00, 0xFF, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 };
-unsigned char g_0CE6[48] = {
+unsigned char map_marks_w4[48] = {
     0x20, 0x00, 0x20, 0x00, 0x10, 0x01, 0x20, 0x00, 0x20, 0x00, 0x50, 0x00,
     0x70, 0x00, 0x50, 0x00, 0xC0, 0x00, 0x50, 0x00, 0x20, 0x00, 0x80, 0x00,
     0x70, 0x00, 0x80, 0x00, 0xC0, 0x00, 0x80, 0x00, 0x10, 0x01, 0x80, 0x00,
     0x20, 0x00, 0xB0, 0x00, 0x70, 0x00, 0xB0, 0x00, 0xC0, 0x00, 0xB0, 0x00
 };
-unsigned char g_0D16[126] = {
+unsigned char map_nodes_w5[126] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x02, 0x50, 0x00, 0x00, 0x00, 0x05, 0x30, 0x01,
     0x50, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x50,
@@ -438,13 +438,13 @@ unsigned char g_0D16[126] = {
     0x00, 0x0A, 0x30, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 };
-unsigned char g_0D94[48] = {
+unsigned char map_marks_w5[48] = {
     0x70, 0x00, 0x20, 0x00, 0xC0, 0x00, 0x20, 0x00, 0x20, 0x00, 0x50, 0x00,
     0x70, 0x00, 0x50, 0x00, 0xC0, 0x00, 0x50, 0x00, 0x10, 0x01, 0x50, 0x00,
     0x20, 0x00, 0x80, 0x00, 0x70, 0x00, 0x80, 0x00, 0xC0, 0x00, 0x80, 0x00,
     0x10, 0x01, 0x80, 0x00, 0x70, 0x00, 0xB0, 0x00, 0x10, 0x01, 0xB0, 0x00
 };
-unsigned char g_0DC4[154] = {
+unsigned char map_nodes_w6[154] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x05, 0x30, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x06, 0x30, 0x00,
     0x00, 0x03, 0x50, 0x00, 0x00, 0x00, 0x07, 0x30, 0x02, 0x50, 0x00, 0x00,
@@ -459,14 +459,14 @@ unsigned char g_0DC4[154] = {
     0x50, 0x00, 0x00, 0x00, 0x0B, 0x30, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 };
-unsigned char g_0E5E[60] = {
+unsigned char map_marks_w6[60] = {
     0x20, 0x00, 0x20, 0x00, 0x70, 0x00, 0x20, 0x00, 0xC0, 0x00, 0x20, 0x00,
     0x10, 0x01, 0x20, 0x00, 0x20, 0x00, 0x50, 0x00, 0x70, 0x00, 0x50, 0x00,
     0xC0, 0x00, 0x50, 0x00, 0x10, 0x01, 0x50, 0x00, 0x70, 0x00, 0x80, 0x00,
     0xC0, 0x00, 0x80, 0x00, 0x10, 0x01, 0x80, 0x00, 0x20, 0x00, 0xB0, 0x00,
     0x70, 0x00, 0xB0, 0x00, 0xC0, 0x00, 0xB0, 0x00, 0x10, 0x01, 0xB0, 0x00
 };
-unsigned char g_0E9A[126] = {
+unsigned char map_nodes_w7[126] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x02, 0x50, 0x00, 0x00, 0x00, 0x06, 0x30, 0x01,
     0x50, 0x03, 0x50, 0x00, 0x00, 0x00, 0x09, 0x60, 0x02, 0x50, 0x04, 0x50,
@@ -479,13 +479,13 @@ unsigned char g_0E9A[126] = {
     0x00, 0x07, 0x60, 0x00, 0x00, 0x0B, 0xA0, 0x00, 0x00, 0xFF, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 };
-unsigned char g_0F18[48] = {
+unsigned char map_marks_w7[48] = {
     0x20, 0x00, 0x20, 0x00, 0x70, 0x00, 0x20, 0x00, 0xC0, 0x00, 0x20, 0x00,
     0x10, 0x01, 0x20, 0x00, 0x20, 0x00, 0x50, 0x00, 0x70, 0x00, 0x50, 0x00,
     0x10, 0x01, 0x50, 0x00, 0x20, 0x00, 0x80, 0x00, 0xC0, 0x00, 0x80, 0x00,
     0x20, 0x00, 0xB0, 0x00, 0x70, 0x00, 0xB0, 0x00, 0x10, 0x01, 0xB0, 0x00
 };
-unsigned char g_0F48[154] = {
+unsigned char map_nodes_w8[154] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x08, 0x60, 0x00, 0x00, 0x02, 0x50, 0x00, 0x00, 0x00, 0x05, 0x30, 0x01,
     0x50, 0x03, 0x50, 0x00, 0x00, 0x00, 0x06, 0x30, 0x02, 0x50, 0x04, 0x60,
@@ -500,14 +500,14 @@ unsigned char g_0F48[154] = {
     0x50, 0x00, 0x00, 0x00, 0x0B, 0x30, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 };
-unsigned char g_0FE2[60] = {
+unsigned char map_marks_w8[60] = {
     0x20, 0x00, 0x20, 0x00, 0x70, 0x00, 0x20, 0x00, 0xC0, 0x00, 0x20, 0x00,
     0x20, 0x01, 0x20, 0x00, 0x70, 0x00, 0x50, 0x00, 0xC0, 0x00, 0x50, 0x00,
     0x20, 0x01, 0x50, 0x00, 0x20, 0x00, 0x80, 0x00, 0x70, 0x00, 0x80, 0x00,
     0xC0, 0x00, 0x80, 0x00, 0x20, 0x01, 0x80, 0x00, 0x20, 0x00, 0xB0, 0x00,
     0x70, 0x00, 0xB0, 0x00, 0xC0, 0x00, 0xB0, 0x00, 0x20, 0x01, 0xB0, 0x00
 };
-unsigned char g_101E[126] = {
+unsigned char map_nodes_w9[126] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x07, 0x60, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x05, 0x30, 0x00,
     0x00, 0x03, 0x50, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x50, 0x00, 0x00,
@@ -520,29 +520,29 @@ unsigned char g_101E[126] = {
     0x00, 0x09, 0x30, 0x00, 0x00, 0x0B, 0xA0, 0x00, 0x00, 0xFF, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 };
-unsigned char g_109C[44] = {
+unsigned char map_marks_w9[44] = {
     0x20, 0x00, 0x20, 0x00, 0xC0, 0x00, 0x20, 0x00, 0x10, 0x01, 0x20, 0x00,
     0x70, 0x00, 0x50, 0x00, 0xC0, 0x00, 0x50, 0x00, 0x10, 0x01, 0x50, 0x00,
     0x20, 0x00, 0x80, 0x00, 0x70, 0x00, 0x80, 0x00, 0x10, 0x01, 0x80, 0x00,
     0x20, 0x00, 0xB0, 0x00, 0x70, 0x00, 0xB0, 0x00
 };
-unsigned char *g_10C8[9] = {
+unsigned char *map_nodes_tab[9] = {
     (unsigned char *)0x00B00110L,
-    g_09E6, g_0ABC, g_0B92, g_0C68, g_0D16, g_0DC4, g_0E9A, g_0F48
+    map_nodes_w1, map_nodes_w2, map_nodes_w3, map_nodes_w4, map_nodes_w5, map_nodes_w6, map_nodes_w7, map_nodes_w8
 };
-int *g_10EC[10] = {
-    (int *)g_101E,
-    (int *)g_0A80,
-    (int *)g_0B56,
-    (int *)g_0C2C,
-    (int *)g_0CE6,
-    (int *)g_0D94,
-    (int *)g_0E5E,
-    (int *)g_0F18,
-    (int *)g_0FE2,
-    (int *)g_109C
+int *map_marks_tab[10] = {
+    (int *)map_nodes_w9,
+    (int *)map_marks_w1,
+    (int *)map_marks_w2,
+    (int *)map_marks_w3,
+    (int *)map_marks_w4,
+    (int *)map_marks_w5,
+    (int *)map_marks_w6,
+    (int *)map_marks_w7,
+    (int *)map_marks_w8,
+    (int *)map_marks_w9
 };
-int g_1114[67] = {
+int map_enter_path[67] = {
     0x0001, 0x0000, 0x0000, 0x0002, 0x0000, 0x0000, 0x0003, 0x0000,
     0x0000, 0x0004, 0x0000, 0x0000, 0x0005, 0x0000, 0x0000, 0x0006,
     0x0000, 0x0000, 0x0007, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
@@ -553,9 +553,9 @@ int g_1114[67] = {
     0x0003, 0x001C, 0x0000, 0x0003, 0x001F, 0x0000, 0x0003, 0x0064,
     0x0000, 0x0000, 0x0123
 };
-unsigned char g_119A = 0x00;
-char g_119B = 0x00;
-int g_119C = 0x1E61;
+unsigned char protect_state = 0x00;
+char protect_state_pad = 0x00;
+int title_wait_seed = 0x1E61;
 /* @@DATA_END */
 
 void level_setup(void)
@@ -676,7 +676,7 @@ void password_show(void)
     if (video_mode == 1) {
         gvi0 = (struct s_pal *)the_io_ptr;
         for (i = 0; i < 16; i++)
-            gvi0->map[i] = g_071E[i];
+            gvi0->map[i] = ega_map_score[i];
     }
     screen_wipe();
     palette_store(the_io_ptr, 0);
@@ -729,7 +729,7 @@ void password_enter(void)
     if (video_mode == 1) {
         gvi0 = (struct s_pal *)the_io_ptr;
         for (i = 0; i < 16; i++)
-            gvi0->map[i] = g_071E[i];
+            gvi0->map[i] = ega_map_score[i];
     }
     screen_wipe();
     palette_store(the_io_ptr, 0);
@@ -796,7 +796,7 @@ void gameover_show(void)
     if (video_mode == 1) {
         gvi0 = (struct s_pal *)the_io_ptr;
         for (i = 0; i < 16; i++)
-            gvi0->map[i] = g_071E[i];
+            gvi0->map[i] = ega_map_score[i];
     }
     screen_wipe();
     palette_store(the_io_ptr, 0);
@@ -943,14 +943,14 @@ void tileanim_render(void)
             k = p->cell;
             x = tilexy[k].x;
             y = tilexy[k].y;
-            g_08D4->mode = BLT_COPY;
+            blt_tile_bg->mode = BLT_COPY;
             if (k & 1)
-                g_08D4->mode = g_08D4->mode | BLT_SXHALF | BLT_DXHALF;
-            g_08D4->sx = g_08D4->x = x;
-            g_08D4->sy = g_08D4->y = y;
-            blit_mem_to_page(g_08D4);
-            ox = g_00F4[k].x;
-            oy = g_00F4[k].y;
+                blt_tile_bg->mode = blt_tile_bg->mode | BLT_SXHALF | BLT_DXHALF;
+            blt_tile_bg->sx = blt_tile_bg->x = x;
+            blt_tile_bg->sy = blt_tile_bg->y = y;
+            blit_mem_to_page(blt_tile_bg);
+            ox = tile_spr_xy[k].x;
+            oy = tile_spr_xy[k].y;
             txt_sprite->x = ox;
             txt_sprite->y = oy + p->dy;
             txt_sprite->spr = p->spr;
@@ -983,30 +983,30 @@ void wallanim_render(void)
             k = p->cell;
             x = wallxy[k].x;
             y = wallxy[k].y;
-            g_08C8->sx = x;
-            g_08C8->sy = y;
-            blit_mem_to_mem(g_08C8);
-            g_08CC->w = 1;
-            g_08CC->x = g_08CC->y = 0;
-            g_08CC->mode = BLT_AND;
+            blt_wall_bg->sx = x;
+            blt_wall_bg->sy = y;
+            blit_mem_to_mem(blt_wall_bg);
+            blt_wall_mask->w = 1;
+            blt_wall_mask->x = blt_wall_mask->y = 0;
+            blt_wall_mask->mode = BLT_AND;
             if (k & 1) {
-                g_08CC->img = the_cut_part;
-                blit_mem_to_mem(g_08CC);
-                g_08CC->img = the_img_cut_at;
+                blt_wall_mask->img = the_cut_part;
+                blit_mem_to_mem(blt_wall_mask);
+                blt_wall_mask->img = the_img_cut_at;
             } else {
-                g_08CC->img = the_img_cut_at;
-                blit_mem_to_mem(g_08CC);
-                g_08CC->img = the_cut_part;
+                blt_wall_mask->img = the_img_cut_at;
+                blit_mem_to_mem(blt_wall_mask);
+                blt_wall_mask->img = the_cut_part;
             }
-            g_08CC->x = x;
-            g_08CC->y = y;
-            blit_mem_to_page(g_08CC);
-            g_08CC->img = tmp_blk;
-            g_08CC->w = 3;
-            g_08CC->mode = BLT_OR;
-            blit_mem_to_page(g_08CC);
-            ox = g_03F4[k].x;
-            oy = g_03F4[k].y;
+            blt_wall_mask->x = x;
+            blt_wall_mask->y = y;
+            blit_mem_to_page(blt_wall_mask);
+            blt_wall_mask->img = tmp_blk;
+            blt_wall_mask->w = 3;
+            blt_wall_mask->mode = BLT_OR;
+            blit_mem_to_page(blt_wall_mask);
+            ox = wall_spr_xy[k].x;
+            oy = wall_spr_xy[k].y;
             txt_sprite->x = ox;
             txt_sprite->y = oy + p->dy;
             if (!(p->spr & 0x200)) {
@@ -1046,11 +1046,11 @@ void cell_refresh(void)
 {
     if (bfz2) {
         bfz2--;
-        g_08E4->sx = w6;
-        g_08E4->sy = cell_row;
-        g_08E4->x = w6;
-        g_08E4->y = cell_row;
-        blit_mem_to_page(g_08E4);
+        blt_cell_bg->sx = w6;
+        blt_cell_bg->sy = cell_row;
+        blt_cell_bg->x = w6;
+        blt_cell_bg->y = cell_row;
+        blit_mem_to_page(blt_cell_bg);
     }
 }
 
@@ -1192,7 +1192,7 @@ void ball_path_end(void)
     enter_cur = 0;
     done_path_no = fl1;
     if (dying_cnt || !jump_fx_val)
-        (*g_07CA[fl1])();
+        (*ball_after_path[fl1])();
     else
         ball_go_up();
 }
@@ -1768,13 +1768,13 @@ void board_draw(void)
     struct s_animslot *p2;
     register int v;
 
-    g_4C40 = 0;
-    g_4C4C = 0;
-    g_4C58 = 0;
-    g_4C80 = 0;
-    g_4C8C = 0;
-    g_4C98 = 0;
-    g_4CA4 = 0;
+    tanim_slot0 = 0;
+    tanim_slot1 = 0;
+    tanim_slot2 = 0;
+    wanim_slot0 = 0;
+    wanim_slot1 = 0;
+    wanim_slot2 = 0;
+    wanim_slot3 = 0;
     p1 = tanim_slots[0];
     p2 = (struct s_animslot *)wanim_slots[0];
     the_on_tile = p1->state = 1;
@@ -1832,12 +1832,12 @@ void world_load(void)
     register int fd;
 
     i = 1;
-    if (world_id > 1 && !g_119A)
+    if (world_id > 1 && !protect_state)
         copy_protect();
-    if (g_119A == 0xFF)
+    if (protect_state == 0xFF)
         world_id = 1;
-    ref0 = g_10C8[world_id];
-    link0 = g_10EC[world_id];
+    ref0 = map_nodes_tab[world_id];
+    link0 = map_marks_tab[world_id];
     choiceno = 1;
     pos0 = pos1 = 0x1F;
     if (world_id == 2 || world_id == 5)
@@ -1895,21 +1895,21 @@ void title_show(void)
     if (video_mode == 1) {
         gvi0 = (struct s_pal *)iobuf;
         for (i = 0; i < 16; i++)
-            gvi0->map[i] = g_063A[i];
+            gvi0->map[i] = ega_map_title[i];
     }
     screen_wipe();
-    g_0574->img = (unsigned char *)iobuf + 0x63;
-    g_0574->sx = 0;
-    g_0574->sy = 0;
-    g_0574->w = 0x14;
-    g_0574->h = 0x19;
-    g_0574->dpage = 1;
-    g_0574->x = 0;
-    g_0574->y = 0;
-    g_0574->mode = BLT_COPY;
-    g_0574->cw = 0x14;
-    g_0574->ch = 0x19;
-    blit_mem_to_page(g_0574);
+    blt_work->img = (unsigned char *)iobuf + 0x63;
+    blt_work->sx = 0;
+    blt_work->sy = 0;
+    blt_work->w = 0x14;
+    blt_work->h = 0x19;
+    blt_work->dpage = 1;
+    blt_work->x = 0;
+    blt_work->y = 0;
+    blt_work->mode = BLT_COPY;
+    blt_work->cw = 0x14;
+    blt_work->ch = 0x19;
+    blit_mem_to_page(blt_work);
     palette_store(iobuf, 0);
     palette_apply(0);
     page_flip(1);
@@ -1933,7 +1933,7 @@ void title_music(void)
         while (!done) {
             music_play(gvu0, iobuf, 1);
             while (music_playing() && !done) {
-                g_119C = g_119C + 7;
+                title_wait_seed = title_wait_seed + 7;
                 if (joy_test(0) & 0x10)
                     done = 1;
             }
@@ -1947,7 +1947,7 @@ void title_music(void)
         cmd = 0;
         while (!cmd) {
             input_poll();
-            g_119C = g_119C + 7;
+            title_wait_seed = title_wait_seed + 7;
         }
     }
 }
@@ -1972,7 +1972,7 @@ void ball_reset(void)
     b_mon_steps_left0 = 0;
     phase = 0;
     st4 = 0;
-    pbuf0 = g_0886;
+    pbuf0 = wall_open_queue;
     *pbuf0 = 0xFF;
     ball_place();
     mon_place();
@@ -2042,32 +2042,32 @@ void screen_wipe(void)
     int buf[50];
     register unsigned j;
 
-    g_0574->c0 = 0;
-    g_0574->c1 = 0;
-    g_0574->c2 = 0;
-    g_0574->c3 = 0;
-    g_0574->dpage = 0;
-    g_0574->mode = BLT_COPY;
+    blt_work->c0 = 0;
+    blt_work->c1 = 0;
+    blt_work->c2 = 0;
+    blt_work->c3 = 0;
+    blt_work->dpage = 0;
+    blt_work->mode = BLT_COPY;
     w = 0x14;
     h = 0x19;
     for (i = 0; i <= 9; i++) {
-        g_0574->x = i;
-        g_0574->y = i;
-        g_0574->cw = w;
-        g_0574->ch = 1;
-        rect_fill(g_0574);
+        blt_work->x = i;
+        blt_work->y = i;
+        blt_work->cw = w;
+        blt_work->ch = 1;
+        rect_fill(blt_work);
         vsync_wait();
-        g_0574->y = 0x18 - i;
-        rect_fill(g_0574);
+        blt_work->y = 0x18 - i;
+        rect_fill(blt_work);
         vsync_wait();
         w -= 2;
-        g_0574->y = i;
-        g_0574->cw = 1;
-        g_0574->ch = h;
-        rect_fill(g_0574);
+        blt_work->y = i;
+        blt_work->cw = 1;
+        blt_work->ch = h;
+        rect_fill(blt_work);
         vsync_wait();
-        g_0574->x = 0x13 - i;
-        rect_fill(g_0574);
+        blt_work->x = 0x13 - i;
+        rect_fill(blt_work);
         vsync_wait();
         h -= 2;
     }
@@ -2094,37 +2094,37 @@ unsigned char menu_run(void)
     if (video_mode == 1) {
         gvi0 = (struct s_pal *)iobuf;
         for (i = 0; i < 16; i++)
-            gvi0->map[i] = g_064A[i];
+            gvi0->map[i] = ega_map_menu[i];
     }
     draw_page_set(0);
     txt_sprite->bank = fleche0;
     cmd = sel1 = 0;
     screen_wipe();
-    g_0574->img = (unsigned char *)iobuf + 0x63;
-    g_0574->sx = 0;
-    g_0574->sy = 0;
-    g_0574->w = 0x14;
-    g_0574->h = 0x19;
-    g_0574->dpage = 1;
-    g_0574->x = 0;
-    g_0574->y = 0;
-    g_0574->mode = BLT_COPY;
-    g_0574->cw = 0x14;
-    g_0574->ch = 0x19;
-    blit_mem_to_page(g_0574);
+    blt_work->img = (unsigned char *)iobuf + 0x63;
+    blt_work->sx = 0;
+    blt_work->sy = 0;
+    blt_work->w = 0x14;
+    blt_work->h = 0x19;
+    blt_work->dpage = 1;
+    blt_work->x = 0;
+    blt_work->y = 0;
+    blt_work->mode = BLT_COPY;
+    blt_work->cw = 0x14;
+    blt_work->ch = 0x19;
+    blit_mem_to_page(blt_work);
     palette_store(iobuf, 0);
     palette_apply(0);
     while (res == 0xFF) {
-        g_0574->img = g_075E[st2];
-        g_0574->sx = 0;
-        g_0574->sy = 0;
-        g_0574->w = 6;
-        g_0574->h = 2;
-        g_0574->x = 0x0B;
-        g_0574->y = 0x12;
-        g_0574->cw = 6;
-        g_0574->ch = 2;
-        blit_mem_to_page(g_0574);
+        blt_work->img = menu_speed_imgs[st2];
+        blt_work->sx = 0;
+        blt_work->sy = 0;
+        blt_work->w = 6;
+        blt_work->h = 2;
+        blt_work->x = 0x0B;
+        blt_work->y = 0x12;
+        blt_work->cw = 6;
+        blt_work->ch = 2;
+        blit_mem_to_page(blt_work);
         page_flip(1);
         page_copy(0, 1);
         txt_sprite->spr = 0;
@@ -2179,23 +2179,23 @@ void map_run(void)
     unpack_chunks(iobuf, n, 0x7D63L);
     if (video_mode == 1) {
         gvi0 = (struct s_pal *)iobuf;
-        pal = g_06E6[world_id];
+        pal = ega_map_world_tab[world_id];
         for (i = 0; i < 16; i++)
             gvi0->map[i] = pal[i];
     }
     screen_wipe();
-    g_0574->img = (unsigned char *)iobuf + 0x63;
-    g_0574->sx = 0;
-    g_0574->sy = 0;
-    g_0574->w = 0x14;
-    g_0574->h = 0x19;
-    g_0574->dpage = 1;
-    g_0574->x = 0;
-    g_0574->y = 0;
-    g_0574->mode = BLT_COPY;
-    g_0574->cw = 0x14;
-    g_0574->ch = 0x19;
-    blit_mem_to_page(g_0574);
+    blt_work->img = (unsigned char *)iobuf + 0x63;
+    blt_work->sx = 0;
+    blt_work->sy = 0;
+    blt_work->w = 0x14;
+    blt_work->h = 0x19;
+    blt_work->dpage = 1;
+    blt_work->x = 0;
+    blt_work->y = 0;
+    blt_work->mode = BLT_COPY;
+    blt_work->cw = 0x14;
+    blt_work->ch = 0x19;
+    blit_mem_to_page(blt_work);
     num_text_draw(lvv0, 7, 1, 8);
     lives_draw();
     map_marks_draw();
@@ -2358,7 +2358,7 @@ unsigned char map_enter_level(void)
         sel1 = 0xAA;
         pos1 = the_by_cur;
         pos0 = the_bx_cur;
-        ball_path = g_1114;
+        ball_path = map_enter_path;
         steps_val = 0x16;
         the_bx_cur = the_bx_cur - 15;
         the_by_cur = the_by_cur + 3;
@@ -2442,21 +2442,21 @@ void game_won_show(void)
     if (video_mode == 1) {
         gvi0 = (struct s_pal *)iobuf;
         for (i = 0; i < 16; i++)
-            gvi0->map[i] = g_072E[i];
+            gvi0->map[i] = ega_map_ending[i];
     }
     screen_wipe();
-    g_0574->img = (unsigned char *)iobuf + 0x63;
-    g_0574->sx = 0;
-    g_0574->sy = 0;
-    g_0574->w = 0x14;
-    g_0574->h = 0x19;
-    g_0574->dpage = 1;
-    g_0574->x = 0;
-    g_0574->y = 0;
-    g_0574->mode = BLT_COPY;
-    g_0574->cw = 0x14;
-    g_0574->ch = 0x19;
-    blit_mem_to_page(g_0574);
+    blt_work->img = (unsigned char *)iobuf + 0x63;
+    blt_work->sx = 0;
+    blt_work->sy = 0;
+    blt_work->w = 0x14;
+    blt_work->h = 0x19;
+    blt_work->dpage = 1;
+    blt_work->x = 0;
+    blt_work->y = 0;
+    blt_work->mode = BLT_COPY;
+    blt_work->cw = 0x14;
+    blt_work->ch = 0x19;
+    blit_mem_to_page(blt_work);
     palette_store(iobuf, 0);
     palette_apply(0);
     page_flip(1);
@@ -2477,17 +2477,17 @@ void copy_protect(void)
     draw_page_set(0);
     text_page_set(0);
     file_table_set(levelfiles);
-    rnd_seed(g_119C);
+    rnd_seed(title_wait_seed);
     fd = file_open(1, 4);
     file_read(fd, decbuf60, 0x63L, 0);
     file_close(fd);
     if (video_mode == 1) {
         gvi0 = (struct s_pal *)decbuf60;
         for (i = 0; i < 16; i++)
-            gvi0->map[i] = g_065A[i];
+            gvi0->map[i] = ega_map_worlds[i];
     }
     for (i = 0; i < 16; i++)
-        curlvl10->w[i] = g_073E[i];
+        curlvl10->w[i] = protect_pal[i];
     pal_from_level();
     tries = 0;
     while (tries < 3) {
@@ -2495,9 +2495,9 @@ void copy_protect(void)
             ;
         want = tab2[k];
         val = done = 0;
-        g_119A = 1;
+        protect_state = 1;
         screen_wipe();
-        pal_set(g_0578);
+        pal_set(game_pal);
         txt_sprite->spr = tab1[k];
         txt_sprite->x = 0x90;
         txt_sprite->y = 0x64;
@@ -2521,7 +2521,7 @@ void copy_protect(void)
         }
         if (val != want) {
             text_at("ERROR", 0x8C, 0xA8);
-            g_119A = 0xFF;
+            protect_state = 0xFF;
             tries++;
         } else
             tries = 0xFF;
@@ -2838,18 +2838,18 @@ void ball_enter_teleport(void)
 void board_draw_save(void)
 {
     board_draw_bg();
-    g_0574->spage = 1;
-    g_0574->sx = 0;
-    g_0574->sy = 0;
-    g_0574->dst = iobuf;
-    g_0574->x = 0;
-    g_0574->y = 0;
-    g_0574->dstw = 0x14;
-    g_0574->dsth = 0x19;
-    g_0574->mode = BLT_COPY;
-    g_0574->cw = 0x14;
-    g_0574->ch = 0x19;
-    blit_page_to_mem(g_0574);
+    blt_work->spage = 1;
+    blt_work->sx = 0;
+    blt_work->sy = 0;
+    blt_work->dst = iobuf;
+    blt_work->x = 0;
+    blt_work->y = 0;
+    blt_work->dstw = 0x14;
+    blt_work->dsth = 0x19;
+    blt_work->mode = BLT_COPY;
+    blt_work->cw = 0x14;
+    blt_work->ch = 0x19;
+    blit_page_to_mem(blt_work);
 }
 
 void mon_place(void)
@@ -2888,18 +2888,18 @@ void game_pause(void)
 {
     unsigned char i;
 
-    g_0574->spage = 0;
-    g_0574->sx = 0;
-    g_0574->sy = 0;
-    g_0574->dst = screen_save_pos;
-    g_0574->x = 0;
-    g_0574->y = 0;
-    g_0574->dstw = 0x14;
-    g_0574->dsth = 1;
-    g_0574->mode = BLT_COPY;
-    g_0574->cw = 0x14;
-    g_0574->ch = 1;
-    blit_page_to_mem(g_0574);
+    blt_work->spage = 0;
+    blt_work->sx = 0;
+    blt_work->sy = 0;
+    blt_work->dst = screen_save_pos;
+    blt_work->x = 0;
+    blt_work->y = 0;
+    blt_work->dstw = 0x14;
+    blt_work->dsth = 1;
+    blt_work->mode = BLT_COPY;
+    blt_work->cw = 0x14;
+    blt_work->ch = 1;
+    blit_page_to_mem(blt_work);
     text_page_set(0);
     draw_page_set(0);
     num_text_draw(lvv0, 7, 0, 7);
@@ -2915,15 +2915,15 @@ void game_pause(void)
     }
     while (key_down(0x19) || joy_test(0))
         ;
-    g_0574->img = screen_save_pos;
-    g_0574->sx = 0;
-    g_0574->sy = 0;
-    g_0574->w = 0x14;
-    g_0574->h = 1;
-    g_0574->dpage = 0;
-    g_0574->x = 0;
-    g_0574->y = 0;
-    blit_mem_to_page(g_0574);
+    blt_work->img = screen_save_pos;
+    blt_work->sx = 0;
+    blt_work->sy = 0;
+    blt_work->w = 0x14;
+    blt_work->h = 1;
+    blt_work->dpage = 0;
+    blt_work->x = 0;
+    blt_work->y = 0;
+    blit_mem_to_page(blt_work);
 }
 
 void mon_calc_rect(void)
@@ -3085,7 +3085,7 @@ void mon_boxed_in(void)
 void mon_cell_update(void)
 {
     if (b_mon_step_cnt == 5)
-        (*g_085C[g_monpath_cur])();
+        (*mon_cell_by_path[g_monpath_cur])();
 }
 
 void mon_cell_up(void)
@@ -3152,70 +3152,70 @@ void mon_check_catch(void)
 
 void page_copy(int a, int b)
 {
-    g_0574->spage = a;
-    g_0574->sx = 0;
-    g_0574->sy = 0;
-    g_0574->dpage = b;
-    g_0574->x = 0;
-    g_0574->y = 0;
-    g_0574->mode = BLT_COPY;
-    g_0574->cw = 0x14;
-    g_0574->ch = 0x19;
-    blit_page_to_page(g_0574);
+    blt_work->spage = a;
+    blt_work->sx = 0;
+    blt_work->sy = 0;
+    blt_work->dpage = b;
+    blt_work->x = 0;
+    blt_work->y = 0;
+    blt_work->mode = BLT_COPY;
+    blt_work->cw = 0x14;
+    blt_work->ch = 0x19;
+    blit_page_to_page(blt_work);
 }
 
 void tiles_cut(void)
 {
-    g_0574->img = (unsigned char *)iobuf + 0x63;
-    g_0574->sx = 0;
-    g_0574->sy = 0;
-    g_0574->w = 0x14;
-    g_0574->h = 0x19;
-    g_0574->dst = the_cut_img_at;
-    g_0574->x = 0;
-    g_0574->y = 0;
-    g_0574->dstw = 3;
-    g_0574->dsth = 2;
-    g_0574->mode = BLT_COPY;
-    g_0574->cw = 3;
-    g_0574->ch = 2;
-    blit_mem_to_mem(g_0574);
-    g_0574->sx = 4;
-    g_0574->dst = arr0;
-    blit_mem_to_mem(g_0574);
-    g_0574->sx = 0;
-    g_0574->sy = 8;
-    g_0574->dst = the_img_cut_at;
-    g_0574->dstw = 1;
-    g_0574->dsth = 4;
-    g_0574->cw = 1;
-    g_0574->ch = 4;
-    blit_mem_to_mem(g_0574);
-    g_0574->sy = 3;
-    g_0574->dst = the_cut_part;
-    blit_mem_to_mem(g_0574);
-    g_0574->sx = 0;
-    g_0574->sy = 0x0D;
-    g_0574->dst = the_bar_blk;
-    g_0574->dstw = 6;
-    g_0574->dsth = 2;
-    g_0574->cw = 6;
-    g_0574->ch = 2;
-    blit_mem_to_mem(g_0574);
-    g_0574->sy = 0x11;
-    g_0574->dst = taba0;
-    blit_mem_to_mem(g_0574);
-    g_0574->sy = 0x15;
-    g_0574->dst = the_cut_blk;
-    blit_mem_to_mem(g_0574);
+    blt_work->img = (unsigned char *)iobuf + 0x63;
+    blt_work->sx = 0;
+    blt_work->sy = 0;
+    blt_work->w = 0x14;
+    blt_work->h = 0x19;
+    blt_work->dst = the_cut_img_at;
+    blt_work->x = 0;
+    blt_work->y = 0;
+    blt_work->dstw = 3;
+    blt_work->dsth = 2;
+    blt_work->mode = BLT_COPY;
+    blt_work->cw = 3;
+    blt_work->ch = 2;
+    blit_mem_to_mem(blt_work);
+    blt_work->sx = 4;
+    blt_work->dst = arr0;
+    blit_mem_to_mem(blt_work);
+    blt_work->sx = 0;
+    blt_work->sy = 8;
+    blt_work->dst = the_img_cut_at;
+    blt_work->dstw = 1;
+    blt_work->dsth = 4;
+    blt_work->cw = 1;
+    blt_work->ch = 4;
+    blit_mem_to_mem(blt_work);
+    blt_work->sy = 3;
+    blt_work->dst = the_cut_part;
+    blit_mem_to_mem(blt_work);
+    blt_work->sx = 0;
+    blt_work->sy = 0x0D;
+    blt_work->dst = the_bar_blk;
+    blt_work->dstw = 6;
+    blt_work->dsth = 2;
+    blt_work->cw = 6;
+    blt_work->ch = 2;
+    blit_mem_to_mem(blt_work);
+    blt_work->sy = 0x11;
+    blt_work->dst = taba0;
+    blit_mem_to_mem(blt_work);
+    blt_work->sy = 0x15;
+    blt_work->dst = the_cut_blk;
+    blit_mem_to_mem(blt_work);
 }
 
 void blit_setup(void)
 {
-    g_0574->c0 = 0;
-    g_0574->c1 = 0;
-    g_0574->c2 = 0;
-    g_0574->c3 = 0;
+    blt_work->c0 = 0;
+    blt_work->c1 = 0;
+    blt_work->c2 = 0;
+    blt_work->c3 = 0;
     OBJ(blt_savel3)->spage = 1;
     OBJ(blt_savel3)->dst = m_tile_img_cur;
     OBJ(blt_savel3)->x = 0;
@@ -3260,26 +3260,26 @@ void blit_setup(void)
     OBJ(blt_restarea)->h = 4;
     OBJ(blt_restarea)->dpage = 1;
     OBJ(blt_restarea)->mode = BLT_COPY;
-    g_08C8->img = iobuf;
-    g_08C8->w = 0x14;
-    g_08C8->h = 0x19;
-    g_08C8->dst = tmp_blk;
-    g_08C8->x = 0;
-    g_08C8->y = 0;
-    g_08C8->dstw = 3;
-    g_08C8->dsth = 4;
-    g_08C8->mode = BLT_COPY;
-    g_08C8->cw = 1;
-    g_08C8->ch = 4;
-    g_08CC->sx = 0;
-    g_08CC->sy = 0;
-    g_08CC->h = 4;
-    g_08CC->dst = tmp_blk;
-    g_08CC->dpage = 1;
-    g_08CC->dstw = 3;
-    g_08CC->dsth = 4;
-    g_08CC->cw = 1;
-    g_08CC->ch = 4;
+    blt_wall_bg->img = iobuf;
+    blt_wall_bg->w = 0x14;
+    blt_wall_bg->h = 0x19;
+    blt_wall_bg->dst = tmp_blk;
+    blt_wall_bg->x = 0;
+    blt_wall_bg->y = 0;
+    blt_wall_bg->dstw = 3;
+    blt_wall_bg->dsth = 4;
+    blt_wall_bg->mode = BLT_COPY;
+    blt_wall_bg->cw = 1;
+    blt_wall_bg->ch = 4;
+    blt_wall_mask->sx = 0;
+    blt_wall_mask->sy = 0;
+    blt_wall_mask->h = 4;
+    blt_wall_mask->dst = tmp_blk;
+    blt_wall_mask->dpage = 1;
+    blt_wall_mask->dstw = 3;
+    blt_wall_mask->dsth = 4;
+    blt_wall_mask->cw = 1;
+    blt_wall_mask->ch = 4;
     blt_save71->spage = 1;
     blt_save71->x = 0;
     blt_save71->y = 0;
@@ -3288,32 +3288,32 @@ void blit_setup(void)
     blt_save71->mode = BLT_COPY;
     blt_save71->cw = 1;
     blt_save71->ch = 4;
-    g_08D4->img = iobuf;
-    g_08D4->w = 0x14;
-    g_08D4->h = 0x19;
-    g_08D4->dpage = 1;
-    g_08D4->cw = 2;
-    g_08D4->ch = 2;
-    g_08D8->img = iobuf;
-    g_08D8->w = 0x14;
-    g_08D8->h = 0x19;
-    g_08D8->dst = tmp_blk;
-    g_08D8->x = 0;
-    g_08D8->y = 0;
-    g_08D8->dstw = 3;
-    g_08D8->dsth = 4;
-    g_08D8->mode = BLT_COPY;
-    g_08D8->cw = 3;
-    g_08D8->ch = 2;
-    g_08DC->sx = 0;
-    g_08DC->sy = 0;
-    g_08DC->w = 3;
-    g_08DC->dpage = 1;
-    g_08DC->dst = tmp_blk;
-    g_08DC->dstw = 3;
-    g_08DC->dsth = 4;
-    g_08DC->cw = 3;
-    g_08DC->ch = 2;
+    blt_tile_bg->img = iobuf;
+    blt_tile_bg->w = 0x14;
+    blt_tile_bg->h = 0x19;
+    blt_tile_bg->dpage = 1;
+    blt_tile_bg->cw = 2;
+    blt_tile_bg->ch = 2;
+    blt_tile_bg_tmp->img = iobuf;
+    blt_tile_bg_tmp->w = 0x14;
+    blt_tile_bg_tmp->h = 0x19;
+    blt_tile_bg_tmp->dst = tmp_blk;
+    blt_tile_bg_tmp->x = 0;
+    blt_tile_bg_tmp->y = 0;
+    blt_tile_bg_tmp->dstw = 3;
+    blt_tile_bg_tmp->dsth = 4;
+    blt_tile_bg_tmp->mode = BLT_COPY;
+    blt_tile_bg_tmp->cw = 3;
+    blt_tile_bg_tmp->ch = 2;
+    blt_tile_mask->sx = 0;
+    blt_tile_mask->sy = 0;
+    blt_tile_mask->w = 3;
+    blt_tile_mask->dpage = 1;
+    blt_tile_mask->dst = tmp_blk;
+    blt_tile_mask->dstw = 3;
+    blt_tile_mask->dsth = 4;
+    blt_tile_mask->cw = 3;
+    blt_tile_mask->ch = 2;
     blt_save70->spage = 1;
     blt_save70->x = 0;
     blt_save70->y = 0;
@@ -3321,12 +3321,12 @@ void blit_setup(void)
     blt_save70->dsth = 2;
     blt_save70->cw = 3;
     blt_save70->ch = 2;
-    OBJ(g_08E4)->img = iobuf;
-    OBJ(g_08E4)->w = 0x14;
-    OBJ(g_08E4)->h = 0x19;
-    OBJ(g_08E4)->dpage = 1;
-    OBJ(g_08E4)->mode = BLT_COPY;
-    OBJ(g_08E4)->ch = 2;
+    OBJ(blt_cell_bg)->img = iobuf;
+    OBJ(blt_cell_bg)->w = 0x14;
+    OBJ(blt_cell_bg)->h = 0x19;
+    OBJ(blt_cell_bg)->dpage = 1;
+    OBJ(blt_cell_bg)->mode = BLT_COPY;
+    OBJ(blt_cell_bg)->ch = 2;
 }
 
 void hiscore_show(void)
@@ -3344,28 +3344,28 @@ void hiscore_show(void)
     if (video_mode == 1) {
         gvi0 = (struct s_pal *)the_io_ptr;
         for (i = 0; i < 16; i++)
-            gvi0->map[i] = g_071E[i];
+            gvi0->map[i] = ega_map_score[i];
     }
     screen_wipe();
-    g_0574->img = the_io_ptr + 0x63;
-    g_0574->sx = 0;
-    g_0574->sy = 0;
-    g_0574->w = 0x14;
-    g_0574->h = 0x19;
-    g_0574->dpage = 1;
-    g_0574->x = 0;
-    g_0574->y = 0;
-    g_0574->mode = BLT_COPY;
-    g_0574->cw = 0x14;
-    g_0574->ch = 0x19;
-    blit_mem_to_page(g_0574);
+    blt_work->img = the_io_ptr + 0x63;
+    blt_work->sx = 0;
+    blt_work->sy = 0;
+    blt_work->w = 0x14;
+    blt_work->h = 0x19;
+    blt_work->dpage = 1;
+    blt_work->x = 0;
+    blt_work->y = 0;
+    blt_work->mode = BLT_COPY;
+    blt_work->cw = 0x14;
+    blt_work->ch = 0x19;
+    blit_mem_to_page(blt_work);
     palette_store(the_io_ptr, 0);
     palette_apply(0);
     page_flip(1);
     vsync_wait();
-    g_0574->dpage = 0;
-    g_0574->cw = 1;
-    g_0574->ch = 2;
+    blt_work->dpage = 0;
+    blt_work->cw = 1;
+    blt_work->ch = 2;
     hiscore_list();
 }
 
@@ -3378,14 +3378,14 @@ void hiscore_list(void)
     draw_page_set(0);
     found = 0;
     for (i = 0; i < 7; i++) {
-        recptr = &g_08F0[i];
+        recptr = &hiscores[i];
         if (recptr->score < lvv0 && !found) {
             found = 1;
             pos = i;
-            save = g_08F0[6].name;
+            save = hiscores[6].name;
             for (k = 6; k > i; k--) {
-                g_08F0[k].name = g_08F0[k - 1].name;
-                g_08F0[k].score = g_08F0[k - 1].score;
+                hiscores[k].name = hiscores[k - 1].name;
+                hiscores[k].score = hiscores[k - 1].score;
             }
             recptr->name = save;
             for (k = 0; k < 8; k++)
@@ -3416,11 +3416,11 @@ void hiscore_name_enter(unsigned char row)
     int ch;
 
     pos = 0;
-    recptr = &g_08F0[row];
+    recptr = &hiscores[row];
     ch = 0x1B6;
     recptr->name[pos] = 'A';
-    g_0574->x = pos;
-    g_0574->y = (row << 1) + 8;
+    blt_work->x = pos;
+    blt_work->y = (row << 1) + 8;
     letter_entry_draw((row << 4) + 0x41, pos, ch, 1);
     while (((key = joy_test(0)) & 0x10) != 0x10) {
         if ((key & 1) && ch > 0x1AC) {
@@ -3470,7 +3470,7 @@ void hiscore_name_enter(unsigned char row)
         } else {
             blink++;
             if (blink & 8)
-                rect_fill(g_0574);
+                rect_fill(blt_work);
             else
                 sprite_draw(b_glyph);
             frames_wait(1);

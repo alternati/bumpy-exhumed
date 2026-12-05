@@ -11,26 +11,26 @@
 
 ; far routines of other segments: declared outside any segment, so each fixup takes
 ; its frame from the target (inside .data they took DGROUP and overflowed at link time)
-		extrn	_sub_1BBB8:far
-		extrn	_sub_1BDFE:far
-		extrn	_sub_1FBAD:far
-		extrn	_sub_1FBD5:far
-		extrn	_sub_1FC03:far
-		extrn	_sub_1FC2D:far
-		extrn	_sub_1FC68:far
-		extrn	_sub_1FC92:far
-		extrn	_sub_1FCAD:far
-		extrn	_sub_1FFF7:far
-		extrn	_sub_20077:far
+		extrn	_blit_page_to_mem_far:far
+		extrn	_blit_page_to_page_far:far
+		extrn	_sprite_bank_fixup_far:far
+		extrn	_blit_desc_draw_far:far
+		extrn	_rect_show_far:far
+		extrn	_sprite_list_draw_far:far
+		extrn	_clip_rect_set_far:far
+		extrn	_draw_page_set_far:far
+		extrn	_sprite_list_prep_far:far
+		extrn	_flip_table_init_far:far
+		extrn	_sprite_draw_far:far
 
 		.data
-		public	_g_683E
-_g_683E		dw	0		; nonzero: sound switched off
+		public	_snd_disabled
+_snd_disabled		dw	0		; nonzero: sound switched off
 
 
 		.code
-		extrn	_sub_17DF9:near		; ax = rate, bx = 2, dx:cx = tick handler
-		extrn	_sub_17E1F:near		; ax = 2: stop the tick handler
+		extrn	_tick_chan_start:near		; ax = rate, bx = 2, dx:cx = tick handler
+		extrn	_tick_chan_stop:near		; ax = 2: stop the tick handler
 
 ; Wrappers: pass a far pointer (two words) in dx:ax, or nothing.
 		public	_blit_page_to_mem
@@ -40,7 +40,7 @@ _blit_page_to_mem	proc	near
 		mov	dx,[bp+6]
 		mov	ax,[bp+4]
 		pop	bp
-		call	_sub_1BBB8
+		call	_blit_page_to_mem_far
 		ret
 _blit_page_to_mem	endp
 
@@ -51,7 +51,7 @@ _blit_page_to_page	proc	near
 		mov	dx,[bp+6]
 		mov	ax,[bp+4]
 		pop	bp
-		call	_sub_1BDFE
+		call	_blit_page_to_page_far
 		ret
 _blit_page_to_page	endp
 
@@ -59,45 +59,45 @@ _blit_page_to_page	endp
 _sprite_bank_fixup	proc	near
 		push	bp
 		mov	bp,sp
-		call	_sub_1FBAD
+		call	_sprite_bank_fixup_far
 		pop	bp
 		ret
 _sprite_bank_fixup	endp
 
-		public	_sub_193E2
-_sub_193E2	proc	near
+		public	_blit_desc_draw
+_blit_desc_draw	proc	near
 		push	bp
 		mov	bp,sp
 		mov	dx,[bp+6]
 		mov	ax,[bp+4]
 		pop	bp
-		call	_sub_1FBD5
+		call	_blit_desc_draw_far
 		ret
-_sub_193E2	endp
+_blit_desc_draw	endp
 
-		public	_sub_193F2
-_sub_193F2	proc	near
+		public	_rect_show
+_rect_show	proc	near
 		push	bp
 		mov	bp,sp
-		call	_sub_1FC03
+		call	_rect_show_far
 		pop	bp
 		ret
-_sub_193F2	endp
+_rect_show	endp
 
-		public	_sub_193FC
-_sub_193FC	proc	near
+		public	_sprite_list_draw
+_sprite_list_draw	proc	near
 		push	bp
 		mov	bp,sp
-		call	_sub_1FC2D
+		call	_sprite_list_draw_far
 		pop	bp
 		ret
-_sub_193FC	endp
+_sprite_list_draw	endp
 
 		public	_clip_rect_set
 _clip_rect_set	proc	near
 		push	bp
 		mov	bp,sp
-		call	_sub_1FC68
+		call	_clip_rect_set_far
 		pop	bp
 		ret
 _clip_rect_set	endp
@@ -106,23 +106,23 @@ _clip_rect_set	endp
 _draw_page_set	proc	near
 		push	bp
 		mov	bp,sp
-		call	_sub_1FC92
+		call	_draw_page_set_far
 		pop	bp
 		ret
 _draw_page_set	endp
 
-		public	_sub_1941A
-_sub_1941A	proc	near
+		public	_sprite_list_prep
+_sprite_list_prep	proc	near
 		push	bp
 		mov	bp,sp
-		call	_sub_1FCAD
+		call	_sprite_list_prep_far
 		pop	bp
 		ret
-_sub_1941A	endp
+_sprite_list_prep	endp
 
 		public	_flip_table_init
 _flip_table_init	proc	near
-		call	_sub_1FFF7
+		call	_flip_table_init_far
 		ret
 _flip_table_init	endp
 
@@ -130,53 +130,53 @@ _flip_table_init	endp
 _sprite_draw	proc	near
 		push	bp
 		mov	bp,sp
-		call	_sub_20077
+		call	_sprite_draw_far
 		pop	bp
 		ret
 _sprite_draw	endp
 
 ; I/O delay between port accesses.
-		public	_sub_19434
-_sub_19434	proc	near
+		public	_snd_io_delay
+_snd_io_delay	proc	near
 		jmp	short $+2
 		jmp	short $+2
 		ret
-_sub_19434	endp
+_snd_io_delay	endp
 
-; ZF set when sound is enabled (g_683E == 0).
-		public	_sub_19439
-_sub_19439	proc	near
-		mov	ax,_g_683E
+; ZF set when sound is enabled (snd_disabled == 0).
+		public	_snd_off_test
+_snd_off_test	proc	near
+		mov	ax,_snd_disabled
 		cmp	ax,0
 		ret
-_sub_19439	endp
+_snd_off_test	endp
 
 ; Speaker on (gate and data bits of port 61h), unless sound is off;
-; _sub_19451 is the speaker-off entry.
-		public	_sub_19440
-_sub_19440	proc	near
-		cmp	_g_683E,0
-		jne	short _sub_19451
+; _snd_spk_off is the speaker-off entry.
+		public	_snd_spk_on
+_snd_spk_on	proc	near
+		cmp	_snd_disabled,0
+		jne	short _snd_spk_off
 		in	al,61h
 		or	al,3
-		call	_sub_19434
+		call	_snd_io_delay
 		out	61h,al
 		ret
-_sub_19440	endp
+_snd_spk_on	endp
 
-		public	_sub_19451
-_sub_19451	proc	near
+		public	_snd_spk_off
+_snd_spk_off	proc	near
 		in	al,61h
 		and	al,0FCh
-		call	_sub_19434
+		call	_snd_io_delay
 		out	61h,al
 		ret
-_sub_19451	endp
+_snd_spk_off	endp
 
 ; Priority of the sound playing: ax = 0FFh resets it, otherwise CF set
 ; (refused) when ax is below the current one, else ax becomes current.
-		public	_sub_1945B
-_sub_1945B	proc	near
+		public	_snd_priority_claim
+_snd_priority_claim	proc	near
 		cmp	ax,0FFh
 		je	short @@take
 		cmp	cs:priority,ax
@@ -184,20 +184,20 @@ _sub_1945B	proc	near
 @@take:		mov	cs:priority,ax
 @@done:		ret
 priority	dw	0FFh
-_sub_1945B	endp
+_snd_priority_claim	endp
 
 ; Silence: reset the priority, and switch the speaker off if sound is on.
 		public	_snd_silence
 _snd_silence	proc	near
-		mov	ax,_g_683E
+		mov	ax,_snd_disabled
 		cmp	ax,0
 		mov	ax,0FFh
 		je	short @@off
 		mov	ax,0
-		call	_sub_1945B
+		call	_snd_priority_claim
 		jmp	short @@done
-@@off:		call	_sub_1945B
-		call	_sub_19451
+@@off:		call	_snd_priority_claim
+		call	_snd_spk_off
 @@done:		ret
 _snd_silence	endp
 
@@ -215,7 +215,7 @@ _snd_tone_sweep	proc	near
 		pushf
 		cli
 		mov	ax,[bp+4]
-		call	_sub_1945B
+		call	_snd_priority_claim
 		mov	ax,-1
 		jb	short @@done
 		mov	ax,[bp+6]
@@ -241,8 +241,8 @@ _snd_tone_sweep	proc	near
 		mov	cs:isr_seg,dx
 		mov	ax,[bp+0Eh]
 		mov	bx,2
-		call	_sub_17DF9
-		call	_sub_19440
+		call	_tick_chan_start
+		call	_snd_spk_on
 		xor	ax,ax
 @@done:		popf
 		pop	es
@@ -267,7 +267,7 @@ _snd_noise_sweep	proc	near
 		pushf
 		cli
 		mov	ax,[bp+4]
-		call	_sub_1945B
+		call	_snd_priority_claim
 		mov	ax,-1
 		jb	short @@done
 		mov	ax,[bp+6]
@@ -289,8 +289,8 @@ _snd_noise_sweep	proc	near
 		mov	cs:isr_seg,dx
 		mov	ax,[bp+0Ah]
 		mov	bx,2
-		call	_sub_17DF9
-		call	_sub_19440
+		call	_tick_chan_start
+		call	_snd_spk_on
 		xor	ax,ax
 @@done:		popf
 		pop	es
@@ -303,8 +303,8 @@ _snd_noise_sweep	proc	near
 _snd_noise_sweep	endp
 
 ; Start noise: (priority, freq, rate). The tick handlers follow.
-		public	_sub_1956D
-_sub_1956D	proc	near
+		public	_snd_noise
+_snd_noise	proc	near
 		push	bp
 		mov	bp,sp
 		push	di
@@ -315,7 +315,7 @@ _sub_1956D	proc	near
 		pushf
 		cli
 		mov	ax,[bp+4]
-		call	_sub_1945B
+		call	_snd_priority_claim
 		mov	ax,-1
 		jb	short @@done
 		mov	byte ptr cs:tick,0Fh
@@ -323,12 +323,12 @@ _sub_1956D	proc	near
 		mov	cs:freq,ax
 		mov	cx,offset noise_isr
 		mov	cs:isr_off,cx
-		mov	dx,seg _sub_1956D
+		mov	dx,seg _snd_noise
 		mov	cs:isr_seg,dx
 		mov	ax,[bp+8]
 		mov	bx,2
-		call	_sub_17DF9
-		call	_sub_19440
+		call	_tick_chan_start
+		call	_snd_spk_on
 		xor	ax,ax
 @@done:		popf
 		pop	es
@@ -338,7 +338,7 @@ _sub_1956D	proc	near
 		pop	di
 		pop	bp
 		ret
-_sub_1956D	endp
+_snd_noise	endp
 
 ; Noise tick: every 16 ticks stir the random seed and reload the PIT divisor;
 ; every tick toggle the speaker data bit from the seed's top bit.
@@ -352,7 +352,7 @@ noise_isr	proc	far
 		push	si
 		push	ds
 		push	es
-		call	_sub_19439
+		call	_snd_off_test
 		jne	short @@exit
 		inc	byte ptr cs:tick
 		test	byte ptr cs:tick,10h
@@ -370,10 +370,10 @@ noise_isr	proc	far
 		mov	cs:tick,al
 		mov	al,0B4h
 		out	43h,al
-		call	_sub_19434
+		call	_snd_io_delay
 		mov	ax,cs:freq
 		out	42h,al
-		call	_sub_19434
+		call	_snd_io_delay
 		xchg	al,ah
 		out	42h,al
 @@toggle:	mov	ax,word ptr cs:seed
@@ -409,7 +409,7 @@ sweep_isr	proc	far
 		push	si
 		push	ds
 		push	es
-		call	_sub_19439
+		call	_snd_off_test
 		jne	@@exit
 		dec	cs:period
 		jne	short @@freq
@@ -422,16 +422,16 @@ sweep_isr	proc	far
 		mov	dx,cs:isr_seg
 		mov	ax,cs:rate
 		mov	bx,2
-		call	_sub_17DF9
+		call	_tick_chan_start
 @@freq:		dec	cs:steps
 		jne	short @@exit
 		dec	cs:count
 		jne	short @@next
 		mov	ax,0FFh
-		call	_sub_1945B
+		call	_snd_priority_claim
 		mov	ax,2
-		call	_sub_17E1F
-		call	_sub_19451
+		call	_tick_chan_stop
+		call	_snd_spk_off
 		jmp	short @@exit
 @@next:		mov	ax,cs:steps0
 		mov	cs:steps,ax
@@ -440,10 +440,10 @@ sweep_isr	proc	far
 		mov	cs:freq,ax
 		mov	al,0B6h
 		out	43h,al
-		call	_sub_19434
+		call	_snd_io_delay
 		mov	ax,cs:freq
 		out	42h,al
-		call	_sub_19434
+		call	_snd_io_delay
 		xchg	al,ah
 		out	42h,al
 @@exit:		pop	es
@@ -470,7 +470,7 @@ nsweep_isr	proc	far
 		push	si
 		push	ds
 		push	es
-		call	_sub_19439
+		call	_snd_off_test
 		jne	@@exit
 		inc	byte ptr cs:tick
 		test	byte ptr cs:tick,10h
@@ -487,10 +487,10 @@ nsweep_isr	proc	far
 		mov	cs:tick,al
 		mov	al,0B4h
 		out	43h,al
-		call	_sub_19434
+		call	_snd_io_delay
 		mov	ax,cs:freq
 		out	42h,al
-		call	_sub_19434
+		call	_snd_io_delay
 		xchg	al,ah
 		out	42h,al
 @@rate:		dec	cs:period
@@ -498,10 +498,10 @@ nsweep_isr	proc	far
 		dec	cs:count
 		jne	short @@next
 		mov	ax,0FFh
-		call	_sub_1945B
+		call	_snd_priority_claim
 		mov	ax,2
-		call	_sub_17E1F
-		call	_sub_19451
+		call	_tick_chan_stop
+		call	_snd_spk_off
 		jmp	short @@exit
 @@next:		mov	ax,cs:period0
 		mov	cs:period,ax
@@ -512,7 +512,7 @@ nsweep_isr	proc	far
 		mov	dx,cs:isr_seg
 		mov	ax,cs:rate
 		mov	bx,2
-		call	_sub_17DF9
+		call	_tick_chan_start
 @@toggle:	mov	ax,word ptr cs:seed
 		rol	ax,1
 		mov	word ptr cs:seed,ax

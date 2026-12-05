@@ -10,7 +10,7 @@
 ; drawing mode is set by patching opcodes in place: the stores of 21h, 09h and
 ; 31h make an `es: and/or/xor` instruction of a blit loop, and 9090h / 0D0F7h
 ; turn a `not ax` on and off. Per-mode handlers are called through near-offset
-; tables in DGROUP (_g_4DDA, _pal_store_jt ...). DGROUP data are named _g_<offset>.
+; tables in DGROUP (_rect_fill_mode_jt, _pal_store_jt ...). DGROUP data are named _g_<offset>.
 ; Generated from the EXE bytes (scratch/S0AB9/gen.py) and then named; the
 ; listing-style labels Lxxxx are segment offsets.
 		JUMPS
@@ -23,19 +23,19 @@
 		extrn	_farptr_norm_far:far		; 0CDA:0089
 		extrn	_key_test_retf:far		; 0000:7BFA (near proc in _TEXT, called far)
 		extrn	_kbd_flush_retf:far		; 0000:7BFE
-		extrn	_sub_1FBD5:far		; 0CEC:2D15
+		extrn	_blit_desc_draw_far:far		; 0CEC:2D15
 
 _DATA		segment word public 'DATA'
-		public	_g_4DCC, _g_4DDA, _g_4DE6
+		public	_rect_fill_op_jt, _rect_fill_mode_jt, _rect_fill_vga_regs
 		extrn	_video_mode:word
 		extrn	_blt_src_kind:word
 		extrn	_blt_dst_kind:word
 		extrn	_blt_dst_stride:word
 		extrn	_blt_w:word
 		extrn	_blt_h:word
-_g_4DCC		dw	0002Bh,00178h,000C6h,0011Dh,00115h,00125h,00072h
-_g_4DDA		dw	001AEh,00000h,00000h,001AFh,001B0h,00000h
-_g_4DE6		dw	00000h,00001h,00002h,00003h,00005h,00F07h,0FF08h,00002h
+_rect_fill_op_jt		dw	0002Bh,00178h,000C6h,0011Dh,00115h,00125h,00072h
+_rect_fill_mode_jt		dw	001AEh,00000h,00000h,001AFh,001B0h,00000h
+_rect_fill_vga_regs		dw	00000h,00001h,00002h,00003h,00005h,00F07h,0FF08h,00002h
 _DATA		ends
 DGROUP		group	_DATA
 
@@ -46,9 +46,9 @@ S0AB9_TEXT	segment para public 'CODE'
 		extrn	_fill_plane_pattern:near
 		extrn	_vga_regs_load:near
 
-		public	_sub_1AB90
-_sub_1AB90	proc	far
-		mov	si,offset DGROUP:_g_4DE6
+		public	_rect_fill_planar
+_rect_fill_planar	proc	far
+		mov	si,offset DGROUP:_rect_fill_vga_regs
 		call	near ptr _vga_regs_load
 		mov	cx,2
 		call	near ptr _blt_setup
@@ -64,7 +64,7 @@ _sub_1AB90	proc	far
 		mov	ax,DGROUP
 		mov	ds,ax
 		shl	bx,1
-		mov	ax,word ptr [bx+_g_4DCC]
+		mov	ax,word ptr [bx+_rect_fill_op_jt]
 		pop	ds
 		call	ax
 		retn
@@ -75,16 +75,16 @@ L002E:
 		mov	al,2
 		out	dx,ax
 		call	near ptr _fill_plane_pattern
-		call	near ptr _sub_1ABD7
+		call	near ptr _fill_plane_store
 		inc	bl
 		shl	bh,1
 		cmp	bh,8
 		jg	short L0071
 		jmp	L002E
-_sub_1AB90	endp
+_rect_fill_planar	endp
 
-		public	_sub_1ABD7
-_sub_1ABD7	proc	far
+		public	_fill_plane_store
+_fill_plane_store	proc	far
 		push	di
 		push	ds
 		mov	bp,DGROUP
@@ -162,16 +162,16 @@ L00C9:
 		out	dx,ax
 		call	near ptr _fill_plane_pattern
 		not	ax
-		call	near ptr _sub_1AC74
+		call	near ptr _fill_plane_and
 		inc	bl
 		shl	bh,1
 		cmp	bh,8
 		jg	short L0114
 		jmp	L00C9
-_sub_1ABD7	endp
+_fill_plane_store	endp
 
-		public	_sub_1AC74
-_sub_1AC74	proc	far
+		public	_fill_plane_and
+_fill_plane_and	proc	far
 		push	di
 		push	ds
 		mov	bp,DGROUP
@@ -247,10 +247,10 @@ L0175:
 L0177:
 		retn
 		retn
-_sub_1AC74	endp
+_fill_plane_and	endp
 
-		public	_sub_1AD09
-_sub_1AD09	proc	far
+		public	_rect_fill_far
+_rect_fill_far	proc	far
 		push	di
 		push	si
 		push	bp
@@ -267,7 +267,7 @@ _sub_1AD09	proc	far
 		mov	byte ptr ds:_blt_dst_kind,1
 		mov	bx,ds:_video_mode
 		shl	bx,1
-		call	word ptr [bx+_g_4DDA]
+		call	word ptr [bx+_rect_fill_mode_jt]
 		pop	es
 		pop	ds
 		pop	bp
@@ -277,7 +277,7 @@ _sub_1AD09	proc	far
 		retn
 		retn
 		retn
-_sub_1AD09	endp
+_rect_fill_far	endp
 
 S0AB9_TEXT	ends
 		end

@@ -36,9 +36,9 @@ struct s_xyz;
 
 /* T0203.C: three tables of 96 (x, y) points */
 extern struct fileent levelfiles[10];
-extern struct s_pt g_00F4[96];
+extern struct s_pt tile_spr_xy[96];
 extern struct s_pt cellxy[96];
-extern struct s_pt g_03F4[96];
+extern struct s_pt wall_spr_xy[96];
 extern struct s_obj blitdesc;
 
 /* T0BF9.C */
@@ -48,7 +48,7 @@ extern unsigned char column_of_ball;  /* DS:855E, name chosen */
 extern int save_col0;  /* DS:A0CA, name chosen */
 extern int cur_y_cnt;  /* DS:A0CC, name chosen */
 extern struct s_tilefx tilefx[48];  /* per tile type: the ball's bounce and the tile's animation (ball_up_path) */
-extern struct s_hs g_08F0[7];
+extern struct s_hs hiscores[7];
 extern struct fileent gamefiles[19];
 
 /* DATA25AE.C */
@@ -73,8 +73,8 @@ struct fileent levelfiles[10] = {
     { "FLECHE.BIN", 'a', 0, 0x898L }
 };
 
-/* three tables of 96 (x, y) points: T0BF9 reads cellxy and g_03F4 by name (the first link) */
-struct s_pt g_00F4[96] = {
+/* three tables of 96 (x, y) points: T0BF9 reads cellxy and wall_spr_xy by name (the first link) */
+struct s_pt tile_spr_xy[96] = {
     0x0000, 0x0018, 0x0028, 0x0018, 0x0050, 0x0018, 0x0078, 0x0018,
     0x00A0, 0x0018, 0x00C8, 0x0018, 0x00F0, 0x0018, 0x0118, 0x0018,
     0x0000, 0x0038, 0x0028, 0x0038, 0x0050, 0x0038, 0x0078, 0x0038,
@@ -128,7 +128,7 @@ struct s_pt cellxy[96] = {
     0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000
 };
 
-struct s_pt g_03F4[96] = {
+struct s_pt wall_spr_xy[96] = {
     0x0020, 0x0000, 0x0048, 0x0000, 0x0070, 0x0000, 0x0098, 0x0000,
     0x00C0, 0x0000, 0x00E8, 0x0000, 0x0110, 0x0000, 0x0138, 0x0000,
     0x0020, 0x0020, 0x0048, 0x0020, 0x0070, 0x0020, 0x0098, 0x0020,
@@ -155,8 +155,8 @@ struct s_pt g_03F4[96] = {
     0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000
 };
 
-struct s_obj *g_0574 = &blitdesc;
-unsigned g_0578[16] = {
+struct s_obj *blt_work = &blitdesc;
+unsigned game_pal[16] = {
     0x0000, 0x0300, 0x0006, 0x0420, 0x0444, 0x0066, 0x0606, 0x0440, 0x0660, 0x0404, 0x0044, 0x0222, 0x0040, 0x0004, 0x0050, 0x0777
 };
 
@@ -282,7 +282,7 @@ void game_startup(void)
     kb_install();
     joy_init();
     mouse_init();
-    joy_define(0, g_4CD0);
+    joy_define(0, joy0_def);
     video_menu();
     sound_menu();
     screen_pages_init(2);
@@ -373,14 +373,14 @@ void frames_wait(unsigned char n)
         vsync_wait();
 }
 
-/* Load the current level's 16-colour palette once, then apply g_0578. */
+/* Load the current level's 16-colour palette once, then apply game_pal. */
 void pal_level_apply(void)
 {
     if (!levdone && curlvl10->w[14] != 0)
         pal_from_level();
     else
         levdone = 1;
-    pal_set(g_0578);
+    pal_set(game_pal);
 }
 
 void pal_from_level(void)
@@ -392,7 +392,7 @@ void pal_from_level(void)
         v = curlvl10->w[i];
         lo = (v & 0xFF) << 8;
         hi = (v & 0xFF00) >> 8;
-        g_0578[i] = lo | hi;
+        game_pal[i] = lo | hi;
     }
 }
 
@@ -406,34 +406,34 @@ int disk_err_retry(void)
 void disk_swap_prompt(void)
 {
     text_page_set(0);
-    g_0574->spage = 0;
-    g_0574->sx = 0;
-    g_0574->sy = 20;
-    g_0574->dst = blitbuf0;
-    g_0574->x = 0;
-    g_0574->y = 0;
-    g_0574->dstw = 20;
-    g_0574->dsth = 1;
-    g_0574->mode = BLT_COPY;
-    g_0574->cw = 20;
-    g_0574->ch = 1;
-    blit_page_to_mem(g_0574);
+    blt_work->spage = 0;
+    blt_work->sx = 0;
+    blt_work->sy = 20;
+    blt_work->dst = blitbuf0;
+    blt_work->x = 0;
+    blt_work->y = 0;
+    blt_work->dstw = 20;
+    blt_work->dsth = 1;
+    blt_work->mode = BLT_COPY;
+    blt_work->cw = 20;
+    blt_work->ch = 1;
+    blit_page_to_mem(blt_work);
     text_at_cell("INSERT THE OTHER DISK AND PRESS A KEY !", 3, 20);
     cmd = 0;
     while (!cmd)
         input_poll();
-    g_0574->img = blitbuf0;
-    g_0574->sx = 0;
-    g_0574->sy = 0;
-    g_0574->w = 20;
-    g_0574->h = 1;
-    g_0574->dpage = 0;
-    g_0574->x = 0;
-    g_0574->y = 20;
-    g_0574->mode = BLT_COPY;
-    g_0574->cw = 20;
-    g_0574->ch = 1;
-    blit_mem_to_page(g_0574);
+    blt_work->img = blitbuf0;
+    blt_work->sx = 0;
+    blt_work->sy = 0;
+    blt_work->w = 20;
+    blt_work->h = 1;
+    blt_work->dpage = 0;
+    blt_work->x = 0;
+    blt_work->y = 20;
+    blt_work->mode = BLT_COPY;
+    blt_work->cw = 20;
+    blt_work->ch = 1;
+    blit_mem_to_page(blt_work);
     while (cmd != 0) {
         cmd = 0;
         input_poll();
@@ -489,7 +489,7 @@ void pal_set(unsigned *pal)
     if (video_mode == 1) {
         gvi0 = &pals;
         for (i = 0; i < 16; i++)
-            gvi0->map[i] = g_070E[i];
+            gvi0->map[i] = ega_map_game[i];
     } else {
         for (j = 0; j < 16; j++) {
             r = pal[j] >> 8;
@@ -526,16 +526,16 @@ void bgcell_draw(unsigned char a, int b, int c, int d)
     unsigned char end, k;
     int row, col;
 
-    g_0574->img = (char *)pave0 + 6;
-    g_0574->w = 20;
-    g_0574->h = 24;
-    g_0574->dpage = d;
-    g_0574->mode = BLT_MASK;
-    g_0574->cw = 1;
+    blt_work->img = (char *)pave0 + 6;
+    blt_work->w = 20;
+    blt_work->h = 24;
+    blt_work->dpage = d;
+    blt_work->mode = BLT_MASK;
+    blt_work->cw = 1;
     if (c == 24)
-        g_0574->ch = 1;
+        blt_work->ch = 1;
     else
-        g_0574->ch = 2;
+        blt_work->ch = 2;
     if (a > 240) {
         k = 1;
         end = 251 - a;
@@ -547,29 +547,29 @@ void bgcell_draw(unsigned char a, int b, int c, int d)
         a = curlvl10->m[b][c >> 1][k] - 1;
         row = a / 20 * 2;
         col = a - row * 10;
-        g_0574->sx = col;
-        g_0574->sy = row;
-        g_0574->x = b;
-        g_0574->y = c;
-        blit_mem_to_page(g_0574);
+        blt_work->sx = col;
+        blt_work->sy = row;
+        blt_work->x = b;
+        blt_work->y = c;
+        blit_mem_to_page(blt_work);
     }
 }
 
-/* Blit through g_0574 at (x, y), f0E = d (rect_fill). */
+/* Blit through blt_work at (x, y), f0E = d (rect_fill). */
 void bgcell_clear(int x, int y, int d)
 {
-    g_0574->dpage = d;
-    g_0574->x = x;
-    g_0574->y = y;
-    g_0574->mode = BLT_COPY;
-    g_0574->cw = 1;
+    blt_work->dpage = d;
+    blt_work->x = x;
+    blt_work->y = y;
+    blt_work->mode = BLT_COPY;
+    blt_work->cw = 1;
     if (y == 24)
-        g_0574->ch = 1;
+        blt_work->ch = 1;
     else
-        g_0574->ch = 2;
-    g_0574->c0 = 0;
-    g_0574->c1 = 0;
-    g_0574->c2 = 0;
-    g_0574->c3 = 0;
-    rect_fill(g_0574);
+        blt_work->ch = 2;
+    blt_work->c0 = 0;
+    blt_work->c1 = 0;
+    blt_work->c2 = 0;
+    blt_work->c3 = 0;
+    rect_fill(blt_work);
 }

@@ -10,7 +10,7 @@
 ; drawing mode is set by patching opcodes in place: the stores of 21h, 09h and
 ; 31h make an `es: and/or/xor` instruction of a blit loop, and 9090h / 0D0F7h
 ; turn a `not ax` on and off. Per-mode handlers are called through near-offset
-; tables in DGROUP (_g_4DDA, _pal_store_jt ...). DGROUP data are named _g_<offset>.
+; tables in DGROUP (_rect_fill_mode_jt, _pal_store_jt ...). DGROUP data are named _g_<offset>.
 ; Generated from the EXE bytes (scratch/S0AB9/gen.py) and then named; the
 ; listing-style labels Lxxxx are segment offsets.
 		JUMPS
@@ -23,10 +23,10 @@
 		extrn	_farptr_norm_far:far		; 0CDA:0089
 		extrn	_key_test_retf:far		; 0000:7BFA (near proc in _TEXT, called far)
 		extrn	_kbd_flush_retf:far		; 0000:7BFE
-		extrn	_sub_1FBD5:far		; 0CEC:2D15
+		extrn	_blit_desc_draw_far:far		; 0CEC:2D15
 
 _DATA		segment word public 'DATA'
-		public	_g_5536, _g_5544
+		public	_blt_mm_op_jt, _blt_mm_mode_jt
 		extrn	_video_mode:word
 		extrn	_blt_src_kind:word
 		extrn	_blt_dst_kind:word
@@ -36,8 +36,8 @@ _DATA		segment word public 'DATA'
 		extrn	_blt_src_stride:word
 		extrn	_blt_w:word
 		extrn	_blt_h:word
-_g_5536		dw	00823h,00990h,0091Eh,00927h,0091Fh,0092Fh,00892h
-_g_5544		dw	00991h,007F0h,007F0h,00997h,00998h,00999h
+_blt_mm_op_jt		dw	00823h,00990h,0091Eh,00927h,0091Fh,0092Fh,00892h
+_blt_mm_mode_jt		dw	00991h,007F0h,007F0h,00997h,00998h,00999h
 _DATA		ends
 DGROUP		group	_DATA
 
@@ -45,8 +45,8 @@ S0AB9_TEXT	segment para public 'CODE'
 		assume	cs:S0AB9_TEXT, ds:DGROUP
 		extrn	_blt_setup:near
 		extrn	_blt_set_ptrs:near
-		public	_sub_1B380
-_sub_1B380	proc	far
+		public	_blt_mm_planar
+_blt_mm_planar	proc	far
 		mov	cx,2
 		call	near ptr _blt_setup
 		mov	ax,ds:_blt_src_stride
@@ -63,19 +63,19 @@ _sub_1B380	proc	far
 		mov	ax,DGROUP
 		mov	ds,ax
 		shl	bx,1
-		mov	ax,word ptr [bx+_g_5536]
+		mov	ax,word ptr [bx+_blt_mm_op_jt]
 		pop	ds
 		pop	bx
 		call	ax
 		retn
-_sub_1B380	endp
+_blt_mm_planar	endp
 
-		public	_sub_1B3B3
-_sub_1B3B3	proc	far
+		public	_blt_mm_copy
+_blt_mm_copy	proc	far
 		cld
 		xor	ax,ax
 L0826:
-		call	near ptr _sub_1B3E8
+		call	near ptr _blt_mm_copy_plane
 		inc	ah
 		cmp	ah,3
 		jg	short L0891
@@ -101,10 +101,10 @@ L0826:
 		pop	bx
 		pop	ax
 		jmp	L0826
-_sub_1B3B3	endp
+_blt_mm_copy	endp
 
-		public	_sub_1B3E8
-_sub_1B3E8	proc	far
+		public	_blt_mm_copy_plane
+_blt_mm_copy_plane	proc	far
 		push	bx
 		push	bp
 		push	si
@@ -138,10 +138,10 @@ L088C:
 		retn
 L0891:
 		retn
-_sub_1B3E8	endp
+_blt_mm_copy_plane	endp
 
-		public	_sub_1B422
-_sub_1B422	proc	far
+		public	_blt_mm_masked
+_blt_mm_masked	proc	far
 		push	ds
 		mov	ax,DGROUP
 		mov	ds,ax
@@ -208,22 +208,22 @@ L08BA:
 L091D:
 		retn
 		retn
-_sub_1B422	endp
+_blt_mm_masked	endp
 
-		public	_sub_1B4AF
-_sub_1B4AF	proc	far
+		public	_blt_mm_and
+_blt_mm_and	proc	far
 		mov	byte ptr cs:L0972+1,21h		; patch opcode: and
 		jmp	short L0935
-_sub_1B4AF	endp
+_blt_mm_and	endp
 
-		public	_sub_1B4B7
-_sub_1B4B7	proc	far
+		public	_blt_mm_or
+_blt_mm_or	proc	far
 		mov	byte ptr cs:L0972+1,9		; patch opcode: or
 		jmp	short L0935
-_sub_1B4B7	endp
+_blt_mm_or	endp
 
-		public	_sub_1B4BF
-_sub_1B4BF	proc	far
+		public	_blt_mm_xor
+_blt_mm_xor	proc	far
 		mov	byte ptr cs:L0972+1,31h		; patch opcode: xor
 L0935:
 		xor	ax,ax
@@ -416,10 +416,10 @@ L0A6F:
 		retn
 		retn
 		retn
-_sub_1B4BF	endp
+_blt_mm_xor	endp
 
-		public	_sub_1B603
-_sub_1B603	proc	far
+		public	_blit_mem_to_mem_far
+_blit_mem_to_mem_far	proc	far
 		push	di
 		push	si
 		push	bp
@@ -434,7 +434,7 @@ _sub_1B603	proc	far
 		mov	byte ptr ds:_blt_dst_kind,0
 		mov	bx,ds:_video_mode
 		shl	bx,1
-		call	word ptr [bx+_g_5544]
+		call	word ptr [bx+_blt_mm_mode_jt]
 		pop	es
 		pop	ds
 		pop	bp
@@ -442,7 +442,7 @@ _sub_1B603	proc	far
 		pop	di
 		ret
 L0A9C	dw	0		; self-modified word
-_sub_1B603	endp
+_blit_mem_to_mem_far	endp
 
 S0AB9_TEXT	ends
 		end

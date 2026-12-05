@@ -10,7 +10,7 @@
 ; drawing mode is set by patching opcodes in place: the stores of 21h, 09h and
 ; 31h make an `es: and/or/xor` instruction of a blit loop, and 9090h / 0D0F7h
 ; turn a `not ax` on and off. Per-mode handlers are called through near-offset
-; tables in DGROUP (_g_4DDA, _pal_store_jt ...). DGROUP data are named _g_<offset>.
+; tables in DGROUP (_rect_fill_mode_jt, _pal_store_jt ...). DGROUP data are named _g_<offset>.
 ; Generated from the EXE bytes (scratch/S0AB9/gen.py) and then named; the
 ; listing-style labels Lxxxx are segment offsets.
 		JUMPS
@@ -23,10 +23,10 @@
 		extrn	_farptr_norm_far:far		; 0CDA:0089
 		extrn	_key_test_retf:far		; 0000:7BFA (near proc in _TEXT, called far)
 		extrn	_kbd_flush_retf:far		; 0000:7BFE
-		extrn	_sub_1FBD5:far		; 0CEC:2D15
+		extrn	_blit_desc_draw_far:far		; 0CEC:2D15
 
 _DATA		segment word public 'DATA'
-		public	_g_567C, _g_568A, _g_5698, _g_56A4
+		public	_blt_pm_nop_jt, _blt_pm_op_jt, _blt_pm_mode_jt, _blt_pm_vga_regs
 		extrn	_video_mode:word
 		extrn	_blt_src_kind:word
 		extrn	_blt_dst_kind:word
@@ -34,10 +34,10 @@ _DATA		segment word public 'DATA'
 		extrn	_blt_dst_stride:word
 		extrn	_blt_w:word
 		extrn	_blt_h:word
-_g_567C		dw	0F37h,0F3Bh,0F39h,0F3Ah,0F3Ah,0F3Ah,0F38h
-_g_568A		dw	00DE0h,00F35h,00EC3h,00ECCh,00EC4h,00ED4h,00E3Ch
-_g_5698		dw	00F36h,00DB0h,00DB0h,00F3Ch,00F3Dh,00F3Eh
-_g_56A4		dw	00000h,00001h,00002h,00003h,00005h,00F07h,0FF08h,00002h
+_blt_pm_nop_jt		dw	0F37h,0F3Bh,0F39h,0F3Ah,0F3Ah,0F3Ah,0F38h
+_blt_pm_op_jt		dw	00DE0h,00F35h,00EC3h,00ECCh,00EC4h,00ED4h,00E3Ch
+_blt_pm_mode_jt		dw	00F36h,00DB0h,00DB0h,00F3Ch,00F3Dh,00F3Eh
+_blt_pm_vga_regs		dw	00000h,00001h,00002h,00003h,00005h,00F07h,0FF08h,00002h
 _DATA		ends
 DGROUP		group	_DATA
 
@@ -46,9 +46,9 @@ S0AB9_TEXT	segment para public 'CODE'
 		extrn	_blt_setup:near
 		extrn	_blt_set_ptrs:near
 		extrn	_vga_regs_load:near
-		public	_sub_1B940
-_sub_1B940	proc	far
-		mov	si,offset DGROUP:_g_56A4
+		public	_blt_pm_planar
+_blt_pm_planar	proc	far
+		mov	si,offset DGROUP:_blt_pm_vga_regs
 		call	near ptr _vga_regs_load
 		mov	cx,2
 		call	near ptr _blt_setup
@@ -64,14 +64,14 @@ _sub_1B940	proc	far
 		mov	ax,DGROUP
 		mov	ds,ax
 		shl	bx,1
-		mov	ax,word ptr [bx+_g_568A]
+		mov	ax,word ptr [bx+_blt_pm_op_jt]
 		pop	ds
 		call	ax
 		retn
-_sub_1B940	endp
+_blt_pm_planar	endp
 
-		public	_sub_1B970
-_sub_1B970	proc	far
+		public	_blt_pm_copy
+_blt_pm_copy	proc	far
 		cld
 		mov	dx,3CEh
 		mov	al,4
@@ -80,7 +80,7 @@ _sub_1B970	proc	far
 L0DE9:
 		mov	dx,3CFh
 		out	dx,al
-		call	near ptr _sub_1B999
+		call	near ptr _blt_pm_copy_plane
 		inc	al
 		cmp	al,3
 		jg	short L0E3B
@@ -95,10 +95,10 @@ L0DE9:
 		pop	bx
 		pop	ax
 		jmp	L0DE9
-_sub_1B970	endp
+_blt_pm_copy	endp
 
-		public	_sub_1B999
-_sub_1B999	proc	far
+		public	_blt_pm_copy_plane
+_blt_pm_copy_plane	proc	far
 		push	si
 		push	di
 		push	ds
@@ -127,10 +127,10 @@ L0E38:
 		retn
 L0E3B:
 		retn
-_sub_1B999	endp
+_blt_pm_copy_plane	endp
 
-		public	_sub_1B9CC
-_sub_1B9CC	proc	far
+		public	_blt_pm_masked
+_blt_pm_masked	proc	far
 		push	ds
 		mov	ax,DGROUP
 		mov	ds,ax
@@ -197,22 +197,22 @@ L0E61:
 L0EC2:
 		retn
 		retn
-_sub_1B9CC	endp
+_blt_pm_masked	endp
 
-		public	_sub_1BA54
-_sub_1BA54	proc	far
+		public	_blt_pm_and
+_blt_pm_and	proc	far
 		mov	byte ptr cs:L0F18+1,21h		; patch opcode: and
 		jmp	short L0EDA
-_sub_1BA54	endp
+_blt_pm_and	endp
 
-		public	_sub_1BA5C
-_sub_1BA5C	proc	far
+		public	_blt_pm_or
+_blt_pm_or	proc	far
 		mov	byte ptr cs:L0F18+1,9		; patch opcode: or
 		jmp	short L0EDA
-_sub_1BA5C	endp
+_blt_pm_or	endp
 
-		public	_sub_1BA64
-_sub_1BA64	proc	far
+		public	_blt_pm_xor
+_blt_pm_xor	proc	far
 		mov	byte ptr cs:L0F18+1,31h		; patch opcode: xor
 L0EDA:
 		mov	dx,3CEh
@@ -416,10 +416,10 @@ L1024:
 		retn
 		retn
 		retn
-_sub_1BA64	endp
+_blt_pm_xor	endp
 
-		public	_sub_1BBB8
-_sub_1BBB8	proc	far
+		public	_blit_page_to_mem_far
+_blit_page_to_mem_far	proc	far
 		push	di
 		push	si
 		push	bp
@@ -436,7 +436,7 @@ _sub_1BBB8	proc	far
 		mov	byte ptr ds:_blt_dst_kind,0
 		mov	bx,ds:_video_mode
 		shl	bx,1
-		call	word ptr [bx+_g_5698]
+		call	word ptr [bx+_blt_pm_mode_jt]
 L1052:
 		pop	es
 		pop	ds
@@ -444,7 +444,7 @@ L1052:
 		pop	si
 		pop	di
 		ret
-_sub_1BBB8	endp
+_blit_page_to_mem_far	endp
 
 S0AB9_TEXT	ends
 		end

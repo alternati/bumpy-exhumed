@@ -10,7 +10,7 @@
 ; drawing mode is set by patching opcodes in place: the stores of 21h, 09h and
 ; 31h make an `es: and/or/xor` instruction of a blit loop, and 9090h / 0D0F7h
 ; turn a `not ax` on and off. Per-mode handlers are called through near-offset
-; tables in DGROUP (_g_4DDA, _pal_store_jt ...). DGROUP data are named _g_<offset>.
+; tables in DGROUP (_rect_fill_mode_jt, _pal_store_jt ...). DGROUP data are named _g_<offset>.
 ; Generated from the EXE bytes (scratch/S0AB9/gen.py) and then named; the
 ; listing-style labels Lxxxx are segment offsets.
 		JUMPS
@@ -23,18 +23,18 @@
 		extrn	_farptr_norm_far:far		; 0CDA:0089
 		extrn	_key_test_retf:far		; 0000:7BFA (near proc in _TEXT, called far)
 		extrn	_kbd_flush_retf:far		; 0000:7BFE
-		extrn	_sub_1FBD5:far		; 0CEC:2D15
+		extrn	_blit_desc_draw_far:far		; 0CEC:2D15
 
 _DATA		segment word public 'DATA'
-		public	_g_56B4, _g_56C2, _g_56CE
+		public	_blt_pp_op_jt, _blt_pp_mode_jt, _blt_pp_vga_regs
 		extrn	_video_mode:word
 		extrn	_blt_src_kind:word
 		extrn	_blt_dst_kind:word
 		extrn	_blt_w:word
 		extrn	_blt_h:word
-_g_56B4		dw	01087h,011D5h,01156h,0115Fh,01157h,01167h,010B8h
-_g_56C2		dw	011D6h,01060h,01060h,011DCh,011DDh,011DEh
-_g_56CE		dw	00000h,00001h,00002h,00003h,00105h,00F07h,0FF08h,00002h
+_blt_pp_op_jt		dw	01087h,011D5h,01156h,0115Fh,01157h,01167h,010B8h
+_blt_pp_mode_jt		dw	011D6h,01060h,01060h,011DCh,011DDh,011DEh
+_blt_pp_vga_regs		dw	00000h,00001h,00002h,00003h,00105h,00F07h,0FF08h,00002h
 _DATA		ends
 DGROUP		group	_DATA
 
@@ -43,9 +43,9 @@ S0AB9_TEXT	segment para public 'CODE'
 		extrn	_blt_setup:near
 		extrn	_blt_set_ptrs:near
 		extrn	_vga_regs_load:near
-		public	_sub_1BBF0
-_sub_1BBF0	proc	far
-		mov	si,offset DGROUP:_g_56CE
+		public	_blt_pp_planar
+_blt_pp_planar	proc	far
+		mov	si,offset DGROUP:_blt_pp_vga_regs
 		call	near ptr _vga_regs_load
 		mov	cx,2
 		call	near ptr _blt_setup
@@ -58,14 +58,14 @@ _sub_1BBF0	proc	far
 		mov	ax,DGROUP
 		mov	ds,ax
 		shl	bx,1
-		mov	ax,word ptr [bx+_g_56B4]
+		mov	ax,word ptr [bx+_blt_pp_op_jt]
 		pop	ds
 		call	ax
 		retn
-_sub_1BBF0	endp
+_blt_pp_planar	endp
 
-		public	_sub_1BC17
-_sub_1BC17	proc	far
+		public	_blt_pp_copy
+_blt_pp_copy	proc	far
 		cld
 		mov	dx,3C4h
 		mov	ax,0F02h
@@ -90,10 +90,10 @@ L10A0:
 		jmp	L10A0
 L10B7:
 		retn
-_sub_1BC17	endp
+_blt_pp_copy	endp
 
-		public	_sub_1BC48
-_sub_1BC48	proc	far
+		public	_blt_pp_masked
+_blt_pp_masked	proc	far
 		mov	dx,3CEh
 		push	ds
 		mov	ax,DGROUP
@@ -168,22 +168,22 @@ L10DF:
 L1155:
 		retn
 		retn
-_sub_1BC48	endp
+_blt_pp_masked	endp
 
-		public	_sub_1BCE7
-_sub_1BCE7	proc	far
+		public	_blt_pp_and
+_blt_pp_and	proc	far
 		mov	byte ptr cs:L11B7+1,21h		; patch opcode: and
 		jmp	short L116D
-_sub_1BCE7	endp
+_blt_pp_and	endp
 
-		public	_sub_1BCEF
-_sub_1BCEF	proc	far
+		public	_blt_pp_or
+_blt_pp_or	proc	far
 		mov	byte ptr cs:L11B7+1,9		; patch opcode: or
 		jmp	short L116D
-_sub_1BCEF	endp
+_blt_pp_or	endp
 
-		public	_sub_1BCF7
-_sub_1BCF7	proc	far
+		public	_blt_pp_xor
+_blt_pp_xor	proc	far
 		mov	byte ptr cs:L11B7+1,31h		; patch opcode: xor
 L116D:
 		mov	dx,3CEh
@@ -337,10 +337,10 @@ L126A:
 		retn
 		retn
 		retn
-_sub_1BCF7	endp
+_blt_pp_xor	endp
 
-		public	_sub_1BDFE
-_sub_1BDFE	proc	far
+		public	_blit_page_to_page_far
+_blit_page_to_page_far	proc	far
 		push	di
 		push	si
 		push	bp
@@ -360,7 +360,7 @@ _sub_1BDFE	proc	far
 		mov	byte ptr ds:_blt_dst_kind,1
 		mov	si,ds:_video_mode
 		shl	si,1
-		call	word ptr [si+_g_56C2]
+		call	word ptr [si+_blt_pp_mode_jt]
 L12A1:
 		pop	es
 		pop	ds
@@ -368,7 +368,7 @@ L12A1:
 		pop	si
 		pop	di
 		ret
-_sub_1BDFE	endp
+_blit_page_to_page_far	endp
 
 S0AB9_TEXT	ends
 		end

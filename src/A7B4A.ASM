@@ -5,7 +5,7 @@
 ;    into segment 0AB9h (and one into 0C28h);
 ;  - a PIT timer driver: an int 8 handler that runs six tick channels
 ;    (0: chain to the old int 8, 1: the 16-word counter table and four
-;    timeout slots, 2-5: set by callers with _sub_17DF9/_sub_17E1F);
+;    timeout slots, 2-5: set by callers with _tick_chan_start/_tick_chan_stop);
 ;  - an int 0Fh handler used while the PIT is reprogrammed.
 ; DS is loaded with DGROUP by hand; the handlers keep their registers in cs: words.
 		JUMPS
@@ -14,7 +14,7 @@
 
 		extrn	_key_test:near
 		extrn	_kbd_flush:near
-		extrn	_sub_1AD09:far
+		extrn	_rect_fill_far:far
 		extrn	_gfx_nop_far:far
 		extrn	_rect_queue_clear_far:far
 		extrn	_palette_store_far:far
@@ -29,8 +29,8 @@
 
 		.data
 		public	_tick_channels, _timeout_slots, _tick_channels_ptr, _tick_counters
-		dd	_sub_17DF9	; the two channel setters (near procs, far pointers)
-		dd	_sub_17E1F
+		dd	_tick_chan_start	; the two channel setters (near procs, far pointers)
+		dd	_tick_chan_stop
 		dw	0951h
 _tick_channels		dw	24 dup (0)	; 6 tick channels of 8 bytes: count, rate, handler (far)
 _tick_channels_ptr	dd	_tick_channels		; far pointer to the channel table
@@ -68,7 +68,7 @@ _rect_fill	proc	near
 		mov	dx,[bp+6]
 		mov	ax,[bp+4]
 		pop	bp
-		call	far ptr _sub_1AD09
+		call	far ptr _rect_fill_far
 		ret
 _rect_fill	endp
 
@@ -306,7 +306,7 @@ _timer_install	proc	near
 		je	short L7CEA
 		jmp	L7DB1
 L7CEA:
-		call	_sub_17FB0
+		call	_pit_measure
 		mov	_g_54D6,ax
 		mov	cx,6
 L7CF3:
@@ -314,7 +314,7 @@ L7CF3:
 		mov	ax,0
 		mov	bx,cx
 		dec	bx
-		call	_sub_17E62
+		call	_tick_slot_set
 		pop	cx
 		loop	L7CF3
 		mov	bx,offset DGROUP:_tick_counters
@@ -359,12 +359,12 @@ L7D52:
 		mov	bx,0
 		mov	dx,_TEXT
 		mov	cx,offset L7E7A
-		call	_sub_17E62
+		call	_tick_slot_set
 		mov	ax,32h
 		mov	bx,1
 		mov	dx,_TEXT
 		mov	cx,offset L7E80
-		call	_sub_17E62
+		call	_tick_slot_set
 		push	es
 		mov	ah,35h
 		mov	al,8
@@ -386,7 +386,7 @@ L7D52:
 		int	21h
 		pop	ds
 		popf
-		call	_sub_17DB2
+		call	_pit_set_500hz
 		push	es
 		mov	ax,350Fh
 		int	21h
@@ -400,12 +400,12 @@ L7DB1:
 _timer_install	endp
 
 ; Program PIT channel 0 with divisor 0951h.
-		public	_sub_17DB2
-_sub_17DB2	proc	near
+		public	_pit_set_500hz
+_pit_set_500hz	proc	near
 		mov	ax,951h
-		call	_sub_17F9A
+		call	_pit_set_divisor
 		ret
-_sub_17DB2	endp
+_pit_set_500hz	endp
 
 ; Remove the timer driver: restore int 0Fh (note: the original never issues
 ; the int 21h for it), the PIT divisor and int 8.
@@ -421,7 +421,7 @@ _timer_remove	proc	near
 		mov	al,0Fh
 		pop	ds
 		mov	ax,_g_54D6
-		call	_sub_17F9A
+		call	_pit_set_divisor
 		push	ds
 		lds	dx,dword ptr _g_54D0
 		mov	ah,25h
@@ -435,9 +435,9 @@ L7DE7:
 		ret
 _timer_remove	endp
 
-; C entry of _sub_17DF9: (channel, rate, far handler).
-		public	_sub_17DE8
-_sub_17DE8	proc	near
+; C entry of _tick_chan_start: (channel, rate, far handler).
+		public	_timer_chan_start
+_timer_chan_start	proc	near
 		push	bp
 		mov	bp,sp
 		mov	bx,[bp+4]
@@ -447,11 +447,11 @@ _sub_17DE8	proc	near
 		mov	dx,ds
 		pop	ds
 		pop	bp
-_sub_17DE8	endp
+_timer_chan_start	endp
 
 ; Start channel bx (0-3, as 2-5) at rate ax (<500) with handler dx:cx.
-		public	_sub_17DF9
-_sub_17DF9	proc	near
+		public	_tick_chan_start
+_tick_chan_start	proc	near
 		and	bx,bx
 		js	short L7E15
 		cmp	bx,4
@@ -461,15 +461,15 @@ _sub_17DF9	proc	near
 		js	short L7E15
 		cmp	ax,1F4h
 		jge	short L7E15
-		call	_sub_17E62
+		call	_tick_slot_set
 		mov	ax,1
 		ret
 L7E15:
 		xor	ax,ax
 		ret
-_sub_17DF9	endp
+_tick_chan_start	endp
 
-; C entry of _sub_17E1F.
+; C entry of _tick_chan_stop.
 		public	_timer_chan_stop
 _timer_chan_stop	proc	near
 		push	bp
@@ -479,8 +479,8 @@ _timer_chan_stop	proc	near
 _timer_chan_stop	endp
 
 ; Stop channel ax (0-3).
-		public	_sub_17E1F
-_sub_17E1F	proc	near
+		public	_tick_chan_stop
+_tick_chan_stop	proc	near
 		mov	bx,ax
 		and	bx,bx
 		js	short L7E3A
@@ -490,17 +490,17 @@ _sub_17E1F	proc	near
 		xor	ax,ax
 		mov	cx,ax
 		mov	dx,ax
-		call	_sub_17E62
+		call	_tick_slot_set
 		mov	ax,1
 		ret
 L7E3A:
 		xor	ax,ax
 		ret
-_sub_17E1F	endp
+_tick_chan_stop	endp
 
 ; Rate of channel (arg) 0-3.
-		public	_sub_17E3D
-_sub_17E3D	proc	near
+		public	_timer_chan_rate
+_timer_chan_rate	proc	near
 		push	bp
 		mov	bp,sp
 		mov	ax,[bp+4]
@@ -520,11 +520,11 @@ _sub_17E3D	proc	near
 L7E5F:
 		xor	ax,ax
 		ret
-_sub_17E3D	endp
+_timer_chan_rate	endp
 
 ; Set channel bx: rate ax, count 0, handler dx:cx.
-		public	_sub_17E62
-_sub_17E62	proc	near
+		public	_tick_slot_set
+_tick_slot_set	proc	near
 		add	bx,bx
 		add	bx,bx
 		add	bx,bx
@@ -570,11 +570,11 @@ L7EA7:
 		pop	bx
 		pop	cx
 		jmp	L7EA1
-_sub_17E62	endp
+_tick_slot_set	endp
 
 ; Set counter (arg) 0-13 (as 2-15) to value.
-		public	_sub_17EB5
-_sub_17EB5	proc	near
+		public	_tick_counter_set
+_tick_counter_set	proc	near
 		push	bp
 		mov	bp,sp
 		mov	ax,[bp+4]
@@ -595,11 +595,11 @@ _sub_17EB5	proc	near
 L7EDB:
 		xor	ax,ax
 		ret
-_sub_17EB5	endp
+_tick_counter_set	endp
 
 ; Read counter (arg) 0-13.
-		public	_sub_17EDE
-_sub_17EDE	proc	near
+		public	_tick_counter_get
+_tick_counter_get	proc	near
 		push	bp
 		mov	bp,sp
 		mov	ax,[bp+4]
@@ -617,11 +617,11 @@ _sub_17EDE	proc	near
 L7EFB:
 		xor	ax,ax
 		ret
-_sub_17EDE	endp
+_tick_counter_get	endp
 
 ; Wait until counter 0 reaches (arg), then clear it.
-		public	_sub_17EFE
-_sub_17EFE	proc	near
+		public	_tick_sync
+_tick_sync	proc	near
 		push	bp
 		mov	bp,sp
 		mov	ax,[bp+4]
@@ -635,11 +635,11 @@ L7F05:
 		ret
 		mov	ax,_tick_counters
 		ret
-_sub_17EFE	endp
+_tick_sync	endp
 
 ; Clear counter 1 and wait until it exceeds (arg).
-		public	_sub_17F17
-_sub_17F17	proc	near
+		public	_tick_delay
+_tick_delay	proc	near
 		push	bp
 		mov	bp,sp
 		mov	ax,[bp+4]
@@ -650,11 +650,11 @@ L7F24:
 		cmp	ax,_g_54F8
 		jg	L7F24
 		ret
-_sub_17F17	endp
+_tick_delay	endp
 
 ; Arm timeout slot (arg) 0-3 with a limit and a far callback.
-		public	_sub_17F2B
-_sub_17F2B	proc	near
+		public	_timeout_set
+_timeout_set	proc	near
 		push	bp
 		mov	bp,sp
 		mov	bx,offset DGROUP:_timeout_slots
@@ -684,11 +684,11 @@ L7F61:
 		xor	ax,ax
 		pop	bp
 		ret
-_sub_17F2B	endp
+_timeout_set	endp
 
 ; Disarm timeout slot (arg).
-		public	_sub_17F65
-_sub_17F65	proc	near
+		public	_timeout_cancel
+_timeout_cancel	proc	near
 		push	bp
 		mov	bp,sp
 		mov	bx,offset DGROUP:_timeout_slots
@@ -711,60 +711,60 @@ L7F8C:
 		xor	ax,ax
 		pop	bp
 		ret
-_sub_17F65	endp
+_timeout_cancel	endp
 
 ; I/O delay: nested calls.
-		public	_sub_17F90
-_sub_17F90	proc	near
-		call	_sub_17F93
-_sub_17F90	endp
+		public	_pit_io_delay
+_pit_io_delay	proc	near
+		call	_pit_io_delay_2
+_pit_io_delay	endp
 
-		public	_sub_17F93
-_sub_17F93	proc	near
-		call	_sub_17F96
-_sub_17F93	endp
+		public	_pit_io_delay_2
+_pit_io_delay_2	proc	near
+		call	_pit_io_delay_3
+_pit_io_delay_2	endp
 
-		public	_sub_17F96
-_sub_17F96	proc	near
-		call	_sub_17F99
-_sub_17F96	endp
+		public	_pit_io_delay_3
+_pit_io_delay_3	proc	near
+		call	_pit_io_delay_ret
+_pit_io_delay_3	endp
 
-		public	_sub_17F99
-_sub_17F99	proc	near
+		public	_pit_io_delay_ret
+_pit_io_delay_ret	proc	near
 		ret
-_sub_17F99	endp
+_pit_io_delay_ret	endp
 
 ; Program PIT channel 0, mode 3, with divisor ax.
-		public	_sub_17F9A
-_sub_17F9A	proc	near
+		public	_pit_set_divisor
+_pit_set_divisor	proc	near
 		push	ax
 		mov	al,36h
 		out	43h,al
-		call	_sub_17F90
+		call	_pit_io_delay
 		pop	ax
 		out	40h,al
-		call	_sub_17F90
+		call	_pit_io_delay
 		mov	al,ah
 		out	40h,al
-		call	_sub_17F90
+		call	_pit_io_delay
 		ret
-_sub_17F9A	endp
+_pit_set_divisor	endp
 
 ; Measure PIT channel 0: highest count seen over 25 reads.
-		public	_sub_17FB0
-_sub_17FB0	proc	near
+		public	_pit_measure
+_pit_measure	proc	near
 		push	bx
 		push	cx
 		mov	cx,19h
 		xor	bx,bx
 		mov	al,6
 		out	43h,al
-		call	_sub_17F90
+		call	_pit_io_delay
 L7FBE:
 		cli
 		in	al,40h
 		mov	ah,al
-		call	_sub_17F90
+		call	_pit_io_delay
 		in	al,40h
 		sti
 		cmp	al,bh
@@ -781,25 +781,25 @@ L7FD5:
 		pop	cx
 		pop	bx
 		ret
-_sub_17FB0	endp
+_pit_measure	endp
 
-; C entry of _sub_17FEF: (rate index, far int 8 handler).
-		public	_sub_17FDE
-_sub_17FDE	proc	near
+; C entry of _tick_int8_replace: (rate index, far int 8 handler).
+		public	_timer_int8_replace
+_timer_int8_replace	proc	near
 		push	bp
 		mov	bp,sp
 		mov	ax,[bp+4]
 		mov	dx,[bp+8]
 		mov	cx,[bp+6]
-		call	_sub_17FEF
+		call	_tick_int8_replace
 		pop	bp
 		ret
-_sub_17FDE	endp
+_timer_int8_replace	endp
 
 ; Replace int 8 with dx:cx and run the PIT at rate index ax
 ; (int 0Fh hooked meanwhile).
-		public	_sub_17FEF
-_sub_17FEF	proc	near
+		public	_tick_int8_replace
+_tick_int8_replace	proc	near
 		push	es
 		push	ds
 		push	ax
@@ -842,7 +842,7 @@ _sub_17FEF	proc	near
 		mov	ax,[bx]
 		pop	ds
 		mov	_g_54DC,ax
-		call	_sub_17F9A
+		call	_pit_set_divisor
 		popf
 L8045:
 		pop	ds
@@ -853,7 +853,7 @@ L8045:
 		push	ds
 		mov	ax,DGROUP
 		mov	ds,ax
-		call	_sub_17DB2
+		call	_pit_set_500hz
 		xor	bx,bx
 		mov	ds,bx
 		mov	ax,_TEXT
@@ -883,5 +883,5 @@ L8086:
 		out	20h,al
 		pop	ax
 		iret
-_sub_17FEF	endp
+_tick_int8_replace	endp
 		end

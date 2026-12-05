@@ -6,17 +6,17 @@
 ;    channel state, and a note period table (words, high to low);
 ;  - MPU-401 routines (status 331h, data 330h, timeout 1388h polls) and
 ;    OPL2 routines (index 388h);
-;  - a tick callback (_song_tick) hooked into the timer driver via _sub_17DF9.
+;  - a tick callback (_song_tick) hooked into the timer driver via _tick_chan_start.
 ; Generated from the EXE bytes by scratch/A80AC/gen2.py: labels Lxxxx are
 ; _TEXT offsets; the code keeps its state in cs: variables.
 		JUMPS
 		LOCALS
 		.model	compact
 
-		extrn	_sub_17DF9:near
-		extrn	_sub_17E1F:near
-		extrn	_sub_1B603:far
-		extrn	_sub_1B907:far
+		extrn	_tick_chan_start:near
+		extrn	_tick_chan_stop:near
+		extrn	_blit_mem_to_mem_far:far
+		extrn	_blit_mem_to_page_far:far
 
 		.data
 _g_557A	db	000h
@@ -65,7 +65,7 @@ _blit_mem_to_mem	proc	near
 		mov	dx,[bp+6]
 		mov	ax,[bp+4]
 		pop	bp
-		call	far ptr _sub_1B603
+		call	far ptr _blit_mem_to_mem_far
 		retn
 _blit_mem_to_mem	endp
 
@@ -76,7 +76,7 @@ _blit_mem_to_page	proc	near
 		mov	dx,[bp+6]
 		mov	ax,[bp+4]
 		pop	bp
-		call	far ptr _sub_1B907
+		call	far ptr _blit_mem_to_page_far
 		retn
 _blit_mem_to_page	endp
 
@@ -280,7 +280,7 @@ L868C:
 		mov	ax,DGROUP
 		mov	ds,ax
 		mov	ax,0
-		call	_sub_17E1F
+		call	_tick_chan_stop
 		pop	ds
 		jmp	short L86E2
 L869C:
@@ -351,7 +351,7 @@ _song_timer_start	proc	near
 		mov	dx,@code
 		mov	cx,offset _song_tick
 		mov	bx,0
-		call	_sub_17DF9
+		call	_tick_chan_start
 		pop	ds
 		pop	dx
 		pop	cx
@@ -696,7 +696,7 @@ L895C:
 		mov	ax,64h
 		mov	dx,@code
 		mov	cx,offset _spk_tick
-		call	_sub_17DF9
+		call	_tick_chan_start
 		xor	ax,ax
 		mov	byte ptr cs:L83EE,al
 		mov	word ptr cs:L83EF,ax
@@ -713,7 +713,7 @@ _music_play	proc	near
 		mov	ax,0
 		je	short L8995
 		mov	ax,0
-		call	_sub_17E1F
+		call	_tick_chan_stop
 		pop	ds
 		call	_music_silence
 		jmp	_song_start
@@ -740,7 +740,7 @@ _music_stop	proc	near
 		mov	ax,DGROUP
 		mov	ds,ax
 		mov	ax,0
-		call	_sub_17E1F
+		call	_tick_chan_stop
 		pop	ds
 		call	_music_silence
 		retn
@@ -750,7 +750,7 @@ _music_stop	proc	near
 		mov	ax,1
 		mov	word ptr _g_5584,ax
 		mov	ax,0
-		call	_sub_17E1F
+		call	_tick_chan_stop
 		pop	ds
 		call	_music_silence
 		retn

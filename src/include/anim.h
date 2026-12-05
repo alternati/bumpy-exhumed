@@ -131,15 +131,15 @@ extern void (*pathsteps[64][17])(void);
 extern unsigned char wallpath_09[32];
 
 /* DATA4C40.ASM */
-extern unsigned char g_4C40;
-extern unsigned char g_4C4C;
-extern unsigned char g_4C58;
-extern unsigned char g_4C80;
-extern unsigned char g_4C8C;
-extern unsigned char g_4C98;
-extern unsigned char g_4CA4;
-extern char g_4CD0[];
+extern char joy0_def[];
+extern unsigned char tanim_slot0;
+extern unsigned char tanim_slot1;
+extern unsigned char tanim_slot2;
 extern struct s_animslot *tanim_slots[];
+extern unsigned char wanim_slot0;
+extern unsigned char wanim_slot1;
+extern unsigned char wanim_slot2;
+extern unsigned char wanim_slot3;
 extern unsigned char *wanim_slots[];
 
 #endif

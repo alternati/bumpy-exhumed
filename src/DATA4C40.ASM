@@ -10,19 +10,19 @@
 		.model	compact
 		.code
 		.data
-		public	_g_4C40, _g_4C4C, _g_4C58, _g_4C64, _tanim_slots
-		public	_g_4C80, _g_4C8C, _g_4C98, _g_4CA4, _g_4CB0, _wanim_slots, _g_4CD0
-_g_4C40		db	12 dup (0)
-_g_4C4C		db	12 dup (0)
-_g_4C58		db	12 dup (0)
-_g_4C64		db	0FFh, 11 dup (0)
-_tanim_slots		dd	DGROUP:_g_4C40, DGROUP:_g_4C4C, DGROUP:_g_4C58, DGROUP:_g_4C64
-_g_4C80		db	12 dup (0)
-_g_4C8C		db	12 dup (0)
-_g_4C98		db	12 dup (0)
-_g_4CA4		db	12 dup (0)
-_g_4CB0		db	0FFh, 11 dup (0)
-_wanim_slots		dd	DGROUP:_g_4C80, DGROUP:_g_4C8C, DGROUP:_g_4C98, DGROUP:_g_4CA4, DGROUP:_g_4CB0
-_g_4CD0		db	000h,0FEh,001h,048h,0FDh,002h,050h,0FDh,004h,04Bh,0FDh,008h
+		public	_tanim_slot0, _tanim_slot1, _tanim_slot2, _tanim_slot_end, _tanim_slots
+		public	_wanim_slot0, _wanim_slot1, _wanim_slot2, _wanim_slot3, _wanim_slot_end, _wanim_slots, _joy0_def
+_tanim_slot0		db	12 dup (0)
+_tanim_slot1		db	12 dup (0)
+_tanim_slot2		db	12 dup (0)
+_tanim_slot_end		db	0FFh, 11 dup (0)
+_tanim_slots		dd	DGROUP:_tanim_slot0, DGROUP:_tanim_slot1, DGROUP:_tanim_slot2, DGROUP:_tanim_slot_end
+_wanim_slot0		db	12 dup (0)
+_wanim_slot1		db	12 dup (0)
+_wanim_slot2		db	12 dup (0)
+_wanim_slot3		db	12 dup (0)
+_wanim_slot_end		db	0FFh, 11 dup (0)
+_wanim_slots		dd	DGROUP:_wanim_slot0, DGROUP:_wanim_slot1, DGROUP:_wanim_slot2, DGROUP:_wanim_slot3, DGROUP:_wanim_slot_end
+_joy0_def		db	000h,0FEh,001h,048h,0FDh,002h,050h,0FDh,004h,04Bh,0FDh,008h
 		db	04Dh,0FDh,010h,01Ch,074h,039h,0FDh,0FEh,0FFh,000h
 		end
