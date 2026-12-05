@@ -21,7 +21,24 @@ Needs the game data (BUMPY_DATA, default ~/game/data) and Exhume (EXHUME, defaul
 import os, sys, time
 EXHUME = os.path.expanduser(os.environ.get('EXHUME', '~/Exhume'))
 sys.path.insert(0, os.path.join(EXHUME, 'tools'))
-from rungame_session import Session
+from rungame_session import Session as _Session
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def in_build(path, what):
+    """A session's dumps and traces hold game state and belong under build/ (never committed). A path
+    is taken from the current directory as the user wrote it; anywhere outside ROOT/build is refused (an earlier pass:
+    a driver that chdir'd wrote dump directories at the repository root)."""
+    full = os.path.realpath(os.path.expanduser(path))
+    if not (full + os.sep).startswith(os.path.join(os.path.realpath(ROOT), 'build') + os.sep):
+        raise SystemExit('%s %s is outside %s/build: game state stays under build/' % (what, path, ROOT))
+    return path
+
+
+class Session(_Session):
+    """rungame_session.Session with the output prefix checked (in_build); drivers import it from here"""
+    def __init__(self, data, exe, prefix, **kw):
+        in_build(prefix, 'the session output'); _Session.__init__(self, data, exe, prefix, **kw)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import frames
 import names as N      # Symbol names, carried by make rename ([rename] also)
@@ -281,6 +298,8 @@ def main(argv):
     ap.add_argument('--exact', nargs='?', const=N.LOOP_B,
                     help='exact steps, one loop pass each, holding at this later function in turn')
     a = ap.parse_args(argv)
+    for what in ('out', 'trace', 'trace_mid'):                           # Outputs under build/ only
+        if getattr(a, what): in_build(getattr(a, what), '--' + what.replace('_', '-'))
     os.makedirs(a.out, exist_ok=True)
     t = time.time()
     def log(*x): print('%5.0fs' % (time.time() - t), *x, flush=True)

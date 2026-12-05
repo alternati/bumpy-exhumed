@@ -14,7 +14,7 @@ for a key (ball_lift_wait); then Right 20h, Down 1Eh, Up 1Dh, Left 1Fh move it o
 """
 import os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from play_pretty import pretty, byte, Session, FL1, BFB0, serve
+from play_pretty import pretty, byte, Session, FL1, BFB0, serve, in_build
 import names as N      # The log label follows a rename
 
 LOST = (0x2D, 0x2E)
@@ -74,6 +74,7 @@ def main(argv):
     import names
     ap.add_argument('--hold', nargs='?', const=names.HOP_LEFT, help='hold the route\'s Left at cell 15 in this function (ball_hop_left)')
     a = ap.parse_args(argv)
+    in_build(a.out, '--out')                                             # Before any directory is made
     os.makedirs(a.out, exist_ok=True)
     t = time.time()
     def log(*x): print('%5.0fs' % (time.time() - t), *x, flush=True)
