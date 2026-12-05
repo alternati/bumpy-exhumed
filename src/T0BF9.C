@@ -148,8 +148,8 @@ unsigned char dn4;                      /* DS:8E8C, name chosen */
 unsigned char tablel3[1024];            /* DS:8E8D, name chosen */
 unsigned char gameend;                      /* DS:928D, name chosen */
 int s_prev_col_cur;                                 /* DS:928E, name chosen */
-int v6;                                 /* DS:9290, name chosen */
-int vb;                                 /* DS:9292, name chosen */
+int the_bx_cur;                                 /* DS:9290, name chosen */
+int the_by_cur;                                 /* DS:9292, name chosen */
 unsigned char area0[1024];              /* DS:9294, name chosen */
 unsigned char area1[1280];              /* DS:9694, name chosen */
 int was_row;                                 /* DS:9B94, name chosen */
@@ -851,8 +851,8 @@ void ball_path_step(void)
 {
     if (!stall && steps_val && fl1 != 5 && fl1 != 0x0B && fl1 != 0x1C) {
         spr_now = ball_path[0];
-        bflip ? (v6 = v6 + -ball_path[1]) : (v6 += ball_path[1]);
-        vb += ball_path[2];
+        bflip ? (the_bx_cur = the_bx_cur + -ball_path[1]) : (the_bx_cur += ball_path[1]);
+        the_by_cur += ball_path[2];
         ball_path += 3;
         !--steps_val ? (cur_path_step_ch = 0) : cur_path_step_ch++;
     }
@@ -864,8 +864,8 @@ void ball_calc_rect(void)
 
     x = linku1->hx;
     y = linku1->hy;
-    cnt2 = ((v6 - x) >> 4) - 1;
-    cnt3 = (vb - y) >> 3;
+    cnt2 = ((the_bx_cur - x) >> 4) - 1;
+    cnt3 = (the_by_cur - y) >> 3;
     if (cnt2 < 0)
         cnt2 = 0;
     else if (cnt2 > 0x12)
@@ -1133,8 +1133,8 @@ void ball_draw(void)
 {
     if (spr_now != 100) {
         linku1->spr = spr_now;
-        linku1->x = v6;
-        linku1->y = vb;
+        linku1->x = the_bx_cur;
+        linku1->y = the_by_cur;
         sprite_draw(blk0);
     }
 }
@@ -1563,7 +1563,7 @@ void ball_teleport(void)
         if (pp60->tile[i] == 0x0F) {
             cell_ix = g_tanim_cell_ix = i;
             ball_place();
-            vb = vb + 0x0D;
+            the_by_cur = the_by_cur + 0x0D;
             tileanim_start(0x27);
             sfx_play(g_689C != 4 ? 3 : 0x28);
             ball_set_path(0x0F);
@@ -1976,7 +1976,7 @@ void ball_reset(void)
     *pbuf0 = 0xFF;
     ball_place();
     mon_place();
-    vb = vb - 12;
+    the_by_cur = the_by_cur - 12;
     fl1 = 0;
     ball_path = g_1394;
     steps_val = 0x0A;
@@ -2201,8 +2201,8 @@ void map_run(void)
     map_marks_draw();
     choiceno = st3;
     palette_store(iobuf, 0);
-    v6 = pos0;
-    vb = pos1;
+    the_bx_cur = pos0;
+    the_by_cur = pos1;
     spr_now = 0x21;
     page_copy(1, 0);
     ball_draw();
@@ -2249,7 +2249,7 @@ void map_go_up(void)
         choiceno = c;
         map_entry_set();
         for (c = p[2] >> 2; c; c--) {
-            vb = vb - 4;
+            the_by_cur = the_by_cur - 4;
             map_ball_frame();
         }
     }
@@ -2266,7 +2266,7 @@ void map_go_down(void)
         choiceno = c;
         map_entry_set();
         for (c = p[4] >> 2; c; c--) {
-            vb = vb + 4;
+            the_by_cur = the_by_cur + 4;
             map_ball_frame();
         }
     }
@@ -2283,7 +2283,7 @@ void map_go_left(void)
         choiceno = c;
         map_entry_set();
         for (c = p[6] >> 2; c; c--) {
-            v6 = v6 - 4;
+            the_bx_cur = the_bx_cur - 4;
             map_ball_frame();
         }
     }
@@ -2300,7 +2300,7 @@ void map_go_right(void)
         choiceno = c;
         map_entry_set();
         for (c = p[8] >> 2; c; c--) {
-            v6 = v6 + 4;
+            the_bx_cur = the_bx_cur + 4;
             map_ball_frame();
         }
     }
@@ -2356,18 +2356,18 @@ unsigned char map_enter_level(void)
     if (!*p) {
         sfx_play(g_689C != 4 ? 3 : 0x28);
         sel1 = 0xAA;
-        pos1 = vb;
-        pos0 = v6;
+        pos1 = the_by_cur;
+        pos0 = the_bx_cur;
         ball_path = g_1114;
         steps_val = 0x16;
-        v6 = v6 - 15;
-        vb = vb + 3;
+        the_bx_cur = the_bx_cur - 15;
+        the_by_cur = the_by_cur + 3;
         spr_now = 0xCB;
         ball_restore_bg();
         ball_draw();
         ball_save_bg();
-        v6 = v6 + 15;
-        vb = vb - 3;
+        the_bx_cur = the_bx_cur + 15;
+        the_by_cur = the_by_cur - 3;
         spr_now = 0;
         ball_keep_rect();
         map_ball_rect();
@@ -2401,8 +2401,8 @@ void map_ball_rect(void)
 
     x = linku1->hx;
     y = linku1->hy;
-    cnt2 = ((v6 - x + 0x0E) >> 4) - 1;
-    cnt3 = (vb - y - 10) >> 3;
+    cnt2 = ((the_bx_cur - x + 0x0E) >> 4) - 1;
+    cnt3 = (the_by_cur - y - 10) >> 3;
     if (cnt2 < 0)
         cnt2 = 0;
     else if (cnt2 > 0x12)
@@ -2864,8 +2864,8 @@ void mon_place(void)
 void ball_place(void)
 {
     column_of_ball = cell_ix - ((k2 = cell_ix >> 3) << 3);
-    v6 = cellxy[cell_ix].x + 7;
-    vb = cellxy[cell_ix].y + 0x0F;
+    the_bx_cur = cellxy[cell_ix].x + 7;
+    the_by_cur = cellxy[cell_ix].y + 0x0F;
 }
 
 void ball_anim_tick(unsigned char nframes, unsigned char ticks, int *sprites)
@@ -3115,10 +3115,10 @@ void mon_cell_right(void)
 void ball_hitbox(void)
 {
     if (!dying_cnt) {
-        ball_hit_l = v6 - 5;
-        ball_hit_r = v6 + 6;
-        ball_hit_t = vb - 5;
-        ball_hit_b = vb + 5;
+        ball_hit_l = the_bx_cur - 5;
+        ball_hit_r = the_bx_cur + 6;
+        ball_hit_t = the_by_cur - 5;
+        ball_hit_b = the_by_cur + 5;
     }
 }
 

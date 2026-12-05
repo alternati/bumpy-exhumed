@@ -26,7 +26,7 @@
 		extrn	_sub_1FBD5:far		; 0CEC:2D15
 
 _DATA		segment word public 'DATA'
-		public	_g_529C, _g_52B4, _g_530E, _g_530F, _g_5310, _g_5311, _g_5313, _g_5315, _screen_pages, _screen_pages_seg, _g_541D, _g_541F, _g_5420, _g_5421, _g_5423, _g_5425, _g_5427, _g_5429, _g_542B, _g_542D, _g_542F, _g_5431, _g_5433, _g_5435, _g_5441, _g_545D, _g_5469, _g_5475, _g_5481, _g_548B
+		public	_g_529C, _g_52B4, _g_530E, _g_530F, _g_5310, _g_5311, _g_5313, _rect_queue, _screen_pages, _screen_pages_seg, _g_541D, _g_541F, _g_5420, _g_5421, _g_5423, _g_5425, _g_5427, _g_5429, _g_542B, _g_542D, _g_542F, _g_5431, _g_5433, _g_5435, _g_5441, _g_545D, _g_5469, _g_5475, _g_5481, _g_548B
 _g_529C		db	'BUMPY (C) LORICIEL 1992$'
 _g_52B4		db	'< F1 >: CGA   $'
 		db	'< F2 >: EGA   $'
@@ -39,7 +39,7 @@ _g_530F		db	000h
 _g_5310		db	000h
 _g_5311		dw	00000h
 _g_5313		dw	00000h
-_g_5315		dw	128 dup (0)
+_rect_queue		dw	128 dup (0)
 _screen_pages		dw	00000h
 _screen_pages_seg		dw	00000h,00000h,00000h
 _g_541D		dw	00000h
@@ -351,7 +351,7 @@ _sub_1AF14	proc	far
 		mov	ds,bx
 		mov	es,dx
 		mov	di,ax
-		mov	si,offset DGROUP:_g_5315
+		mov	si,offset DGROUP:_rect_queue
 		mov	bx,es:[di]
 		cmp	bx,0
 		je	L0421

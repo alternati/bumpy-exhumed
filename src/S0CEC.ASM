@@ -15,20 +15,20 @@ S0CEC_TEXT	segment para public 'CODE'
 _DATA		segment
 		extrn	_g_541D:word
 		extrn	_screen_pages:word
-		public	_draw_page_ptr, _g_56E0, _g_56E2, _g_56E4, _g_56E6, _g_56E8
+		public	_draw_page_ptr, _g_56E0, _draw_base_off, _draw_base_seg, _g_56E6, _g_56E8
 		public	_g_56EC, _g_56EE, _g_56F0, _g_66F0, _g_67F0, _g_67F2
 		public	_g_67F9, _g_6809, _g_680B, _g_680D, _g_680F, _g_6811
 		public	_g_6813, _g_6815, _g_6817, _g_6819, _g_681B, _g_681D
-		public	_g_681F, _g_6821, _g_6823, _g_6825, _g_6827, _g_6829
-		public	_g_682B, _g_682D, _g_682F, _g_6831, _g_6833, _g_6835
+		public	_g_681F, _g_6821, _g_6823, _blit_desc, _g_6827, _g_6829
+		public	_g_682B, _g_682D, _blit_desc_seg2, _g_6831, _g_6833, _g_6835
 		public	_g_6837, _g_683A, _g_683B, _g_683C
 ; DS:567C-56DD: near tables used only by S0AB9 (the graphics segment): offsets of S0AB9
 ; code (mov ax,[bx+_g_568A]; call [bx+_g_5698]; call [si+_g_56C2]) and EGA graphics
 ; controller index/value words (_g_56A4, _g_56CE). DS:567C itself is not referenced.
 _draw_page_ptr		dd	_screen_pages		; far pointer to _screen_pages
 _g_56E0		equ	word ptr _draw_page_ptr+2	; its segment word
-_g_56E2		dw	00000h
-_g_56E4		dw	00000h
+_draw_base_off		dw	00000h
+_draw_base_seg		dw	00000h
 _g_56E6		dw	00000h
 _g_56E8		dw	00000h,00000h
 _g_56EC		dw	00000h
@@ -54,12 +54,12 @@ _g_681D		dw	00000h
 _g_681F		dw	00000h
 _g_6821		dw	00000h
 _g_6823		dw	00000h
-_g_6825		dw	00000h
+_blit_desc		dw	00000h
 _g_6827		dw	00000h
 _g_6829		dw	00000h
 _g_682B		dw	00000h
 _g_682D		dw	00000h
-_g_682F		dw	00000h
+_blit_desc_seg2		dw	00000h
 _g_6831		dw	00000h
 _g_6833		dw	00000h
 _g_6835		dw	00000h
@@ -95,7 +95,7 @@ _DATA		ends
 ; _sub_1CEC0: copies a rectangle of 4-plane words (cols [bp+4..6], rows [bp+8..10])
 ; into the planar buffer; then plane converters and the clip setup L0228.
 ; _sub_1CEC0: copies a rectangle (x [bp+4..6], y [bp+8..10]) of the 4-plane
-; buffer at _g_56E2 to video memory; L006A, L0228, L0262 are the 4-colour
+; buffer at _draw_base_off to video memory; L006A, L0228, L0262 are the 4-colour
 ; plane converter, clip setup and list walker (dispatched through T2D09..T2DC6).
 _sub_1CEC0	label	far
 		mov	cx,[bp+6]
@@ -120,7 +120,7 @@ _sub_1CEC0	label	far
 		mov	al,28h
 		mul	bl
 		mov	bx,cx
-		mov	si,offset _g_56E2
+		mov	si,offset _draw_base_off
 		add	si,di
 		add	di,ax
 		add	ax,ax
@@ -423,7 +423,7 @@ L0285:
 		or	ax,di
 		je	short L0295
 		push	bx
-		mov	si,offset _g_56E2
+		mov	si,offset _draw_base_off
 		jmp	short L029B
 L0295:
 		jmp	L0313
@@ -589,7 +589,7 @@ L03FF:
 L0423:
 		jmp	L0395
 
-; _sub_1D2E6: sets up the clip window and the blit descriptor at _g_6825, then
+; _sub_1D2E6: sets up the clip window and the blit descriptor at _blit_desc, then
 ; L048E blits it: patches the row entry (L051D/L08B5) and the shift handlers
 ; (L053E/L08D6, from T3217/T324F) for the x parity, and loops w_3213 rows.
 ; L0C24 aborts to DOS (text mode, print dl, int 20h).
@@ -618,13 +618,13 @@ L0436:
 		add	ax,_g_56EC
 		mov	_g_682B,ax
 		add	di,_g_56E6
-		mov	_g_6825,di
+		mov	_blit_desc,di
 		mov	_g_6829,di
 		mov	si,_g_56E8
 		mov	_g_682D,si
 		mov	ax,ds
-		mov	_g_682F,ax
-		mov	si,offset _g_6825
+		mov	_blit_desc_seg2,ax
+		mov	si,offset _blit_desc
 		push	es
 		push	di
 		call	L048E
@@ -2135,7 +2135,7 @@ L0FFE:
 		mov	bl,28h
 		mul	bl
 L1010:
-		add	ax,word ptr _g_56E2
+		add	ax,word ptr _draw_base_off
 		add	ax,word ptr _g_6819
 		add	ax,word ptr _g_680D
 		mov	word ptr _g_56E8,ax
@@ -2154,7 +2154,7 @@ L1010:
 L103A:
 		jmp	L0F9E
 
-; _sub_1DEFD: sets up the blit descriptor at _g_6825 and calls _sub_1DFA1.
+; _sub_1DEFD: sets up the blit descriptor at _blit_desc and calls _sub_1DFA1.
 _sub_1DEFD	label	far
 		call	near ptr _sub_1DE10
 		mov	ax,word ptr _g_681D
@@ -2201,16 +2201,16 @@ L10A6:
 		mov	byte ptr _g_683B,al
 		les	bp,es:[di+0Ch]
 		add	bp,word ptr _g_56E6
-		mov	word ptr _g_6825,bp
+		mov	word ptr _blit_desc,bp
 		mov	ax,es
 		mov	word ptr _g_6827,ax
 		mov	si,word ptr _g_56E8
 		mov	word ptr _g_682D,si
-		mov	ax,word ptr _g_56E4
-		mov	word ptr _g_682F,ax
+		mov	ax,word ptr _draw_base_seg
+		mov	word ptr _blit_desc_seg2,ax
 		mov	word ptr _g_6833,28h
 		mov	word ptr _g_6831,dx
-		mov	si,offset _g_6825
+		mov	si,offset _blit_desc
 		call	near ptr _sub_1DFA1
 		pop	di
 		pop	es
@@ -4896,7 +4896,7 @@ L25E6:
 		mov	al,28h
 		mul	bl
 		mov	bx,cx
-		mov	si,offset _g_56E2
+		mov	si,offset _draw_base_off
 		add	si,di
 		add	di,ax
 		add	ax,ax
@@ -5385,7 +5385,7 @@ L2A1B:
 		mov	bl,0A0h
 		mul	bl
 L2A2D:
-		add	ax,offset _g_56E2
+		add	ax,offset _draw_base_off
 		add	ax,_g_6819
 		add	ax,_g_680D
 		mov	_g_56E8,ax
@@ -5446,16 +5446,16 @@ L2AB6:
 		mov	byte ptr _g_683B,al
 		les	bp,[di+0Ch]
 		add	bp,_g_56E6
-		mov	_g_6825,bp
+		mov	_blit_desc,bp
 		mov	ax,es
 		mov	_g_6827,ax
 		mov	si,_g_56E8
 		mov	_g_682D,si
 		mov	ax,DGROUP
-		mov	_g_682F,ax
+		mov	_blit_desc_seg2,ax
 		mov	word ptr _g_6833,0A0h
 		mov	_g_6831,dx
-		mov	si,offset _g_6825
+		mov	si,offset _blit_desc
 		call	near ptr _sub_1F9B0
 		pop	di
 		pop	es
@@ -5677,8 +5677,8 @@ _sub_1FC2D	label	far
 		lds	si,[si]
 		mov	ax,ds
 		pop	ds
-		mov	word ptr _g_56E2,si
-		mov	word ptr _g_56E4,ax
+		mov	word ptr _draw_base_off,si
+		mov	word ptr _draw_base_seg,ax
 		mov	bx,offset T2D9C
 		mov	di,word ptr _g_541D
 		add	di,di

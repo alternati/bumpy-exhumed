@@ -119,6 +119,8 @@ _bfz2	DS:A1A8	provisional
 _bfz3	DS:A1A9	provisional
 _bgcell_clear	0000:0B88	provisional
 _bgcell_draw	0000:0A90	provisional
+_blit_desc	DS:6825	provisional
+_blit_desc_seg2	DS:682F	provisional
 _blit_mem_to_mem	0000:80AC	provisional
 _blit_mem_to_page	0000:80BC	provisional
 _blit_page_to_mem	0000:93B8	provisional
@@ -361,6 +363,8 @@ _dn4	DS:8E8C	provisional
 _done_path_no	DS:8552	provisional
 _dosmem_alloc	0000:808E	provisional
 _dosmem_free	0000:809E	provisional
+_draw_base_off	DS:56E2	provisional
+_draw_base_seg	DS:56E4	provisional
 _draw_page_ptr	DS:56DE	provisional
 _draw_page_set	0000:9410	provisional
 _drums	DS:27AE	provisional
@@ -520,7 +524,6 @@ _g_530F	DS:530F	provisional
 _g_5310	DS:5310	provisional
 _g_5311	DS:5311	provisional
 _g_5313	DS:5313	provisional
-_g_5315	DS:5315	provisional
 _g_541D	DS:541D	provisional
 _g_541F	DS:541F	provisional
 _g_5420	DS:5420	provisional
@@ -559,8 +562,6 @@ _g_56B4	DS:56B4	provisional
 _g_56C2	DS:56C2	provisional
 _g_56CE	DS:56CE	provisional
 _g_56E0	DS:56E0	provisional
-_g_56E2	DS:56E2	provisional
-_g_56E4	DS:56E4	provisional
 _g_56E6	DS:56E6	provisional
 _g_56E8	DS:56E8	provisional
 _g_56EC	DS:56EC	provisional
@@ -584,12 +585,10 @@ _g_681D	DS:681D	provisional
 _g_681F	DS:681F	provisional
 _g_6821	DS:6821	provisional
 _g_6823	DS:6823	provisional
-_g_6825	DS:6825	provisional
 _g_6827	DS:6827	provisional
 _g_6829	DS:6829	provisional
 _g_682B	DS:682B	provisional
 _g_682D	DS:682D	provisional
-_g_682F	DS:682F	provisional
 _g_6831	DS:6831	provisional
 _g_6833	DS:6833	provisional
 _g_6835	DS:6835	provisional
@@ -617,7 +616,6 @@ _g_6942	DS:6942	provisional
 _g_6944	DS:6944	provisional
 _g_6946	DS:6946	provisional
 _g_6952	DS:6952	provisional
-_g_695E	DS:695E	provisional
 _g_6976	DS:6976	provisional
 _g_A1B4	DS:A1B4	provisional
 _g_A1B8	DS:A1B8	provisional
@@ -780,6 +778,7 @@ _numa0	DS:6C3E	provisional
 _numb0	DS:6C40	provisional
 _open	0000:A21C	provisional
 _pad0	DS:8245	provisional
+_page_blit_req	DS:695E	provisional
 _page_copy	0000:5181	provisional
 _page_flip	0000:7BDD	provisional
 _pal_from_level	0000:063B	provisional
@@ -814,6 +813,7 @@ _pp60	DS:A0D8	provisional
 _read	0000:A3AE	library
 _recptr	DS:8574	provisional
 _rect_fill	0000:7B4A	provisional
+_rect_queue	DS:5315	provisional
 _ref0	DS:8246	provisional
 _rest0	DS:8567	provisional
 _right_shut	DS:A1B2	provisional
@@ -1347,11 +1347,15 @@ _text_reset	0000:97F1	provisional
 _text_window_set	0000:9821	provisional
 _tf	DS:8E88	provisional
 _the_aframe_no	DS:A0DC	provisional
+_the_bx_cur	DS:9290	provisional
+_the_by_cur	DS:9292	provisional
 _the_col_bg	DS:8558	provisional
 _the_row_bg	DS:855A	provisional
 _the_slot0	DS:856C	provisional
 _the_wall	DS:8551	provisional
 _tick_channels	DS:549C	provisional
+_tick_channels_ptr	DS:54CC	provisional
+_tick_counters	DS:54F6	provisional
 _tileanim_at_ball	0000:6D94	provisional
 _tileanim_at_ball_nz	0000:6987	provisional
 _tileanim_ball_sel	0000:6D6A	provisional
@@ -1381,13 +1385,11 @@ _unused10	DS:7376	provisional
 _unusedea	DS:75EE	provisional
 _upsnd_midi	DS:266E	provisional
 _upsnd_spk	DS:269E	provisional
-_v6	DS:9290	provisional
 _value0	DS:75C8	provisional
 _value70	DS:6BD0	provisional
 _value80	DS:6BD8	provisional
 _value90	DS:6BDA	provisional
 _value91	DS:6BDC	provisional
-_vb	DS:9292	provisional
 _video_menu	0000:7BD7	provisional
 _video_mode_set	0000:7120	provisional
 _vsync_wait	0000:9864	provisional

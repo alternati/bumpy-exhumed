@@ -262,8 +262,8 @@ extern unsigned char dn4;  /* DS:8E8C, name chosen */
 extern unsigned char tablel3[1024];  /* DS:8E8D, name chosen */
 extern unsigned char gameend;  /* DS:928D, name chosen */
 extern int s_prev_col_cur;  /* DS:928E, name chosen */
-extern int v6;  /* DS:9290, name chosen */
-extern int vb;  /* DS:9292, name chosen */
+extern int the_bx_cur;  /* DS:9290, name chosen */
+extern int the_by_cur;  /* DS:9292, name chosen */
 extern unsigned char area0[1024];  /* DS:9294, name chosen */
 extern unsigned char area1[1280];  /* DS:9694, name chosen */
 extern int was_row;  /* DS:9B94, name chosen */

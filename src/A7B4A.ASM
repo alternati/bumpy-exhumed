@@ -28,12 +28,12 @@
 		extrn	_sub_1C280:far
 
 		.data
-		public	_tick_channels, _timeout_slots
+		public	_tick_channels, _timeout_slots, _tick_channels_ptr, _tick_counters
 		dd	_sub_17DF9	; the two channel setters (near procs, far pointers)
 		dd	_sub_17E1F
 		dw	0951h
 _tick_channels		dw	24 dup (0)	; 6 tick channels of 8 bytes: count, rate, handler (far)
-_g_54CC	dd	_tick_channels		; far pointer to the channel table
+_tick_channels_ptr	dd	_tick_channels		; far pointer to the channel table
 _g_54D0	dw	0000h	; old int 8 vector (offset, segment)
 _g_54D2	dw	0000h
 _g_54D4	db	00h	; nonzero while the timer driver is installed
@@ -54,7 +54,7 @@ _g_54EE	dw	003Eh
 _g_54F0	dw	003Ch
 _g_54F2	dw	003Ch
 _g_54F4	dw	003Ch
-_g_54F6	dw	0000h	; tick counter 0 (of the 16-word counter table)
+_tick_counters	dw	0000h	; tick counter 0 (of the 16-word counter table)
 _g_54F8	dw	0000h	; tick counter 1
 		dw	14 dup (0)	; tick counters 2-15
 _timeout_slots		dw	16 dup (0)	; 4 timeout slots of 8 bytes: count (-1 off), limit, callback (far)
@@ -212,7 +212,7 @@ L7C02:
 		mov	cs:v_7CD6,ax
 		mov	ax,DGROUP
 		mov	ds,ax
-		lds	bx,dword ptr _g_54CC
+		lds	bx,dword ptr _tick_channels_ptr
 		mov	cx,6
 L7C40:
 		mov	ax,[bx]
@@ -317,7 +317,7 @@ L7CF3:
 		call	_sub_17E62
 		pop	cx
 		loop	L7CF3
-		mov	bx,offset DGROUP:_g_54F6
+		mov	bx,offset DGROUP:_tick_counters
 		mov	cx,10h
 		xor	ax,ax
 L7D08:
@@ -542,7 +542,7 @@ L7E7A:
 		retf
 ; Channel 1 handler: bump the 16 counters and run the timeout slots.
 L7E80:
-		mov	bx,offset DGROUP:_g_54F6
+		mov	bx,offset DGROUP:_tick_counters
 		mov	cx,10h
 L7E86:
 		inc	word ptr [bx]
@@ -586,7 +586,7 @@ _sub_17EB5	proc	near
 		jge	short L7EDB
 		add	ax,2
 		add	ax,ax
-		mov	bx,offset DGROUP:_g_54F6
+		mov	bx,offset DGROUP:_tick_counters
 		add	bx,ax
 		mov	ax,[bp+6]
 		mov	[bx],cx
@@ -610,7 +610,7 @@ _sub_17EDE	proc	near
 		jge	short L7EFB
 		add	ax,2
 		add	ax,ax
-		mov	bx,offset DGROUP:_g_54F6
+		mov	bx,offset DGROUP:_tick_counters
 		add	bx,ax
 		mov	ax,[bx]
 		ret
@@ -627,13 +627,13 @@ _sub_17EFE	proc	near
 		mov	ax,[bp+4]
 		pop	bp
 L7F05:
-		mov	bx,_g_54F6
+		mov	bx,_tick_counters
 		cmp	ax,bx
 		jae	L7F05
 		xor	ax,ax
-		mov	_g_54F6,ax
+		mov	_tick_counters,ax
 		ret
-		mov	ax,_g_54F6
+		mov	ax,_tick_counters
 		ret
 _sub_17EFE	endp
 

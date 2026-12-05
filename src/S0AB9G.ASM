@@ -26,7 +26,7 @@
 		extrn	_sub_1FBD5:far		; 0CEC:2D15
 
 _DATA		segment word public 'DATA'
-		public	_g_68A2, _g_68A4, _g_68A6, _g_68AE, _g_68B6, _g_6936, _g_6938, _g_693A, _g_693C, _g_693E, _g_6940, _g_6942, _g_6944, _g_6946, _g_6952, _g_695E
+		public	_g_68A2, _g_68A4, _g_68A6, _g_68AE, _g_68B6, _g_6936, _g_6938, _g_693A, _g_693C, _g_693E, _g_6940, _g_6942, _g_6944, _g_6946, _g_6952, _page_blit_req
 		extrn	_screen_pages:word
 		extrn	_screen_pages_seg:word
 		extrn	_g_541D:word
@@ -45,7 +45,7 @@ _g_6942		dw	0000Ah
 _g_6944		dw	0000Ah
 _g_6946		dw	014EEh,014EFh,014EFh,0152Fh,0152Eh,014EFh
 _g_6952		dw	01606h,01607h,01607h,016E2h,016E1h,01607h
-_g_695E		dw	12 dup (0)
+_page_blit_req		dw	12 dup (0)
 _DATA		ends
 DGROUP		group	_DATA
 
@@ -403,7 +403,7 @@ _sub_1BFFB	endp
 
 		public	_sub_1C01E
 _sub_1C01E	proc	far
-		mov	si,offset DGROUP:_g_695E
+		mov	si,offset DGROUP:_page_blit_req
 		mov	word ptr [si],offset DGROUP:_g_68B6
 		mov	[si+2],ds
 		mov	bp,ds:_g_6940
