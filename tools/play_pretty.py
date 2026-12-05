@@ -119,6 +119,55 @@ def pretty(s, log=print, poke=True, password=PASSWORD):
     return f, c
 
 
+def in_loop(s, func='mon_think', ms=200):
+    """Is the game in its main loop? Held a moment in FUNC (called once a frame by game_run's
+    loop) with Exhume's b:/u: steps, the timer interrupt pushes FUNC's held IP and CS on the stack"""
+    import struct
+    ip = frames.exit_ip(func)
+    r = [l for l in s.step('m:' + M[1:-1]) if l.startswith('memory ')]
+    ds4 = int(r[0].split(': ')[1].split()[0], 16)
+    phys = ds4 - 4 - frames.DS0_IMAGE + ip; cs = (ds4 - 4 - frames.DS0_IMAGE) >> 4
+    s.step('b:%X' % phys); s.step('w:%d' % ms)
+    d = s.dump('loop', ds(0xA200), 0x2000)
+    s.step('u:%X' % phys)
+    w = [struct.unpack('<H', d[i:i + 2])[0] for i in range(0, len(d) - 1, 2)]
+    return any(w[i] == ip and w[i + 1] == cs for i in range(len(w) - 1))
+
+
+def start_play(s, log=print, key='ArrowDown'):
+    """The level waits in key_wait (cmd = 0 until a key) after pretty(); press KEY (Down: nothing on
+    the start tiles of the levels used) and wait until the main loop runs, so every hold starts there"""
+    for t in range(5):
+        s.steps(f'h:{key}:100', 'w:100')
+        if in_loop(s):
+            log('in the main loop (held in mon_think) after %d key(s)' % (t + 1)); return True
+    raise RuntimeError('the main loop did not start')
+
+
+def serve(s, fifo):
+    """serve session S's steps from the named pipe FIFO (rungame_session.py --fifo's protocol:
+    shared by play_pretty and play_lift)"""
+    fifo = os.path.abspath(fifo)
+    if os.path.exists(fifo): os.remove(fifo)
+    os.mkfifo(fifo)
+    with open(fifo + '.out', 'w', buffering=1) as o:
+        o.write('ready\n')
+        try:
+            while True:
+                with open(fifo) as f:
+                    for line in f:
+                        line = line.strip()
+                        if not line: continue
+                        if line == 'q': o.write('> q\nbye\n'); return 0
+                        o.write('> ' + line + '\n')
+                        for st in (x.strip() for x in line.split(';')):
+                            if st:
+                                for l in s.step(st): o.write(l + '\n')
+                        o.write('ok\n')
+        finally:
+            os.remove(fifo)
+
+
 def main(argv):
     import argparse
     ap = argparse.ArgumentParser(prog='play_pretty.py')
@@ -126,33 +175,17 @@ def main(argv):
     ap.add_argument('--out', default='build/pretty/')
     ap.add_argument('--fifo')
     ap.add_argument('--password', default=PASSWORD, choices=WORLDS)
+    ap.add_argument('--run', action='store_true', help='then start play and wait for the main loop')
     a = ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)
     t = time.time()
     def log(*x): print('%5.0fs' % (time.time() - t), *x, flush=True)
     with Session(os.environ.get('BUMPY_DATA', '~/game/data'), a.exe, a.out.rstrip('/') + '/', as_name='BUMPY.EXE') as s:
         pretty(s, log, password=a.password)
+        if a.run: start_play(s, log)
         s.step('s:level')
-        if not a.fifo: return 0
-        fifo = os.path.abspath(a.fifo)
-        if os.path.exists(fifo): os.remove(fifo)
-        os.mkfifo(fifo)
-        with open(fifo + '.out', 'w', buffering=1) as o:
-            o.write('ready\n')
-            try:
-                while True:
-                    with open(fifo) as f:
-                        for line in f:
-                            line = line.strip()
-                            if not line: continue
-                            if line == 'q': o.write('> q\nbye\n'); return 0
-                            o.write('> ' + line + '\n')
-                            for st in (x.strip() for x in line.split(';')):
-                                if st:
-                                    for l in s.step(st): o.write(l + '\n')
-                            o.write('ok\n')
-            finally:
-                os.remove(fifo)
+        if a.fifo: serve(s, a.fifo)
+    return 0
 
 
 if __name__ == '__main__':

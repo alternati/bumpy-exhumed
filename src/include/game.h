@@ -233,8 +233,8 @@ extern char gapt0[1];  /* DS:855F, name chosen */
 extern int monster_spr_idx;  /* DS:8560, name chosen */
 extern unsigned char g_monpath_cur;
 extern unsigned char bf1;  /* DS:8563, name chosen */
-extern unsigned char bf2;  /* DS:8564, name chosen */
-extern unsigned char bf3;  /* DS:8565, name chosen */
+extern unsigned char b_enemy_col_no;  /* DS:8564, name chosen */
+extern unsigned char b_enemy_row_no;  /* DS:8565, name chosen */
 extern unsigned char bf4;  /* DS:8566, name chosen */
 extern char rest0[5];  /* DS:8567, name chosen */
 extern unsigned char bf5;  /* DS:856C, name chosen */

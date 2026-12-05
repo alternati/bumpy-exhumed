@@ -14,7 +14,7 @@ for a key (ball_lift_wait); then Right 20h, Down 1Eh, Up 1Dh, Left 1Fh move it o
 """
 import os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from play_pretty import pretty, byte, Session, FL1, BFB0
+from play_pretty import pretty, byte, Session, FL1, BFB0, serve
 
 LOST = (0x2D, 0x2E)
 LIFT = (0x1C, 0x1D, 0x1E, 0x1F, 0x20)
@@ -58,6 +58,7 @@ def main(argv):
     ap = argparse.ArgumentParser(prog='play_lift.py')
     ap.add_argument('--exe', default='build/LINK/out/BUMPY.EXE')
     ap.add_argument('--out', default='build/lift/')
+    ap.add_argument('--fifo', help='then serve steps from this named pipe, the ball waiting on the lift')
     a = ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)
     t = time.time()
@@ -65,6 +66,7 @@ def main(argv):
     with Session(os.environ.get('BUMPY_DATA', '~/game/data'), a.exe, a.out.rstrip('/') + '/', as_name='BUMPY.EXE') as s:
         pretty(s, log)
         lift(s, log)
+        if a.fifo: s.step('s:lift'); return serve(s, a.fifo)
         s.steps('h:ArrowRight:60')                       # one move: 20h to cell 15, back to 1Ch
         moved = []
         for _ in range(120):

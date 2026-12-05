@@ -10,6 +10,8 @@ _area1	DS:9694	provisional
 _areaa0	DS:75D4	provisional
 _arr0	DS:9BAF	provisional
 _arrr0	DS:A0E4	provisional
+_b_enemy_col_no	DS:8564	provisional
+_b_enemy_row_no	DS:8565	provisional
 _b_mon_steps_left0	DS:A1B0	provisional
 _ball_anim_next	0000:4995	provisional
 _ball_anim_tick	0000:495C	provisional
@@ -104,8 +106,6 @@ _ballpaths_1D	DS:22C6	provisional
 _ballpaths_23	DS:22DE	provisional
 _ballpaths_25	DS:22E6	provisional
 _bf1	DS:8563	provisional
-_bf2	DS:8564	provisional
-_bf3	DS:8565	provisional
 _bf4	DS:8566	provisional
 _bf5	DS:856C	provisional
 _bfb2	DS:8570	provisional

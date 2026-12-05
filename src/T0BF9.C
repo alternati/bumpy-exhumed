@@ -118,8 +118,8 @@ char gapt0[1];                          /* DS:855F, name chosen */
 int monster_spr_idx;                              /* DS:8560, name chosen */
 unsigned char g_monpath_cur;                      /* DS:8562: the monster's current path script (s_A0D8.path to start); keys 590-594: g_monpath_cur fits (held live in mon_think: 4 while it went right) */
 unsigned char bf1;                      /* DS:8563, name chosen */
-unsigned char bf2;                      /* DS:8564, name chosen */
-unsigned char bf3;                      /* DS:8565, name chosen */
+unsigned char b_enemy_col_no;                      /* DS:8564, name chosen */
+unsigned char b_enemy_row_no;                      /* DS:8565, name chosen */
 unsigned char bf4;                      /* DS:8566, name chosen */
 char rest0[5];                          /* DS:8567, name chosen */
 unsigned char bf5;                      /* DS:856C, name chosen */
@@ -2855,7 +2855,7 @@ void board_draw_save(void)
 void mon_place(void)
 {
     if (monster_cell_ix != 0xFF) {
-        bf2 = monster_cell_ix - ((bf3 = monster_cell_ix >> 3) << 3);
+        b_enemy_col_no = monster_cell_ix - ((b_enemy_row_no = monster_cell_ix >> 3) << 3);
         mon_xpos = cellxy[monster_cell_ix].x + 7;
         mon_ypos = cellxy[monster_cell_ix].y + 7;
     }
@@ -2979,12 +2979,12 @@ void mon_think(void)
                 shut_over_now = 0;
             if (monster_cell_ix < 0x28 && !pp60->tile[monster_cell_ix])
                 shut_down_now = 0;
-            if (bf2 && !*(pp60->tile + monster_cell_ix + 0x2F)) {
+            if (b_enemy_col_no && !*(pp60->tile + monster_cell_ix + 0x2F)) {
                 shut_left_now = 0;
                 if (pp60->tile[monster_cell_ix - 1] == 0x0B)
                     shut_left_now = 1;
             }
-            if (bf2 != 7 && !pp60->wall[monster_cell_ix]) {
+            if (b_enemy_col_no != 7 && !pp60->wall[monster_cell_ix]) {
                 right_shut = 0;
                 if (pp60->tile[monster_cell_ix + 1] == 0x0B)
                     right_shut = 1;
@@ -3091,25 +3091,25 @@ void mon_cell_update(void)
 void mon_cell_up(void)
 {
     monster_cell_ix -= 8;
-    bf3--;
+    b_enemy_row_no--;
 }
 
 void mon_cell_down(void)
 {
     monster_cell_ix += 8;
-    bf3++;
+    b_enemy_row_no++;
 }
 
 void mon_cell_left(void)
 {
     monster_cell_ix--;
-    bf2--;
+    b_enemy_col_no--;
 }
 
 void mon_cell_right(void)
 {
     monster_cell_ix++;
-    bf2++;
+    b_enemy_col_no++;
 }
 
 void ball_hitbox(void)
