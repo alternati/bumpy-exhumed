@@ -65,14 +65,14 @@ def play(s, log=print, maxp=1100, trace=None):
         d = s.dump('fr', ds(4), 0xA1B0)
         if trace: trace.write('%d\t%d\t%s\t%s\n' % (i, held, d[P.BSS[0] - 4:P.BSS[1] - 4].hex(), d[:P.BSS[0] - 4].hex())); trace.flush()
         b = lambda n: d[sym[n] - 4]
-        lv = struct.unpack('<H', d[sym['level_now'] - 4:sym['level_now'] - 2])[0]; row5 = d[lv - 4 + 40:lv - 4 + 48].hex()
-        f, c, m, it = b('g_path'), b('cell_ix'), b('monster_cell_ix'), b('num_items')
+        lv = struct.unpack('<H', d[sym[N.LEVEL_NOW] - 4:sym[N.LEVEL_NOW] - 2])[0]; row5 = d[lv - 4 + 40:lv - 4 + 48].hex()
+        f, c, m, it = b(N.PATH), b(N.CELL), b(N.MONSTER_CELL), b(N.ITEMS_LEFT)
         if taken and it < taken[-1][1] or not taken and r.items is not None and it < r.items: log('item: %d left at pass %d (cell %d)' % (it, i, c))
         if not taken or it < taken[-1][1]: taken.append((i, it))
         line = 'path %02X cell %d row5 %s monster %d | items %d open %d out %d finished %d dead %d | key %s' % (
-            f, c, row5, m, it, b('exit_open_cur'), b('ball_out_b0'), b('g_finished_board'), b('balldead'), down)
+            f, c, row5, m, it, b(N.EXIT_OPEN), b(N.BALL_OUT), b(N.FINISHED), b(N.DEAD), down)
         if line != last: log('%3d %s%s' % (i, '' if held else '(not held) ', line)); last = line
-        res = (b('g_finished_board'), b('balldead'), it, i)
+        res = (b(N.FINISHED), b(N.DEAD), it, i)
         if res[0] or res[1] or not held: break
         k = r.policy(f, c, m, it)
         if k != down:

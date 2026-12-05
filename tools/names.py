@@ -12,6 +12,13 @@ TILE_FRAME = 'slot_next0'              # the tile-animation frame byte just read
 WALL_FRAME = 'slot_next1'              # the wall-animation frame byte just read
 WALL_CELL = 'b_wanim_square'                          # the cell whose wall was looked up
 WALL = 'the_wall'                  # the wall cell_get_wall looked up
+LEVEL_NOW = 'level_now'                # The pointer to the level record in play
+MONSTER_CELL = 'monster_cell_ix'      # the monster's cell
+ITEMS_LEFT = 'num_items'               # items still to take
+EXIT_OPEN = 'exit_open_cur'            # 1 once the exit is open
+BALL_OUT = 'ball_out_b0'               # 1 when the ball has left through the exit
+FINISHED = 'g_finished_board'          # 1 when the level is finished
+DEAD = 'balldead'                      # 1 when the ball is dead
 # functions (symbols.tsv 0000:XXXX)
 LOOP_A = 'mon_think'                # called once a main-loop pass: the hold point
 LOOP_B = 'mon_check_catch'    # called right after it: step_loop's second point
