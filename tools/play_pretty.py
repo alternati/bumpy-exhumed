@@ -265,6 +265,7 @@ def main(argv):
     ap.add_argument('--fifo')
     ap.add_argument('--password', default=PASSWORD, choices=WORLDS)
     ap.add_argument('--run', action='store_true', help='then start play and wait for the main loop')
+    ap.add_argument('--map', help="the build's TLINK map (link.py --mod's BUMPY.MAP): holds at its IPs")
     ap.add_argument('--hold', nargs='?', const=N.LOOP_A, help='start play held in FUNC (mon_think)')
     ap.add_argument('--steps', type=int, default=0, help='with --hold, step N frames and log each change')
     ap.add_argument('--trace', help='write each step\'s _BSS to this file (tools/tracediff.py compares two)')
@@ -275,6 +276,7 @@ def main(argv):
     os.makedirs(a.out, exist_ok=True)
     t = time.time()
     def log(*x): print('%5.0fs' % (time.time() - t), *x, flush=True)
+    if a.map: frames.use_map(a.map, a.exe)           # A modding build's holds from its own map
     with Session(os.environ.get('BUMPY_DATA', '~/game/data'), a.exe, a.out.rstrip('/') + '/', as_name='BUMPY.EXE') as s:
         pretty(s, log, password=a.password)
         if a.run: start_play(s, log)

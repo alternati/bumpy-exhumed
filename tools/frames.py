@@ -85,9 +85,28 @@ EXE = os.path.expanduser(os.environ.get('BUMPY_EXE', '~/game/BUMPY.EXE'))
 HEADER = 0x1200              # the EXE's header; _TEXT (CS = the load segment) follows it
 
 
+MAP = None                  # use_map(PATH): a modding build's own TLINK map, not symbols.tsv
+
+
+def use_map(path, exe):
+    """Take the functions' IPs and DS:0's image offset from the TLINK map PATH (link.py --mod's
+    BUMPY.MAP) and read epilogues from EXE: holds then work for mods that change code size"""
+    global MAP, EXE, DS0_IMAGE
+    MAP, EXE = path, exe
+    for l in open(path, encoding='latin1'):
+        f = l.split()
+        if len(f) > 3 and f[3] == '_DATA' and f[0].endswith('H'): DS0_IMAGE = int(f[0][:-1], 16); break
+
+
 def functions():
-    """{IP: name} of the _TEXT functions in symbols.tsv (0000:XXXX)"""
+    """{IP: name} of the _TEXT functions in symbols.tsv (0000:XXXX); or in use_map's map"""
     out = {}
+    if MAP:
+        for l in open(MAP, encoding='latin1'):
+            f = l.split()
+            if len(f) == 3 and f[0].startswith('0000:') and f[1] == 'idle' and f[2].startswith('_'):
+                out[int(f[0][5:], 16)] = f[2][1:]
+        return out
     for l in open(os.path.join(ROOT, 'symbols.tsv'), encoding='latin1'):
         f = l.rstrip('\n').split('\t')
         if len(f) > 1 and f[1].startswith('0000:') and f[0].startswith('_'):
@@ -226,13 +245,13 @@ def globals_of(func):
 DS0_IMAGE = 0x103B0         # DS:0's offset in the load image (C0's string, DS:4, is at 103B4h)
 
 
-def exit_ip(func, exe=EXE):
+def exit_ip(func, exe=None):
     """the IP of FUNC's epilogue: its last `mov sp,bp` (8B E5), else its last `pop bp; ret` (5D C3)"""
     import bisect
     fn = functions(); ip = {v: k for k, v in fn.items()}.get(func)
     if ip is None: return None
     starts = sorted(fn); k = bisect.bisect_right(starts, ip); end = starts[k] if k < len(starts) else 0x10000
-    t = open(exe, 'rb').read()[HEADER + ip:HEADER + end]
+    t = open(exe or EXE, 'rb').read()[HEADER + ip:HEADER + end]
     i = t.rfind(b'\x8b\xe5')
     if i < 0: i = t.rfind(b'\x5d\xc3')
     if i < 0: i = t.rfind(b'\xc3')            # No BP frame: its ret (SP then points at the return IP)
