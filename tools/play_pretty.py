@@ -52,6 +52,61 @@ def sweep_running():
     return pid if alive(pid) else None
 
 
+def sessions():
+    """The live play sessions, [(pid, output prefix)], from the marks in build/playing/ (a dead
+    session's mark is removed)"""
+    out = []
+    for f in sorted(os.listdir(PLAYING)) if os.path.isdir(PLAYING) else []:
+        if alive(f): out.append((int(f), open(os.path.join(PLAYING, f)).read().strip()))
+        else:
+            try: os.remove(os.path.join(PLAYING, f))
+            except OSError: pass
+    return out
+
+
+def descendants(pid):
+    kids = {}
+    for d in os.listdir('/proc'):
+        if d.isdigit():
+            try: kids.setdefault(int(open('/proc/%s/stat' % d).read().rsplit(')', 1)[1].split()[1]), []).append(int(d))
+            except (OSError, IndexError, ValueError): pass
+    out, todo = [], [pid]
+    while todo:
+        for k in kids.get(todo.pop(), []): out.append(k); todo.append(k)
+    return out
+
+
+def stop(pid, wait=5.0):
+    """Ends the play session whose driver is PID, and the emulator under it. Only a pid with a mark
+    in build/playing/ is taken (a mark is written by Session alone, with the driver's own pid), never the
+    caller or one of its ancestors: nothing is matched by name (`pkill -f` with a pattern
+    that was on my own command line killed my shell). Returns the session's output prefix."""
+    import signal
+    pid = int(pid); live = dict(sessions())
+    if pid not in live: raise SystemExit('pid %d is not a play session (no mark in %s)' % (pid, PLAYING))
+    p = os.getpid(); mine = [p]
+    while p > 1:
+        try: p = int(open('/proc/%d/stat' % p).read().rsplit(')', 1)[1].split()[1]); mine.append(p)
+        except (OSError, IndexError, ValueError): break
+    if pid in mine: raise SystemExit('pid %d is this process or one of its ancestors: not stopped' % pid)
+    under = descendants(pid)
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        for q in [pid] + under:
+            try: os.kill(q, sig)
+            except OSError: pass
+        t = time.time()
+        while time.time() - t < wait and any(alive(q) and not zombie(q) for q in [pid] + under): time.sleep(0.1)
+        if not any(alive(q) and not zombie(q) for q in [pid] + under): break
+    try: os.remove(os.path.join(PLAYING, str(pid)))
+    except OSError: pass
+    return live[pid]
+
+
+def zombie(pid):
+    try: return open('/proc/%d/stat' % pid).read().rsplit(')', 1)[1].split()[0] == 'Z'
+    except (OSError, IndexError): return True
+
+
 class Session(_Session):
     """rungame_session.Session with the output prefix checked (in_build); drivers import it from here.
     Refused while a control sweep runs, unless the sweep itself started it (BUMPY_SWEEP is the
@@ -355,7 +410,18 @@ def main(argv):
     ap.add_argument('--key', action='append', default=[], help='N:STEP, a key step before step N (the game runs for it); N:D:Key:P, exact: the key down while held at step N, up P passes later')
     ap.add_argument('--exact', nargs='?', const=N.LOOP_B,
                     help='exact steps, one loop pass each, holding at this later function in turn')
+    ap.add_argument('--list', action='store_true', help='the live play sessions (pid, output), then exit')
+    ap.add_argument('--stop', metavar='PID', help='end the play session with this pid (or "all"), then exit')
     a = ap.parse_args(argv)
+    if a.list or a.stop:
+        if a.stop == 'all':
+            for pid, where in sessions(): print('stopped %d %s' % (pid, stop(pid)))
+        elif a.stop:
+            if not a.stop.isdigit(): raise SystemExit('--stop takes a pid or "all"')
+            print('stopped %s %s' % (a.stop, stop(a.stop)))
+        else:
+            for pid, where in sessions(): print('%d %s' % (pid, where))
+        return 0
     for what in ('out', 'trace', 'trace_mid'):                           # Outputs under build/ only
         if getattr(a, what): in_build(getattr(a, what), '--' + what.replace('_', '-'))
     os.makedirs(a.out, exist_ok=True)

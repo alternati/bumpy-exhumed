@@ -91,7 +91,9 @@ struct s_path { unsigned char n, flip; void *steps; };     /* a movement script:
    the plane patterns 1, 2, 8, 4 for 1, 2, 4, 8: planes 2 and 3 change places (other colours); flip
    (20h): mirrored about the hotspot, and sprite_list_prep_far mirrors the image; snap8 (01h): x is
    rounded to a byte column ((x + 4) & ~7). b1, b3, b4: the engine tests none of them; the game
-   clears b3 and b4 at start. */
+   clears b3 and b4 at start. Seen on screen by poking a record in play: shown, swap23,
+   snap8 (the drawn x steps by 8, not 4) and flip's placement (2 pixels left for the ball); the poked
+   flip does not mirror the image itself (156 of 157 pixels as before). */
 struct s_drawspr { int x, y, spr; void *bank; unsigned snap8:1, b1:2, b3:1, b4:1, flip:1, swap23:1, shown:1; char pad[9]; int hx, hy; };
 struct s_hs { char *name; unsigned long score; };              /* a high-score entry */
 struct s_animslot { unsigned char state, cell; unsigned char *script; unsigned char frame, pad; int dy, spr; };   /* an animation slot: 0 free / 1 running / 0xFF end of table; the grid cell; the frame script and current frame; y offset and sprite of the frame (bit 0x200: not drawn) */
