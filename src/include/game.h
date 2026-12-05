@@ -185,7 +185,7 @@ extern unsigned char x90;  /* DS:791A, name chosen */
 extern char skipb0[1];  /* DS:791B, name chosen */
 extern int pos0;  /* DS:791C, name chosen */
 extern int pos1;  /* DS:791E, name chosen */
-extern unsigned char monodds;
+extern unsigned char cur_mon_odds0;
 extern unsigned char m_tile;  /* DS:7921, name chosen */
 extern unsigned char enter_tile0;  /* DS:7922, name chosen */
 extern unsigned char enter_cur;  /* DS:7923, name chosen */
@@ -199,7 +199,7 @@ extern unsigned char blk0[44];  /* DS:792E, name chosen */
 extern unsigned char blk1[44];  /* DS:795A, name chosen */
 extern unsigned char blk2[44];  /* DS:7986, name chosen */
 extern unsigned char world_id;  /* DS:79B2, name chosen */
-extern unsigned char st0;
+extern unsigned char mon_roll;
 extern unsigned char cur_drop_anim_no;  /* DS:79B4, name chosen */
 extern unsigned char st2;  /* DS:79B5, name chosen */
 extern unsigned char st3;  /* DS:79B6, name chosen */
@@ -232,7 +232,7 @@ extern int the_row_bg;  /* DS:855A, name chosen */
 extern char gapt0[1];  /* DS:855F, name chosen */
 extern int monster_spr_idx;  /* DS:8560, name chosen */
 extern unsigned char g_monpath_cur;
-extern unsigned char bf1;  /* DS:8563, name chosen */
+extern unsigned char b_mon_step_cnt;  /* DS:8563, name chosen */
 extern unsigned char b_enemy_col_no;  /* DS:8564, name chosen */
 extern unsigned char b_enemy_row_no;  /* DS:8565, name chosen */
 extern unsigned char b_wall_slot_no;  /* DS:8566, name chosen */
@@ -316,14 +316,14 @@ extern unsigned char k7;  /* DS:A1B1, name chosen */
 extern unsigned char right_shut;  /* DS:A1B2, name chosen */
 extern char hole0[1];  /* DS:A1B3, name chosen */
 extern unsigned char g_070E[16];
-extern int g_084C;
-extern int g_084E;
-extern int g_0850;
-extern int g_0852;
-extern int g_0854;
-extern int g_0856;
-extern int g_0858;
-extern int g_085A;
+extern int ball_hit_l;
+extern int ball_hit_r;
+extern int ball_hit_t;
+extern int ball_hit_b;
+extern int mon_hit_l;
+extern int mon_hit_r;
+extern int mon_hit_t;
+extern int mon_hit_b;
 extern unsigned char g_09E6[154];
 extern unsigned char g_0A80[60];
 extern unsigned char g_0ABC[154];

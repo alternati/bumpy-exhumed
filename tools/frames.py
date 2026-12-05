@@ -98,6 +98,31 @@ def use_map(path, exe):
         if len(f) > 3 and f[3] == '_DATA' and f[0].endswith('H'): DS0_IMAGE = int(f[0][:-1], 16); break
 
 
+def map_bss(path, module='t0bf9.c'):
+    """(start, end) DS offsets of MODULE's _BSS in a TLINK map (the traces' range)"""
+    for l in open(path, encoding='latin1'):
+        f = l.split()
+        if len(f) > 5 and f[3] == 'S=_BSS' and f[5] == 'M=' + module:
+            a = int(f[0].split(':')[1], 16); return a, a + int(f[1], 16)
+    return None
+
+
+def ds_symbols(path=None):
+    """{name: DS offset} of the DGROUP variables: symbols.tsv's DS:XXXX, or a TLINK map's publics
+    (103B:XXXX, the DGROUP segment)"""
+    out = {}
+    if path:
+        for l in open(path, encoding='latin1'):
+            f = l.split()
+            if len(f) == 3 and f[1] == 'idle' and f[2].startswith('_') and not f[0].startswith('0000:') and ':' in f[0]:
+                out[f[2][1:]] = int(f[0].split(':')[1], 16)
+        return out
+    for l in open(os.path.join(ROOT, 'symbols.tsv'), encoding='latin1'):
+        f = l.rstrip('\n').split('\t')
+        if len(f) > 1 and f[1].startswith('DS:'): out[f[0].lstrip('_')] = int(f[1][3:], 16)
+    return out
+
+
 def functions():
     """{IP: name} of the _TEXT functions in symbols.tsv (0000:XXXX); or in use_map's map"""
     out = {}

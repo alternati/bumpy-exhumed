@@ -12,6 +12,7 @@ _arr0	DS:9BAF	provisional
 _arrr0	DS:A0E4	provisional
 _b_enemy_col_no	DS:8564	provisional
 _b_enemy_row_no	DS:8565	provisional
+_b_mon_step_cnt	DS:8563	provisional
 _b_mon_steps_left0	DS:A1B0	provisional
 _b_wall_slot_no	DS:8566	provisional
 _b_wanim_square	DS:8570	provisional
@@ -35,6 +36,10 @@ _ball_fly_r_end	0000:21E7	provisional
 _ball_go_up	0000:27DE	provisional
 _ball_hang_end	0000:2470	provisional
 _ball_hang_wait	0000:248E	provisional
+_ball_hit_b	DS:0852	provisional
+_ball_hit_l	DS:084C	provisional
+_ball_hit_r	DS:084E	provisional
+_ball_hit_t	DS:0850	provisional
 _ball_hitbox	0000:5085	provisional
 _ball_hop_left	0000:2634	provisional
 _ball_hop_left_8	0000:270C	provisional
@@ -107,7 +112,6 @@ _ballpaths_1C	DS:22C2	provisional
 _ballpaths_1D	DS:22C6	provisional
 _ballpaths_23	DS:22DE	provisional
 _ballpaths_25	DS:22E6	provisional
-_bf1	DS:8563	provisional
 _bflag0	DS:75E2	provisional
 _bflip	DS:9BAE	provisional
 _bfz0	DS:A1A6	provisional
@@ -321,7 +325,6 @@ _cnt2	DS:9D36	provisional
 _cnt3	DS:9D38	provisional
 _cntc0	DS:9BA2	provisional
 _cntc1	DS:9BA4	provisional
-_cntn0	DS:A0CA	provisional
 _cntn1	DS:A0CC	provisional
 _col_b	DS:75ED	provisional
 _col_g	DS:75EC	provisional
@@ -339,6 +342,7 @@ _ctrn0	DS:6BE2	provisional
 _ctrq0	DS:6BF8	provisional
 _cur_bum	DS:75D0	provisional
 _cur_drop_anim_no	DS:79B4	provisional
+_cur_mon_odds0	DS:7920	provisional
 _cur_path_step_ch	DS:792A	provisional
 _curlvl10	DS:6BCA	provisional
 _decbuf60	DS:6BE8	provisional
@@ -412,14 +416,6 @@ _g_072E	DS:072E	provisional
 _g_073E	DS:073E	provisional
 _g_075E	DS:075E	provisional
 _g_07CA	DS:07CA	provisional
-_g_084C	DS:084C	provisional
-_g_084E	DS:084E	provisional
-_g_0850	DS:0850	provisional
-_g_0852	DS:0852	provisional
-_g_0854	DS:0854	provisional
-_g_0856	DS:0856	provisional
-_g_0858	DS:0858	provisional
-_g_085A	DS:085A	provisional
 _g_085C	DS:085C	provisional
 _g_0886	DS:0886	provisional
 _g_08C8	DS:08C8	provisional
@@ -725,11 +721,16 @@ _mon_cell_up	0000:5025	provisional
 _mon_cell_update	0000:5003	provisional
 _mon_check_catch	0000:50FB	provisional
 _mon_draw	0000:1CEA	provisional
+_mon_hit_b	DS:085A	provisional
+_mon_hit_l	DS:0854	provisional
+_mon_hit_r	DS:0856	provisional
+_mon_hit_t	DS:0858	provisional
 _mon_hitbox	0000:50C0	provisional
 _mon_keep_rect	0000:13B2	provisional
 _mon_path_step	0000:4C14	provisional
 _mon_place	0000:48A9	provisional
 _mon_restore_bg	0000:19A1	provisional
+_mon_roll	DS:79B3	provisional
 _mon_save_bg	0000:1C41	provisional
 _mon_set_path	0000:4BC6	provisional
 _mon_think	0000:4C99	provisional
@@ -739,7 +740,6 @@ _mon_try_right	0000:4F89	provisional
 _mon_try_up	0000:4DFA	provisional
 _mon_xpos	DS:79BA	provisional
 _mon_ypos	DS:79BC	provisional
-_monodds	DS:7920	provisional
 _monpaths	DS:2520	provisional
 _monsprbase	DS:2548	provisional
 _monster_caught_flag	DS:A1AA	provisional
@@ -826,6 +826,7 @@ _rnd_word	0000:93B1	provisional
 _rowcnt0	DS:6BC4	provisional
 _s_anim_timer0	DS:855D	provisional
 _s_prev_col_cur	DS:928E	provisional
+_save_col0	DS:A0CA	provisional
 _screen_pages_init	0000:7BBD	provisional
 _screen_wipe	0000:3467	provisional
 _sel1	DS:854F	provisional
@@ -853,7 +854,6 @@ _spr_now	DS:824A	provisional
 _sprite_bank_fixup	0000:93D8	provisional
 _sprite_draw	0000:942A	provisional
 _sprites_setup	0000:33C5	provisional
-_st0	DS:79B3	provisional
 _st2	DS:79B5	provisional
 _st3	DS:79B6	provisional
 _st4	DS:79B7	provisional

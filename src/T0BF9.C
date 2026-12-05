@@ -44,7 +44,7 @@ extern struct s_obj blitdesc;
 extern unsigned char k2;  /* DS:855C, name chosen */
 extern unsigned char s_anim_timer0;  /* DS:855D, name chosen */
 extern unsigned char column_of_ball;  /* DS:855E, name chosen */
-extern int cntn0;  /* DS:A0CA, name chosen */
+extern int save_col0;  /* DS:A0CA, name chosen */
 extern int cntn1;  /* DS:A0CC, name chosen */
 extern struct s_tilefx tilefx[48];  /* per tile type: the ball's bounce and the tile's animation (ball_up_path) */
 extern struct s_hs g_08F0[7];
@@ -66,7 +66,7 @@ unsigned char x90;                      /* DS:791A, name chosen */
 char skipb0[1];                         /* DS:791B, name chosen */
 int pos0;                               /* DS:791C, name chosen */
 int pos1;                               /* DS:791E, name chosen */
-unsigned char monodds;                      /* DS:7920: the monster keeps its direction while the frame's random byte >= this (s_A0D8.monturn); key fitted with bssorder.py --fit */
+unsigned char cur_mon_odds0;                      /* DS:7920: the monster keeps its direction while the frame's random byte >= this (s_A0D8.monturn); key fitted with bssorder.py --fit */
 unsigned char m_tile;                      /* DS:7921, name chosen */
 unsigned char enter_tile0;                      /* DS:7922, name chosen */
 unsigned char enter_cur;                      /* DS:7923, name chosen */
@@ -81,7 +81,7 @@ unsigned char blk0[44];                 /* DS:792E, name chosen */
 unsigned char blk1[44];                 /* DS:795A, name chosen */
 unsigned char blk2[44];                 /* DS:7986, name chosen */
 unsigned char world_id;                     /* DS:79B2, name chosen */
-unsigned char st0;                      /* DS:79B3: a random byte (rnd_word), drawn every frame; keys 192-211 keep its place, no readable name found (bssorder.py --fit) */
+unsigned char mon_roll;                      /* DS:79B3: a random byte (rnd_word), drawn every frame; keys 192-211 keep its place, no readable name found (bssorder.py --fit) */
 unsigned char cur_drop_anim_no;                      /* DS:79B4, name chosen */
 unsigned char st2;                      /* DS:79B5, name chosen */
 unsigned char st3;                      /* DS:79B6, name chosen */
@@ -117,7 +117,7 @@ unsigned char column_of_ball;                       /* DS:855E, name chosen */
 char gapt0[1];                          /* DS:855F, name chosen */
 int monster_spr_idx;                              /* DS:8560, name chosen */
 unsigned char g_monpath_cur;                      /* DS:8562: the monster's current path script (s_A0D8.path to start); keys 590-594: g_monpath_cur fits (held live in mon_think: 4 while it went right) */
-unsigned char bf1;                      /* DS:8563, name chosen */
+unsigned char b_mon_step_cnt;                      /* DS:8563, name chosen */
 unsigned char b_enemy_col_no;                      /* DS:8564, name chosen */
 unsigned char b_enemy_row_no;                      /* DS:8565, name chosen */
 unsigned char b_wall_slot_no;                      /* DS:8566, name chosen */
@@ -177,7 +177,7 @@ int *pp30;                              /* DS:A0BA, name chosen */
 unsigned char *pp31;                    /* DS:A0BE, name chosen */
 unsigned char *wanim_sp;                    /* DS:A0C2, name chosen */
 void *gvu0;                             /* DS:A0C6, name chosen */
-int cntn0;                              /* DS:A0CA, name chosen */
+int save_col0;                              /* DS:A0CA, name chosen */
 int cntn1;                              /* DS:A0CC, name chosen */
 unsigned char dying_cnt;                     /* DS:A0CE: 1 when the ball dies, +1 per run of death script 0x2E; at 3 a life is lost (likely); fitted with bssorder.py --fit */
 unsigned char num_items;                     /* DS:A0CF, name chosen */
@@ -279,14 +279,14 @@ void (*g_07CA[65])(void) = {
     ball_land, ball_land, ball_land, ball_land, ball_land,
     ball_land, ball_land, ball_land, ball_land, 0
 };
-int g_084C = 0x0000;
-int g_084E = 0x0000;
-int g_0850 = 0x0000;
-int g_0852 = 0x0000;
-int g_0854 = 0x0000;
-int g_0856 = 0x0000;
-int g_0858 = 0x0000;
-int g_085A = 0x0000;
+int ball_hit_l = 0x0000;
+int ball_hit_r = 0x0000;
+int ball_hit_t = 0x0000;
+int ball_hit_b = 0x0000;
+int mon_hit_l = 0x0000;
+int mon_hit_r = 0x0000;
+int mon_hit_t = 0x0000;
+int mon_hit_b = 0x0000;
 void (*g_085C[10])(void) = { step_none, mon_cell_up, mon_cell_down, mon_cell_left, mon_cell_right, step_none, step_none, step_none, step_none, step_none };
 void (*mon_after_path[11])(void) = { step_none, mon_after_up, mon_after_down, mon_after_left, mon_after_right, mon_after_up, mon_after_up, mon_after_up, mon_after_up, mon_after_up, step_none };
 unsigned char g_0886[50] = {
@@ -613,7 +613,7 @@ restart:    /* goto kept: the original jumps back here from inside the loop belo
         ball_calc_rect();
         mon_calc_rect();
         while (gameend == 0 && balldead == 0 && gvr0 == 0) {
-            st0 = rnd_word();
+            mon_roll = rnd_word();
             ball_keep_rect();
             mon_keep_rect();
             ball_path_step();
@@ -842,7 +842,7 @@ void mon_keep_rect(void)
     if (monster_cell_ix != 0xFF) {
         s_prev_col_cur = the_col_bg;
         was_row = the_row_bg;
-        the_col_bg = cntn0;
+        the_col_bg = save_col0;
         the_row_bg = cntn1;
     }
 }
@@ -1789,7 +1789,7 @@ void board_draw(void)
         exitsquare--;
     num_items = pp60->nitems;
     monster_cell_ix = cur_bum->moncell - 1;
-    monodds = cur_bum->monturn;
+    cur_mon_odds0 = cur_bum->monturn;
     g_monpath_cur = cur_bum->path;
     h3 = monsprbase[cur_bum->monkind - 1];   /* the table counts from 1 */
     board_draw_save();
@@ -1968,7 +1968,7 @@ void ball_reset(void)
     bfz2 = 0;
     k7 = 0;
     sel2 = 0;
-    bf1 = 0;
+    b_mon_step_cnt = 0;
     b_mon_steps_left0 = 0;
     phase = 0;
     st4 = 0;
@@ -2804,13 +2804,13 @@ void ball_bounce(void)
         r = ceilpath[t];
     }
     if (!r) {
-        if (st0 > 0xEB)
+        if (mon_roll > 0xEB)
             r = 0x3C;
-        else if (st0 > 0xD7)
+        else if (mon_roll > 0xD7)
             r = 0x3D;
-        else if (st0 > 0xC3)
+        else if (mon_roll > 0xC3)
             r = 0x3E;
-        else if (st0 > 0xAF)
+        else if (mon_roll > 0xAF)
             r = 0x3F;
     }
     ball_path_go(r);
@@ -2933,12 +2933,12 @@ void mon_calc_rect(void)
     if (monster_cell_ix != 0xFF) {
         x = pathspr->hx;
         y = pathspr->hy;
-        cntn0 = ((mon_xpos - x) >> 4) - 1;
+        save_col0 = ((mon_xpos - x) >> 4) - 1;
         cntn1 = (mon_ypos - y) >> 3;
-        if (cntn0 < 0)
-            cntn0 = 0;
-        else if (cntn0 > 0x12)
-            cntn0 = 0x12;
+        if (save_col0 < 0)
+            save_col0 = 0;
+        else if (save_col0 > 0x12)
+            save_col0 = 0x12;
         if (cntn1 < 0)
             cntn1 = 0;
         else if (cntn1 > 0x16)
@@ -2964,7 +2964,7 @@ void mon_path_step(void)
         mflip ? (mon_xpos = mon_xpos + -pp30[1]) : (mon_xpos += pp30[1]);
         mon_ypos += pp30[2];
         pp30 += 3;
-        !--b_mon_steps_left0 ? (bf1 = 0) : bf1++;
+        !--b_mon_steps_left0 ? (b_mon_step_cnt = 0) : b_mon_step_cnt++;
     }
 }
 
@@ -3011,8 +3011,8 @@ void mon_after_up(void)
 
 void mon_try_up(void)
 {
-    st0 >= monodds ? mon_set_path(1) :
-    (st0 & 1) ? (shut_left_now ? mon_set_path(1) : (mon_set_path(3), (void)0)) :
+    mon_roll >= cur_mon_odds0 ? mon_set_path(1) :
+    (mon_roll & 1) ? (shut_left_now ? mon_set_path(1) : (mon_set_path(3), (void)0)) :
     mon_set_path(right_shut ? 1 : 4);
 }
 
@@ -3030,8 +3030,8 @@ void mon_after_down(void)
 
 void mon_try_down(void)
 {
-    st0 >= monodds ? mon_set_path(2) :
-    (st0 & 1) ? (shut_left_now ? mon_set_path(2) : (mon_set_path(3), (void)0)) :
+    mon_roll >= cur_mon_odds0 ? mon_set_path(2) :
+    (mon_roll & 1) ? (shut_left_now ? mon_set_path(2) : (mon_set_path(3), (void)0)) :
     mon_set_path(right_shut ? 2 : 4);
 }
 
@@ -3049,8 +3049,8 @@ void mon_after_left(void)
 
 void mon_try_left(void)
 {
-    st0 >= monodds ? mon_set_path(3) :
-    (st0 & 1) ? (shut_over_now ? mon_set_path(3) : (mon_set_path(1), (void)0)) :
+    mon_roll >= cur_mon_odds0 ? mon_set_path(3) :
+    (mon_roll & 1) ? (shut_over_now ? mon_set_path(3) : (mon_set_path(1), (void)0)) :
     mon_set_path(shut_down_now ? 3 : 2);
 }
 
@@ -3068,8 +3068,8 @@ void mon_after_right(void)
 
 void mon_try_right(void)
 {
-    st0 >= monodds ? mon_set_path(4) :
-    (st0 & 1) ? (shut_over_now ? mon_set_path(4) : (mon_set_path(1), (void)0)) :
+    mon_roll >= cur_mon_odds0 ? mon_set_path(4) :
+    (mon_roll & 1) ? (shut_over_now ? mon_set_path(4) : (mon_set_path(1), (void)0)) :
     mon_set_path(shut_down_now ? 4 : 2);
 }
 
@@ -3077,14 +3077,14 @@ void mon_boxed_in(void)
 {
     unsigned char c, t;
 
-    t = st0 & 3;
-    c = ((st0 = rnd_word()) & 1) + t + 5;
+    t = mon_roll & 3;
+    c = ((mon_roll = rnd_word()) & 1) + t + 5;
     mon_set_path(c);
 }
 
 void mon_cell_update(void)
 {
-    if (bf1 == 5)
+    if (b_mon_step_cnt == 5)
         (*g_085C[g_monpath_cur])();
 }
 
@@ -3115,33 +3115,33 @@ void mon_cell_right(void)
 void ball_hitbox(void)
 {
     if (!dying_cnt) {
-        g_084C = v6 - 5;
-        g_084E = v6 + 6;
-        g_0850 = vb - 5;
-        g_0852 = vb + 5;
+        ball_hit_l = v6 - 5;
+        ball_hit_r = v6 + 6;
+        ball_hit_t = vb - 5;
+        ball_hit_b = vb + 5;
     }
 }
 
 void mon_hitbox(void)
 {
     if (!dying_cnt) {
-        g_0854 = mon_xpos - 5;
-        g_0856 = mon_xpos + 6;
-        g_0858 = mon_ypos - 5;
-        g_085A = mon_ypos + 5;
+        mon_hit_l = mon_xpos - 5;
+        mon_hit_r = mon_xpos + 6;
+        mon_hit_t = mon_ypos - 5;
+        mon_hit_b = mon_ypos + 5;
     }
 }
 
 void mon_check_catch(void)
 {
     if (monster_cell_ix != 0xFF && !dying_cnt && !balldead && fl1 != 0x30) {
-        if (g_0854 > g_084E)
+        if (mon_hit_l > ball_hit_r)
             monster_caught_flag = 0;
-        else if (g_084C > g_0856)
+        else if (ball_hit_l > mon_hit_r)
             monster_caught_flag = 0;
-        else if (g_0858 > g_0852)
+        else if (mon_hit_t > ball_hit_b)
             monster_caught_flag = 0;
-        else if (g_0850 > g_085A)
+        else if (ball_hit_t > mon_hit_b)
             monster_caught_flag = 0;
         else {
             monster_caught_flag = 1;
