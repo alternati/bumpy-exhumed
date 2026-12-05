@@ -126,7 +126,7 @@ unsigned char the_slot0;                      /* DS:856C, name chosen */
 unsigned char balldead;                     /* DS:856D, name chosen */
 unsigned char cell_ix;                     /* DS:856E, name chosen */
 unsigned char g_tanim_cell_ix;                     /* DS:856F, name chosen */
-unsigned char bfb2;                     /* DS:8570, name chosen */
+unsigned char b_wanim_square;                     /* DS:8570, name chosen */
 unsigned char monster_cell_ix;                     /* DS:8571: the monster's cell (0xFF: none; s_A0D8.moncell - 1); key 626 exactly; name fitted with bssorder.py --check */
 unsigned char exitsquare;                     /* DS:8572, name chosen */
 char gapz0[1];                          /* DS:8573, name chosen */
@@ -175,7 +175,7 @@ unsigned char tablez1[256];             /* DS:9EBA, name chosen */
 unsigned char tablez2[256];             /* DS:9FBA, name chosen */
 int *pp30;                              /* DS:A0BA, name chosen */
 unsigned char *pp31;                    /* DS:A0BE, name chosen */
-unsigned char *pp32;                    /* DS:A0C2, name chosen */
+unsigned char *wanim_sp;                    /* DS:A0C2, name chosen */
 void *gvu0;                             /* DS:A0C6, name chosen */
 int cntn0;                              /* DS:A0CA, name chosen */
 int cntn1;                              /* DS:A0CC, name chosen */
@@ -912,8 +912,8 @@ void wallanim_step(void)
     for (i = 0; i < 4; i++) {
         p = (struct s_animslot *)wanim_slots[b_wall_slot_no];
         if (p->state) {
-            pp32 = p->script;
-            slot_next1 = *pp32;
+            wanim_sp = p->script;
+            slot_next1 = *wanim_sp;
             p->script++;
             p->frame = slot_next1;
             if (slot_next1 == 0xFF)
@@ -1241,7 +1241,7 @@ void ball_unstick_l(void)
     ball_path = g_140C;
     steps_val = 4;
     cur_path_step_ch = bflip = 9;
-    bfb2 = cell_ix;
+    b_wanim_square = cell_ix;
     wallanim_start(0x16);
     ball_path_handler();
 }
@@ -1266,7 +1266,7 @@ void ball_unstick_r(void)
     steps_val = 4;
     cur_path_step_ch = 9;
     bflip = 0;
-    bfb2 = cell_ix - 1;
+    b_wanim_square = cell_ix - 1;
     wallanim_start(0x16);
     ball_path_handler();
 }
@@ -1279,7 +1279,7 @@ void ball_longhop_left(void)
         the_wall = 0x1F;
         ball_set_path(0x38);
     } else {
-        cell_get_wall(bfb2 = cell_ix - 1);
+        cell_get_wall(b_wanim_square = cell_ix - 1);
         if (wallpath_1a1[the_wall] == 0x38)
             ball_set_path(0x38);
         else {
@@ -1290,7 +1290,7 @@ void ball_longhop_left(void)
                 the_wall = 0x1F;
                 ball_set_path(0x34);
             } else {
-                cell_get_wall(bfb2 = cell_ix - 2);
+                cell_get_wall(b_wanim_square = cell_ix - 2);
                 if (wallpath_1a2[the_wall] == 0x34)
                     ball_set_path(0x34);
                 else {
@@ -1311,7 +1311,7 @@ void ball_longhop_right(void)
         the_wall = 0x1F;
         ball_set_path(0x39);
     } else {
-        cell_get_wall(bfb2 = cell_ix);
+        cell_get_wall(b_wanim_square = cell_ix);
         if (wallpath_1b1[the_wall] == 0x39)
             ball_set_path(0x39);
         else {
@@ -1322,7 +1322,7 @@ void ball_longhop_right(void)
                 the_wall = 0x1F;
                 ball_set_path(0x35);
             } else {
-                cell_get_wall(bfb2 = cell_ix + 1);
+                cell_get_wall(b_wanim_square = cell_ix + 1);
                 if (wallpath_1b2[the_wall] == 0x35)
                     ball_set_path(0x35);
                 else {
@@ -1347,7 +1347,7 @@ void ball_fly_l_end(void)
         the_wall = 0x1F;
         ball_set_path(0x27);
     } else {
-        cell_get_wall(bfb2 = cell_ix - 1);
+        cell_get_wall(b_wanim_square = cell_ix - 1);
         wpath = wallpath_25[the_wall];
         if (wpath != 0x25)
             ball_set_path(wpath);
@@ -1374,7 +1374,7 @@ void ball_fly_r_end(void)
         the_wall = 0x1F;
         ball_set_path(0x28);
     } else {
-        cell_get_wall(bfb2 = cell_ix);
+        cell_get_wall(b_wanim_square = cell_ix);
         wpath = wallpath_26[the_wall];
         if (wpath != 0x26)
             ball_set_path(wpath);
@@ -1583,11 +1583,11 @@ void ball_hop_left(void)
         the_wall = 0x1F;
         ball_set_path(0x12);
     } else {
-        cell_get_wall(bfb2 = cell_ix - 1);
+        cell_get_wall(b_wanim_square = cell_ix - 1);
         if ((wpath = wallpath_01[the_wall]) != 1)
             ball_set_path(wpath);
         else {
-            cell_get_tile(bfb2);
+            cell_get_tile(b_wanim_square);
             ball_set_path(m_tile == 0x0B ? 0x16 : 1);
         }
     }
@@ -1604,7 +1604,7 @@ void ball_hop_right(void)
         the_wall = 0x1F;
         ball_set_path(0x13);
     } else {
-        cell_get_wall(bfb2 = cell_ix);
+        cell_get_wall(b_wanim_square = cell_ix);
         if ((wpath = wallpath_02[the_wall]) != 2)
             ball_set_path(wpath);
         else {
@@ -1624,11 +1624,11 @@ void ball_hop_left_8(void)
         the_wall = 0x1F;
         ball_set_path(0x14);
     } else {
-        cell_get_wall(bfb2 = cell_ix - 1);
+        cell_get_wall(b_wanim_square = cell_ix - 1);
         if ((wpath = wallpath_08[the_wall]) != 8)
             ball_set_path(wpath);
         else {
-            cell_get_tile(bfb2);
+            cell_get_tile(b_wanim_square);
             ball_set_path(m_tile == 0x0B ? 0x18 : 8);
         }
     }
@@ -1644,7 +1644,7 @@ void ball_hop_right_9(void)
         the_wall = 0x1F;
         ball_set_path(0x15);
     } else {
-        cell_get_wall(bfb2 = cell_ix);
+        cell_get_wall(b_wanim_square = cell_ix);
         if ((wpath = wallpath_09[the_wall]) != 9)
             ball_set_path(wpath);
         else {

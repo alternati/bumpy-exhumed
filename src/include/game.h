@@ -241,7 +241,7 @@ extern unsigned char the_slot0;  /* DS:856C, name chosen */
 extern unsigned char balldead;  /* DS:856D, name chosen */
 extern unsigned char cell_ix;  /* DS:856E, name chosen */
 extern unsigned char g_tanim_cell_ix;  /* DS:856F, name chosen */
-extern unsigned char bfb2;  /* DS:8570, name chosen */
+extern unsigned char b_wanim_square;  /* DS:8570, name chosen */
 extern unsigned char monster_cell_ix;
 extern unsigned char exitsquare;  /* DS:8572, name chosen */
 extern struct s_hs *recptr;  /* DS:8574, name chosen */
@@ -289,7 +289,7 @@ extern unsigned char tablez1[256];  /* DS:9EBA, name chosen */
 extern unsigned char tablez2[256];  /* DS:9FBA, name chosen */
 extern int *pp30;  /* DS:A0BA, name chosen */
 extern unsigned char *pp31;  /* DS:A0BE, name chosen */
-extern unsigned char *pp32;  /* DS:A0C2, name chosen */
+extern unsigned char *wanim_sp;  /* DS:A0C2, name chosen */
 extern void *gvu0;  /* DS:A0C6, name chosen */
 extern unsigned char dying_cnt;
 extern unsigned char num_items;  /* DS:A0CF, name chosen */

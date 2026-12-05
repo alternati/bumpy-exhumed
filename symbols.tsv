@@ -14,6 +14,7 @@ _b_enemy_col_no	DS:8564	provisional
 _b_enemy_row_no	DS:8565	provisional
 _b_mon_steps_left0	DS:A1B0	provisional
 _b_wall_slot_no	DS:8566	provisional
+_b_wanim_square	DS:8570	provisional
 _ball_anim_next	0000:4995	provisional
 _ball_anim_tick	0000:495C	provisional
 _ball_bounce	0000:4747	provisional
@@ -107,7 +108,6 @@ _ballpaths_1D	DS:22C6	provisional
 _ballpaths_23	DS:22DE	provisional
 _ballpaths_25	DS:22E6	provisional
 _bf1	DS:8563	provisional
-_bfb2	DS:8570	provisional
 _bflag0	DS:75E2	provisional
 _bflip	DS:9BAE	provisional
 _bfz0	DS:A1A6	provisional
@@ -816,7 +816,6 @@ _pos0	DS:791C	provisional
 _pos1	DS:791E	provisional
 _pp30	DS:A0BA	provisional
 _pp31	DS:A0BE	provisional
-_pp32	DS:A0C2	provisional
 _pp60	DS:A0D8	provisional
 _read	0000:A3AE	library
 _recptr	DS:8574	provisional
@@ -1442,6 +1441,7 @@ _wanim_16	DS:3226	provisional
 _wanim_17	DS:323C	provisional
 _wanim_18	DS:3250	provisional
 _wanim_slots	DS:4CBC	provisional
+_wanim_sp	DS:A0C2	provisional
 _wanimsnd_midi	DS:272E	provisional
 _wanimsnd_spk	DS:274E	provisional
 _wascript_01	DS:3062	provisional

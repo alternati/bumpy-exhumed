@@ -70,4 +70,4 @@ tables = "python3 tools/tables.py"
 headers_plan = "map/headers.toml"
 headers_keep = ["bumpy.h"]
 # Frozen control sources and the verify messages controls/run.sh expects follow a rename too
-also = ["controls/verify/*", "controls/run.sh", "controls/fitall-words.tsv", "controls/watch.sh", "controls/liftwatch.sh", "controls/steps.sh"]   # bss.sh's --fit-all list; The play controls' expected text
+also = ["controls/verify/*", "controls/run.sh", "controls/fitall-words.tsv", "controls/watch.sh", "controls/liftwatch.sh", "controls/steps.sh", "tools/names.py"]   # bss.sh's --fit-all list; The play controls' expected text

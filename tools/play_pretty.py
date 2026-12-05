@@ -24,6 +24,7 @@ sys.path.insert(0, os.path.join(EXHUME, 'tools'))
 from rungame_session import Session
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import frames
+import names as N      # Symbol names, carried by make rename ([rename] also)
 
 M = '@Turbo C++ - Copyright 1990+'          # C0's string is at DS:4
 def ds(x): return M + '%X' % (x - 4)
@@ -91,7 +92,7 @@ def pretty(s, log=print, poke=True, password=PASSWORD):
     s.step('s:question')
     big = s.dump('frame', ds(4), 0xFFF0)
     # tools/frames.py finds the frame by copy_protect's own initialised arrays, above _DATA
-    t = frames.find(big, 'copy_protect').get('tab2')
+    t = frames.find(big, N.COPY_PROTECT).get('tab2')
     if t is None: raise RuntimeError('copy_protect\'s frame not found')
     want = byte(s, t + 50); va = t + 52
     if want not in TAB2[2:]: raise RuntimeError(f'want reads {want} at DS:{t + 50:X}')
@@ -112,7 +113,7 @@ def pretty(s, log=print, poke=True, password=PASSWORD):
     f, c = byte(s, FL1), byte(s, BFB0)
     log('in level: fl1 %02X cell %d' % (f, c))
     w = byte(s, WORLD)
-    log('world_id', w)
+    log('world_id', w)  # a log label, not a lookup
     # Cell 40 alone is not proof: a failed question falls back to world 1, whose level 1 starts
     # in cell 40 too; world_id must be PRETTY's 5
     if c != home or w != world: raise RuntimeError(f'not in {PASSWORD} level 1 (cell {c}, world_id {w})')
@@ -148,7 +149,7 @@ def hold_read(s, func, log=print, tries=8, ms=100):
     return None
 
 
-def in_loop(s, func='mon_think', ms=200):
+def in_loop(s, func=N.LOOP_A, ms=200):
     """Is the game in its main loop? Held a moment in FUNC (called once a frame by game_run's
     loop) with Exhume's b:/u: steps, the timer interrupt pushes FUNC's held IP and CS on the stack"""
     import struct
@@ -197,7 +198,7 @@ def serve(s, fifo):
             os.remove(fifo)
 
 
-def hold_at_start(s, func='mon_think', log=print, key='ArrowDown'):
+def hold_at_start(s, func=N.LOOP_A, log=print, key='ArrowDown'):
     """Hold the game in FUNC (called every frame) in its first frames after the level starts,
     before the ball's first bounce on PRETTY's crumbling start tiles: b: at FUNC's epilogue, then the key
     key_wait waits for; the game stays held (a fifo client's u: step, or a --watch --break poll, lets it go)"""
@@ -223,9 +224,14 @@ def step_frames(s, phys, n, log=print, ms=20, other=None, keys=()):
     # OTHER (a function called later in the same loop pass: mon_check_catch after mon_think) makes
     # each step exactly one pass (Exhume's Session.step_loop); without it, about a frame (step_frame)
     ob = code_phys(s, frames.exit_ip(other))[0] if other else None
-    keys = [(int(k.split(':', 1)[0]), k.split(':', 1)[1]) for k in keys]
+    keys = [(int(k.split(':', 1)[0]), k.split(':', 1)[1]) for k in keys]; ups = []
     for i in range(n):
         ks = [k for j, k in keys if j == i]
+        for k in [k for k in ks if k.startswith('D:')]:   # Exact: D:Key:P, the key down while held,
+            key, p = k[2:].rsplit(':', 1)                  # read on the next pass, up P passes later
+            s.step('D:' + key); ups.append((i + int(p), key))
+        for j, key in [u for u in ups if u[0] == i]: s.step('U:' + key); ups.remove((j, key))
+        ks = [k for k in ks if not k.startswith('D:')]
         if ks:                                          # A key needs the game running: let it
             s.step('u:%X' % phys); s.steps(*ks); s.step('b:%X' % phys)     # go for the key, hold again
             held = s.wait_held(phys, st, ln)
@@ -234,13 +240,13 @@ def step_frames(s, phys, n, log=print, ms=20, other=None, keys=()):
         b = lambda name: d[sym[name] - 4]
         sl = d[0x4C40 - 4:0x4C40 + 8]
         line = 'fl1 %02X cell %d tileu %02X slot0 %02X/%d/%02X next %02X' % (
-            b('fl1'), b('cell_ix'), b('g_tileu'), sl[0], sl[1], sl[6], b('slot_next0'))
+            b(N.PATH), b(N.CELL), b(N.TILE_UNDER), sl[0], sl[1], sl[6], b(N.TILE_FRAME))
         if other:                                       # exact: log every pass, phase must alternate
-            line = 'phase %d step %d ' % (b('phase'), b('cur_path_step_ch')) + line
+            line = 'phase %d step %d ' % (b(N.PHASE), b(N.PATH_STEP)) + line
         if keys:                                        # The wall side (a wall hit)
             w = d[0x4C80 - 4:0x4C80 + 8]
-            line += ' | bfb2 %d wall %02X wslot0 %02X/%d/%02X wnext %02X' % (
-                b('bfb2'), b('the_wall'), w[0], w[1], w[6], b('slot_next1'))
+            line += ' | %s %d wall %02X wslot0 %02X/%d/%02X wnext %02X' % (N.WALL_CELL,
+                b(N.WALL_CELL), b(N.WALL), w[0], w[1], w[6], b(N.WALL_FRAME))
         if not out or out[-1] != line:
             out.append(line); log('%3d %s%s' % (i, '' if held else '(not held) ', line))
     return out
@@ -254,10 +260,10 @@ def main(argv):
     ap.add_argument('--fifo')
     ap.add_argument('--password', default=PASSWORD, choices=WORLDS)
     ap.add_argument('--run', action='store_true', help='then start play and wait for the main loop')
-    ap.add_argument('--hold', nargs='?', const='mon_think', help='start play held in FUNC (mon_think)')
+    ap.add_argument('--hold', nargs='?', const=N.LOOP_A, help='start play held in FUNC (mon_think)')
     ap.add_argument('--steps', type=int, default=0, help='with --hold, step N frames and log each change')
-    ap.add_argument('--key', action='append', default=[], help='N:STEP, a key step before step N')
-    ap.add_argument('--exact', nargs='?', const='mon_check_catch',
+    ap.add_argument('--key', action='append', default=[], help='N:STEP, a key step before step N (the game runs for it); N:D:Key:P, exact: the key down while held at step N, up P passes later')
+    ap.add_argument('--exact', nargs='?', const=N.LOOP_B,
                     help='exact steps, one loop pass each, holding at this later function in turn')
     a = ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)

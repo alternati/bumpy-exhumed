@@ -1191,7 +1191,7 @@ void wall_open_step(void)
         *pbuf0 = 0xFF;
     } else if (!st4) {
         st4 = 0x0A;
-        bfb2 = *pbuf0;
+        b_wanim_square = *pbuf0;
         wallanim_start(0x18);
         sfx_play(g_689C != 4 ? 0x11 : 0x0E);
         pbuf0++;
@@ -1410,7 +1410,7 @@ void step_wall_28(void)
 
 void step_wall_26(void)
 {
-    bfb2 = cell_ix;
+    b_wanim_square = cell_ix;
     wallanim_by_wall(wasel_28);
 }
 
@@ -1421,7 +1421,7 @@ void step_wall_29(void)
 
 void step_wall_2a(void)
 {
-    bfb2 = cell_ix;
+    b_wanim_square = cell_ix;
     wallanim_by_wall(wasel_28);
 }
 
@@ -1550,11 +1550,11 @@ again:    /* goto kept: as in tileanim_start */
             if (a == 0xFF)
                 return;
             return;
-        } else if (p->cell != bfb2)
+        } else if (p->cell != b_wanim_square)
             goto again;
 assign:    /* goto target kept, see again: above */
-        p->cell = bfb2;
-        pp60->wall[bfb2] = q->newval;
+        p->cell = b_wanim_square;
+        pp60->wall[b_wanim_square] = q->newval;
         p->script = q->script;
         p->state = 1;
     }
