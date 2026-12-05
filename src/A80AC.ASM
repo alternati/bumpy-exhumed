@@ -34,10 +34,10 @@ _g_5585	db	000h
 _g_5586	dw	0000h			; used as a word (mov word ptr _g_5586)
 		db	0B0h,07Bh,000h,0B0h,079h,000h,0B0h,007h	; DS:5588, not referenced by name
 		db	000h,001h,000h
-; OPL2 operator offset of each of the nine FM channels (mov dl,[bx+_g_5593];
-; also its address, mov di,offset _g_5593)
-		public	_g_5593
-_g_5593	db	000h,001h,002h,008h,009h,00Ah,010h,011h,012h
+; OPL2 operator offset of each of the nine FM channels (mov dl,[bx+_adlib_op_ofs];
+; also its address, mov di,offset _adlib_op_ofs)
+		public	_adlib_op_ofs
+_adlib_op_ofs	db	000h,001h,002h,008h,009h,00Ah,010h,011h,012h
 ; DS:559C: F-number of each semitone, C..B (the code wrote its address as a number; named
 ; in an earlier pass after addrscan)
 fnumtab		dw	0159h,016Dh,0183h,019Ah,01B2h,01CCh,01E8h,0205h,0223h,0244h,0266h,028Bh
@@ -141,92 +141,92 @@ L85A7	label	byte
 L85B3	label	byte
 		db	2 dup (0)
 
-		public	_sub_185B5
-_sub_185B5	proc	near
+		public	_music_silence
+_music_silence	proc	near
 		push	bx
 		mov	bx,word ptr cs:L85B3
 		cmp	bx,0
 		jne	short L85C5
-		call	_sub_19115
+		call	_spk_notes_off
 		jmp	short L85D9
 L85C5:
 		cmp	bx,4
 		jne	short L85CF
-		call	_sub_18AD0
+		call	_mpu_notes_off
 		jmp	short L85D9
 L85CF:
 		cmp	bx,1
 		jne	short L85D9
-		call	_sub_18E2F
+		call	_adlib_notes_off
 		jmp	short L85D9
 L85D9:
 		pop	bx
 		retn
-_sub_185B5	endp
+_music_silence	endp
 
-		public	_sub_185DB
-_sub_185DB	proc	near
+		public	_song_ev_escape
+_song_ev_escape	proc	near
 		push	ax
 		mov	ax,word ptr cs:L85B3
 		cmp	ax,0
 		jne	short L85EA
-		call	_sub_191CF
+		call	_spk_ev_escape
 		jmp	short L85FE
 L85EA:
 		cmp	ax,4
 		jne	short L85F4
-		call	_sub_18AF6
+		call	_mpu_ev_escape
 		jmp	short L85FE
 L85F4:
 		cmp	ax,1
 		jne	short L85FE
-		call	_sub_18E48
+		call	_adlib_ev_escape
 		jmp	short L85FE
 L85FE:
 		pop	ax
 		retn
-_sub_185DB	endp
+_song_ev_escape	endp
 
-		public	_sub_18600
-_sub_18600	proc	near
+		public	_song_ev_sysex
+_song_ev_sysex	proc	near
 		push	cx
 		mov	cx,word ptr cs:L85B3
 		cmp	cx,0
 		jne	short L8610
-		call	_sub_191D7
+		call	_spk_ev_sysex
 		jmp	short L8624
 L8610:
 		cmp	cx,4
 		jne	short L861A
-		call	_sub_18B04
+		call	_mpu_ev_sysex
 		jmp	short L8624
 L861A:
 		cmp	cx,1
 		jne	short L8624
-		call	_sub_18E50
+		call	_adlib_ev_sysex
 		jmp	short L8624
 L8624:
 		pop	cx
 		retn
-_sub_18600	endp
+_song_ev_sysex	endp
 
-		public	_sub_18626
-_sub_18626	proc	near
+		public	_song_ev_channel
+_song_ev_channel	proc	near
 		push	cx
 		mov	cx,word ptr cs:L85B3
 		cmp	cx,0
 		jne	short L8636
-		call	_sub_191DF
+		call	_spk_ev_channel
 		jmp	short L864A
 L8636:
 		cmp	cx,4
 		jne	short L8640
-		call	_sub_18B0D
+		call	_mpu_ev_channel
 		jmp	short L864A
 L8640:
 		cmp	cx,1
 		jne	short L864A
-		call	_sub_18E58
+		call	_adlib_ev_channel
 		jmp	short L864A
 L864A:
 		pop	cx
@@ -257,8 +257,8 @@ L8660:
 		push	di
 		push	es
 		push	bp
-		call	_sub_18809
-		call	_sub_185B5
+		call	_song_parse
+		call	_music_silence
 		pop	bp
 		pop	es
 		pop	di
@@ -303,7 +303,7 @@ L86C0:
 		cmp	dx,0
 		jne	short L86D4
 		lds	si,cs:[bx]
-		call	_sub_1873C
+		call	_song_track_step
 		mov	cs:[bx],si
 		mov	si,ds
 		mov	cs:[bx+2],si
@@ -323,10 +323,10 @@ L86E2:
 		pop	bx
 		pop	ax
 		retf
-_sub_18626	endp
+_song_ev_channel	endp
 
-		public	_sub_186E9
-_sub_186E9	proc	near
+		public	_song_timer_start
+_song_timer_start	proc	near
 		push	ax
 		push	bx
 		push	cx
@@ -354,36 +354,36 @@ _sub_186E9	proc	near
 		pop	bx
 		pop	ax
 		retn
-_sub_186E9	endp
+_song_timer_start	endp
 
-		public	_sub_18722
-_sub_18722	proc	near
+		public	_song_timer_restart
+_song_timer_restart	proc	near
 		push	bx
 		push	dx
 		push	ds
 		push	es
-		call	_sub_186E9
+		call	_song_timer_start
 		pop	es
 		pop	ds
 		pop	dx
 		pop	bx
 		retn
-_sub_18722	endp
+_song_timer_restart	endp
 
-		public	_sub_1872E
-_sub_1872E	proc	near
+		public	_mpu_send_run
+_mpu_send_run	proc	near
 		mov	ah,al
-		call	_sub_189E2
+		call	_mpu_write
 L8733:
 		lodsb
 		mov	ah,al
-		call	_sub_189E2
+		call	_mpu_write
 		loop	L8733
 		retn
-_sub_1872E	endp
+_mpu_send_run	endp
 
-		public	_sub_1873C
-_sub_1873C	proc	near
+		public	_song_track_step
+_song_track_step	proc	near
 		push	cx
 L873D:
 		lodsb
@@ -398,13 +398,13 @@ L8745:
 		je	short L8756
 		cmp	al,0F7h
 		jne	short L8760
-		call	_sub_185DB
+		call	_song_ev_escape
 		jmp	short L8796
 L8756:
-		call	_sub_18600
+		call	_song_ev_sysex
 		jmp	short L8796
 L875B:
-		call	_sub_18626
+		call	_song_ev_channel
 		jmp	short L8796
 L8760:
 		lodsw
@@ -435,25 +435,25 @@ L8790:
 		add	si,cx
 		jmp	short L8796
 L8796:
-		call	_sub_18891
+		call	_midi_read_varlen
 		jne	short L879D
 		jmp	L873D
 L879D:
-		call	_sub_18A23
+		call	_song_ptr_norm
 L87A0:
 		pop	cx
 		retn
-_sub_1873C	endp
+_song_track_step	endp
 
-		public	_sub_187A2
-_sub_187A2	proc	near
+		public	_song_tracks_prime
+_song_tracks_prime	proc	near
 		mov	cx,word ptr cs:L85A1
 		mov	bx,offset L81CC
 L87AA:
 		lds	si,cs:[bx]
-		call	_sub_18891
+		call	_midi_read_varlen
 		jne	short L87B5
-		call	_sub_1873C
+		call	_song_track_step
 L87B5:
 		mov	cs:[bx+40h],ax
 		mov	cs:[bx+42h],dx
@@ -466,10 +466,10 @@ L87B5:
 		inc	bx
 		loop	L87AA
 		retn
-_sub_187A2	endp
+_song_tracks_prime	endp
 
-		public	_sub_187CD
-_sub_187CD	proc	near
+		public	_song_start
+_song_start	proc	near
 		push	bp
 		mov	bp,sp
 		push	es
@@ -486,10 +486,10 @@ _sub_187CD	proc	near
 		mov	word ptr cs:L8485,si
 		mov	ax,ds
 		mov	word ptr cs:L8487,ax
-		call	_sub_18809
+		call	_song_parse
 		and	ax,ax
 		je	short L8803
-		call	_sub_18722
+		call	_song_timer_restart
 		mov	ax,1
 L8803:
 		pop	di
@@ -498,10 +498,10 @@ L8803:
 		pop	es
 		pop	bp
 		retn
-_sub_187CD	endp
+_song_start	endp
 
-		public	_sub_18809
-_sub_18809	proc	near
+		public	_song_parse
+_song_parse	proc	near
 		cmp	word ptr [si],544Dh
 		jne	L888E
 		inc	si
@@ -537,7 +537,7 @@ _sub_18809	proc	near
 		mov	cx,word ptr cs:L85A1
 		mov	bx,offset L81CC
 L885E:
-		call	_sub_18A23
+		call	_song_ptr_norm
 		lodsw
 		cmp	ax,544Dh
 		jne	short L888E
@@ -558,17 +558,17 @@ L885E:
 		add	si,ax
 		jb	short L888E
 		loop	L885E
-		call	_sub_187A2
+		call	_song_tracks_prime
 		mov	ax,0FFFFh
 		jmp	short L8890
 L888E:
 		xor	ax,ax
 L8890:
 		retn
-_sub_18809	endp
+_song_parse	endp
 
-		public	_sub_18891
-_sub_18891	proc	near
+		public	_midi_read_varlen
+_midi_read_varlen	proc	near
 		xor	ax,ax
 		mov	dx,ax
 		lodsb
@@ -616,7 +616,7 @@ L88DE:
 		or	bx,dx
 		pop	bx
 		retn
-_sub_18891	endp
+_midi_read_varlen	endp
 
 		public	_music_detect
 _music_detect	proc	near
@@ -629,14 +629,14 @@ _music_detect	proc	near
 		xor	cx,cx
 		mov	word ptr _g_5584,ax
 		push	cx
-		call	_sub_18A75
+		call	_mpu_detect
 		pop	cx
 		mov	ax,4
 		je	short L8906
 		or	cx,ax
 L8906:
 		push	cx
-		call	_sub_18B2A
+		call	_adlib_detect
 		pop	cx
 		mov	ax,1
 		je	short L8912
@@ -660,8 +660,8 @@ _music_set_device	proc	near
 		mov	word ptr _g_557A,ax
 _music_set_device	endp
 
-		public	_sub_1892F
-_sub_1892F	proc	near
+		public	_music_force_device
+_music_force_device	proc	near
 		push	bp
 		mov	bp,sp
 		mov	ax,[bp+4]
@@ -697,7 +697,7 @@ L895C:
 		mov	byte ptr cs:L83EE,al
 		mov	word ptr cs:L83EF,ax
 		jmp	L894E
-_sub_1892F	endp
+_music_force_device	endp
 
 		public	_music_play
 _music_play	proc	near
@@ -711,8 +711,8 @@ _music_play	proc	near
 		mov	ax,0
 		call	_sub_17E1F
 		pop	ds
-		call	_sub_185B5
-		jmp	_sub_187CD
+		call	_music_silence
+		jmp	_song_start
 L8995:
 		pop	ds
 		and	ax,ax
@@ -738,7 +738,7 @@ _music_stop	proc	near
 		mov	ax,0
 		call	_sub_17E1F
 		pop	ds
-		call	_sub_185B5
+		call	_music_silence
 		retn
 		push	ds
 		mov	ax,DGROUP
@@ -748,7 +748,7 @@ _music_stop	proc	near
 		mov	ax,0
 		call	_sub_17E1F
 		pop	ds
-		call	_sub_185B5
+		call	_music_silence
 		retn
 		push	ds
 		mov	ax,DGROUP
@@ -756,14 +756,14 @@ _music_stop	proc	near
 		mov	ax,word ptr _g_5584
 		and	ax,ax
 		je	short L89E0
-		call	_sub_186E9
+		call	_song_timer_start
 L89E0:
 		pop	ds
 		retn
 _music_stop	endp
 
-		public	_sub_189E2
-_sub_189E2	proc	near
+		public	_mpu_write
+_mpu_write	proc	near
 		push	cx
 		xor	cx,cx
 		mov	dx,331h
@@ -786,32 +786,32 @@ L89F5:
 		pop	ds
 		mov	word ptr cs:L85A1,cx
 		jmp	L89F3
-_sub_189E2	endp
+_mpu_write	endp
 
 		public	_midi_drum_on
 _midi_drum_on	proc	near
 		mov	ah,99h
-		jmp	short _sub_18A0D
+		jmp	short _midi_send_msg3
 		mov	ah,89h
 _midi_drum_on	endp
 
-		public	_sub_18A0D
-_sub_18A0D	proc	near
+		public	_midi_send_msg3
+_midi_send_msg3	proc	near
 		push	bp
 		mov	bp,sp
 		push	dx
-		call	_sub_189E2
+		call	_mpu_write
 		mov	ah,[bp+4]
-		call	_sub_189E2
+		call	_mpu_write
 		mov	ah,[bp+6]
-		call	_sub_189E2
+		call	_mpu_write
 		pop	dx
 		pop	bp
 		retn
-_sub_18A0D	endp
+_midi_send_msg3	endp
 
-		public	_sub_18A23
-_sub_18A23	proc	near
+		public	_song_ptr_norm
+_song_ptr_norm	proc	near
 		push	ax
 		push	bx
 		mov	ax,si
@@ -826,10 +826,10 @@ _sub_18A23	proc	near
 		pop	bx
 		pop	ax
 		retn
-_sub_18A23	endp
+_song_ptr_norm	endp
 
-		public	_sub_18A3B
-_sub_18A3B	proc	near
+		public	_spk_io_delay
+_spk_io_delay	proc	near
 		push	cx
 		mov	cx,4
 L8A3F:
@@ -842,30 +842,30 @@ L8A3F:
 		mov	bh,0B0h
 L8A50:
 		mov	bl,7Bh
-		call	_sub_18A65
+		call	_mpu_send_ctrl_7f
 		mov	bl,79h
-		call	_sub_18A65
+		call	_mpu_send_ctrl_7f
 		mov	bl,7
-		call	_sub_18A65
+		call	_mpu_send_ctrl_7f
 		inc	bh
 		loop	L8A50
 		pop	cx
 		retn
-_sub_18A3B	endp
+_spk_io_delay	endp
 
-		public	_sub_18A65
-_sub_18A65	proc	near
+		public	_mpu_send_ctrl_7f
+_mpu_send_ctrl_7f	proc	near
 		mov	ah,bh
-		call	_sub_189E2
+		call	_mpu_write
 		mov	ah,bl
-		call	_sub_189E2
+		call	_mpu_write
 		mov	ah,7Fh
-		call	_sub_189E2
+		call	_mpu_write
 		retn
-_sub_18A65	endp
+_mpu_send_ctrl_7f	endp
 
-		public	_sub_18A75
-_sub_18A75	proc	near
+		public	_mpu_detect
+_mpu_detect	proc	near
 		push	ax
 		push	bx
 		push	cx
@@ -918,10 +918,10 @@ L8AC6:
 		mov	ax,word ptr _g_557C
 		and	ax,ax
 		retn
-_sub_18A75	endp
+_mpu_detect	endp
 
-		public	_sub_18AD0
-_sub_18AD0	proc	near
+		public	_mpu_notes_off
+_mpu_notes_off	proc	near
 		push	dx
 		push	cx
 		push	bx
@@ -932,11 +932,11 @@ L8AD7:
 L8ADA:
 		mov	ah,bh
 		add	ah,bl
-		call	_sub_189E2
+		call	_mpu_write
 		mov	ah,cl
-		call	_sub_189E2
+		call	_mpu_write
 		xor	ah,ah
-		call	_sub_189E2
+		call	_mpu_write
 		loop	L8ADA
 		dec	bl
 		jne	L8AD7
@@ -945,34 +945,34 @@ L8ADA:
 		pop	cx
 		pop	dx
 		retn
-_sub_18AD0	endp
+_mpu_notes_off	endp
 
-		public	_sub_18AF6
-_sub_18AF6	proc	near
+		public	_mpu_ev_escape
+_mpu_ev_escape	proc	near
 		push	ax
 		push	cx
 		lodsb
 		mov	cl,al
 		lodsb
 		dec	cl
-		call	_sub_1872E
+		call	_mpu_send_run
 		pop	cx
 		pop	ax
 		retn
-_sub_18AF6	endp
+_mpu_ev_escape	endp
 
-		public	_sub_18B04
-_sub_18B04	proc	near
+		public	_mpu_ev_sysex
+_mpu_ev_sysex	proc	near
 		push	cx
 		mov	cl,[si]
 		inc	si
-		call	_sub_1872E
+		call	_mpu_send_run
 		pop	cx
 		retn
-_sub_18B04	endp
+_mpu_ev_sysex	endp
 
-		public	_sub_18B0D
-_sub_18B0D	proc	near
+		public	_mpu_ev_channel
+_mpu_ev_channel	proc	near
 		push	cx
 		test	al,0Fh
 		jne	short L8B17
@@ -985,18 +985,18 @@ L8B17:
 		jne	short L8B25
 		dec	cx
 L8B25:
-		call	_sub_1872E
+		call	_mpu_send_run
 		pop	cx
 		retn
-_sub_18B0D	endp
+_mpu_ev_channel	endp
 
-		public	_sub_18B2A
-_sub_18B2A	proc	near
+		public	_adlib_detect
+_adlib_detect	proc	near
 		mov	ax,1
 		mov	word ptr _g_557E,ax
-		call	_sub_18FB6
+		call	_adlib_probe
 		je	short L8B3A
-		call	_sub_18EEB
+		call	_adlib_reset
 		jmp	short L8B40
 L8B3A:
 		mov	word ptr _g_557E,0
@@ -1005,22 +1005,22 @@ L8B40:
 		and	ax,ax
 		retn
 		mov	ax,1
-		call	_sub_18B6B
+		call	_adlib_program
 		mov	ax,102h
-		call	_sub_18B6B
+		call	_adlib_program
 		mov	ax,203h
-		call	_sub_18B6B
+		call	_adlib_program
 		mov	ax,304h
-		call	_sub_18B6B
+		call	_adlib_program
 		mov	ax,405h
-		call	_sub_18B6B
+		call	_adlib_program
 		mov	ax,506h
-		call	_sub_18B6B
+		call	_adlib_program
 		retn
-_sub_18B2A	endp
+_adlib_detect	endp
 
-		public	_sub_18B6B
-_sub_18B6B	proc	near
+		public	_adlib_program
+_adlib_program	proc	near
 		push	ax
 		push	di
 		push	si
@@ -1030,7 +1030,7 @@ _sub_18B6B	proc	near
 		push	es
 		mov	bl,al
 		xor	bh,bh
-		call	_sub_18B81
+		call	_adlib_bank_patch
 		pop	es
 		pop	bx
 		pop	ds
@@ -1039,10 +1039,10 @@ _sub_18B6B	proc	near
 		pop	di
 		pop	ax
 		retn
-_sub_18B6B	endp
+_adlib_program	endp
 
-		public	_sub_18B81
-_sub_18B81	proc	near
+		public	_adlib_bank_patch
+_adlib_bank_patch	proc	near
 		push	si
 		push	di
 		push	ds
@@ -1076,16 +1076,16 @@ _sub_18B81	proc	near
 		pop	di
 		pop	ds
 		xor	ah,ah
-		call	_sub_18BC8
+		call	_adlib_load_patch
 		pop	es
 		pop	ds
 		pop	di
 		pop	si
 		retn
-_sub_18B81	endp
+_adlib_bank_patch	endp
 
-		public	_sub_18BC8
-_sub_18BC8	proc	near
+		public	_adlib_load_patch
+_adlib_load_patch	proc	near
 		push	ax
 		push	bx
 		push	cx
@@ -1093,7 +1093,7 @@ _sub_18BC8	proc	near
 		push	ax
 		mov	ah,8
 		mov	al,0
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		mov	dh,[bx+di]
 		and	dh,dh
@@ -1111,14 +1111,14 @@ L8BDE:
 		push	ax
 		mov	ah,dl
 		mov	al,dh
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		xor	ah,ah
 		push	ds
 		push	di
 		mov	cx,DGROUP
 		mov	ds,cx
-		mov	di,offset DGROUP:_g_5593
+		mov	di,offset DGROUP:_adlib_op_ofs
 		add	di,ax
 		mov	al,[di]
 		pop	di
@@ -1135,7 +1135,7 @@ L8BDE:
 		push	ax
 		mov	ah,dl
 		mov	al,dh
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		mov	dl,al
 		add	dl,60h
@@ -1151,7 +1151,7 @@ L8BDE:
 		push	ax
 		mov	ah,dl
 		mov	al,dh
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		mov	dl,al
 		add	dl,80h
@@ -1167,7 +1167,7 @@ L8BDE:
 		push	ax
 		mov	ah,dl
 		mov	al,dh
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		mov	dl,al
 		add	dl,20h
@@ -1196,7 +1196,7 @@ L8CAC:
 		push	ax
 		mov	ah,dl
 		mov	al,dh
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		mov	dl,al
 		add	dl,43h
@@ -1210,7 +1210,7 @@ L8CAC:
 		push	ax
 		mov	ah,dl
 		mov	al,dh
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		mov	dl,al
 		add	dl,63h
@@ -1226,7 +1226,7 @@ L8CAC:
 		push	ax
 		mov	ah,dl
 		mov	al,dh
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		mov	dl,al
 		add	dl,83h
@@ -1242,7 +1242,7 @@ L8CAC:
 		push	ax
 		mov	ah,dl
 		mov	al,dh
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		mov	dl,al
 		add	dl,23h
@@ -1271,7 +1271,7 @@ L8D50:
 		push	ax
 		mov	ah,dl
 		mov	al,dh
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		mov	dl,al
 		add	dl,0E0h
@@ -1280,7 +1280,7 @@ L8D50:
 		push	ax
 		mov	ah,dl
 		mov	al,dh
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		mov	dl,al
 		add	dl,0E3h
@@ -1289,7 +1289,7 @@ L8D50:
 		push	ax
 		mov	ah,dl
 		mov	al,dh
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 L8D81:
 		pop	dx
@@ -1311,7 +1311,7 @@ L8D86:
 		push	ax
 		mov	ah,dl
 		mov	al,dh
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		mov	dl,al
 		add	dl,60h
@@ -1327,7 +1327,7 @@ L8D86:
 		push	ax
 		mov	ah,dl
 		mov	al,dh
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		mov	dl,al
 		add	dl,80h
@@ -1343,7 +1343,7 @@ L8D86:
 		push	ax
 		mov	ah,dl
 		mov	al,dh
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		mov	dl,al
 		add	dl,20h
@@ -1372,13 +1372,13 @@ L8E23:
 		push	ax
 		mov	ah,dl
 		mov	al,dh
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		jmp	L8D81
-_sub_18BC8	endp
+_adlib_load_patch	endp
 
-		public	_sub_18E2F
-_sub_18E2F	proc	near
+		public	_adlib_notes_off
+_adlib_notes_off	proc	near
 		push	ax
 		mov	bx,1
 L8E33:
@@ -1387,7 +1387,7 @@ L8E33:
 		push	ax
 		push	ax
 		push	ax
-		call	_sub_1905D
+		call	_adlib_note
 		pop	ax
 		pop	ax
 		pop	ax
@@ -1397,30 +1397,30 @@ L8E33:
 		jle	L8E33
 		pop	ax
 		retn
-_sub_18E2F	endp
+_adlib_notes_off	endp
 
-		public	_sub_18E48
-_sub_18E48	proc	near
+		public	_adlib_ev_escape
+_adlib_ev_escape	proc	near
 		push	ax
 		lodsb
 		mov	ah,0
 		add	si,ax
 		pop	ax
 		retn
-_sub_18E48	endp
+_adlib_ev_escape	endp
 
-		public	_sub_18E50
-_sub_18E50	proc	near
+		public	_adlib_ev_sysex
+_adlib_ev_sysex	proc	near
 		push	ax
 		lodsb
 		mov	ah,0
 		add	si,ax
 		pop	ax
 		retn
-_sub_18E50	endp
+_adlib_ev_sysex	endp
 
-		public	_sub_18E58
-_sub_18E58	proc	near
+		public	_adlib_ev_channel
+_adlib_ev_channel	proc	near
 		push	bx
 		push	cx
 		test	al,0Fh
@@ -1452,25 +1452,25 @@ L8E8B:
 		pop	bx
 		retn
 L8E8E:
-		call	_sub_18E93
+		call	_adlib_ev_program
 		jmp	L8E8B
-_sub_18E58	endp
+_adlib_ev_channel	endp
 
-		public	_sub_18E93
-_sub_18E93	proc	near
+		public	_adlib_ev_program
+_adlib_ev_program	proc	near
 		and	al,0Fh
 		mov	ah,al
 		mov	al,[si]
-		call	_sub_18B6B
+		call	_adlib_program
 		inc	si
 		retn
 L8E9E:
-		call	_sub_18EA3
+		call	_adlib_ev_note_on
 		jmp	L8E8B
-_sub_18E93	endp
+_adlib_ev_program	endp
 
-		public	_sub_18EA3
-_sub_18EA3	proc	near
+		public	_adlib_ev_note_on
+_adlib_ev_note_on	proc	near
 		push	ax
 		push	bx
 		push	cx
@@ -1489,7 +1489,7 @@ _sub_18EA3	proc	near
 		mov	ax,20h
 L8EB9:
 		push	ax
-		call	_sub_1905D
+		call	_adlib_note
 		add	sp,8
 		pop	es
 		pop	di
@@ -1514,151 +1514,151 @@ L8EC7:
 		pop	bx
 		pop	ds
 		and	al,0DFh
-		call	_sub_19007
+		call	_adlib_write
 		lodsb
 		lodsb
 		pop	ax
 		jmp	L8E8B
-_sub_18EA3	endp
+_adlib_ev_note_on	endp
 
-		public	_sub_18EEB
-_sub_18EEB	proc	near
+		public	_adlib_reset
+_adlib_reset	proc	near
 		push	ax
 		push	ax
 		mov	ah,40h
 		mov	al,0FFh
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		push	ax
 		mov	ah,41h
 		mov	al,0FFh
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		push	ax
 		mov	ah,42h
 		mov	al,0FFh
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		push	ax
 		mov	ah,48h
 		mov	al,0FFh
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		push	ax
 		mov	ah,49h
 		mov	al,0FFh
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		push	ax
 		mov	ah,4Ah
 		mov	al,0FFh
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		push	ax
 		mov	ah,50h
 		mov	al,0FFh
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		push	ax
 		mov	ah,51h
 		mov	al,0FFh
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		push	ax
 		mov	ah,52h
 		mov	al,0FFh
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		push	ax
 		mov	ah,43h
 		mov	al,0FFh
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		push	ax
 		mov	ah,44h
 		mov	al,0FFh
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		push	ax
 		mov	ah,45h
 		mov	al,0FFh
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		push	ax
 		mov	ah,4Bh
 		mov	al,0FFh
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		push	ax
 		mov	ah,4Ch
 		mov	al,0FFh
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		push	ax
 		mov	ah,4Dh
 		mov	al,0FFh
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		push	ax
 		mov	ah,53h
 		mov	al,0FFh
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		push	ax
 		mov	ah,54h
 		mov	al,0FFh
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		push	ax
 		mov	ah,55h
 		mov	al,0FFh
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		mov	ax,100h
 L8F91:
-		call	_sub_19007
+		call	_adlib_write
 		inc	ah
 		cmp	ah,40h
 		jne	L8F91
 		mov	ax,6000h
 L8F9E:
-		call	_sub_19007
+		call	_adlib_write
 		inc	ah
 		cmp	ah,0F6h
 		jne	L8F9E
 		mov	ax,406h
-		call	_sub_19007
+		call	_adlib_write
 		mov	ax,0BD00h
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		retn
-_sub_18EEB	endp
+_adlib_reset	endp
 
-		public	_sub_18FB6
-_sub_18FB6	proc	near
+		public	_adlib_probe
+_adlib_probe	proc	near
 		push	ax
 		push	cx
 		push	dx
 		mov	ax,460h
-		call	_sub_19007
+		call	_adlib_write
 		mov	ax,480h
-		call	_sub_19007
-		call	_sub_19056
+		call	_adlib_write
+		call	_adlib_status
 		push	ax
 		mov	ax,2FFh
-		call	_sub_19007
+		call	_adlib_write
 		mov	ax,421h
-		call	_sub_19007
+		call	_adlib_write
 		mov	cx,0C7h
 L8FD8:
-		call	_sub_19056
+		call	_adlib_status
 		loop	L8FD8
-		call	_sub_19056
+		call	_adlib_status
 		push	ax
 		mov	ax,460h
-		call	_sub_19007
+		call	_adlib_write
 		mov	ax,480h
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		pop	dx
 		mov	ah,0
@@ -1675,10 +1675,10 @@ L9001:
 		pop	cx
 		pop	ax
 		retn
-_sub_18FB6	endp
+_adlib_probe	endp
 
-		public	_sub_19007
-_sub_19007	proc	near
+		public	_adlib_write
+_adlib_write	proc	near
 		pushf
 		cli
 		push	ax
@@ -1745,19 +1745,19 @@ _sub_19007	proc	near
 		pop	ax
 		popf
 		retn
-_sub_19007	endp
+_adlib_write	endp
 
-		public	_sub_19056
-_sub_19056	proc	near
+		public	_adlib_status
+_adlib_status	proc	near
 		push	dx
 		mov	dx,388h
 		in	al,dx
 		pop	dx
 		retn
-_sub_19056	endp
+_adlib_status	endp
 
-		public	_sub_1905D
-_sub_1905D	proc	near
+		public	_adlib_note
+_adlib_note	proc	near
 		push	bp
 		mov	bp,sp
 		push	bx
@@ -1767,7 +1767,7 @@ _sub_1905D	proc	near
 		push	ax
 		mov	ah,8
 		mov	al,0
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		push	bx
 		push	ds
@@ -1776,7 +1776,7 @@ _sub_1905D	proc	near
 		mov	ds,bx
 		mov	bx,[bp+0Ah]
 		xor	bh,bh
-		mov	dl,[bx+_g_5593]
+		mov	dl,[bx+_adlib_op_ofs]
 		add	dl,43h
 		mov	ah,dl
 		push	ds
@@ -1805,7 +1805,7 @@ _sub_1905D	proc	near
 		push	ax
 		mov	ah,dl
 		mov	al,dh
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		pop	dx
 		pop	ax
@@ -1830,7 +1830,7 @@ _sub_1905D	proc	near
 		mov	al,0A0h
 		add	al,[bp+0Ah]
 		xchg	ah,al
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		pop	ds
 		mov	al,ah
@@ -1846,17 +1846,17 @@ _sub_1905D	proc	near
 		mov	al,0B0h
 		add	al,[bp+0Ah]
 		xchg	al,ah
-		call	_sub_19007
+		call	_adlib_write
 		pop	ax
 		pop	dx
 		pop	cx
 		pop	bx
 		pop	bp
 		retn
-_sub_1905D	endp
+_adlib_note	endp
 
-		public	_sub_19115
-_sub_19115	proc	near
+		public	_spk_notes_off
+_spk_notes_off	proc	near
 		push	ax
 		push	bx
 		push	cx
@@ -1914,7 +1914,7 @@ L916F:
 		cmp	ax,word ptr cs:L83EF
 		je	short L9190
 		push	ax
-		call	_sub_191B9
+		call	_spk_set_divisor
 		pop	ax
 L9190:
 		mov	word ptr cs:L83EF,ax
@@ -1936,45 +1936,45 @@ L91A9:
 		in	al,61h
 		and	al,0FCh
 		jmp	L91A6
-_sub_19115	endp
+_spk_notes_off	endp
 
-		public	_sub_191B9
-_sub_191B9	proc	near
+		public	_spk_set_divisor
+_spk_set_divisor	proc	near
 		push	ax
 		mov	al,0B6h
 		out	43h,al
-		call	_sub_18A3B
+		call	_spk_io_delay
 		pop	ax
 		out	42h,al
-		call	_sub_18A3B
+		call	_spk_io_delay
 		mov	al,ah
 		out	42h,al
-		call	_sub_18A3B
+		call	_spk_io_delay
 		retn
-_sub_191B9	endp
+_spk_set_divisor	endp
 
-		public	_sub_191CF
-_sub_191CF	proc	near
+		public	_spk_ev_escape
+_spk_ev_escape	proc	near
 		push	ax
 		lodsb
 		mov	ah,0
 		add	si,ax
 		pop	ax
 		retn
-_sub_191CF	endp
+_spk_ev_escape	endp
 
-		public	_sub_191D7
-_sub_191D7	proc	near
+		public	_spk_ev_sysex
+_spk_ev_sysex	proc	near
 		push	ax
 		lodsb
 		mov	ah,0
 		add	si,ax
 		pop	ax
 		retn
-_sub_191D7	endp
+_spk_ev_sysex	endp
 
-		public	_sub_191DF
-_sub_191DF	proc	near
+		public	_spk_ev_channel
+_spk_ev_channel	proc	near
 		push	ax
 		push	bx
 		mov	ah,al
@@ -2019,12 +2019,12 @@ L9219:
 L9225:
 		jmp	L9214
 L9227:
-		call	_sub_1922C
+		call	_spk_ev_program
 		jmp	L920D
-_sub_191DF	endp
+_spk_ev_channel	endp
 
-		public	_sub_1922C
-_sub_1922C	proc	near
+		public	_spk_ev_program
+_spk_ev_program	proc	near
 		and	al,0Fh
 		mov	ah,al
 		mov	al,[si]
@@ -2036,10 +2036,10 @@ _sub_1922C	proc	near
 		pop	bx
 		inc	si
 		retn
-_sub_1922C	endp
+_spk_ev_program	endp
 
-		public	_sub_19241
-_sub_19241	proc	near
+		public	_adlib_sfx
+_adlib_sfx	proc	near
 		push	bp
 		mov	bp,sp
 		push	ds
@@ -2049,7 +2049,7 @@ _sub_19241	proc	near
 		mov	si,offset L9272
 		mov	bx,[bp+4]
 		mov	ah,1
-		call	_sub_18B81
+		call	_adlib_bank_patch
 		mov	ax,@code
 		mov	ds,ax
 		mov	si,offset L9272
@@ -2058,12 +2058,12 @@ _sub_19241	proc	near
 		mov	al,[bp+8]
 		mov	[si+1],al
 		mov	al,1
-		call	_sub_18EA3
+		call	_adlib_ev_note_on
 		pop	si
 		pop	ds
 		pop	bp
 		retn
-_sub_19241	endp
+_adlib_sfx	endp
 L9272	label	byte		; message bytes are stored here before sending
 		db	10 dup (0)
 		end

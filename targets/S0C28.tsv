@@ -1,8 +1,8 @@
 # segment S0C28 base 0xD480 size 0xAD0 org 0x0
 # asm unit at 0C28:0000-0ACF (map/units.tsv); names are listing-style placeholders
-sub_1C280	sub_1C280	0x0	0x7E
-sub_1C2FE	sub_1C2FE	0x7E	0x115
-sub_1C413	sub_1C413	0x193	0x1
-sub_1C414	sub_1C414	0x194	0x31C
-sub_1C730	sub_1C730	0x4B0	0x559
-sub_1CC89	sub_1CC89	0xA09	0xC7
+unpack_chunks_far	sub_1C280	0x0	0x7E
+upk_move_to_top	sub_1C2FE	0x7E	0x115
+upk_type_nop	sub_1C413	0x193	0x1
+upk_type4_rle	sub_1C414	0x194	0x31C
+upk_type12_bitmask	sub_1C730	0x4B0	0x559
+upk_check_header	sub_1CC89	0xA09	0xC7

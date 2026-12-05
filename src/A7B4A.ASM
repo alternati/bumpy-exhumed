@@ -25,7 +25,7 @@
 		extrn	_video_menu_far:far
 		extrn	_page_flip_far:far
 		extrn	_rect_queue_add_far:far
-		extrn	_sub_1C280:far
+		extrn	_unpack_chunks_far:far
 
 		.data
 		public	_tick_channels, _timeout_slots, _tick_channels_ptr, _tick_counters
@@ -83,7 +83,7 @@ _unpack_chunks	proc	near
 		mov	dx,[bp+0Eh]
 		mov	cx,[bp+0Ch]
 		pop	bp
-		call	far ptr _sub_1C280
+		call	far ptr _unpack_chunks_far
 		ret
 _unpack_chunks	endp
 

@@ -7,8 +7,8 @@
 PROBE_TEXT	segment byte public 'CODE'
 		assume	cs:PROBE_TEXT, ds:nothing
 
-		public	_sub_1CC89
-_sub_1CC89	proc	near
+		public	_upk_check_header
+_upk_check_header	proc	near
 		mov	ax,ds:[4E2Ah]
 		push	ax
 		mov	ax,ds:[4E28h]
@@ -87,7 +87,7 @@ done:		pop	ax
 		pop	ax
 		mov	ds:[4E2Ah],ax
 		retn
-_sub_1CC89	endp
+_upk_check_header	endp
 
 PROBE_TEXT	ends
 		end

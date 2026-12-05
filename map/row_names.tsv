@@ -275,7 +275,7 @@
 80BC	blit_mem_to_page	blits an s_obj rectangle from a memory image to a screen page A80AC.ASM:73 -> _sub_1B907; bumpy.h:9; T0203.C:452 sure
 88E5	music_detect	detects the music devices once (MPU-401 4, AdLib 1) and returns the mask of those found A80AC.ASM:622 (_sub_18A75 MPU, _sub_18B2A OPL); T5C87.C:1672 likely
 891E	music_set_device	selects the music device from a mask (lowest set bit; 0: PC speaker on timer channel 1) A80AC.ASM:654 (falls into _sub_1892F, L895C _sub_17DF9 bx=1); T5C87.C:1674 likely
-8977	music_play	stops any tune and starts playing a song (song, work buffer, flag) A80AC.ASM:703 (_sub_17E1F, _sub_185B5, jmp _sub_187CD); T0BF9.C:1949 likely
+8977	music_play	stops any tune and starts playing a song (song, AdLib patch bank, play count) A80AC.ASM:703 (_sub_17E1F, _sub_185B5, jmp _sub_187CD); T0BF9.C:1949 likely
 8999	music_playing	nonzero while a tune is playing A80AC.ASM:723; T0BF9.C:1950 (while loop) likely
 89A8	music_stop	stops the tune: timer channel 0 off, device silenced A80AC.ASM:734 (_sub_17E1F ax=0, _sub_185B5); T0BF9.C:1956 sure
 8A07	midi_drum_on	MIDI note-on 99h (channel 10, percussion): note, velocity A80AC.ASM:792 (mov ah,99h -> _sub_18A0D); bumpy.h s_drum; T5C87.C:1687 sure
@@ -361,3 +361,54 @@ CDE5	farptr_sub_far	DX:AX = ES:DI - BX:AX bytes (32-bit count), normalized (huge
 AD50	gfx_nop_far	emptied graphics-driver entry (a bare far ret) between rect_fill's far body and rect_queue_clear_far; only caller is its wrapper; original purpose not recoverable src/S0AB9B.ASM:73-76; IDA nullsub_3, only xref seg000:7B80 (= src/A7B4A.ASM:97) probable
 7B76	gfx_nop	C wrapper of the emptied driver entry: one far pointer or long argument into DX:AX (same shape as rect_fill, palette_table_set, rect_queue_add); never called src/A7B4A.ASM:90-99; no call in src/*.C, no prototype in src/include/sys.h, not a proc in the IDA listing (no xref) probable
 B1EF	text_char_end_nop	empty near hook (bare retn) called once, as the last step of the modes 1/2/5 character routine after the glyph is blitted to the page src/S0AB9B.ASM:747-748; only caller src/S0AB9G.ASM:730 (_sub_1C197, in _text_char_fns src/S0AB9G.ASM:47); IDA nullsub_8 probable
+85B5	music_silence	silences the current device: dispatch on cs:L85B3 (0 speaker, 4 MPU-401, 1 AdLib) to the three all-notes-off routines src/A80AC.ASM:145-165; called by music_stop :741, music_play :714, song tick :261 sure
+85DB	song_ev_escape	MIDI file F7 (escape) event: dispatch by device src/A80AC.ASM:168-188; called at :401 after cmp al,0F7h sure
+8600	song_ev_sysex	MIDI file F0 (sysex) event: dispatch by device src/A80AC.ASM:191-211; called at :404 on al==0F0h sure
+8626	song_ev_channel	channel voice event (status 80h-EFh): dispatch by device; the proc also holds the far timer tick L864C that counts down each track's delta and replays or stops the song src/A80AC.ASM:214-233, tick :234-325; called at :407 (al<0F0h) sure
+86E9	song_timer_start	computes the tick rate from the division (L85A3) and tempo (L85A5/L85A7) and installs tick L864C on timer channel 0 via _sub_17DF9 src/A80AC.ASM:329-357 (mul 0F42h, div tempo>>8, cx=offset L864C, bx=0) sure
+8722	song_timer_restart	song_timer_start with bx, dx, ds, es kept; called when a song starts src/A80AC.ASM:360-371; called at :492 probable
+872E	mpu_send_run	sends al, then cx bytes from ds:si, to the MPU-401 src/A80AC.ASM:374-383 (lodsb / _sub_189E2 loop) sure
+873C	song_track_step	plays one track's events until a nonzero delta time: channel/F0/F7 dispatch, meta FF 51 tempo, FF 2F end of track (dec track count), FF 20 channel prefix, other meta skipped src/A80AC.ASM:386-446 sure
+87A2	song_tracks_prime	for each track reads the first delta time, plays its time-0 events and stores the delta at track+40h and the pointer src/A80AC.ASM:449-469; called from the header parser :561 sure
+87CD	song_start	C entry reached by jmp from music_play: (song far ptr, patch bank far ptr -> g_5580, play count -> L8483); parses the file and starts the timer; returns 1 if started src/A80AC.ASM:472-501; :715 jmp; T0BF9.C:1934 sure
+8809	song_parse	checks 'MThd', length 6, format not 2, 1-16 tracks, division; records each 'MTrk' pointer in L81CC; primes the tracks; ax=FFFFh ok, 0 bad src/A80AC.ASM:504-568 (544Dh 6468h, 544Dh 6B72h) sure
+8891	midi_read_varlen	reads a MIDI variable-length quantity (1-4 bytes) at ds:si into dx:ax; ZF if zero src/A80AC.ASM:571-619 sure
+892F	music_force_device	body of music_set_device without the once-only guard: lowest set bit of the mask arg becomes the device (L85B3, g_5586); mask 0 installs the speaker tick L9136 on timer channel 1 src/A80AC.ASM:664-700; music_set_device falls in :654-661 probable
+89E2	mpu_write	waits for port 331h bit 40h clear and writes ah to 330h; on timeout clears the MPU flag g_557C and the track count src/A80AC.ASM:766-789 sure
+8A0D	midi_send_msg3	sends a 3-byte MIDI message to the MPU: status ah, then the two stack args (note, velocity); midi_drum_on enters with ah=99h src/A80AC.ASM:799-811; :792-796 sure
+8A23	song_ptr_norm	normalises the far pointer ds:si (si &= 15, ds += si>>4) src/A80AC.ASM:814-829; called per track :540 and after events :442 sure
+8A3B	spk_io_delay	short delay (loop cx=4) between PIT port writes; dead code after its retn sends CC 7Bh/79h/07h to all 16 MIDI channels src/A80AC.ASM:832-838 (dead :839-853); called from :1946-1952 sure
+8A65	mpu_send_ctrl_7f	sends status bh, controller bl, value 7Fh to the MPU; only called from the dead code in sub_18A3B src/A80AC.ASM:857-865 probable
+8A75	mpu_detect	MPU-401 probe: reset FFh to 331h, wait for ack FEh on 330h (3 tries, 1388h polls), then UART mode 3Fh; clears g_557C on failure; returns g_557C src/A80AC.ASM:868-921; called by music_detect :632 (bit 4) sure
+8AD0	mpu_notes_off	note-on with velocity 0 for notes 7Fh..1 on statuses 99h..91h (MIDI channels 10..2) src/A80AC.ASM:924-948 (bx=9009h); device 4 branch of music_silence :155 sure
+8AF6	mpu_ev_escape	F7 event on MPU: length byte, then sends the following bytes raw src/A80AC.ASM:951-962 sure
+8B04	mpu_ev_sysex	F0 event on MPU: sends F0h then the length-counted bytes src/A80AC.ASM:965-972 sure
+8B0D	mpu_ev_channel	channel event on MPU: status (channel 0 replaced by the track's channel prefix) plus 2 data bytes, 1 for Cx src/A80AC.ASM:975-991 sure
+8B2A	adlib_detect	sets g_557E: probes the OPL2 and, if found, resets it; returns g_557E; dead code after the retn sets patches 0-5 on voices 1-6 src/A80AC.ASM:994-1006 (dead :1007-1019); music_detect :639 (bit 1) sure
+8B6B	adlib_program	sets patch al on voice ah, all registers kept (wrapper of sub_18B81) src/A80AC.ASM:1023-1042; called from the Cx handler :1464 sure
+8B81	adlib_bank_patch	looks program bx up in the patch bank at g_5580 ([bank+0Ch] table of 12-byte entries -> index, [bank+10h] + index*30) and loads it on voice ah src/A80AC.ASM:1045-1085 probable
+8BC8	adlib_load_patch	writes a 30-byte patch at ds:di to voice al: C0+v feedback/connection, then 40/60/80/20/E0 for the modulator and +3 for the carrier (operator offset from g_5593); patch[0] nonzero: modulator registers only at offset 1 src/A80AC.ASM:1088-1378 sure
+8E2F	adlib_notes_off	calls sub_1905D(voice,0,0,0) for voices 1..9: key off src/A80AC.ASM:1381-1400; device 1 branch of music_silence :160 sure
+8E48	adlib_ev_escape	F7 event on AdLib: skipped (length byte + data) src/A80AC.ASM:1403-1410; :183 sure
+8E50	adlib_ev_sysex	F0 event on AdLib: skipped src/A80AC.ASM:1413-1420; :206 sure
+8E58	adlib_ev_channel	channel event on AdLib (channels 0-8 only): Cx program change, 9x note on, 8x note off (clears key-on bit 20h of the shadowed B0+ch); others skipped src/A80AC.ASM:1423-1457, note off :1501-1521 sure
+8E93	adlib_ev_program	Cx on AdLib: adlib_program(patch [si], voice = channel) src/A80AC.ASM:1460-1466 sure
+8EA3	adlib_ev_note_on	9x on AdLib: reads note and velocity and calls sub_1905D(channel, note, velocity, key-on 20h unless velocity 0); the proc also holds the 8x note-off tail src/A80AC.ASM:1473-1500 sure
+8EEB	adlib_reset	OPL2 reset: total level FFh on all 18 operators, registers 01-3Fh and 60-F5h zeroed, reg 4 = 06h, BDh = 0 src/A80AC.ASM:1525-1635 sure
+8FB6	adlib_probe	the standard AdLib timer test (reg 4 = 60h,80h; status; reg 2 = FFh; reg 4 = 21h; wait; status & E0h == C0h and first == 0); ZF clear if present src/A80AC.ASM:1638-1678 sure
+9007	adlib_write	writes value al to OPL2 register ah (388h index, 389h data, in al,dx delays) and keeps a shadow copy in cs:L80CC[reg] src/A80AC.ASM:1681-1748 sure
+9056	adlib_status	reads the OPL2 status port 388h into al src/A80AC.ASM:1751-1757 sure
+905D	adlib_note	(voice, note, velocity, key-on bits): carrier level 43h+op from velocity, F-number low to A0+voice, block/F-number high/key-on to B0+voice (fnumtab, octavetab, semitonetab) src/A80AC.ASM:1760-1856 sure
+9115	spk_notes_off	PC speaker silence: clears the 15 channel notes at L83CC and the speaker gate (port 61h &= FCh); the proc also holds the far speaker tick L9136 (alternates two channels, period table L8489) src/A80AC.ASM:1859-1878, tick :1879-1938 sure
+91B9	spk_set_divisor	programs PIT channel 2 (43h = B6h, divisor ax to 42h low then high) src/A80AC.ASM:1942-1954 sure
+91CF	spk_ev_escape	F7 event on the speaker: skipped src/A80AC.ASM:1957-1964; :173 sure
+91D7	spk_ev_sysex	F0 event on the speaker: skipped src/A80AC.ASM:1967-1974; :196 sure
+91DF	spk_ev_channel	channel event on the speaker: 9x stores the note in L83CC[channel] (0 if velocity 0), 8x clears it, Cx program change, others skipped src/A80AC.ASM:1977-2024 sure
+922C	spk_ev_program	Cx on the speaker: stores the program number in L8473[channel] (indexes the transpose table L83F1 in the tick) src/A80AC.ASM:2027-2039; used :1890-1896 sure
+9241	adlib_sfx	C-callable (patch, note, velocity): loads bank patch on voice 1 and plays a note-on on channel 1 through the message bytes at L9272; no caller found in src/ src/A80AC.ASM:2042-2066 probable
+C280	unpack_chunks_far	far entry: DI:SI=buffer, BX:AX=packed length, DX:CX=buffer size; checks header, dispatches on type word through the handler table, repeats in place while type word > 0; AX=3 on bad header src/S0C28.ASM:81-137; src/A7B4A.ASM:76-88; src/T0BF9.C:1856 sure
+C2FE	upk_move_to_top	moves upk_size bytes (rounded up to 16) from the buffer start to just below upk_limit, backwards by words; result in upk_n = 1 done / 2 does not fit src/S0C28.ASM:143-243; called src/S0C28.ASM:743 sure
+C413	upk_type_nop	handler for every type but 4 and 12: a bare retn src/S0C28.ASM:247-249; table src/S0C28.ASM:57 sure
+C414	upk_type4_rle	type 4 handler: RLE with an escape byte (byte at +0Ch); escape,value,count = run; escape,escape = literal escape src/S0C28.ASM:253-591 (escape :266, compare :415-419, run loop :497-519) sure
+C730	upk_type12_bitmask	type 12 handler: 1 bit per output byte (32-bit big-endian groups); 1 = the key byte, 0 = next literal byte src/S0C28.ASM:595-1103 (bit reload :816-851, shift :853-859, literal :860, key byte :987) sure
+CC89	upk_check_header	reads the 12-byte big-endian header at upk_buf (size, aux long, type, XOR check word); CF set when invalid src/S0C28.ASM:1106-1185; called :105 sure
