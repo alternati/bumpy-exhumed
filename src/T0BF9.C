@@ -120,7 +120,7 @@ unsigned char g_monpath_cur;                      /* DS:8562: the monster's curr
 unsigned char bf1;                      /* DS:8563, name chosen */
 unsigned char b_enemy_col_no;                      /* DS:8564, name chosen */
 unsigned char b_enemy_row_no;                      /* DS:8565, name chosen */
-unsigned char bf4;                      /* DS:8566, name chosen */
+unsigned char b_wall_slot_no;                      /* DS:8566, name chosen */
 char rest0[5];                          /* DS:8567, name chosen */
 unsigned char the_slot0;                      /* DS:856C, name chosen */
 unsigned char balldead;                     /* DS:856D, name chosen */
@@ -132,7 +132,7 @@ unsigned char exitsquare;                     /* DS:8572, name chosen */
 char gapz0[1];                          /* DS:8573, name chosen */
 struct s_hs *recptr;                     /* DS:8574, name chosen */
 unsigned char slot_next0;                      /* DS:8578, name chosen */
-unsigned char dn1;                      /* DS:8579, name chosen */
+unsigned char slot_next1;                      /* DS:8579, name chosen */
 int t2;                                 /* DS:857A, name chosen */
 int t6;                                 /* DS:857C, name chosen */
 unsigned char *linku0;                  /* DS:857E, name chosen */
@@ -908,23 +908,23 @@ void wallanim_step(void)
     struct s_animslot *p;
     register unsigned char i;
 
-    bf4 = 0;
+    b_wall_slot_no = 0;
     for (i = 0; i < 4; i++) {
-        p = (struct s_animslot *)g_4CBC[bf4];
+        p = (struct s_animslot *)wanim_slots[b_wall_slot_no];
         if (p->state) {
             pp32 = p->script;
-            dn1 = *pp32;
+            slot_next1 = *pp32;
             p->script++;
-            p->frame = dn1;
-            if (dn1 == 0xFF)
+            p->frame = slot_next1;
+            if (slot_next1 == 0xFF)
                 p->state = 0;
-            else if (dn1) {
-                q = wallframes[dn1];
+            else if (slot_next1) {
+                q = wallframes[slot_next1];
                 p->dy = q[0];
                 p->spr = q[1];
             }
         }
-        bf4++;
+        b_wall_slot_no++;
     }
 }
 
@@ -977,7 +977,7 @@ void wallanim_render(void)
 
     i = 0;
     do {
-        p = (struct s_animslot *)g_4CBC[i];
+        p = (struct s_animslot *)wanim_slots[i];
         c = p->state;
         if (c != 0 && c != 0xFF) {
             k = p->cell;
@@ -1084,7 +1084,7 @@ void wallanim_show(void)
 
     i = 0;
     do {
-        p = g_4CBC[i];
+        p = wanim_slots[i];
         c = p[0];
         if (c != 0 && c != 0xFF) {
             k = p[1];
@@ -1776,11 +1776,11 @@ void board_draw(void)
     g_4C98 = 0;
     g_4CA4 = 0;
     p1 = tanim_slots[0];
-    p2 = (struct s_animslot *)g_4CBC[0];
+    p2 = (struct s_animslot *)wanim_slots[0];
     dn3 = p1->state = 1;
     dn4 = p2->state = 1;
     slot_next0 = p1->frame = 1;
-    dn1 = p2->frame = 1;
+    slot_next1 = p2->frame = 1;
     cell_ix = pp60->startcell;
     if (cell_ix)
         cell_ix--;
@@ -1959,7 +1959,7 @@ void ball_reset(void)
     spr_now = 0;
     dying_cnt = 0;
     dn3 = slot_next0 = 0;
-    dn4 = dn1 = 0;
+    dn4 = slot_next1 = 0;
     cmd = 0;
     jump_fx_val = 0;
     cur_drop_anim_no = 0;

@@ -212,7 +212,7 @@ def hold_at_start(s, func='mon_think', log=print, key='ArrowDown'):
     raise RuntimeError(f'not held in {func} after the key')
 
 
-def step_frames(s, phys, n, log=print, ms=20):
+def step_frames(s, phys, n, log=print, ms=20, other=None, keys=()):
     """From a hold at PHYS (hold_at_start), N times: let the game go for about a frame and hold it
     again (Exhume's Session.step_frame), then log the ball and tile-animation slot 0 when they change.
     Returns the lines logged: 'fl1 00 cell 40 tileu 08 slot0 00/47/00 next 00'"""
@@ -220,13 +220,27 @@ def step_frames(s, phys, n, log=print, ms=20):
     sym = {l.split('\t')[0][1:]: int(l.split('\t')[1][3:], 16)
            for l in open(os.path.join(frames.ROOT, 'symbols.tsv')) if '\tDS:' in l}
     st, ln = stack_area(s); out = []
+    # OTHER (a function called later in the same loop pass: mon_check_catch after mon_think) makes
+    # each step exactly one pass (Exhume's Session.step_loop); without it, about a frame (step_frame)
+    ob = code_phys(s, frames.exit_ip(other))[0] if other else None
+    keys = [(int(k.split(':', 1)[0]), k.split(':', 1)[1]) for k in keys]
     for i in range(n):
-        held = s.step_frame(phys, st, ln, ms)
+        ks = [k for j, k in keys if j == i]
+        if ks:                                          # A key needs the game running: let it
+            s.step('u:%X' % phys); s.steps(*ks); s.step('b:%X' % phys)     # go for the key, hold again
+            held = s.wait_held(phys, st, ln)
+        else: held = s.step_loop(phys, ob, st, ln) if other else s.step_frame(phys, st, ln, ms)
         d = s.dump('fr', ds(4), 0x8600)
         b = lambda name: d[sym[name] - 4]
         sl = d[0x4C40 - 4:0x4C40 + 8]
         line = 'fl1 %02X cell %d tileu %02X slot0 %02X/%d/%02X next %02X' % (
             b('fl1'), b('cell_ix'), b('g_tileu'), sl[0], sl[1], sl[6], b('slot_next0'))
+        if other:                                       # exact: log every pass, phase must alternate
+            line = 'phase %d step %d ' % (b('phase'), b('cur_path_step_ch')) + line
+        if keys:                                        # The wall side (a wall hit)
+            w = d[0x4C80 - 4:0x4C80 + 8]
+            line += ' | bfb2 %d wall %02X wslot0 %02X/%d/%02X wnext %02X' % (
+                b('bfb2'), b('the_wall'), w[0], w[1], w[6], b('slot_next1'))
         if not out or out[-1] != line:
             out.append(line); log('%3d %s%s' % (i, '' if held else '(not held) ', line))
     return out
@@ -242,6 +256,9 @@ def main(argv):
     ap.add_argument('--run', action='store_true', help='then start play and wait for the main loop')
     ap.add_argument('--hold', nargs='?', const='mon_think', help='start play held in FUNC (mon_think)')
     ap.add_argument('--steps', type=int, default=0, help='with --hold, step N frames and log each change')
+    ap.add_argument('--key', action='append', default=[], help='N:STEP, a key step before step N')
+    ap.add_argument('--exact', nargs='?', const='mon_check_catch',
+                    help='exact steps, one loop pass each, holding at this later function in turn')
     a = ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)
     t = time.time()
@@ -251,7 +268,7 @@ def main(argv):
         if a.run: start_play(s, log)
         if a.hold:
             ph = hold_at_start(s, a.hold, log)
-            if a.steps: step_frames(s, ph, a.steps, log)
+            if a.steps: step_frames(s, ph, a.steps, log, other=a.exact, keys=a.key)
         s.step('s:level')
         if a.fifo: serve(s, a.fifo)
     return 0

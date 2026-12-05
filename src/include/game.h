@@ -235,7 +235,7 @@ extern unsigned char g_monpath_cur;
 extern unsigned char bf1;  /* DS:8563, name chosen */
 extern unsigned char b_enemy_col_no;  /* DS:8564, name chosen */
 extern unsigned char b_enemy_row_no;  /* DS:8565, name chosen */
-extern unsigned char bf4;  /* DS:8566, name chosen */
+extern unsigned char b_wall_slot_no;  /* DS:8566, name chosen */
 extern char rest0[5];  /* DS:8567, name chosen */
 extern unsigned char the_slot0;  /* DS:856C, name chosen */
 extern unsigned char balldead;  /* DS:856D, name chosen */
@@ -246,7 +246,7 @@ extern unsigned char monster_cell_ix;
 extern unsigned char exitsquare;  /* DS:8572, name chosen */
 extern struct s_hs *recptr;  /* DS:8574, name chosen */
 extern unsigned char slot_next0;  /* DS:8578, name chosen */
-extern unsigned char dn1;  /* DS:8579, name chosen */
+extern unsigned char slot_next1;  /* DS:8579, name chosen */
 extern int t2;  /* DS:857A, name chosen */
 extern int t6;  /* DS:857C, name chosen */
 extern unsigned char *linku0;  /* DS:857E, name chosen */

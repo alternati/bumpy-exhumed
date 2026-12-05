@@ -1526,14 +1526,14 @@ void wallanim_start(unsigned char a)
     struct s_animslot *p;
     unsigned char i, c;
 
-    if ((bf4 = a) != 0) {
+    if ((b_wall_slot_no = a) != 0) {
         c = g_689C != 4 ? wanimsnd_spk[a] : wanimsnd_midi[a];
         if (c)
             sfx_play(c);
         q = wallanims[a];
         i = 0;
 again:    /* goto kept: as in tileanim_start */
-        p = (struct s_animslot *)g_4CBC[i];
+        p = (struct s_animslot *)wanim_slots[i];
         a = p->state;
         i++;
         if (!a)
@@ -1541,7 +1541,7 @@ again:    /* goto kept: as in tileanim_start */
         if (a == 0xFF) {
             i = 0;
             do {
-                p = (struct s_animslot *)g_4CBC[i];
+                p = (struct s_animslot *)wanim_slots[i];
                 a = p->state;
                 i++;
             } while (a != 0 && a != 0xFF);

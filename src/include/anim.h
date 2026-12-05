@@ -138,8 +138,8 @@ extern unsigned char g_4C80;
 extern unsigned char g_4C8C;
 extern unsigned char g_4C98;
 extern unsigned char g_4CA4;
-extern unsigned char *g_4CBC[];
 extern char g_4CD0[];
 extern struct s_animslot *tanim_slots[];
+extern unsigned char *wanim_slots[];
 
 #endif
