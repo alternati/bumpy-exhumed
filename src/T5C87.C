@@ -1239,10 +1239,10 @@ void step_wall_hit(void)
 {
     unsigned char c;
 
-    c = g_689C != 4 ? wallsnd_spk[sel3] : wallsnd_midi[sel3];
+    c = g_689C != 4 ? wallsnd_spk[the_wall] : wallsnd_midi[the_wall];
     if (c)
         sfx_play(c);
-    if (sel3 >= 0x0E && sel3 < 0x12)
+    if (the_wall >= 0x0E && the_wall < 0x12)
         wall_match_check();
 }
 
@@ -1296,8 +1296,8 @@ void step_move_right(void)
 
 void step_jump_key(void)
 {
-    if (!md3 && ((cmd & 0x10) || (cmd & 1)))
-        tileanim_jump(g_3CDA[md2 = g_tileu]);
+    if (!enter_cur && ((cmd & 0x10) || (cmd & 1)))
+        tileanim_jump(g_3CDA[enter_tile0 = g_tileu]);
 }
 
 void step_down_key(void)
@@ -1352,7 +1352,7 @@ void step_hop_left(void)
     if (done_path_no != 3 && done_path_no != 0x0F)
         tileanim_ball_sel(tasel_01);
     if (column_of_ball)
-        wallanim_start(wasel_01[sel3]);
+        wallanim_start(wasel_01[the_wall]);
 }
 
 void step_hop_right(void)
@@ -1360,14 +1360,14 @@ void step_hop_right(void)
     if (done_path_no != 3 && done_path_no != 0x0F)
         tileanim_ball_sel(tasel_02);
     if (column_of_ball != 7)
-        wallanim_start(wasel_02[sel3]);
+        wallanim_start(wasel_02[the_wall]);
 }
 
 void step_tile_enter(void)
 {
     g_tanim_cell_ix = cell_ix;
     ball_tile_enter();
-    if (bf5 == 0x5B)
+    if (the_slot0 == 0x5B)
         k7 = 0;
 }
 
@@ -1380,7 +1380,7 @@ void step_hop_left_8(void)
     sfx_play(g_689C != 4 ? 8 : 0x2F);
     tileanim_at_ball(0x18);
     if (column_of_ball)
-        wallanim_start(wasel_08[sel3]);
+        wallanim_start(wasel_08[the_wall]);
 }
 
 void step_hop_right_9(void)
@@ -1388,7 +1388,7 @@ void step_hop_right_9(void)
     sfx_play(g_689C != 4 ? 8 : 0x2F);
     tileanim_at_ball(0x19);
     if (column_of_ball != 7)
-        wallanim_start(wasel_09[sel3]);
+        wallanim_start(wasel_09[the_wall]);
 }
 
 void step_wall_27(void)
@@ -1427,14 +1427,14 @@ void step_wall_2a(void)
 
 void wallanim_by_wall(unsigned char *p)
 {
-    wallanim_start(p[sel3]);
+    wallanim_start(p[the_wall]);
     cmd = 0;
 }
 
 void step_wall_38(void)
 {
     if (column_of_ball) {
-        wallanim_start(wasel_08[sel3]);
+        wallanim_start(wasel_08[the_wall]);
         cmd = 0;
     }
 }
@@ -1442,7 +1442,7 @@ void step_wall_38(void)
 void step_wall_39(void)
 {
     if (column_of_ball != 7) {
-        wallanim_start(wasel_09[sel3]);
+        wallanim_start(wasel_09[the_wall]);
         cmd = 0;
     }
 }
@@ -1455,7 +1455,7 @@ void step_wall_34(void)
 
 void step_wall_1a(void)
 {
-    wallanim_start(wasel_34[sel3]);
+    wallanim_start(wasel_34[the_wall]);
     cmd = 0;
 }
 
@@ -1467,7 +1467,7 @@ void step_wall_35(void)
 
 void step_wall_1b(void)
 {
-    wallanim_start(wasel_35[sel3]);
+    wallanim_start(wasel_35[the_wall]);
     cmd = 0;
 }
 
@@ -1496,7 +1496,7 @@ void tileanim_start(unsigned char a)
     q = tileanims[a];
     i = 0;
 again:    /* goto kept: copies the original's jumps (the parameter is reused as a loop variable in crossing loops); no structured form tried matched */
-    p = g_4C70[i];
+    p = tanim_slots[i];
     a = p->state;
     i++;
     if (!a)
@@ -1504,7 +1504,7 @@ again:    /* goto kept: copies the original's jumps (the parameter is reused as 
     if (a == 0xFF) {
         i = 0;
         do {
-            p = g_4C70[i];
+            p = tanim_slots[i];
             a = p->state;
             i++;
         } while (a != 0 && a != 0xFF);
@@ -1562,12 +1562,12 @@ assign:    /* goto target kept, see again: above */
 
 void cell_get_tile(unsigned char i)
 {
-    md1 = pp60->tile[i];
+    m_tile = pp60->tile[i];
 }
 
 void cell_get_wall(unsigned char i)
 {
-    sel3 = pp60->wall[i];
+    the_wall = pp60->wall[i];
 }
 
 void cell_get_item(unsigned char i)
@@ -1613,10 +1613,10 @@ void ball_tile_enter(void)
     unsigned char c;
 
     cell_get_tile(cell_ix);
-    c = tasel_enter[md1];
+    c = tasel_enter[m_tile];
     if (c) {
-        md2 = g_tileu;
-        md3 = c;
+        enter_tile0 = g_tileu;
+        enter_cur = c;
         tileanim_at_ball(c);
     }
 }

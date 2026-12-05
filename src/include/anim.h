@@ -134,12 +134,12 @@ extern unsigned char wallpath_09[32];
 extern unsigned char g_4C40;
 extern unsigned char g_4C4C;
 extern unsigned char g_4C58;
-extern struct s_animslot *g_4C70[];
 extern unsigned char g_4C80;
 extern unsigned char g_4C8C;
 extern unsigned char g_4C98;
 extern unsigned char g_4CA4;
 extern unsigned char *g_4CBC[];
 extern char g_4CD0[];
+extern struct s_animslot *tanim_slots[];
 
 #endif

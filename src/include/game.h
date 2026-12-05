@@ -186,9 +186,9 @@ extern char skipb0[1];  /* DS:791B, name chosen */
 extern int pos0;  /* DS:791C, name chosen */
 extern int pos1;  /* DS:791E, name chosen */
 extern unsigned char monodds;
-extern unsigned char md1;  /* DS:7921, name chosen */
-extern unsigned char md2;  /* DS:7922, name chosen */
-extern unsigned char md3;  /* DS:7923, name chosen */
+extern unsigned char m_tile;  /* DS:7921, name chosen */
+extern unsigned char enter_tile0;  /* DS:7922, name chosen */
+extern unsigned char enter_cur;  /* DS:7923, name chosen */
 extern unsigned char g_tileu;  /* DS:7924, name chosen */
 extern char pd0[1];  /* DS:7925, name chosen */
 extern void *iobuf;  /* DS:7926, name chosen */
@@ -223,7 +223,7 @@ extern unsigned char taba0[768];  /* DS:824E, name chosen */
 extern unsigned char choiceno;  /* DS:854E, name chosen */
 extern unsigned char sel1;  /* DS:854F, name chosen */
 extern unsigned char sel2;  /* DS:8550, name chosen */
-extern unsigned char sel3;  /* DS:8551, name chosen */
+extern unsigned char the_wall;  /* DS:8551, name chosen */
 extern unsigned char done_path_no;  /* DS:8552, name chosen */
 extern char gapz[1];  /* DS:8553, name chosen */
 extern int *link0;  /* DS:8554, name chosen */
@@ -237,7 +237,7 @@ extern unsigned char b_enemy_col_no;  /* DS:8564, name chosen */
 extern unsigned char b_enemy_row_no;  /* DS:8565, name chosen */
 extern unsigned char bf4;  /* DS:8566, name chosen */
 extern char rest0[5];  /* DS:8567, name chosen */
-extern unsigned char bf5;  /* DS:856C, name chosen */
+extern unsigned char the_slot0;  /* DS:856C, name chosen */
 extern unsigned char balldead;  /* DS:856D, name chosen */
 extern unsigned char cell_ix;  /* DS:856E, name chosen */
 extern unsigned char g_tanim_cell_ix;  /* DS:856F, name chosen */
@@ -245,7 +245,7 @@ extern unsigned char bfb2;  /* DS:8570, name chosen */
 extern unsigned char monster_cell_ix;
 extern unsigned char exitsquare;  /* DS:8572, name chosen */
 extern struct s_hs *recptr;  /* DS:8574, name chosen */
-extern unsigned char dn0;  /* DS:8578, name chosen */
+extern unsigned char slot_next0;  /* DS:8578, name chosen */
 extern unsigned char dn1;  /* DS:8579, name chosen */
 extern int t2;  /* DS:857A, name chosen */
 extern int t6;  /* DS:857C, name chosen */

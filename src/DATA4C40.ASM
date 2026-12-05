@@ -10,13 +10,13 @@
 		.model	compact
 		.code
 		.data
-		public	_g_4C40, _g_4C4C, _g_4C58, _g_4C64, _g_4C70
+		public	_g_4C40, _g_4C4C, _g_4C58, _g_4C64, _tanim_slots
 		public	_g_4C80, _g_4C8C, _g_4C98, _g_4CA4, _g_4CB0, _g_4CBC, _g_4CD0
 _g_4C40		db	12 dup (0)
 _g_4C4C		db	12 dup (0)
 _g_4C58		db	12 dup (0)
 _g_4C64		db	0FFh, 11 dup (0)
-_g_4C70		dd	DGROUP:_g_4C40, DGROUP:_g_4C4C, DGROUP:_g_4C58, DGROUP:_g_4C64
+_tanim_slots		dd	DGROUP:_g_4C40, DGROUP:_g_4C4C, DGROUP:_g_4C58, DGROUP:_g_4C64
 _g_4C80		db	12 dup (0)
 _g_4C8C		db	12 dup (0)
 _g_4C98		db	12 dup (0)

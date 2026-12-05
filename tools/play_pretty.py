@@ -120,18 +120,20 @@ def pretty(s, log=print, poke=True, password=PASSWORD):
 
 
 def code_phys(s, ip):
-    """(physical address of _TEXT's IP, CS) in session S, from C0's string (DS:4)"""
-    r = [l for l in s.step('m:' + M[1:-1]) if l.startswith('memory ')]
-    ds4 = int(r[0].split(': ')[1].split()[0], 16)
+    """(physical address of _TEXT's IP, CS) in session S, from C0's string (DS:4; Exhume's Session.find)"""
+    ds4 = s.find(M[1:-1])
     return ds4 - 4 - frames.DS0_IMAGE + ip, (ds4 - 4 - frames.DS0_IMAGE) >> 4
 
 
+def stack_area(s):
+    """the physical address and length of the stack (above dgroup_end, to DS:FFFF)"""
+    ds4 = s.find(M[1:-1])
+    return ds4 - 4 + frames.DGROUP_END, 0x10000 - frames.DGROUP_END
+
+
 def is_held(s, ip, cs):
-    """Is the game spinning at IP (a b: step there)? The timer interrupt pushes IP, CS above it"""
-    import struct
-    d = s.dump('loop', ds(0xA200), 0x2000)
-    w = [struct.unpack('<H', d[i:i + 2])[0] for i in range(0, len(d) - 1, 2)]
-    return any(w[i] == ip and w[i + 1] == cs for i in range(len(w) - 1))
+    """An earlier pass: Exhume's Session.is_held (the pushed IP and CS on the stack)"""
+    return s.is_held(cs * 16 + ip, *stack_area(s))
 
 
 def hold_read(s, func, log=print, tries=8, ms=100):
@@ -210,6 +212,26 @@ def hold_at_start(s, func='mon_think', log=print, key='ArrowDown'):
     raise RuntimeError(f'not held in {func} after the key')
 
 
+def step_frames(s, phys, n, log=print, ms=20):
+    """From a hold at PHYS (hold_at_start), N times: let the game go for about a frame and hold it
+    again (Exhume's Session.step_frame), then log the ball and tile-animation slot 0 when they change.
+    Returns the lines logged: 'fl1 00 cell 40 tileu 08 slot0 00/47/00 next 00'"""
+    import struct
+    sym = {l.split('\t')[0][1:]: int(l.split('\t')[1][3:], 16)
+           for l in open(os.path.join(frames.ROOT, 'symbols.tsv')) if '\tDS:' in l}
+    st, ln = stack_area(s); out = []
+    for i in range(n):
+        held = s.step_frame(phys, st, ln, ms)
+        d = s.dump('fr', ds(4), 0x8600)
+        b = lambda name: d[sym[name] - 4]
+        sl = d[0x4C40 - 4:0x4C40 + 8]
+        line = 'fl1 %02X cell %d tileu %02X slot0 %02X/%d/%02X next %02X' % (
+            b('fl1'), b('cell_ix'), b('g_tileu'), sl[0], sl[1], sl[6], b('slot_next0'))
+        if not out or out[-1] != line:
+            out.append(line); log('%3d %s%s' % (i, '' if held else '(not held) ', line))
+    return out
+
+
 def main(argv):
     import argparse
     ap = argparse.ArgumentParser(prog='play_pretty.py')
@@ -219,6 +241,7 @@ def main(argv):
     ap.add_argument('--password', default=PASSWORD, choices=WORLDS)
     ap.add_argument('--run', action='store_true', help='then start play and wait for the main loop')
     ap.add_argument('--hold', nargs='?', const='mon_think', help='start play held in FUNC (mon_think)')
+    ap.add_argument('--steps', type=int, default=0, help='with --hold, step N frames and log each change')
     a = ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)
     t = time.time()
@@ -226,7 +249,9 @@ def main(argv):
     with Session(os.environ.get('BUMPY_DATA', '~/game/data'), a.exe, a.out.rstrip('/') + '/', as_name='BUMPY.EXE') as s:
         pretty(s, log, password=a.password)
         if a.run: start_play(s, log)
-        if a.hold: hold_at_start(s, a.hold, log)
+        if a.hold:
+            ph = hold_at_start(s, a.hold, log)
+            if a.steps: step_frames(s, ph, a.steps, log)
         s.step('s:level')
         if a.fifo: serve(s, a.fifo)
     return 0

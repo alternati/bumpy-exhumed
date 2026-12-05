@@ -107,7 +107,6 @@ _ballpaths_23	DS:22DE	provisional
 _ballpaths_25	DS:22E6	provisional
 _bf1	DS:8563	provisional
 _bf4	DS:8566	provisional
-_bf5	DS:856C	provisional
 _bfb2	DS:8570	provisional
 _bflag0	DS:75E2	provisional
 _bflip	DS:9BAE	provisional
@@ -354,7 +353,6 @@ _disk_get_curdir	0000:7221	provisional
 _disk_get_drive	0000:721D	provisional
 _disk_set_drive	0000:74B6	provisional
 _disk_swap_prompt	0000:06A9	provisional
-_dn0	DS:8578	provisional
 _dn1	DS:8579	provisional
 _dn2	DS:8E8A	provisional
 _dn3	DS:8E8B	provisional
@@ -365,6 +363,8 @@ _dosmem_free	0000:809E	provisional
 _draw_page_set	0000:9410	provisional
 _drums	DS:27AE	provisional
 _dying_cnt	DS:A0CE	provisional
+_enter_cur	DS:7923	provisional
+_enter_tile0	DS:7922	provisional
 _exit	0000:98BA	provisional
 _exit_blink_tick	0000:233A	provisional
 _exitsquare	DS:8572	provisional
@@ -472,7 +472,6 @@ _g_4C40	DS:4C40	provisional
 _g_4C4C	DS:4C4C	provisional
 _g_4C58	DS:4C58	provisional
 _g_4C64	DS:4C64	provisional
-_g_4C70	DS:4C70	provisional
 _g_4C80	DS:4C80	provisional
 _g_4C8C	DS:4C8C	provisional
 _g_4C98	DS:4C98	provisional
@@ -700,6 +699,7 @@ _linku1	DS:8884	provisional
 _lives_draw	0000:6130	provisional
 _lvlno80	DS:7310	provisional
 _lvv0	DS:A0D4	provisional
+_m_tile	DS:7921	provisional
 _main	0000:0203	provisional
 _map_ball_frame	0000:3C26	provisional
 _map_ball_rect	0000:3DFD	provisional
@@ -712,9 +712,6 @@ _map_go_up	0000:3AB2	provisional
 _map_mark_draw	0000:3C9D	provisional
 _map_marks_draw	0000:3C4F	provisional
 _map_run	0000:3852	provisional
-_md1	DS:7921	provisional
-_md2	DS:7922	provisional
-_md3	DS:7923	provisional
 _menu_run	0000:35A5	provisional
 _mflip	DS:9D2F	provisional
 _midi_drum_on	0000:8A07	provisional
@@ -837,7 +834,6 @@ _screen_pages_init	0000:7BBD	provisional
 _screen_wipe	0000:3467	provisional
 _sel1	DS:854F	provisional
 _sel2	DS:8550	provisional
-_sel3	DS:8551	provisional
 _setdisk	0000:9F8B	provisional
 _sfx_out	0000:6E30	provisional
 _sfx_play	0000:6E11	provisional
@@ -845,6 +841,7 @@ _shut_down_now	DS:A0E1	provisional
 _shut_left_now	DS:A0E2	provisional
 _shut_over_now	DS:A0E0	provisional
 _skipb0	DS:791B	provisional
+_slot_next0	DS:8578	provisional
 _snd_noise_sweep	0000:9502	provisional
 _snd_silence	0000:946E	provisional
 _snd_tone_sweep	0000:9488	provisional
@@ -1244,6 +1241,7 @@ _tanim_5C	DS:2EA8	provisional
 _tanim_5D	DS:2EB6	provisional
 _tanim_5E	DS:2ECA	provisional
 _tanim_5F	DS:2ED8	provisional
+_tanim_slots	DS:4C70	provisional
 _tascript_01	DS:2811	provisional
 _tascript_02	DS:2820	provisional
 _tascript_03	DS:282E	provisional
@@ -1354,6 +1352,8 @@ _text_reset	0000:97F1	provisional
 _text_window_set	0000:9821	provisional
 _tf	DS:8E88	provisional
 _the_aframe_no	DS:A0DC	provisional
+_the_slot0	DS:856C	provisional
+_the_wall	DS:8551	provisional
 _tileanim_at_ball	0000:6D94	provisional
 _tileanim_at_ball_nz	0000:6987	provisional
 _tileanim_ball_sel	0000:6D6A	provisional

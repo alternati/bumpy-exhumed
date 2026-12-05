@@ -67,9 +67,9 @@ char skipb0[1];                         /* DS:791B, name chosen */
 int pos0;                               /* DS:791C, name chosen */
 int pos1;                               /* DS:791E, name chosen */
 unsigned char monodds;                      /* DS:7920: the monster keeps its direction while the frame's random byte >= this (s_A0D8.monturn); key fitted with bssorder.py --fit */
-unsigned char md1;                      /* DS:7921, name chosen */
-unsigned char md2;                      /* DS:7922, name chosen */
-unsigned char md3;                      /* DS:7923, name chosen */
+unsigned char m_tile;                      /* DS:7921, name chosen */
+unsigned char enter_tile0;                      /* DS:7922, name chosen */
+unsigned char enter_cur;                      /* DS:7923, name chosen */
 unsigned char g_tileu;                      /* DS:7924, name chosen */
 char pd0[1];                            /* DS:7925, name chosen */
 void *iobuf;                             /* DS:7926, name chosen */
@@ -105,7 +105,7 @@ unsigned char taba0[768];               /* DS:824E, name chosen */
 unsigned char choiceno;                     /* DS:854E, name chosen */
 unsigned char sel1;                     /* DS:854F, name chosen */
 unsigned char sel2;                     /* DS:8550, name chosen */
-unsigned char sel3;                     /* DS:8551, name chosen */
+unsigned char the_wall;                     /* DS:8551, name chosen */
 unsigned char done_path_no;                     /* DS:8552, name chosen */
 char gapz[1];                           /* DS:8553, name chosen */
 int *link0;                             /* DS:8554, name chosen */
@@ -122,7 +122,7 @@ unsigned char b_enemy_col_no;                      /* DS:8564, name chosen */
 unsigned char b_enemy_row_no;                      /* DS:8565, name chosen */
 unsigned char bf4;                      /* DS:8566, name chosen */
 char rest0[5];                          /* DS:8567, name chosen */
-unsigned char bf5;                      /* DS:856C, name chosen */
+unsigned char the_slot0;                      /* DS:856C, name chosen */
 unsigned char balldead;                     /* DS:856D, name chosen */
 unsigned char cell_ix;                     /* DS:856E, name chosen */
 unsigned char g_tanim_cell_ix;                     /* DS:856F, name chosen */
@@ -131,7 +131,7 @@ unsigned char monster_cell_ix;                     /* DS:8571: the monster's cel
 unsigned char exitsquare;                     /* DS:8572, name chosen */
 char gapz0[1];                          /* DS:8573, name chosen */
 struct s_hs *recptr;                     /* DS:8574, name chosen */
-unsigned char dn0;                      /* DS:8578, name chosen */
+unsigned char slot_next0;                      /* DS:8578, name chosen */
 unsigned char dn1;                      /* DS:8579, name chosen */
 int t2;                                 /* DS:857A, name chosen */
 int t6;                                 /* DS:857C, name chosen */
@@ -882,23 +882,23 @@ void tileanim_step(void)
     struct s_animslot *p;
     register unsigned char i;
 
-    bf5 = 0;
+    the_slot0 = 0;
     for (i = 0; i < 3; i++) {
-        p = g_4C70[bf5];
+        p = tanim_slots[the_slot0];
         if (p->state) {
             pp31 = p->script;
-            dn0 = *pp31;
+            slot_next0 = *pp31;
             p->script++;
-            p->frame = dn0;
-            if (dn0 == 0xFF)
+            p->frame = slot_next0;
+            if (slot_next0 == 0xFF)
                 p->state = 0;
-            else if (dn0) {
-                q = animframes[dn0];
+            else if (slot_next0) {
+                q = animframes[slot_next0];
                 p->dy = q[0];
                 p->spr = q[1];
             }
         }
-        bf5++;
+        the_slot0++;
     }
 }
 
@@ -937,7 +937,7 @@ void tileanim_render(void)
 
     i = 0;
     do {
-        p = g_4C70[i];
+        p = tanim_slots[i];
         c = p->state;
         if (c != 0 && c != 0xFF) {
             k = p->cell;
@@ -1061,7 +1061,7 @@ void tileanim_show(void)
 
     i = 0;
     do {
-        p = (unsigned char *)g_4C70[i];
+        p = (unsigned char *)tanim_slots[i];
         c = p[0];
         if (c != 0 && c != 0xFF) {
             k = p[1];
@@ -1189,7 +1189,7 @@ void input_poll(void)
 
 void ball_path_end(void)
 {
-    md3 = 0;
+    enter_cur = 0;
     done_path_no = fl1;
     if (dying_cnt || !jump_fx_val)
         (*g_07CA[fl1])();
@@ -1206,7 +1206,7 @@ void ball_exit_end(void)
 
 void ball_wall_l_end(void)
 {
-    if (sel3 == 8) {
+    if (the_wall == 8) {
         sfx_play(g_689C != 4 ? 0x0F : 0x2B);
         ball_fly_r_end();
     } else
@@ -1215,7 +1215,7 @@ void ball_wall_l_end(void)
 
 void ball_wall_r_end(void)
 {
-    if (sel3 == 8) {
+    if (the_wall == 8) {
         sfx_play(g_689C != 4 ? 0x0F : 0x2B);
         ball_fly_l_end();
     } else
@@ -1273,29 +1273,29 @@ void ball_unstick_r(void)
 
 void ball_longhop_left(void)
 {
-    sel3 = 0;
+    the_wall = 0;
     sfx_play(g_689C != 4 ? 2 : 0x26);
     if (!column_of_ball) {
-        sel3 = 0x1F;
+        the_wall = 0x1F;
         ball_set_path(0x38);
     } else {
         cell_get_wall(bfb2 = cell_ix - 1);
-        if (wallpath_1a1[sel3] == 0x38)
+        if (wallpath_1a1[the_wall] == 0x38)
             ball_set_path(0x38);
         else {
             cell_get_tile(cell_ix - 1);
-            if (md1 == 0x0B)
+            if (m_tile == 0x0B)
                 ball_set_path(0x3A);
             else if (column_of_ball == 1) {
-                sel3 = 0x1F;
+                the_wall = 0x1F;
                 ball_set_path(0x34);
             } else {
                 cell_get_wall(bfb2 = cell_ix - 2);
-                if (wallpath_1a2[sel3] == 0x34)
+                if (wallpath_1a2[the_wall] == 0x34)
                     ball_set_path(0x34);
                 else {
                     cell_get_tile(cell_ix - 2);
-                    ball_set_path(md1 == 0x0B ? 0x36 : 0x1A);
+                    ball_set_path(m_tile == 0x0B ? 0x36 : 0x1A);
                 }
             }
         }
@@ -1305,29 +1305,29 @@ void ball_longhop_left(void)
 
 void ball_longhop_right(void)
 {
-    sel3 = 0;
+    the_wall = 0;
     sfx_play(g_689C != 4 ? 2 : 0x26);
     if (column_of_ball == 7) {
-        sel3 = 0x1F;
+        the_wall = 0x1F;
         ball_set_path(0x39);
     } else {
         cell_get_wall(bfb2 = cell_ix);
-        if (wallpath_1b1[sel3] == 0x39)
+        if (wallpath_1b1[the_wall] == 0x39)
             ball_set_path(0x39);
         else {
             cell_get_tile(cell_ix + 1);
-            if (md1 == 0x0B)
+            if (m_tile == 0x0B)
                 ball_set_path(0x3B);
             else if (column_of_ball == 6) {
-                sel3 = 0x1F;
+                the_wall = 0x1F;
                 ball_set_path(0x35);
             } else {
                 cell_get_wall(bfb2 = cell_ix + 1);
-                if (wallpath_1b2[sel3] == 0x35)
+                if (wallpath_1b2[the_wall] == 0x35)
                     ball_set_path(0x35);
                 else {
                     cell_get_tile(cell_ix + 2);
-                    ball_set_path(md1 == 0x0B ? 0x37 : 0x1B);
+                    ball_set_path(m_tile == 0x0B ? 0x37 : 0x1B);
                 }
             }
         }
@@ -1339,16 +1339,16 @@ void ball_fly_l_end(void)
 {
     unsigned char wpath;
 
-    sel3 = 0;
+    the_wall = 0;
     if (cmd & 0x12) {
         sfx_play(g_689C != 4 ? 0x15 : 0x2A);
         ball_set_path(0x32);
     } else if (!column_of_ball) {
-        sel3 = 0x1F;
+        the_wall = 0x1F;
         ball_set_path(0x27);
     } else {
         cell_get_wall(bfb2 = cell_ix - 1);
-        wpath = wallpath_25[sel3];
+        wpath = wallpath_25[the_wall];
         if (wpath != 0x25)
             ball_set_path(wpath);
         else
@@ -1360,7 +1360,7 @@ void ball_fly_l_end(void)
 void ball_left_25(void)
 {
     cell_get_tile(cell_ix - 1);
-    ball_set_path(md1 == 0x0B ? 0x29 : 0x25);
+    ball_set_path(m_tile == 0x0B ? 0x29 : 0x25);
 }
 
 void ball_fly_r_end(void)
@@ -1371,11 +1371,11 @@ void ball_fly_r_end(void)
         sfx_play(g_689C != 4 ? 0x15 : 0x2A);
         ball_set_path(0x33);
     } else if (column_of_ball == 7) {
-        sel3 = 0x1F;
+        the_wall = 0x1F;
         ball_set_path(0x28);
     } else {
         cell_get_wall(bfb2 = cell_ix);
-        wpath = wallpath_26[sel3];
+        wpath = wallpath_26[the_wall];
         if (wpath != 0x26)
             ball_set_path(wpath);
         else
@@ -1387,7 +1387,7 @@ void ball_fly_r_end(void)
 void ball_right_26(void)
 {
     cell_get_tile(cell_ix + 1);
-    ball_set_path(md1 == 0x0B ? 0x2A : 0x26);
+    ball_set_path(m_tile == 0x0B ? 0x2A : 0x26);
 }
 
 void ball_caught(void)
@@ -1577,18 +1577,18 @@ void ball_hop_left(void)
 {
     unsigned char wpath;
 
-    sel3 = 0;
+    the_wall = 0;
     ball_hop_sound();
     if (!column_of_ball) {
-        sel3 = 0x1F;
+        the_wall = 0x1F;
         ball_set_path(0x12);
     } else {
         cell_get_wall(bfb2 = cell_ix - 1);
-        if ((wpath = wallpath_01[sel3]) != 1)
+        if ((wpath = wallpath_01[the_wall]) != 1)
             ball_set_path(wpath);
         else {
             cell_get_tile(bfb2);
-            ball_set_path(md1 == 0x0B ? 0x16 : 1);
+            ball_set_path(m_tile == 0x0B ? 0x16 : 1);
         }
     }
     ball_path_handler();
@@ -1598,18 +1598,18 @@ void ball_hop_right(void)
 {
     unsigned char wpath;
 
-    sel3 = 0;
+    the_wall = 0;
     ball_hop_sound();
     if (column_of_ball == 7) {
-        sel3 = 0x1F;
+        the_wall = 0x1F;
         ball_set_path(0x13);
     } else {
         cell_get_wall(bfb2 = cell_ix);
-        if ((wpath = wallpath_02[sel3]) != 2)
+        if ((wpath = wallpath_02[the_wall]) != 2)
             ball_set_path(wpath);
         else {
             cell_get_tile(cell_ix + 1);
-            ball_set_path(md1 == 0x0B ? 0x17 : 2);
+            ball_set_path(m_tile == 0x0B ? 0x17 : 2);
         }
     }
     ball_path_handler();
@@ -1619,17 +1619,17 @@ void ball_hop_left_8(void)
 {
     unsigned char wpath;
 
-    sel3 = 0;
+    the_wall = 0;
     if (!column_of_ball) {
-        sel3 = 0x1F;
+        the_wall = 0x1F;
         ball_set_path(0x14);
     } else {
         cell_get_wall(bfb2 = cell_ix - 1);
-        if ((wpath = wallpath_08[sel3]) != 8)
+        if ((wpath = wallpath_08[the_wall]) != 8)
             ball_set_path(wpath);
         else {
             cell_get_tile(bfb2);
-            ball_set_path(md1 == 0x0B ? 0x18 : 8);
+            ball_set_path(m_tile == 0x0B ? 0x18 : 8);
         }
     }
     ball_path_handler();
@@ -1639,17 +1639,17 @@ void ball_hop_right_9(void)
 {
     unsigned char wpath;
 
-    sel3 = 0;
+    the_wall = 0;
     if (column_of_ball == 7) {
-        sel3 = 0x1F;
+        the_wall = 0x1F;
         ball_set_path(0x15);
     } else {
         cell_get_wall(bfb2 = cell_ix);
-        if ((wpath = wallpath_09[sel3]) != 9)
+        if ((wpath = wallpath_09[the_wall]) != 9)
             ball_set_path(wpath);
         else {
             cell_get_tile(cell_ix + 1);
-            ball_set_path(md1 == 0x0B ? 0x19 : 9);
+            ball_set_path(m_tile == 0x0B ? 0x19 : 9);
         }
     }
     ball_path_handler();
@@ -1657,7 +1657,7 @@ void ball_hop_right_9(void)
 
 void ball_go_up(void)
 {
-    jump_fx_val = md3 = 0;
+    jump_fx_val = enter_cur = 0;
     g_above = 0x0B;
     if (g_tileu == 0x11)
         ball_set_path(0x2F);
@@ -1671,7 +1671,7 @@ void ball_up_path(void)
     unsigned char above, bounce, tanim, snd;
 
     if (done_path_no != 3 && done_path_no != 0x0D && done_path_no != 0x10) {
-        snd = g_689C != 4 ? upsnd_spk[md2] : upsnd_midi[md2];
+        snd = g_689C != 4 ? upsnd_spk[enter_tile0] : upsnd_midi[enter_tile0];
         if (snd)
             sfx_play(snd);
     }
@@ -1775,11 +1775,11 @@ void board_draw(void)
     g_4C8C = 0;
     g_4C98 = 0;
     g_4CA4 = 0;
-    p1 = g_4C70[0];
+    p1 = tanim_slots[0];
     p2 = (struct s_animslot *)g_4CBC[0];
     dn3 = p1->state = 1;
     dn4 = p2->state = 1;
-    dn0 = p1->frame = 1;
+    slot_next0 = p1->frame = 1;
     dn1 = p2->frame = 1;
     cell_ix = pp60->startcell;
     if (cell_ix)
@@ -1958,12 +1958,12 @@ void ball_reset(void)
     cur_path_step_ch = 0;
     spr_now = 0;
     dying_cnt = 0;
-    dn3 = dn0 = 0;
+    dn3 = slot_next0 = 0;
     dn4 = dn1 = 0;
     cmd = 0;
     jump_fx_val = 0;
     cur_drop_anim_no = 0;
-    md3 = 0;
+    enter_cur = 0;
     x1 = 0;
     bfz2 = 0;
     k7 = 0;
