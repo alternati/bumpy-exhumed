@@ -1,6 +1,6 @@
 # segment S0AB9B base 0xBF50 size 0x621 org 0x1C0
 # asm unit at 0AB9:01C0-07E0 (map/units.tsv); names are listing-style placeholders
-sub_1AD50	sub_1AD50	0x0	0x1
+gfx_nop_far	sub_1AD50	0x0	0x1
 rect_queue_clear_far	sub_1AD51	0x1	0x20
 palette_store_far	sub_1AD71	0x21	0x1E
 gfx_mode_set_far	sub_1AD8F	0x3F	0x1C
@@ -17,7 +17,7 @@ fill_plane_pattern	sub_1B15F	0x40F	0x37
 palette_store_ega	sub_1B196	0x446	0x1A
 palette_store_vga	sub_1B1B0	0x460	0x2D
 vga_regs_load	sub_1B1DD	0x48D	0x12
-sub_1B1EF	sub_1B1EF	0x49F	0x3
+text_char_end_nop	sub_1B1EF	0x49F	0x3
 palette_apply_ega	sub_1B1F2	0x4A2	0x15
 palette_apply_vga	sub_1B207	0x4B7	0x4A
 page_flip_crtc	sub_1B251	0x501	0x120

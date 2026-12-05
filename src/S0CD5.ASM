@@ -18,8 +18,8 @@ S0CD5_TEXT	segment para public 'CODE'
 
 ; Allocate DX:AX bytes from DOS (rounded up to paragraphs).
 ; Returns DX:AX = segment:0 of the block, or 0:0 on failure.
-		public	_sub_1CD50
-_sub_1CD50	proc	far
+		public	_dosmem_alloc_far
+_dosmem_alloc_far	proc	far
 		push	di
 		push	si
 		push	bp
@@ -51,11 +51,11 @@ alloc_done:	pop	es
 		pop	si
 		pop	di
 		ret
-_sub_1CD50	endp
+_dosmem_alloc_far	endp
 
 ; Free the DOS memory block whose segment is in AX.
-		public	_sub_1CD82
-_sub_1CD82	proc	far
+		public	_dosmem_free_far
+_dosmem_free_far	proc	far
 		push	di
 		push	si
 		push	bp
@@ -70,7 +70,7 @@ _sub_1CD82	proc	far
 		pop	si
 		pop	di
 		ret
-_sub_1CD82	endp
+_dosmem_free_far	endp
 
 S0CD5_TEXT	ends
 		end

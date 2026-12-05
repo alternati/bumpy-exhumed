@@ -17,8 +17,8 @@ S0CDA_TEXT	segment para public 'CODE'
 		assume	cs:S0CDA_TEXT, ds:DGROUP
 
 ; DX:AX = ES:DI + BX:AX (a signed 32-bit byte count), normalized.
-		public	_sub_1CDA0
-_sub_1CDA0	proc	far
+		public	_farptr_add_far
+_farptr_add_far	proc	far
 		push	di
 		push	si
 		push	bp
@@ -29,7 +29,7 @@ _sub_1CDA0	proc	far
 		push	ax
 		push	bx
 		push	cs			; ES:DI normalized first
-		call	near ptr _sub_1CE29
+		call	near ptr _farptr_norm_far
 		mov	es,dx
 		mov	di,ax
 		pop	bx
@@ -60,11 +60,11 @@ add_done:	pop	es
 		pop	si
 		pop	di
 		ret
-_sub_1CDA0	endp
+_farptr_add_far	endp
 
 ; DX:AX = ES:DI - BX:AX (a 32-bit byte count), normalized.
-		public	_sub_1CDE5
-_sub_1CDE5	proc	far
+		public	_farptr_sub_far
+_farptr_sub_far	proc	far
 		push	di
 		push	si
 		push	bp
@@ -75,7 +75,7 @@ _sub_1CDE5	proc	far
 		push	ax
 		push	bx
 		push	cs
-		call	near ptr _sub_1CE29
+		call	near ptr _farptr_norm_far
 		mov	es,dx
 		mov	di,ax
 		pop	bx
@@ -106,11 +106,11 @@ sub_nob:	mov	dx,di
 		pop	si
 		pop	di
 		ret
-_sub_1CDE5	endp
+_farptr_sub_far	endp
 
 ; DX:AX = ES:DI normalized: DX = ES + DI/16, AX = DI & 15.
-		public	_sub_1CE29
-_sub_1CE29	proc	far
+		public	_farptr_norm_far
+_farptr_norm_far	proc	far
 		push	di
 		push	si
 		push	bp
@@ -132,7 +132,7 @@ _sub_1CE29	proc	far
 		pop	si
 		pop	di
 		ret
-_sub_1CE29	endp
+_farptr_norm_far	endp
 
 S0CDA_TEXT	ends
 		end

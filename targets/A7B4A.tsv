@@ -2,7 +2,7 @@
 # asm unit at 0000:7B4A-808C (map/units.tsv); names are listing-style placeholders
 rect_fill	sub_17B4A	0x0	0x10
 unpack_chunks	sub_17B5A	0x10	0x1C
-sub_17B76	sub_17B76	0x2C	0x10
+gfx_nop	sub_17B76	0x2C	0x10
 rect_queue_clear	sub_17B86	0x3C	0xD
 palette_store	sub_17B93	0x49	0x14
 gfx_mode_set	sub_17BA7	0x5D	0x6

@@ -8,8 +8,8 @@
 
 ; far routines of other segments: declared outside any segment, so each fixup takes
 ; its frame from the target (inside .data they took DGROUP and overflowed at link time)
-		extrn	_sub_1CD50:far		; 0CD5:0000 allocate DX:AX bytes
-		extrn	_sub_1CD82:far		; 0CD5:0032 free block at segment AX
+		extrn	_dosmem_alloc_far:far		; 0CD5:0000 allocate DX:AX bytes
+		extrn	_dosmem_free_far:far		; 0CD5:0032 free block at segment AX
 
 		.data
 
@@ -24,7 +24,7 @@ _dosmem_alloc	proc	near
 		mov	dx,[bp+6]		; size, high word
 		mov	ax,[bp+4]		; size, low word
 		pop	bp
-		call	_sub_1CD50
+		call	_dosmem_alloc_far
 		ret
 _dosmem_alloc	endp
 
@@ -36,7 +36,7 @@ _dosmem_free	proc	near
 		mov	bp,sp
 		mov	ax,[bp+6]		; segment of the block
 		pop	bp
-		call	_sub_1CD82
+		call	_dosmem_free_far
 		ret
 _dosmem_free	endp
 

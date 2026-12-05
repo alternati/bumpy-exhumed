@@ -67,9 +67,9 @@ _g_4E97		db	1029 dup (0)
 
 _DATA		ends
 
-		extrn	_sub_1CDA0:far
-		extrn	_sub_1CDE5:far
-		extrn	_sub_1CE29:far
+		extrn	_farptr_add_far:far
+		extrn	_farptr_sub_far:far
+		extrn	_farptr_norm_far:far
 
 S0C28_TEXT	segment para public 'CODE'
 		assume	cs:S0C28_TEXT, ds:DGROUP
@@ -98,7 +98,7 @@ _sub_1C280	proc	far
 		mov	_g_4E28,ax
 		mov	bx,dx
 		mov	ax,cx
-		call	far ptr _sub_1CDA0
+		call	far ptr _farptr_add_far
 		mov	_g_4E0C,dx
 		mov	_g_4E0A,ax
 L003C:
@@ -165,7 +165,7 @@ L00A8:
 		mov	di,_g_4E16
 		mov	bx,_g_4E14
 		mov	ax,_g_4E12
-		call	far ptr _sub_1CDE5
+		call	far ptr _farptr_sub_far
 		and	al,0FEh
 		mov	_g_4E08,dx
 		mov	_g_4E06,ax
@@ -173,7 +173,7 @@ L00A8:
 		mov	di,ax
 		mov	bx,_g_4E14
 		mov	ax,_g_4E12
-		call	far ptr _sub_1CDA0
+		call	far ptr _farptr_add_far
 		mov	_g_4DFC,dx
 		mov	_g_4DFA,ax
 		mov	ax,_g_4E10
@@ -181,14 +181,14 @@ L00A8:
 		mov	di,_g_4E0E
 		mov	bx,_g_4E14
 		mov	ax,_g_4E12
-		call	far ptr _sub_1CDA0
+		call	far ptr _farptr_add_far
 		mov	_g_4DF8,dx
 		mov	_g_4DF6,ax
 		mov	es,dx
 		mov	di,ax
 		xor	bx,bx
 		mov	ax,10h
-		call	far ptr _sub_1CDA0
+		call	far ptr _farptr_add_far
 		mov	_g_4E00,dx
 		mov	_g_4DFE,ax
 		cmp	dx,_g_4DFC
@@ -258,7 +258,7 @@ _sub_1C414	proc	near
 		mov	di,_g_4E0E
 		xor	bx,bx
 		mov	ax,0Ch
-		call	far ptr _sub_1CDA0
+		call	far ptr _farptr_add_far
 		mov	_g_4E08,dx
 		mov	_g_4E06,ax
 		mov	es,dx
@@ -271,12 +271,12 @@ _sub_1C414	proc	near
 		mov	di,_g_4E0E
 		mov	bx,_g_4E26
 		mov	ax,_g_4E24
-		call	far ptr _sub_1CDA0
+		call	far ptr _farptr_add_far
 		mov	_g_4DF8,dx
 		mov	_g_4DF6,ax
 		mov	bx,_g_4E2A
 		mov	ax,_g_4E28
-		call	far ptr _sub_1CDA0
+		call	far ptr _farptr_add_far
 		mov	_g_4DFC,dx
 		mov	_g_4DFA,ax
 		mov	ax,DGROUP
@@ -284,7 +284,7 @@ _sub_1C414	proc	near
 		mov	di,offset DGROUP:_g_4E97
 		xor	bx,bx
 		mov	ax,400h
-		call	far ptr _sub_1CDA0
+		call	far ptr _farptr_add_far
 		mov	_g_4E04,dx
 		mov	_g_4E02,ax
 		mov	es,dx
@@ -387,7 +387,7 @@ L02C6:
 		mov	ax,ds
 		mov	es,ax
 		mov	di,si
-		call	far ptr _sub_1CE29
+		call	far ptr _farptr_norm_far
 		mov	ds,dx
 		mov	si,ax
 		pop	es
@@ -430,7 +430,7 @@ L032C:
 		mov	ax,ds
 		mov	es,ax
 		mov	di,si
-		call	far ptr _sub_1CE29
+		call	far ptr _farptr_norm_far
 		mov	ds,dx
 		mov	si,ax
 		pop	es
@@ -473,7 +473,7 @@ L038D:
 		mov	ax,ds
 		mov	es,ax
 		mov	di,si
-		call	far ptr _sub_1CE29
+		call	far ptr _farptr_norm_far
 		mov	ds,dx
 		mov	si,ax
 		pop	es
@@ -504,7 +504,7 @@ L03D7:
 		mov	al,byte ptr _g_4E1E
 		mov	es:[di],al
 		add	di,1
-		call	far ptr _sub_1CE29
+		call	far ptr _farptr_norm_far
 		mov	es,dx
 		mov	di,ax
 		mov	_g_4E00,dx
@@ -528,7 +528,7 @@ L0415:
 		mov	al,byte ptr _g_4E2C
 		mov	es:[di],al
 		add	di,1
-		call	far ptr _sub_1CE29
+		call	far ptr _farptr_norm_far
 		mov	es,dx
 		mov	di,ax
 		mov	_g_4E00,dx
@@ -562,7 +562,7 @@ L0469:
 		mov	ax,_g_4E26
 		mov	es,ax
 		mov	di,_g_4E24
-		call	far ptr _sub_1CE29
+		call	far ptr _farptr_norm_far
 		mov	_g_4E26,dx
 		mov	_g_4E24,ax
 		pop	es
@@ -600,7 +600,7 @@ _sub_1C730	proc	near
 		mov	di,_g_4E0E
 		mov	bx,_g_4E26
 		mov	ax,_g_4E24
-		call	far ptr _sub_1CDA0
+		call	far ptr _farptr_add_far
 		cmp	dx,_g_4E0C
 		ja	L04AE
 		jne	short L04D8
@@ -612,7 +612,7 @@ L04D8:
 		mov	di,_g_4E0E
 		xor	bx,bx
 		mov	ax,0Ch
-		call	far ptr _sub_1CDA0
+		call	far ptr _farptr_add_far
 		mov	_g_4DF8,dx
 		mov	_g_4DF6,ax
 		mov	es,dx
@@ -652,7 +652,7 @@ L052F:
 		mov	es,ax
 		mov	bx,_g_4E20
 		mov	ax,_g_4E1E
-		call	far ptr _sub_1CDE5
+		call	far ptr _farptr_sub_far
 		mov	_g_4E18,dx
 		mov	_g_4E16,ax
 		and	byte ptr _g_4E16,0FEh
@@ -683,7 +683,7 @@ L0598:
 		mov	ax,ds
 		mov	es,ax
 		mov	di,si
-		call	far ptr _sub_1CE29
+		call	far ptr _farptr_norm_far
 		mov	ds,dx
 		mov	si,ax
 		pop	es
@@ -691,7 +691,7 @@ L0598:
 		pop	di
 		mov	bp,ds
 		add	di,4
-		call	far ptr _sub_1CE29
+		call	far ptr _farptr_norm_far
 		mov	es,dx
 		mov	di,ax
 		mov	ax,DGROUP
@@ -703,7 +703,7 @@ L0598:
 		mov	di,_g_4E16
 		xor	bx,bx
 		mov	ax,4
-		call	far ptr _sub_1CDE5
+		call	far ptr _farptr_sub_far
 		pop	es
 		pop	di
 		mov	_g_4E18,dx
@@ -776,17 +776,17 @@ L066B:
 		mov	di,_g_4E06
 		mov	bx,_g_4E2A
 		mov	ax,_g_4E28
-		call	far ptr _sub_1CDA0
+		call	far ptr _farptr_add_far
 		mov	_g_4E04,dx
 		mov	_g_4E02,ax
 		mov	bx,_g_4E20
 		mov	ax,_g_4E1E
-		call	far ptr _sub_1CDA0
+		call	far ptr _farptr_add_far
 		mov	es,dx
 		mov	di,ax
 		xor	bx,bx
 		mov	ax,0Eh
-		call	far ptr _sub_1CDA0
+		call	far ptr _farptr_add_far
 		mov	_g_4E08,dx
 		mov	_g_4E06,ax
 		mov	ax,_g_4E0C
@@ -796,7 +796,7 @@ L066B:
 		mov	es,ax
 		xor	bx,bx
 		mov	ax,400h
-		call	far ptr _sub_1CDE5
+		call	far ptr _farptr_sub_far
 		mov	_g_4E00,dx
 		mov	_g_4DFE,ax
 		mov	ax,_g_4DFC
@@ -834,7 +834,7 @@ L071D:
 		mov	ax,ds
 		mov	es,ax
 		mov	di,si
-		call	far ptr _sub_1CE29
+		call	far ptr _farptr_norm_far
 		mov	ds,dx
 		mov	si,ax
 		pop	es
@@ -873,7 +873,7 @@ L0789:
 		mov	ax,ds
 		mov	es,ax
 		mov	di,si
-		call	far ptr _sub_1CE29
+		call	far ptr _farptr_norm_far
 		mov	ds,dx
 		mov	si,ax
 		pop	es
@@ -881,7 +881,7 @@ L0789:
 		pop	di
 		mov	bp,ds
 		add	di,1
-		call	far ptr _sub_1CE29
+		call	far ptr _farptr_norm_far
 		mov	es,dx
 		mov	di,ax
 		mov	ax,DGROUP
@@ -991,7 +991,7 @@ L08D7:
 		mov	al,byte ptr _g_4E22
 		mov	es:[di],al
 		add	di,1
-		call	far ptr _sub_1CE29
+		call	far ptr _farptr_norm_far
 		mov	es,dx
 		mov	di,ax
 		mov	ax,es
@@ -1032,7 +1032,7 @@ L094C:
 		mov	al,byte ptr _g_4E22
 		mov	es:[di],al
 		add	di,1
-		call	far ptr _sub_1CE29
+		call	far ptr _farptr_norm_far
 		mov	es,dx
 		mov	di,ax
 		add	_g_4E12,1
@@ -1085,14 +1085,14 @@ L09CE:
 		mov	ax,ds
 		mov	es,ax
 		mov	di,si
-		call	far ptr _sub_1CE29
+		call	far ptr _farptr_norm_far
 		mov	ds,dx
 		mov	si,ax
 		pop	es
 		pop	bp
 		pop	di
 		add	di,4
-		call	far ptr _sub_1CE29
+		call	far ptr _farptr_norm_far
 		mov	es,dx
 		mov	di,ax
 		loop	L09CE

@@ -15,7 +15,7 @@
 		extrn	_key_test:near
 		extrn	_kbd_flush:near
 		extrn	_sub_1AD09:far
-		extrn	_sub_1AD50:far
+		extrn	_gfx_nop_far:far
 		extrn	_rect_queue_clear_far:far
 		extrn	_palette_store_far:far
 		extrn	_gfx_mode_set_far:far
@@ -87,16 +87,16 @@ _unpack_chunks	proc	near
 		ret
 _unpack_chunks	endp
 
-		public	_sub_17B76
-_sub_17B76	proc	near
+		public	_gfx_nop
+_gfx_nop	proc	near
 		push	bp
 		mov	bp,sp
 		mov	dx,[bp+6]
 		mov	ax,[bp+4]
 		pop	bp
-		call	far ptr _sub_1AD50
+		call	far ptr _gfx_nop_far
 		ret
-_sub_17B76	endp
+_gfx_nop	endp
 
 		public	_rect_queue_clear
 _rect_queue_clear	proc	near

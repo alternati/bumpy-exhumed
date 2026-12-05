@@ -385,7 +385,9 @@ _disk_set_drive	0000:74B6	provisional
 _disk_swap_prompt	0000:06A9	provisional
 _done_path_no	DS:8552	provisional
 _dosmem_alloc	0000:808E	provisional
+_dosmem_alloc_far	0CD5:0000	provisional
 _dosmem_free	0000:809E	provisional
+_dosmem_free_far	0CD5:0032	provisional
 _draw_base_off	DS:56E2	provisional
 _draw_base_seg	DS:56E4	provisional
 _draw_page_ptr	DS:56DE	provisional
@@ -397,6 +399,12 @@ _enter_tile0	DS:7922	provisional
 _exit	0000:98BA	provisional
 _exit_blink_tick	0000:233A	provisional
 _exitsquare	DS:8572	provisional
+_farptr_add	0000:935C	provisional
+_farptr_add_far	0CDA:0000	provisional
+_farptr_norm	0000:9390	provisional
+_farptr_norm_far	0CDA:0089	provisional
+_farptr_sub	0000:9376	provisional
+_farptr_sub_far	0CDA:0045	provisional
 _file_close	0000:7319	provisional
 _file_io_chunked	0000:7235	provisional
 _file_open	0000:736F	provisional
@@ -606,6 +614,8 @@ _getcurdir	0000:A074	provisional
 _getdisk	0000:9F85	provisional
 _gfx_mode_set	0000:7BA7	provisional
 _gfx_mode_set_far	0AB9:01FF	provisional
+_gfx_nop	0000:7B76	provisional
+_gfx_nop_far	0AB9:01C0	provisional
 _gvi0	DS:9B96	provisional
 _gvr0	DS:9D30	provisional
 _gvu0	DS:A0C6	provisional
@@ -922,7 +932,6 @@ _sub_17861	0000:7861	provisional
 _sub_17AD5	0000:7AD5	provisional
 _sub_17AF8	0000:7AF8	provisional
 _sub_17B1A	0000:7B1A	provisional
-_sub_17B76	0000:7B76	provisional
 _sub_17DB2	0000:7DB2	provisional
 _sub_17DE8	0000:7DE8	provisional
 _sub_17DF9	0000:7DF9	provisional
@@ -993,9 +1002,6 @@ _sub_192E1	0000:92E1	provisional
 _sub_1930C	0000:930C	provisional
 _sub_19327	0000:9327	provisional
 _sub_19340	0000:9340	provisional
-_sub_1935C	0000:935C	provisional
-_sub_19376	0000:9376	provisional
-_sub_19390	0000:9390	provisional
 _sub_193E2	0000:93E2	provisional
 _sub_193F2	0000:93F2	provisional
 _sub_193FC	0000:93FC	provisional
@@ -1010,8 +1016,6 @@ _sub_1AB90	0AB9:0000	provisional
 _sub_1ABD7	0AB9:0047	provisional
 _sub_1AC74	0AB9:00E4	provisional
 _sub_1AD09	0AB9:0179	provisional
-_sub_1AD50	0AB9:01C0	provisional
-_sub_1B1EF	0AB9:065F	provisional
 _sub_1B380	0AB9:07F0	provisional
 _sub_1B3B3	0AB9:0823	provisional
 _sub_1B3E8	0AB9:0858	provisional
@@ -1057,11 +1061,6 @@ _sub_1C413	0C28:0193	provisional
 _sub_1C414	0C28:0194	provisional
 _sub_1C730	0C28:04B0	provisional
 _sub_1CC89	0C28:0A09	provisional
-_sub_1CD50	0CD5:0000	provisional
-_sub_1CD82	0CD5:0032	provisional
-_sub_1CDA0	0CDA:0000	provisional
-_sub_1CDE5	0CDA:0045	provisional
-_sub_1CE29	0CDA:0089	provisional
 _sub_1CE50	0CE5:0000	provisional
 _sub_1CE6F	0CE5:001F	provisional
 _sub_1CEC0	0CEC:0000	provisional
@@ -1290,6 +1289,7 @@ _tasel_enter	DS:4396	provisional
 _text_at	0000:07F0	provisional
 _text_at_cell	0000:07AD	provisional
 _text_bg_planes	DS:68AE	provisional
+_text_char_end_nop	0AB9:065F	provisional
 _text_char_fns	DS:6952	provisional
 _text_char_w	0000:97B2	provisional
 _text_char_w_far	0AB9:12B0	provisional

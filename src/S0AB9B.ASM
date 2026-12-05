@@ -19,8 +19,8 @@
 
 
 
-		extrn	_sub_1CD50:far		; 0CD5:0000
-		extrn	_sub_1CE29:far		; 0CDA:0089
+		extrn	_dosmem_alloc_far:far		; 0CD5:0000
+		extrn	_farptr_norm_far:far		; 0CDA:0089
 		extrn	_key_test_retf:far		; 0000:7BFA (near proc in _TEXT, called far)
 		extrn	_kbd_flush_retf:far		; 0000:7BFE
 		extrn	_sub_1FBD5:far		; 0CEC:2D15
@@ -69,11 +69,11 @@ DGROUP		group	_DATA
 
 S0AB9_TEXT	segment para public 'CODE'
 		assume	cs:S0AB9_TEXT, ds:DGROUP
-		public	_sub_1B1EF, _blt_setup, _blt_set_ptrs, _fill_plane_pattern, _vga_regs_load
-		public	_sub_1AD50
-_sub_1AD50	proc	far
+		public	_text_char_end_nop, _blt_setup, _blt_set_ptrs, _fill_plane_pattern, _vga_regs_load
+		public	_gfx_nop_far
+_gfx_nop_far	proc	far
 		ret
-_sub_1AD50	endp
+_gfx_nop_far	endp
 
 		public	_rect_queue_clear_far
 _rect_queue_clear_far	proc	far
@@ -208,7 +208,7 @@ L0287:
 L0298:
 		push	ax
 		push	dx
-		call	far ptr _sub_1CD50
+		call	far ptr _dosmem_alloc_far
 		mov	[si+2],dx
 		mov	[si],ax
 		add	si,4
@@ -600,7 +600,7 @@ L0561:
 		mov	es,ax
 		mov	di,si
 		push	bx
-		call	far ptr _sub_1CE29
+		call	far ptr _farptr_norm_far
 		pop	bx
 		mov	ds,dx
 		mov	si,ax
@@ -625,7 +625,7 @@ L05A0:
 		les	ax,es:[bx+10h]
 		pop	ds
 		add	di,ax
-		call	far ptr _sub_1CE29
+		call	far ptr _farptr_norm_far
 		mov	es,dx
 		mov	di,ax
 L05B0:
@@ -744,7 +744,7 @@ L0653:
 		out	dx,ax
 		retn
 		retn
-_sub_1B1EF:
+_text_char_end_nop:
 		retn
 		retn
 		retn

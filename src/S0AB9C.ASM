@@ -19,8 +19,8 @@
 
 
 
-		extrn	_sub_1CD50:far		; 0CD5:0000
-		extrn	_sub_1CE29:far		; 0CDA:0089
+		extrn	_dosmem_alloc_far:far		; 0CD5:0000
+		extrn	_farptr_norm_far:far		; 0CDA:0089
 		extrn	_key_test_retf:far		; 0000:7BFA (near proc in _TEXT, called far)
 		extrn	_kbd_flush_retf:far		; 0000:7BFE
 		extrn	_sub_1FBD5:far		; 0CEC:2D15
@@ -89,12 +89,12 @@ L0826:
 		mov	ax,ds
 		mov	es,ax
 		mov	di,si
-		call	far ptr _sub_1CE29
+		call	far ptr _farptr_norm_far
 		mov	ds,dx
 		mov	si,ax
 		pop	es
 		pop	di
-		call	far ptr _sub_1CE29
+		call	far ptr _farptr_norm_far
 		mov	es,dx
 		mov	di,ax
 		pop	dx
@@ -306,12 +306,12 @@ L099F:
 		mov	ax,ds
 		mov	es,ax
 		mov	di,si
-		call	far ptr _sub_1CE29
+		call	far ptr _farptr_norm_far
 		mov	ds,dx
 		mov	si,ax
 		pop	es
 		pop	di
-		call	far ptr _sub_1CE29
+		call	far ptr _farptr_norm_far
 		mov	es,dx
 		mov	di,ax
 		pop	dx

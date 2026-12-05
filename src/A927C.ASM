@@ -8,9 +8,9 @@
 
 ; far routines of other segments: declared outside any segment, so each fixup takes
 ; its frame from the target (inside .data they took DGROUP and overflowed at link time)
-		extrn	_sub_1CDA0:far
-		extrn	_sub_1CDE5:far
-		extrn	_sub_1CE29:far
+		extrn	_farptr_add_far:far
+		extrn	_farptr_sub_far:far
+		extrn	_farptr_norm_far:far
 		extrn	_sub_1CE50:far
 		extrn	_sub_1CE6F:far
 
@@ -196,8 +196,8 @@ _sub_19340	proc	near
 _sub_19340	endp
 
 ; C wrappers: far pointer argument into ES:DI, a long into BX:AX.
-		public	_sub_1935C
-_sub_1935C	proc	near
+		public	_farptr_add
+_farptr_add	proc	near
 		push	bp
 		mov	bp,sp
 		push	di
@@ -206,14 +206,14 @@ _sub_1935C	proc	near
 		mov	di,[bp+4]
 		mov	bx,[bp+10]
 		mov	ax,[bp+8]
-		call	_sub_1CDA0
+		call	_farptr_add_far
 		pop	di
 		pop	bp
 		ret
-_sub_1935C	endp
+_farptr_add	endp
 
-		public	_sub_19376
-_sub_19376	proc	near
+		public	_farptr_sub
+_farptr_sub	proc	near
 		push	bp
 		mov	bp,sp
 		push	di
@@ -222,25 +222,25 @@ _sub_19376	proc	near
 		mov	di,[bp+4]
 		mov	bx,[bp+10]
 		mov	ax,[bp+8]
-		call	_sub_1CDE5
+		call	_farptr_sub_far
 		pop	di
 		pop	bp
 		ret
-_sub_19376	endp
+_farptr_sub	endp
 
-		public	_sub_19390
-_sub_19390	proc	near
+		public	_farptr_norm
+_farptr_norm	proc	near
 		push	bp
 		mov	bp,sp
 		push	di
 		mov	ax,[bp+6]
 		mov	es,ax
 		mov	di,[bp+4]
-		call	_sub_1CE29
+		call	_farptr_norm_far
 		pop	di
 		pop	bp
 		ret
-_sub_19390	endp
+_farptr_norm	endp
 
 ; Pass the int argument in AX.
 		public	_rnd_seed
