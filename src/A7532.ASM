@@ -196,7 +196,7 @@ msg_defjoy_range db	"Erreur dans DefJoy: tentative d'initialisation d'un joystic
 msg_tstjoy_range db	"Erreur dans TstJoy: tentative d'utilisation d'un joystick logique hors limite.$"
 _joy_test	endp
 
-; Returns the mode byte of joystick (arg & 1), negative values as 0.
+; Returns the mode byte of joystick (arg & 1), 0FFh (untested) comes back as 255: the sign test is dead.
 		public	_joy_status
 _joy_status	proc	near
 		push	bp
@@ -464,9 +464,9 @@ joy_fail:	mov	ax,0FFFFh
 		jmp	short joy_ret
 @@result:	mov	dx,joy_tx
 		and	dx,dx
-		jns	short @@pos1
+		jns	short @@map_ypos_cur
 		xor	dx,dx
-@@pos1:		mov	cl,1
+@@map_ypos_cur:		mov	cl,1
 		shr	dx,cl
 		mov	ax,joy_ty
 		and	ax,ax

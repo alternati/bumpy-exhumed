@@ -32,7 +32,7 @@
 		dd	_tick_chan_start	; the two channel setters (near procs, far pointers)
 		dd	_tick_chan_stop
 		dw	0951h
-_tick_channels		dw	24 dup (0)	; 6 tick channels of 8 bytes: count, rate, handler (far)
+_tick_channels		dw	24 dup (0)	; 6 tick channels of 8 bytes: rate, accumulator, handler (segment at +4, offset at +6)
 _tick_channels_ptr	dd	_tick_channels		; far pointer to the channel table
 _g_54D0	dw	0000h	; old int 8 vector (offset, segment)
 _g_54D2	dw	0000h
@@ -242,7 +242,7 @@ L7C5B:
 		popf
 		mov	ax,cs:v_7CCE
 		retf
-; Tick-channel handlers return here: save everything and re-enter with DS = DGROUP.
+; Runs before each queued tick-channel handler (they return to L7CB9): save everything and re-enter with DS = DGROUP.
 L7C87:
 		cli
 		pop	word ptr cs:v_7CDA

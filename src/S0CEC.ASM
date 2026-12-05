@@ -1,6 +1,6 @@
 ; /* target: S0CEC */
 ; /* opts: /ml */
-; Bit-plane and sound routines: the whole far code segment at paragraph 0CECh.
+; Sprite and blit drivers (CGA, EGA/VGA, Tandy) with their far entries: the whole far code segment at paragraph 0CECh.
 ; All code is decoded. The blitters patch their own code: the 'mov ax,0 / jmp ax'
 ; at L051D, L08B5, L08D6, L053E, L25E1 and L2BE3 get handler offsets from the
 ; tables at the end (T3217...T333B). cs: variables live at w_0DED, w_11D5 and b_320E.
@@ -4872,8 +4872,8 @@ L25E1:
 		mov	ax,0
 		jmp	ax
 
-; L25E6: copies a CGA-interleaved rectangle; L266A converts planar words;
-; L27F2/L283D/L286B: the 16-colour variants of L006A, L0228, L0262 and _ega_spr_list_draw.
+; L25E6: the Tandy (mode 3) rectangle copy; L266A converts planar words;
+; L27F2/L283D/L286B: the Tandy (mode 3) variants of L006A, L0228, L0262 and _ega_spr_list_draw.
 L25E6:
 		mov	cx,[bp+6]
 		shr	cx,1
@@ -5732,7 +5732,7 @@ _draw_page_set_far	label	far
 		retf
 
 ; _sprite_list_prep_far (far ptr at [bp+4]): points _spr_work_ptr at the buffer _spr_work_buf and
-; fills it from the descriptor (called by _sprite_draw_far).
+; resolves and unpacks every sprite of a list (called by _sprite_draw_far).
 _sprite_list_prep_far	label	far
 		push	di
 		push	si
@@ -6173,7 +6173,7 @@ L3110:
 		pop	si
 		jmp	L2E9B
 
-; _flip_table_init_far: works through the table at _flip_table.
+; _flip_table_init_far: builds _flip_table (the CGA branch reverses 2-bit pairs).
 _flip_table_init_far	label	far
 		push	di
 		push	si

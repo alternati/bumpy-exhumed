@@ -35,7 +35,6 @@ extern struct s_pt wall_spr_xy[96];
 extern struct s_obj blitdesc;
 
 /* T0BF9.C */
-extern unsigned char k2;  /* DS:855C, name chosen */
 extern unsigned char s_anim_timer0;  /* DS:855D, name chosen */
 extern unsigned char column_of_ball;  /* DS:855E, name chosen */
 extern int save_col0;  /* DS:A0CA, name chosen */

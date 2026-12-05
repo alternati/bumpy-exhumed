@@ -41,7 +41,6 @@ extern struct s_pt wall_spr_xy[96];
 extern struct s_obj blitdesc;
 
 /* T0BF9.C */
-extern unsigned char k2;  /* DS:855C, name chosen */
 extern unsigned char s_anim_timer0;  /* DS:855D, name chosen */
 extern unsigned char column_of_ball;  /* DS:855E, name chosen */
 extern int save_col0;  /* DS:A0CA, name chosen */
@@ -62,10 +61,10 @@ extern unsigned char wasel_09[32];
 #define OBJ(p) ((struct s_obj *)(p))
 
 /* _BSS, DS:791A-A1B3, in address order (names chosen with bssnames.py). */
-unsigned char x90;                      /* DS:791A, name chosen */
+unsigned char cur_life_ball;                      /* DS:791A, name chosen */
 char skipb0[1];                         /* DS:791B, name chosen */
-int pos0;                               /* DS:791C, name chosen */
-int pos1;                               /* DS:791E, name chosen */
+int map_xpos_cur;                               /* DS:791C, name chosen */
+int map_ypos_cur;                               /* DS:791E, name chosen */
 unsigned char cur_mon_odds0;                      /* DS:7920: the monster keeps its direction while the frame's random byte >= this (s_A0D8.monturn); key fitted with bssorder.py --fit */
 unsigned char m_tile;                      /* DS:7921, name chosen */
 unsigned char enter_tile0;                      /* DS:7922, name chosen */
@@ -83,35 +82,35 @@ unsigned char my_blk_hud_sprs[44];                 /* DS:7986, name chosen */
 unsigned char world_id;                     /* DS:79B2, name chosen */
 unsigned char mon_roll;                      /* DS:79B3: a random byte (rnd_word), drawn every frame; keys 192-211 keep its place, no readable name found (bssorder.py --fit) */
 unsigned char cur_drop_anim_no;                      /* DS:79B4, name chosen */
-unsigned char st2;                      /* DS:79B5, name chosen */
-unsigned char st3;                      /* DS:79B6, name chosen */
-unsigned char st4;                      /* DS:79B7, name chosen */
-unsigned char st5;                      /* DS:79B8, name chosen */
+unsigned char cur_speed_opt_no;                      /* DS:79B5, name chosen */
+unsigned char kept_choice_cur;                      /* DS:79B6, name chosen */
+unsigned char cur_open_wait_no;                      /* DS:79B7, name chosen */
+unsigned char cur_cell_item_no;                      /* DS:79B8, name chosen */
 unsigned char g_above;                      /* DS:79B9, name chosen */
 int mon_xpos;                                 /* DS:79BA: the monster's x on screen (cell x + 7, then its path steps); fitted with bssorder.py --fit */
 int mon_ypos;                                 /* DS:79BC: the monster's y (cell y + 7); fitted with bssorder.py --fit */
 unsigned char cur_glyph_imgs_id[3][0x180];        /* DS:79BE, name chosen */
 unsigned char cur_glyph_imgs2_at[4][256];          /* DS:7E3E, name chosen */
 char xx0[4];                            /* DS:823E, name chosen */
-unsigned char stall;                       /* DS:8242, name chosen */
+unsigned char cur_land_rest_cnt;                       /* DS:8242, name chosen */
 unsigned char phase;                       /* DS:8243: flips every frame; the monster moves on every other frame (likely); fitted with bssorder.py --fit */
 unsigned char cmd;                   /* DS:8244: the player's input bits (joy_test) (likely); fitted with bssorder.py --fit */
 char pad0[1];                           /* DS:8245, name chosen */
-unsigned char *ref0;                    /* DS:8246, name chosen */
+unsigned char *s_map_table;                    /* DS:8246, name chosen */
 int spr_now;                                 /* DS:824A, name chosen */
 unsigned char x1;                       /* DS:824C, name chosen */
 unsigned char steps_val;                       /* DS:824D, name chosen */
-unsigned char taba0[768];               /* DS:824E, name chosen */
+unsigned char b_speed1_img[768];               /* DS:824E, name chosen */
 unsigned char choiceno;                     /* DS:854E, name chosen */
-unsigned char sel1;                     /* DS:854F, name chosen */
+unsigned char s_slow_bits;                     /* DS:854F, name chosen */
 unsigned char sel2;                     /* DS:8550, name chosen */
 unsigned char the_wall;                     /* DS:8551, name chosen */
 unsigned char done_path_no;                     /* DS:8552, name chosen */
 char gapz[1];                           /* DS:8553, name chosen */
-int *link0;                             /* DS:8554, name chosen */
+int *b_mark_pos_tab;                             /* DS:8554, name chosen */
 int the_col_bg;                                 /* DS:8558, name chosen */
 int the_row_bg;                                 /* DS:855A, name chosen */
-unsigned char k2;                       /* DS:855C, name chosen */
+unsigned char g_row_of_ball;                       /* DS:855C, name chosen */
 unsigned char s_anim_timer0;                       /* DS:855D, name chosen */
 unsigned char column_of_ball;                       /* DS:855E, name chosen */
 char gapt0[1];                          /* DS:855F, name chosen */
@@ -154,15 +153,15 @@ unsigned char area0[1024];              /* DS:9294, name chosen */
 unsigned char screen_save_pos[1280];              /* DS:9694, name chosen */
 int was_row;                                 /* DS:9B94, name chosen */
 struct s_pal *gvi0;                     /* DS:9B96, name chosen */
-int w6;                                 /* DS:9B9A, name chosen */
+int g_col_of_cell_ix;                                 /* DS:9B9A, name chosen */
 int wb;                                 /* DS:9B9C, name chosen */
 struct s_xyz *the_mon_spr;                   /* DS:9B9E: sprite view of mon_spr: the monster, moved by the path scripts (s_path); key 692, name fitted with bssorder.py --fit */
 int cell_row;                              /* DS:9BA2, name chosen */
 int cur_ball_w;                              /* DS:9BA4, name chosen */
 unsigned char *pbuf0;                   /* DS:9BA6, name chosen */
-unsigned char *pbuf1;                   /* DS:9BAA, name chosen */
+unsigned char *map_spot;                   /* DS:9BAA, name chosen */
 unsigned char bflip;                     /* DS:9BAE: the ball path's flip (negates dx); fitted with bssorder.py --fit */
-unsigned char arr0[384];                /* DS:9BAF, name chosen */
+unsigned char tile_cut_b[384];                /* DS:9BAF, name chosen */
 unsigned char mflip;                     /* DS:9D2F: the monster path's flip (negates dx); fitted with bssorder.py --fit */
 unsigned char gvr0;                     /* DS:9D30, name chosen */
 char pd10[1];                           /* DS:9D31, name chosen */
@@ -181,9 +180,9 @@ int save_col0;                              /* DS:A0CA, name chosen */
 int cur_y_cnt;                              /* DS:A0CC, name chosen */
 unsigned char dying_cnt;                     /* DS:A0CE: 1 when the ball dies, +1 per run of death script 0x2E; at 3 a life is lost (likely); fitted with bssorder.py --fit */
 unsigned char num_items;                     /* DS:A0CF, name chosen */
-struct s_xyz *hud_icons;                     /* DS:A0D0: sprite view of my_blk_hud_sprs: a row of x90 icons at the top; key 792, name fitted with bssorder.py --fit */
-long lvv0;                              /* DS:A0D4, name chosen */
-struct s_A0D8 *pp60;                    /* DS:A0D8, name chosen */
+struct s_xyz *hud_icons;                     /* DS:A0D0: sprite view of my_blk_hud_sprs: a row of cur_life_ball icons at the top; key 792, name fitted with bssorder.py --fit */
+long s_game_score_cur;                              /* DS:A0D4, name chosen */
+struct s_A0D8 *level_now;                    /* DS:A0D8, name chosen */
 unsigned char the_aframe_no;                     /* DS:A0DC, name chosen */
 char pd70[1];                           /* DS:A0DD, name chosen */
 int h3;                                 /* DS:A0DE: the monster's first sprite (monsprbase[monkind - 1]); keys 808-809 only, no readable name fits (bssorder.py --fit) */
@@ -200,7 +199,7 @@ unsigned char monster_caught_flag;                     /* DS:A1AA, name chosen *
 char pd90[1];                           /* DS:A1AB, name chosen */
 int *ball_path;                             /* DS:A1AC: the ball's movement script, 3 bytes a step; fitted with bssorder.py --fit */
 unsigned char b_mon_steps_left0;                       /* DS:A1B0, name chosen */
-unsigned char k7;                       /* DS:A1B1, name chosen */
+unsigned char exit_open_cur;                       /* DS:A1B1, name chosen */
 unsigned char right_shut;                       /* DS:A1B2, name chosen */
 char hole0[1];                          /* DS:A1B3, name chosen */
 
@@ -255,7 +254,7 @@ int protect_pal[16] = {
     0x0000, 0x0200, 0x0300, 0x5007, 0x4200, 0x0203, 0x0004, 0x2005,
     0x3006, 0x2100, 0x3200, 0x2700, 0x3702, 0x1304, 0x4304, 0x0100
 };
-unsigned char *menu_speed_imgs[3] = { the_bar_blk, taba0, the_cut_blk };
+unsigned char *menu_speed_imgs[3] = { the_bar_blk, b_speed1_img, the_cut_blk };
 struct s_tilefx tilefx[48] = {
     { 3, 0 }, { 6, 64 }, { 6, 65 }, { 6, 66 }, { 0, 0 }, { 43, 67 }, { 43, 68 }, { 6, 69 },
     { 6, 70 }, { 6, 71 }, { 6, 72 }, { 7, 0 }, { 6, 73 }, { 6, 74 }, { 10, 36 }, { 6, 39 },
@@ -304,12 +303,12 @@ struct s_obj *blt_wall_bg = (struct s_obj *)(unused10 + 0xAC);
 struct s_obj *blt_wall_mask = (struct s_obj *)(unused10 + 0xD6);
 struct s_obj *blt_save71 = (struct s_obj *)(unused10 + 0x100);
 struct s_obj *blt_tile_bg = (struct s_obj *)(unused10 + 0x12A);
-struct s_obj *blt_tile_bg_tmp = (struct s_obj *)(gapk0);
-struct s_obj *blt_tile_mask = (struct s_obj *)(gapk1);
-struct s_obj *blt_save70 = (struct s_obj *)(gapk1 + 0x2A);
-struct s_obj *blt_cell_bg = (struct s_obj *)(gapk1 + 0x54);
-struct s_obj *blt_restarea = (struct s_obj *)(gapk1 + 0x7E);
-struct s_obj *blt_savearea = (struct s_obj *)(gapk1 + 0xA8);
+struct s_obj *blt_tile_bg_tmp = (struct s_obj *)(g_blt_a_desc);
+struct s_obj *blt_tile_mask = (struct s_obj *)(g_blt_b_desc);
+struct s_obj *blt_save70 = (struct s_obj *)(g_blt_b_desc + 0x2A);
+struct s_obj *blt_cell_bg = (struct s_obj *)(g_blt_b_desc + 0x54);
+struct s_obj *blt_restarea = (struct s_obj *)(g_blt_b_desc + 0x7E);
+struct s_obj *blt_savearea = (struct s_obj *)(g_blt_b_desc + 0xA8);
 struct s_hs hiscores[7] = {
     { "BIG JIM.", 5000000L },
     { "SUPER JO", 3000000L },
@@ -574,8 +573,8 @@ void game_run(void)
     files_load_game();
 restart:    /* goto kept: the original jumps back here from inside the loop below; no structured form tried matched */
     gameend = 0;
-    x90 = 5;
-    lvv0 = st2 = 0;
+    cur_life_ball = 5;
+    s_game_score_cur = cur_speed_opt_no = 0;
     while ((c = menu_run()) != 0) {
         if (c == 1)
             hiscore_show();
@@ -589,7 +588,7 @@ restart:    /* goto kept: the original jumps back here from inside the loop belo
             gameover_show();
             goto restart;
         }
-        lvlno80 = choiceno - 1;
+        the_stage = choiceno - 1;
         screen_wipe();
         level_setup();
         mon_set_path(g_monpath_cur);
@@ -823,9 +822,9 @@ void speed_wait(void)
     unsigned char b, n;
 
     n = 1;
-    if ((b = (sel1 & 1) ? 0x80 : 0) != 0)
+    if ((b = (s_slow_bits & 1) ? 0x80 : 0) != 0)
         n++;
-    sel1 = (sel1 >> 1) | b;
+    s_slow_bits = (s_slow_bits >> 1) | b;
     frames_wait(n);
 }
 
@@ -849,7 +848,7 @@ void mon_keep_rect(void)
 
 void ball_path_step(void)
 {
-    if (!stall && steps_val && fl1 != 5 && fl1 != 0x0B && fl1 != 0x1C) {
+    if (!cur_land_rest_cnt && steps_val && fl1 != 5 && fl1 != 0x0B && fl1 != 0x1C) {
         spr_now = ball_path[0];
         bflip ? (the_bx_cur = the_bx_cur + -ball_path[1]) : (the_bx_cur += ball_path[1]);
         the_by_cur += ball_path[2];
@@ -1046,9 +1045,9 @@ void cell_refresh(void)
 {
     if (bfz2) {
         bfz2--;
-        blt_cell_bg->sx = w6;
+        blt_cell_bg->sx = g_col_of_cell_ix;
         blt_cell_bg->sy = cell_row;
-        blt_cell_bg->x = w6;
+        blt_cell_bg->x = g_col_of_cell_ix;
         blt_cell_bg->y = cell_row;
         blit_mem_to_page(blt_cell_bg);
     }
@@ -1152,15 +1151,15 @@ void mon_draw(void)
 void game_keys(void)
 {
     if (key_down(0x3B))
-        sel1 = 0;
+        s_slow_bits = 0;
     else if (key_down(0x3C))
-        sel1 = 0x88;
+        s_slow_bits = 0x88;
     else if (key_down(0x3D))
-        sel1 = 0xAA;
+        s_slow_bits = 0xAA;
     else if (key_down(0x3E))
-        sel1 = 0xEE;
+        s_slow_bits = 0xEE;
     else if (key_down(0x3F))
-        sel1 = 0xFF;
+        s_slow_bits = 0xFF;
     else if (key_down(1))
         life_lose();
     else if (key_down(0x44)) {
@@ -1201,7 +1200,7 @@ void ball_exit_end(void)
 {
     bfz3 = gvr0 = 1;
     map_entry_set();
-    *pbuf1 = 1;
+    *map_spot = 1;
 }
 
 void ball_wall_l_end(void)
@@ -1425,17 +1424,17 @@ char life_lose(void)
     for (i = 1000; i; i--)
         ball_read_tile();
     balldead = 1;
-    if (!x90)
+    if (!cur_life_ball)
         return gameend = 0xFF;
     else {
-        x90--;
-        return x90;
+        cur_life_ball--;
+        return cur_life_ball;
     }
 }
 
 void exit_blink_tick(void)
 {
-    if (k7) {
+    if (exit_open_cur) {
         if (sel2 != 9)
             sel2++;
         else {
@@ -1448,7 +1447,7 @@ void exit_blink_tick(void)
 
 void ball_read_tile(void)
 {
-    g_tileu = pp60->tile[cell_ix];
+    g_tileu = level_now->tile[cell_ix];
 }
 
 void ball_path_handler(void)
@@ -1462,7 +1461,7 @@ void ball_rise_end(void)
         ball_hop_left();
     else if (cmd & 8)
         ball_hop_right();
-    else if (cell_ix >= 8 && pp60->tile[cell_ix - 8] == 0x0E)
+    else if (cell_ix >= 8 && level_now->tile[cell_ix - 8] == 0x0E)
         ball_go_up();
     else if (cmd & 2) {
         ball_bounce();
@@ -1513,7 +1512,7 @@ void ball_hang_wait(void)
 
 void ball_unhang_end(void)
 {
-    if (g_tileu || pp60->tile[cell_ix + 8] == 0x0B)
+    if (g_tileu || level_now->tile[cell_ix + 8] == 0x0B)
         ball_on_keys();
     else
         ball_fall();
@@ -1560,7 +1559,7 @@ void ball_teleport(void)
     while (!done) {
         if (++i == 0x30)
             i = 0;
-        if (pp60->tile[i] == 0x0F) {
+        if (level_now->tile[i] == 0x0F) {
             cell_ix = g_tanim_cell_ix = i;
             ball_place();
             the_by_cur = the_by_cur + 0x0D;
@@ -1678,7 +1677,7 @@ void ball_up_path(void)
     if (cell_ix < 8)
         ball_set_path(6);
     else {
-        g_above = above = pp60->tile[g_tanim_cell_ix = cell_ix - 8];
+        g_above = above = level_now->tile[g_tanim_cell_ix = cell_ix - 8];
         bounce = tilefx[above].bounce;
         tanim = tilefx[above].anim;
         ball_set_path(bounce);
@@ -1734,7 +1733,7 @@ void ball_land_nokey(void)
 {
     if (cell_ix < 8)
         ball_tile_move();
-    else if (pp60->tile[g_tanim_cell_ix = cell_ix - 8] != 0x0E)
+    else if (level_now->tile[g_tanim_cell_ix = cell_ix - 8] != 0x0E)
         ball_tile_move();
     else if (cmd & 2)
         ball_stay_down();
@@ -1781,13 +1780,13 @@ void board_draw(void)
     the_on_wall = p2->state = 1;
     slot_next0 = p1->frame = 1;
     slot_next1 = p2->frame = 1;
-    cell_ix = pp60->startcell;
+    cell_ix = level_now->startcell;
     if (cell_ix)
         cell_ix--;
-    exitsquare = pp60->exitcell;
+    exitsquare = level_now->exitcell;
     if (exitsquare)
         exitsquare--;
-    num_items = pp60->nitems;
+    num_items = level_now->nitems;
     monster_cell_ix = cur_bum->moncell - 1;
     cur_mon_odds0 = cur_bum->monturn;
     g_monpath_cur = cur_bum->path;
@@ -1796,7 +1795,7 @@ void board_draw(void)
     for (y = 0; y < 6; y++)
         for (x = 0; x < 8; x++) {
             idx = (y << 3) + x;
-            if ((v = pp60->tile[(y << 3) + x]) != 0) {
+            if ((v = level_now->tile[(y << 3) + x]) != 0) {
                 v = tileframe0[v];
                 q1 = animframes[v];
                 p1->cell = idx;
@@ -1805,7 +1804,7 @@ void board_draw(void)
                 tileanim_render();
                 tileanim_show();
             }
-            if ((v = *(pp60->wall + (y << 3) + x)) != 0 && x != 7) {
+            if ((v = *(level_now->wall + (y << 3) + x)) != 0 && x != 7) {
                 v = wallframe0[v];
                 q2 = wallframes[v];
                 p2->cell = idx;
@@ -1814,7 +1813,7 @@ void board_draw(void)
                 wallanim_render();
                 wallanim_show();
             }
-            if ((v = *(pp60->item + (y << 3) + x)) != 0) {
+            if ((v = *(level_now->item + (y << 3) + x)) != 0) {
                 txt_sprite->x = ((int *)cellxy)[(x << 1) + (y << 3 << 1)];
                 txt_sprite->y = ((int *)cellxy)[(x << 1) + (y << 3 << 1) + 1];
                 txt_sprite->spr = v + 0x179;
@@ -1836,14 +1835,14 @@ void world_load(void)
         copy_protect();
     if (protect_state == 0xFF)
         world_id = 1;
-    ref0 = map_nodes_tab[world_id];
-    link0 = map_marks_tab[world_id];
+    s_map_table = map_nodes_tab[world_id];
+    b_mark_pos_tab = map_marks_tab[world_id];
     choiceno = 1;
-    pos0 = pos1 = 0x1F;
+    map_xpos_cur = map_ypos_cur = 0x1F;
     if (world_id == 2 || world_id == 5)
-        pos0 = 0x6F;
-    while (ref0[i * 9] != 0xFF) {
-        ref0[i * 9] = 0;
+        map_xpos_cur = 0x6F;
+    while (s_map_table[i * 9] != 0xFF) {
+        s_map_table[i * 9] = 0;
         i++;
     }
     file_table_set(levelfiles);
@@ -1851,9 +1850,9 @@ void world_load(void)
     levelfiles[1].name[1] = world_id + '0';
     levelfiles[8].name[1] = world_id + '0';
     fd = file_open(0, 4);
-    n = file_read(fd, pave0, levelfiles[0].size, 0);
+    n = file_read(fd, ptr_tiles, levelfiles[0].size, 0);
     file_close(fd);
-    unpack_chunks(pave0, n, levelfiles[0].size);
+    unpack_chunks(ptr_tiles, n, levelfiles[0].size);
     fd = file_open(1, 4);
     n = file_read(fd, decbuf60, levelfiles[1].size, 0);
     file_close(fd);
@@ -1954,7 +1953,7 @@ void title_music(void)
 
 void ball_reset(void)
 {
-    stall = 0;
+    cur_land_rest_cnt = 0;
     cur_path_step_ch = 0;
     spr_now = 0;
     dying_cnt = 0;
@@ -1966,12 +1965,12 @@ void ball_reset(void)
     enter_cur = 0;
     x1 = 0;
     bfz2 = 0;
-    k7 = 0;
+    exit_open_cur = 0;
     sel2 = 0;
     b_mon_step_cnt = 0;
     b_mon_steps_left0 = 0;
     phase = 0;
-    st4 = 0;
+    cur_open_wait_no = 0;
     pbuf0 = wall_open_queue;
     *pbuf0 = 0xFF;
     ball_place();
@@ -1995,20 +1994,20 @@ void level_copy(void)
 {
     register unsigned char i;
 
-    cur_bum = bumtab80 + lvlno80;
-    curlvl10 = boardsr0 + lvlno80;
-    pp60 = (struct s_A0D8 *)arrr0;
+    cur_bum = bumtab80 + the_stage;
+    curlvl10 = boardsr0 + the_stage;
+    level_now = (struct s_A0D8 *)arrr0;
     for (i = 0; i < 0x30; i++) {
-        pp60->tile[i] = cur_bum->tile[i];
-        pp60->wall[i] = cur_bum->wall[i];
-        pp60->item[i] = cur_bum->item[i];
+        level_now->tile[i] = cur_bum->tile[i];
+        level_now->wall[i] = cur_bum->wall[i];
+        level_now->item[i] = cur_bum->item[i];
     }
-    pp60->startcell = cur_bum->startcell;
-    pp60->exitcell = cur_bum->exitcell;
-    pp60->nitems = cur_bum->nitems;
-    pp60->moncell = cur_bum->moncell;
-    pp60->path = cur_bum->path;
-    pp60->monturn = cur_bum->monturn;
+    level_now->startcell = cur_bum->startcell;
+    level_now->exitcell = cur_bum->exitcell;
+    level_now->nitems = cur_bum->nitems;
+    level_now->moncell = cur_bum->moncell;
+    level_now->path = cur_bum->path;
+    level_now->monturn = cur_bum->monturn;
 }
 
 void sprites_setup(void)
@@ -2097,8 +2096,8 @@ unsigned char menu_run(void)
             gvi0->map[i] = ega_map_menu[i];
     }
     draw_page_set(0);
-    txt_sprite->bank = fleche0;
-    cmd = sel1 = 0;
+    txt_sprite->bank = far_arrow_spr_buf;
+    cmd = s_slow_bits = 0;
     screen_wipe();
     blt_work->img = (unsigned char *)iobuf + 0x63;
     blt_work->sx = 0;
@@ -2115,7 +2114,7 @@ unsigned char menu_run(void)
     palette_store(iobuf, 0);
     palette_apply(0);
     while (res == 0xFF) {
-        blt_work->img = menu_speed_imgs[st2];
+        blt_work->img = menu_speed_imgs[cur_speed_opt_no];
         blt_work->sx = 0;
         blt_work->sy = 0;
         blt_work->w = 6;
@@ -2145,9 +2144,9 @@ unsigned char menu_run(void)
                 res = sel;
                 break;
             case 2:
-                st2++;
-                if (st2 == 3)
-                    st2 = 0;
+                cur_speed_opt_no++;
+                if (cur_speed_opt_no == 3)
+                    cur_speed_opt_no = 0;
                 break;
             }
         }
@@ -2155,7 +2154,7 @@ unsigned char menu_run(void)
         while (joy_test(0))
             ;
     }
-    sel1 = tab[st2];
+    s_slow_bits = tab[cur_speed_opt_no];
     txt_sprite->bank = gvu0;
     draw_page_set(1);
     return res;
@@ -2169,8 +2168,8 @@ void map_run(void)
     register int fd;
 
     done = 0;
-    last_sel = sel1;
-    sel1 = 0;
+    last_sel = s_slow_bits;
+    s_slow_bits = 0;
     cmd = 0;
     file_table_set(gamefiles);
     fd = file_open(world_id + 7, 4);
@@ -2196,13 +2195,13 @@ void map_run(void)
     blt_work->cw = 0x14;
     blt_work->ch = 0x19;
     blit_mem_to_page(blt_work);
-    num_text_draw(lvv0, 7, 1, 8);
+    num_text_draw(s_game_score_cur, 7, 1, 8);
     lives_draw();
     map_marks_draw();
-    choiceno = st3;
+    choiceno = kept_choice_cur;
     palette_store(iobuf, 0);
-    the_bx_cur = pos0;
-    the_by_cur = pos1;
+    the_bx_cur = map_xpos_cur;
+    the_by_cur = map_ypos_cur;
     spr_now = 0x21;
     page_copy(1, 0);
     ball_draw();
@@ -2230,12 +2229,12 @@ void map_run(void)
             done = gameend = 0xFF;
         cmd = 0;
     }
-    sel1 = last_sel;
+    s_slow_bits = last_sel;
 }
 
 void map_entry_set(void)
 {
-    pbuf1 = ref0 + choiceno * 9;
+    map_spot = s_map_table + choiceno * 9;
 }
 
 void map_go_up(void)
@@ -2243,7 +2242,7 @@ void map_go_up(void)
     unsigned char c;
     unsigned char *p;
 
-    p = pbuf1;
+    p = map_spot;
     c = p[1];
     if (c) {
         choiceno = c;
@@ -2260,7 +2259,7 @@ void map_go_down(void)
     unsigned char c;
     unsigned char *p;
 
-    p = pbuf1;
+    p = map_spot;
     c = p[3];
     if (c) {
         choiceno = c;
@@ -2277,7 +2276,7 @@ void map_go_left(void)
     unsigned char c;
     unsigned char *p;
 
-    p = pbuf1;
+    p = map_spot;
     c = p[5];
     if (c) {
         choiceno = c;
@@ -2294,7 +2293,7 @@ void map_go_right(void)
     unsigned char c;
     unsigned char *p;
 
-    p = pbuf1;
+    p = map_spot;
     c = p[7];
     if (c) {
         choiceno = c;
@@ -2322,13 +2321,13 @@ void map_marks_draw(void)
     unsigned char done;
 
     done = 0;
-    st3 = choiceno;
+    kept_choice_cur = choiceno;
     choiceno = 1;
     do {
         map_entry_set();
-        if (*pbuf1 == 0xFF)
+        if (*map_spot == 0xFF)
             done = 1;
-        else if (*pbuf1)
+        else if (*map_spot)
             map_mark_draw();
         choiceno++;
     } while (!done);
@@ -2337,8 +2336,8 @@ void map_marks_draw(void)
 void map_mark_draw(void)
 {
     txt_sprite->spr = 0x1DA;
-    txt_sprite->x = link0[(choiceno - 1) * 2] - 1;
-    txt_sprite->y = link0[(choiceno - 1) * 2 + 1];
+    txt_sprite->x = b_mark_pos_tab[(choiceno - 1) * 2] - 1;
+    txt_sprite->y = b_mark_pos_tab[(choiceno - 1) * 2 + 1];
     sprite_draw(b_glyph);
 }
 
@@ -2352,12 +2351,12 @@ unsigned char map_enter_level(void)
     map_ball_frame();
     map_ball_frame();
     map_entry_set();
-    p = pbuf1;
+    p = map_spot;
     if (!*p) {
         sfx_play(g_689C != 4 ? 3 : 0x28);
-        sel1 = 0xAA;
-        pos1 = the_by_cur;
-        pos0 = the_bx_cur;
+        s_slow_bits = 0xAA;
+        map_ypos_cur = the_by_cur;
+        map_xpos_cur = the_bx_cur;
         ball_path = map_enter_path;
         steps_val = 0x16;
         the_bx_cur = the_bx_cur - 15;
@@ -2423,8 +2422,8 @@ unsigned char world_all_done(void)
     register unsigned char i;
     unsigned char r;
 
-    for (r = i = 1; ref0[i * 9] != 0xFF; i++)
-        r &= ref0[i * 9];
+    for (r = i = 1; s_map_table[i * 9] != 0xFF; i++)
+        r &= s_map_table[i * 9];
     return r;
 }
 
@@ -2535,7 +2534,7 @@ void ball_set_path(unsigned char a)
     struct s_path *q;
 
     cmd = 0;
-    if (!stall) {
+    if (!cur_land_rest_cnt) {
         fl1 = a;
         if (fl1 != 5 && fl1 != 0x0B && fl1 != 0x1C) {
             the_aframe_no = 0;
@@ -2716,7 +2715,7 @@ char cell_has_tile(unsigned char i)
     char r;
 
     r = 0;
-    if (pp60->tile[i] != 0 && pp60->tile[i] != 0x19)
+    if (level_now->tile[i] != 0 && level_now->tile[i] != 0x19)
         r = 1;
     return r;
 }
@@ -2726,16 +2725,16 @@ char cell_has_wall(unsigned char i)
     char r;
 
     r = 0;
-    if (pp60->wall[i] != 0 && pp60->wall[i] != 0x13)
+    if (level_now->wall[i] != 0 && level_now->wall[i] != 0x13)
         r = 1;
     return r;
 }
 
 void ball_land_rest(void)
 {
-    stall++;
-    if (stall == 3) {
-        stall = 0;
+    cur_land_rest_cnt++;
+    if (cur_land_rest_cnt == 3) {
+        cur_land_rest_cnt = 0;
         ball_land_keys();
     }
 }
@@ -2800,7 +2799,7 @@ void ball_bounce(void)
     if (cell_ix < 8)
         r = 0;
     else {
-        t = pp60->tile[cell_ix - 8];
+        t = level_now->tile[cell_ix - 8];
         r = ceilpath[t];
     }
     if (!r) {
@@ -2863,7 +2862,7 @@ void mon_place(void)
 
 void ball_place(void)
 {
-    column_of_ball = cell_ix - ((k2 = cell_ix >> 3) << 3);
+    column_of_ball = cell_ix - ((g_row_of_ball = cell_ix >> 3) << 3);
     the_bx_cur = cellxy[cell_ix].x + 7;
     the_by_cur = cellxy[cell_ix].y + 0x0F;
 }
@@ -2902,7 +2901,7 @@ void game_pause(void)
     blit_page_to_mem(blt_work);
     text_page_set(0);
     draw_page_set(0);
-    num_text_draw(lvv0, 7, 0, 7);
+    num_text_draw(s_game_score_cur, 7, 0, 7);
     lives_draw();
     draw_page_set(1);
     text_page_set(1);
@@ -2910,8 +2909,8 @@ void game_pause(void)
         ;
     while (!key_down(0x19) && !joy_test(0)) {
         if (key_down(0x1D) && key_down(0x21))
-            for (i = 1; ref0[i * 9] != 0xFF; i++)
-                ref0[i * 9] = 1;
+            for (i = 1; s_map_table[i * 9] != 0xFF; i++)
+                s_map_table[i * 9] = 1;
     }
     while (key_down(0x19) || joy_test(0))
         ;
@@ -2975,18 +2974,18 @@ void mon_think(void)
             mon_cell_update();
         else {
             shut_over_now = shut_down_now = shut_left_now = right_shut = 1;
-            if (monster_cell_ix >= 8 && !pp60->tile[monster_cell_ix - 8])
+            if (monster_cell_ix >= 8 && !level_now->tile[monster_cell_ix - 8])
                 shut_over_now = 0;
-            if (monster_cell_ix < 0x28 && !pp60->tile[monster_cell_ix])
+            if (monster_cell_ix < 0x28 && !level_now->tile[monster_cell_ix])
                 shut_down_now = 0;
-            if (b_enemy_col_no && !*(pp60->tile + monster_cell_ix + 0x2F)) {
+            if (b_enemy_col_no && !*(level_now->tile + monster_cell_ix + 0x2F)) {
                 shut_left_now = 0;
-                if (pp60->tile[monster_cell_ix - 1] == 0x0B)
+                if (level_now->tile[monster_cell_ix - 1] == 0x0B)
                     shut_left_now = 1;
             }
-            if (b_enemy_col_no != 7 && !pp60->wall[monster_cell_ix]) {
+            if (b_enemy_col_no != 7 && !level_now->wall[monster_cell_ix]) {
                 right_shut = 0;
-                if (pp60->tile[monster_cell_ix + 1] == 0x0B)
+                if (level_now->tile[monster_cell_ix + 1] == 0x0B)
                     right_shut = 1;
             }
             if (shut_over_now + shut_down_now + shut_left_now + right_shut == 4)
@@ -3181,7 +3180,7 @@ void tiles_cut(void)
     blt_work->ch = 2;
     blit_mem_to_mem(blt_work);
     blt_work->sx = 4;
-    blt_work->dst = arr0;
+    blt_work->dst = tile_cut_b;
     blit_mem_to_mem(blt_work);
     blt_work->sx = 0;
     blt_work->sy = 8;
@@ -3203,7 +3202,7 @@ void tiles_cut(void)
     blt_work->ch = 2;
     blit_mem_to_mem(blt_work);
     blt_work->sy = 0x11;
-    blt_work->dst = taba0;
+    blt_work->dst = b_speed1_img;
     blit_mem_to_mem(blt_work);
     blt_work->sy = 0x15;
     blt_work->dst = the_cut_blk;
@@ -3379,7 +3378,7 @@ void hiscore_list(void)
     found = 0;
     for (i = 0; i < 7; i++) {
         recptr = &hiscores[i];
-        if (recptr->score < lvv0 && !found) {
+        if (recptr->score < s_game_score_cur && !found) {
             found = 1;
             pos = i;
             save = hiscores[6].name;
@@ -3390,7 +3389,7 @@ void hiscore_list(void)
             recptr->name = save;
             for (k = 0; k < 8; k++)
                 recptr->name[k] = 'A';
-            recptr->score = lvv0;
+            recptr->score = s_game_score_cur;
         }
         txt_sprite->y = (i << 4) + 0x41;
         for (j = 0; j < 8; j++) {

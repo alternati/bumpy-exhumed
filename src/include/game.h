@@ -181,10 +181,10 @@ void mon_cell_up(void);
 void mon_cell_down(void);
 void mon_cell_left(void);
 void mon_cell_right(void);
-extern unsigned char x90;  /* DS:791A, name chosen */
+extern unsigned char cur_life_ball;  /* DS:791A, name chosen */
 extern char skipb0[1];  /* DS:791B, name chosen */
-extern int pos0;  /* DS:791C, name chosen */
-extern int pos1;  /* DS:791E, name chosen */
+extern int map_xpos_cur;  /* DS:791C, name chosen */
+extern int map_ypos_cur;  /* DS:791E, name chosen */
 extern unsigned char cur_mon_odds0;
 extern unsigned char m_tile;  /* DS:7921, name chosen */
 extern unsigned char enter_tile0;  /* DS:7922, name chosen */
@@ -201,32 +201,32 @@ extern unsigned char my_blk_hud_sprs[44];  /* DS:7986, name chosen */
 extern unsigned char world_id;  /* DS:79B2, name chosen */
 extern unsigned char mon_roll;
 extern unsigned char cur_drop_anim_no;  /* DS:79B4, name chosen */
-extern unsigned char st2;  /* DS:79B5, name chosen */
-extern unsigned char st3;  /* DS:79B6, name chosen */
-extern unsigned char st4;  /* DS:79B7, name chosen */
-extern unsigned char st5;  /* DS:79B8, name chosen */
+extern unsigned char cur_speed_opt_no;  /* DS:79B5, name chosen */
+extern unsigned char kept_choice_cur;  /* DS:79B6, name chosen */
+extern unsigned char cur_open_wait_no;  /* DS:79B7, name chosen */
+extern unsigned char cur_cell_item_no;  /* DS:79B8, name chosen */
 extern unsigned char g_above;  /* DS:79B9, name chosen */
 extern int mon_xpos;
 extern int mon_ypos;
 extern unsigned char cur_glyph_imgs_id[3][0x180];  /* DS:79BE, name chosen */
 extern unsigned char cur_glyph_imgs2_at[4][256];  /* DS:7E3E, name chosen */
 extern char xx0[4];  /* DS:823E, name chosen */
-extern unsigned char stall;  /* DS:8242, name chosen */
+extern unsigned char cur_land_rest_cnt;  /* DS:8242, name chosen */
 extern unsigned char phase;
 extern unsigned char cmd;
 extern char pad0[1];  /* DS:8245, name chosen */
-extern unsigned char *ref0;  /* DS:8246, name chosen */
+extern unsigned char *s_map_table;  /* DS:8246, name chosen */
 extern int spr_now;  /* DS:824A, name chosen */
 extern unsigned char x1;  /* DS:824C, name chosen */
 extern unsigned char steps_val;  /* DS:824D, name chosen */
-extern unsigned char taba0[768];  /* DS:824E, name chosen */
+extern unsigned char b_speed1_img[768];  /* DS:824E, name chosen */
 extern unsigned char choiceno;  /* DS:854E, name chosen */
-extern unsigned char sel1;  /* DS:854F, name chosen */
+extern unsigned char s_slow_bits;  /* DS:854F, name chosen */
 extern unsigned char sel2;  /* DS:8550, name chosen */
 extern unsigned char the_wall;  /* DS:8551, name chosen */
 extern unsigned char done_path_no;  /* DS:8552, name chosen */
 extern char gapz[1];  /* DS:8553, name chosen */
-extern int *link0;  /* DS:8554, name chosen */
+extern int *b_mark_pos_tab;  /* DS:8554, name chosen */
 extern int the_col_bg;  /* DS:8558, name chosen */
 extern int the_row_bg;  /* DS:855A, name chosen */
 extern char gapt0[1];  /* DS:855F, name chosen */
@@ -268,15 +268,15 @@ extern unsigned char area0[1024];  /* DS:9294, name chosen */
 extern unsigned char screen_save_pos[1280];  /* DS:9694, name chosen */
 extern int was_row;  /* DS:9B94, name chosen */
 extern struct s_pal *gvi0;  /* DS:9B96, name chosen */
-extern int w6;  /* DS:9B9A, name chosen */
+extern int g_col_of_cell_ix;  /* DS:9B9A, name chosen */
 extern int wb;  /* DS:9B9C, name chosen */
 extern struct s_xyz *the_mon_spr;
 extern int cell_row;  /* DS:9BA2, name chosen */
 extern int cur_ball_w;  /* DS:9BA4, name chosen */
 extern unsigned char *pbuf0;  /* DS:9BA6, name chosen */
-extern unsigned char *pbuf1;  /* DS:9BAA, name chosen */
+extern unsigned char *map_spot;  /* DS:9BAA, name chosen */
 extern unsigned char bflip;
-extern unsigned char arr0[384];  /* DS:9BAF, name chosen */
+extern unsigned char tile_cut_b[384];  /* DS:9BAF, name chosen */
 extern unsigned char mflip;
 extern unsigned char gvr0;  /* DS:9D30, name chosen */
 extern char pd10[1];  /* DS:9D31, name chosen */
@@ -294,8 +294,8 @@ extern void *gvu0;  /* DS:A0C6, name chosen */
 extern unsigned char dying_cnt;
 extern unsigned char num_items;  /* DS:A0CF, name chosen */
 extern struct s_xyz *hud_icons;
-extern long lvv0;  /* DS:A0D4, name chosen */
-extern struct s_A0D8 *pp60;  /* DS:A0D8, name chosen */
+extern long s_game_score_cur;  /* DS:A0D4, name chosen */
+extern struct s_A0D8 *level_now;  /* DS:A0D8, name chosen */
 extern unsigned char the_aframe_no;  /* DS:A0DC, name chosen */
 extern char pd70[1];  /* DS:A0DD, name chosen */
 extern int h3;
@@ -312,7 +312,7 @@ extern unsigned char monster_caught_flag;  /* DS:A1AA, name chosen */
 extern char pd90[1];  /* DS:A1AB, name chosen */
 extern int *ball_path;
 extern unsigned char b_mon_steps_left0;  /* DS:A1B0, name chosen */
-extern unsigned char k7;  /* DS:A1B1, name chosen */
+extern unsigned char exit_open_cur;  /* DS:A1B1, name chosen */
 extern unsigned char right_shut;  /* DS:A1B2, name chosen */
 extern char hole0[1];  /* DS:A1B3, name chosen */
 extern unsigned char ega_map_game[16];
@@ -358,5 +358,6 @@ void ball_lift_hop_r(void);
 void ball_hang_end(void);
 void game_run(void);
 void blit_setup(void);
+extern unsigned char g_row_of_ball;  /* DS:855C, name chosen */
 
 #endif

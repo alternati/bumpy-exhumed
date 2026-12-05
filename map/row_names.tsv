@@ -268,7 +268,7 @@
 7BDD	page_flip	shows the other screen page (CRTC start high ^ 20h) and swaps page-table entries 0 and n A7B4A.ASM:168 -> S0AB9B.ASM:314 _sub_1AEE1 (_g_5475 -> _sub_1B251); T0BF9.C:615 (n=1) sure
 7CDE	timer_install	installs the PIT/int 8 timer driver (measures the PIT, clears the tick channels, hooks int 8) A7B4A.ASM:302; T0203.C:293 sure
 7DB9	timer_remove	removes the timer driver: restores the PIT divisor and int 8 A7B4A.ASM:413; T0203.C:272 (exit path) sure
-7E18	timer_chan_stop	stops timer tick channel n (0-3; channel 1 is the PC-speaker music tick) A7B4A.ASM:474 (falls into _sub_17E1F); T0BF9.C:1958 sure
+7E18	timer_chan_stop	stops timer tick channel n (0-3; channel 0 the song tick, 1 the PC-speaker music tick, 2 the sound effects; slots 2-5) A7B4A.ASM:474 (falls into _sub_17E1F); T0BF9.C:1958 sure
 808E	dosmem_alloc	allocates a block of DOS memory (long size), returns block:0 or null A808E.ASM:21 -> _sub_1CD50; T0203.C:340 sure
 809E	dosmem_free	gives a DOS memory block back (its segment) A808E.ASM:34 -> _sub_1CD82; T0203.C:371 sure
 80AC	blit_mem_to_mem	blits an s_obj rectangle from a memory image to a memory buffer A80AC.ASM:62 -> _sub_1B603; bumpy.h:9; T0BF9.C:1003 sure

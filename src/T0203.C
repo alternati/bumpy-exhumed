@@ -42,7 +42,6 @@ extern struct s_pt wall_spr_xy[96];
 extern struct s_obj blitdesc;
 
 /* T0BF9.C */
-extern unsigned char k2;  /* DS:855C, name chosen */
 extern unsigned char s_anim_timer0;  /* DS:855D, name chosen */
 extern unsigned char column_of_ball;  /* DS:855E, name chosen */
 extern int save_col0;  /* DS:A0CA, name chosen */
@@ -200,7 +199,7 @@ int ctrq0;                              /* DS:6BF8, name chosen */
 char sparea0[44];                       /* DS:6BFA, name chosen */
 unsigned char flagk0;                   /* DS:6C26, name chosen */
 char spareb0[5];                        /* DS:6C27, name chosen */
-void *fleche0;                      /* DS:6C2C, name chosen */
+void *far_arrow_spr_buf;                      /* DS:6C2C, name chosen */
 void *blitbuf0;                     /* DS:6C30, name chosen */
 unsigned char flagv0;                   /* DS:6C34, name chosen */
 char gapa0[9];                          /* DS:6C35, name chosen */
@@ -208,11 +207,11 @@ int numa0;                              /* DS:6C3E, name chosen */
 int numb0;                              /* DS:6C40, name chosen */
 struct s_pal pals;                    /* DS:6C42, name chosen */
 char gapf0[0x301];                      /* DS:6CA5, name chosen */
-void *pave0;                        /* DS:6FA6, name chosen */
+void *ptr_tiles;                        /* DS:6FA6, name chosen */
 unsigned char stateu0;                  /* DS:6FAA, name chosen */
 char gap0;                              /* DS:6FAB, name chosen */
 char all_paltab[0x364];                   /* DS:6FAC, name chosen (the palette table, palette_table_set; was glyphsp0) */
-int lvlno80;                            /* DS:7310, name chosen */
+int the_stage;                            /* DS:7310, name chosen */
 unsigned char statex0;                  /* DS:7312, name chosen */
 char sparex0;                           /* DS:7313, name chosen */
 unsigned char statex1;                  /* DS:7314, name chosen */
@@ -222,8 +221,8 @@ unsigned char flagaz0;                  /* DS:731B, name chosen */
 char gapj0[0x34];                       /* DS:731C, name chosen */
 struct s_obj blitdesc;                    /* DS:7350, name chosen */
 char unused10[0x154];                   /* DS:7376, name chosen */
-char gapk0[0x2A];                       /* DS:74CA, name chosen */
-char gapk1[0xD2];                       /* DS:74F4, name chosen */
+char g_blt_a_desc[0x2A];                       /* DS:74CA, name chosen */
+char g_blt_b_desc[0xD2];                       /* DS:74F4, name chosen */
 unsigned char statez0;                  /* DS:75C6, name chosen */
 int value0;                             /* DS:75C8, name chosen */
 char gapo0[4];                          /* DS:75CA, name chosen */
@@ -291,7 +290,7 @@ void game_startup(void)
     text_page_set(1);
     text_colors_set(14, 1);
     file_table_set(levelfiles);
-    statex1 = flgh0 = statex0 = lvlno80 = state0 = 0;
+    statex1 = flgh0 = statex0 = the_stage = state0 = 0;
     stateav0 = col_r = col_g = col_b = flg0 = flagaz0 = 0;
     value0 = numa0 = numb0 = countt0 = countu0 = flag2 = flagv0 = 0;
     flag0 = 1;
@@ -308,8 +307,8 @@ void game_startup(void)
     flagc0 = flga0 = 0;
     ncolsv0 = 9;
     flag00 = 0;
-    curlvl10 = &boardsr0[lvlno80];
-    cur_bum = &bumtab80[lvlno80];
+    curlvl10 = &boardsr0[the_stage];
+    cur_bum = &bumtab80[the_stage];
     clip_full();
 }
 
@@ -326,8 +325,8 @@ unsigned char buffers_alloc(void)
     unsigned char err = 0;
 
     fntmem = dosmem_alloc(1987L, 1);
-    fleche0 = dosmem_alloc(2200L, 1);
-    if ((pave0 = dosmem_alloc(30726L, 1)) == 0)
+    far_arrow_spr_buf = dosmem_alloc(2200L, 1);
+    if ((ptr_tiles = dosmem_alloc(30726L, 1)) == 0)
         err = 0xFF;
     if (!err)
         if ((gvu0 = dosmem_alloc(0x15C70L, 1)) == 0)
@@ -361,8 +360,8 @@ void buffers_free(void)
     dosmem_free(blitbuf0);
     dosmem_free(decbuf60);
     dosmem_free(gvu0);
-    dosmem_free(pave0);
-    dosmem_free(fleche0);
+    dosmem_free(ptr_tiles);
+    dosmem_free(far_arrow_spr_buf);
     dosmem_free(fntmem);
 }
 
@@ -515,9 +514,9 @@ void font_arrow_load(void)
     file_close(h);
     font_set(fntmem);
     h = file_open(9, 4);
-    file_read(h, fleche0, levelfiles[9].size, 0);
+    file_read(h, far_arrow_spr_buf, levelfiles[9].size, 0);
     file_close(h);
-    sprite_bank_fixup(fleche0);
+    sprite_bank_fixup(far_arrow_spr_buf);
 }
 
 /* Draw the tile(s) of level cell (b, c) from the D1.PAV tile sheet. */
@@ -526,7 +525,7 @@ void bgcell_draw(unsigned char a, int b, int c, int d)
     unsigned char end, k;
     int row, col;
 
-    blt_work->img = (char *)pave0 + 6;
+    blt_work->img = (char *)ptr_tiles + 6;
     blt_work->w = 20;
     blt_work->h = 24;
     blt_work->dpage = d;

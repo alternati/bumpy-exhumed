@@ -41,7 +41,6 @@ extern struct s_pt wall_spr_xy[96];
 extern struct s_obj blitdesc;
 
 /* T0BF9.C */
-extern unsigned char k2;  /* DS:855C, name chosen */
 extern unsigned char s_anim_timer0;  /* DS:855D, name chosen */
 extern unsigned char column_of_ball;  /* DS:855E, name chosen */
 extern int save_col0;  /* DS:A0CA, name chosen */
@@ -1143,7 +1142,7 @@ void lives_draw(void)
 
     hud_icons->spr = 0x1AA;
     hud_icons->y = 0;
-    for (c = x90; c; c--) {
+    for (c = cur_life_ball; c; c--) {
         hud_icons->x = (c << 3) + 0x50;
         sprite_draw(my_blk_hud_sprs);
     }
@@ -1158,27 +1157,27 @@ void wall_match_check(void)
     *pbuf0 = 0xFF;
     bfz0 = 0;
     for (i = 0; i < 0x30 && !bfz0; i++) {
-        c = pp60->wall[i];
+        c = level_now->wall[i];
         if (c >= 0x0E && c < 0x12)
             bfz0 = c;
     }
     if (bfz0) {
         for (i = found = 0; i < 0x30 && !found; i++) {
-            c = pp60->wall[i];
+            c = level_now->wall[i];
             if (c >= 0x0E && c < 0x12 && c != bfz0)
                 found = 1;
         }
         if (!found) {
             found = n = 0;
             for (i = 0; i < 0x30 && !found; i++)
-                if (pp60->wall[i] == 5) {
+                if (level_now->wall[i] == 5) {
                     pbuf0[n] = i;
                     n++;
                 }
             if (pbuf0[n] != 0xFF) {
                 pbuf0[n] = 0xFF;
                 pbuf0 = wall_open_queue;
-                st4 = 0;
+                cur_open_wait_no = 0;
             }
         }
     }
@@ -1189,14 +1188,14 @@ void wall_open_step(void)
     if (*pbuf0 == 0xFF) {
         pbuf0 = wall_open_queue;
         *pbuf0 = 0xFF;
-    } else if (!st4) {
-        st4 = 0x0A;
+    } else if (!cur_open_wait_no) {
+        cur_open_wait_no = 0x0A;
         b_wanim_square = *pbuf0;
         wallanim_start(0x18);
         sfx_play(g_689C != 4 ? 0x11 : 0x0E);
         pbuf0++;
     } else
-        st4--;
+        cur_open_wait_no--;
 }
 
 void step_kill_sound(void)
@@ -1206,7 +1205,7 @@ void step_kill_sound(void)
 
 void step_wall_left_kill(void)
 {
-    if (column_of_ball && *(pp60->tile + cell_ix + 0x2F) == 0x0C) {
+    if (column_of_ball && *(level_now->tile + cell_ix + 0x2F) == 0x0C) {
         cur_path_step_ch = 0;
         dying_cnt = 1;
         ball_set_path(0x2E);
@@ -1216,7 +1215,7 @@ void step_wall_left_kill(void)
 
 void step_wall_right_kill(void)
 {
-    if (column_of_ball != 7 && pp60->wall[cell_ix] == 0x0C) {
+    if (column_of_ball != 7 && level_now->wall[cell_ix] == 0x0C) {
         cur_path_step_ch = 0;
         dying_cnt = 1;
         ball_set_path(0x2E);
@@ -1270,14 +1269,14 @@ void step_move_up(void)
 {
     step_keys_no_fire();
     cell_ix -= 8;
-    k2--;
+    g_row_of_ball--;
 }
 
 void step_move_down(void)
 {
     step_keys_no_fire();
     cell_ix += 8;
-    k2++;
+    g_row_of_ball++;
 }
 
 void step_move_left(void)
@@ -1333,7 +1332,7 @@ void step_keys_no_fire(void)
 void step_item_check(void)
 {
     cell_get_item(cell_ix);
-    if (st5)
+    if (cur_cell_item_no)
         item_collect();
 }
 
@@ -1368,7 +1367,7 @@ void step_tile_enter(void)
     g_tanim_cell_ix = cell_ix;
     ball_tile_enter();
     if (the_slot0 == 0x5B)
-        k7 = 0;
+        exit_open_cur = 0;
 }
 
 void step_empty(void)
@@ -1515,7 +1514,7 @@ again:    /* goto kept: copies the original's jumps (the parameter is reused as 
         goto again;
 assign:    /* goto target kept, see again: above */
     p->cell = g_tanim_cell_ix;
-    pp60->tile[g_tanim_cell_ix] = q->newval;
+    level_now->tile[g_tanim_cell_ix] = q->newval;
     p->script = q->script;
     p->state = 1;
 }
@@ -1554,7 +1553,7 @@ again:    /* goto kept: as in tileanim_start */
             goto again;
 assign:    /* goto target kept, see again: above */
         p->cell = b_wanim_square;
-        pp60->wall[b_wanim_square] = q->newval;
+        level_now->wall[b_wanim_square] = q->newval;
         p->script = q->script;
         p->state = 1;
     }
@@ -1562,31 +1561,31 @@ assign:    /* goto target kept, see again: above */
 
 void cell_get_tile(unsigned char i)
 {
-    m_tile = pp60->tile[i];
+    m_tile = level_now->tile[i];
 }
 
 void cell_get_wall(unsigned char i)
 {
-    the_wall = pp60->wall[i];
+    the_wall = level_now->wall[i];
 }
 
 void cell_get_item(unsigned char i)
 {
-    st5 = pp60->item[i];
+    cur_cell_item_no = level_now->item[i];
 }
 
 void item_collect(void)
 {
     g_2810 = 0x0F;
     item_score();
-    pp60->item[cell_ix] = 0;
-    if (st5 != 1 && st5 != 0x23) {
+    level_now->item[cell_ix] = 0;
+    if (cur_cell_item_no != 1 && cur_cell_item_no != 0x23) {
         num_items--;
         if (!num_items) {
             sfx_play(g_689C != 4 ? 0x0B : 0x2C);
             g_tanim_cell_ix = exitsquare;
             tileanim_start(0x59);
-            k7 = 1;
+            exit_open_cur = 1;
             sel2 = 0xF2;
         } else
             sfx_play(g_689C != 4 ? 0x0E : 0x21);
@@ -1596,16 +1595,16 @@ void item_collect(void)
 void item_score(void)
 {
     bfz2 = 2;
-    w6 = cellxy[cell_ix].x >> 4;
+    g_col_of_cell_ix = cellxy[cell_ix].x >> 4;
     cell_row = cellxy[cell_ix].y >> 3;
     blt_cell_bg->cw = (cell_ix & 1) ? 1 : 2;
-    lvv0 += 0xFA;
-    if (st5 == 0x23)
-        x90++;
-    else if (st5 == 0x2F)
-        lvv0 += 0x2616;
-    else if (st5 == 0x30)
-        lvv0 += 0xC256;
+    s_game_score_cur += 0xFA;
+    if (cur_cell_item_no == 0x23)
+        cur_life_ball++;
+    else if (cur_cell_item_no == 0x2F)
+        s_game_score_cur += 0x2616;
+    else if (cur_cell_item_no == 0x30)
+        s_game_score_cur += 0xC256;
 }
 
 void ball_tile_enter(void)
@@ -1623,7 +1622,7 @@ void ball_tile_enter(void)
 
 void tileanim_ball_sel(unsigned char *p)
 {
-    if (!stall)
+    if (!cur_land_rest_cnt)
         tileanim_at_ball_nz(p[g_tileu]);
 }
 
