@@ -11,7 +11,6 @@
 #include "music.h"
 #include "start.h"
 
-extern unsigned char cur_path_step_ch;  /* DS:792A, name chosen */
 void step_wall_left_kill(void);
 void step_keys_fire_only(void);
 
@@ -25,7 +24,7 @@ struct s_animslot;
 struct s_hs;
 struct s_obj;
 struct s_pal;
-struct s_xyz;
+struct s_drawspr;
 
 /* T0203.C: three tables of 96 (x, y) points */
 extern struct fileent levelfiles[10];

@@ -28,34 +28,6 @@
   ]
  ],
  [
-  "T0BF9.C",
-  "publics",
-  [
-   [
-    "s_xyz",
-    "bumpy.h"
-   ],
-   [
-    "cur_path_step_ch",
-    ""
-   ]
-  ]
- ],
- [
-  "T0BF9.C",
-  "_BSS",
-  [
-   [
-    "s_xyz",
-    "bumpy.h"
-   ],
-   [
-    "cur_path_step_ch",
-    ""
-   ]
-  ]
- ],
- [
   "T5C87.C",
   "publics",
   [

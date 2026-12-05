@@ -2,11 +2,11 @@
 #ifndef GAME_H
 #define GAME_H
 
+struct s_drawspr;
 struct s_hs;
 struct s_level;
 struct s_obj;
 struct s_pal;
-struct s_xyz;
 
 /* T0BF9.C */
 void ball_path_handler(void);
@@ -252,7 +252,7 @@ extern int s_row_of_kept0;  /* DS:857C, name chosen */
 extern unsigned char *the_io_ptr;  /* DS:857E, name chosen */
 extern unsigned char the_cut_blk[768];  /* DS:8582, name chosen */
 extern int the_x_ball0;  /* DS:8882, name chosen */
-extern struct s_xyz *txt_sprite;
+extern struct s_drawspr *txt_sprite;
 extern unsigned char tmp_blk[768];  /* DS:8888, name chosen */
 extern unsigned char the_bar_blk[768];  /* DS:8B88, name chosen */
 extern int the_y_ball0;  /* DS:8E88, name chosen */
@@ -270,7 +270,7 @@ extern int was_row;  /* DS:9B94, name chosen */
 extern struct s_pal *g_palette_of_pic;  /* DS:9B96, name chosen */
 extern int g_col_of_cell_ix;  /* DS:9B9A, name chosen */
 extern int wb;  /* DS:9B9C, name chosen */
-extern struct s_xyz *the_mon_spr;
+extern struct s_drawspr *the_mon_spr;
 extern int cell_row;  /* DS:9BA2, name chosen */
 extern int cur_ball_w;  /* DS:9BA4, name chosen */
 extern unsigned char *the_wall_open;  /* DS:9BA6, name chosen */
@@ -293,7 +293,7 @@ extern unsigned char *wanim_sp;  /* DS:A0C2, name chosen */
 extern void *game_sheet;  /* DS:A0C6, name chosen */
 extern unsigned char dying_cnt;
 extern unsigned char num_items;  /* DS:A0CF, name chosen */
-extern struct s_xyz *hud_icons;
+extern struct s_drawspr *hud_icons;
 extern long s_game_score_cur;  /* DS:A0D4, name chosen */
 extern struct s_level *level_now;  /* DS:A0D8, name chosen */
 extern unsigned char the_aframe_no;  /* DS:A0DC, name chosen */
@@ -363,5 +363,6 @@ extern unsigned char s_anim_timer0;  /* DS:855D, name chosen */
 extern unsigned char column_of_ball;  /* DS:855E, name chosen */
 extern int save_col0;  /* DS:A0CA, name chosen */
 extern int cur_y_cnt;  /* DS:A0CC, name chosen */
+extern unsigned char cur_path_step_ch;  /* DS:792A, name chosen */
 
 #endif

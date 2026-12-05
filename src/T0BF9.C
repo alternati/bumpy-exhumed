@@ -11,8 +11,6 @@
 #include "start.h"
 #include "sys.h"
 
-extern unsigned char cur_path_step_ch;  /* DS:792A, name chosen */
-
 void step_wall_left_kill(void);
 void step_keys_fire_only(void);
 
@@ -31,7 +29,7 @@ struct s_animslot;
 struct s_hs;
 struct s_obj;
 struct s_pal;
-struct s_xyz;
+struct s_drawspr;
 
 /* T0203.C: three tables of 96 (x, y) points */
 extern struct fileent levelfiles[10];
@@ -133,7 +131,7 @@ int s_row_of_kept0;                                 /* DS:857C, name chosen */
 unsigned char *the_io_ptr;                  /* DS:857E, name chosen */
 unsigned char the_cut_blk[768];             /* DS:8582, name chosen */
 int the_x_ball0;                                 /* DS:8882, name chosen */
-struct s_xyz *txt_sprite;                   /* DS:8884: sprite view of b_glyph: text glyphs (0x175 + char) and single sprites; it must keep key 660 exactly (a tie); txt_sprite has it */
+struct s_drawspr *txt_sprite;                   /* DS:8884: sprite view of b_glyph: text glyphs (0x175 + char) and single sprites; it must keep key 660 exactly (a tie); txt_sprite has it */
 unsigned char tmp_blk[768];             /* DS:8888, name chosen */
 unsigned char the_bar_blk[768];             /* DS:8B88, name chosen */
 int the_y_ball0;                                 /* DS:8E88, name chosen */
@@ -151,7 +149,7 @@ int was_row;                                 /* DS:9B94, name chosen */
 struct s_pal *g_palette_of_pic;                     /* DS:9B96, name chosen */
 int g_col_of_cell_ix;                                 /* DS:9B9A, name chosen */
 int wb;                                 /* DS:9B9C, name chosen */
-struct s_xyz *the_mon_spr;                   /* DS:9B9E: sprite view of mon_spr: the monster, moved by the path scripts (s_path); key 692, name fitted with bssorder.py --fit */
+struct s_drawspr *the_mon_spr;                   /* DS:9B9E: sprite view of mon_spr: the monster, moved by the path scripts (s_path); key 692, name fitted with bssorder.py --fit */
 int cell_row;                              /* DS:9BA2, name chosen */
 int cur_ball_w;                              /* DS:9BA4, name chosen */
 unsigned char *the_wall_open;                   /* DS:9BA6, name chosen */
@@ -176,7 +174,7 @@ int save_col0;                              /* DS:A0CA, name chosen */
 int cur_y_cnt;                              /* DS:A0CC, name chosen */
 unsigned char dying_cnt;                     /* DS:A0CE: 1 when the ball dies, +1 per run of death script 0x2E; at 3 a life is lost (likely); fitted with bssorder.py --fit */
 unsigned char num_items;                     /* DS:A0CF, name chosen */
-struct s_xyz *hud_icons;                     /* DS:A0D0: sprite view of my_blk_hud_sprs: a row of cur_life_ball icons at the top; key 792, name fitted with bssorder.py --fit */
+struct s_drawspr *hud_icons;                     /* DS:A0D0: sprite view of my_blk_hud_sprs: a row of cur_life_ball icons at the top; key 792, name fitted with bssorder.py --fit */
 long s_game_score_cur;                              /* DS:A0D4, name chosen */
 struct s_level *level_now;                    /* DS:A0D8, name chosen */
 unsigned char the_aframe_no;                     /* DS:A0DC, name chosen */
@@ -2006,21 +2004,21 @@ void level_copy(void)
 
 void sprites_setup(void)
 {
-    txt_sprite = (struct s_xyz *)b_glyph;
+    txt_sprite = (struct s_drawspr *)b_glyph;
     txt_sprite->bank = game_sheet;
     txt_sprite->b7 = 1;
     txt_sprite->b6 = 0;
     txt_sprite->flip = 0;
     txt_sprite->b4 = 0;
     txt_sprite->b3 = 0;
-    the_mon_spr = (struct s_xyz *)mon_spr;
+    the_mon_spr = (struct s_drawspr *)mon_spr;
     the_mon_spr->bank = game_sheet;
     the_mon_spr->b7 = 1;
     the_mon_spr->b6 = 0;
     the_mon_spr->flip = 0;
     the_mon_spr->b4 = 0;
     the_mon_spr->b3 = 0;
-    hud_icons = (struct s_xyz *)my_blk_hud_sprs;
+    hud_icons = (struct s_drawspr *)my_blk_hud_sprs;
     hud_icons->bank = game_sheet;
     hud_icons->b7 = 1;
     hud_icons->b6 = 0;
