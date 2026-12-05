@@ -44,7 +44,7 @@ extern struct s_hs hiscores[7];
 extern struct fileent gamefiles[19];
 
 /* DATA25AE.C */
-extern struct s_drum drums[49];  /* sound effect n on a MIDI device (g_689C == 4): a drum note (sfx_out) */
+extern struct s_drum drums[49];  /* sound effect n on a MIDI device (sound_dev == 4): a drum note (sfx_out) */
 extern struct s_pt tilexy[96];
 extern struct s_pt wallxy[96];
 extern unsigned char wasel_01[32];
@@ -52,12 +52,12 @@ extern unsigned char wasel_02[32];
 extern unsigned char wasel_08[32];
 extern unsigned char wasel_09[32];
 
-unsigned char g_4CE6 = 0;
-char g_4CE7 = 'a';
+unsigned char disk_err_installed = 0;
+char cur_disk_letter = 'a';
 
-struct fileent *g_A1B4;
-void (*g_A1B8)();
-unsigned char g_A1BA[4];
+struct fileent *file_tab;
+void (*disk_swap_cb)();
+unsigned char disk_id_buf[4];
 
 static void disk_swap_none(void);
 
@@ -139,14 +139,14 @@ long file_io_chunked(int (*fn)(int, void *, unsigned), int fd, char *buf, long c
 
 void disk_err_install(int (*handler)(), void (*cb)())
 {
-    g_A1B8 = cb;
+    disk_swap_cb = cb;
     harderr(handler);
-    g_4CE6 = 1;
+    disk_err_installed = 1;
 }
 
 void file_table_set(struct fileent *table)
 {
-    g_A1B4 = table;
+    file_tab = table;
 }
 
 void file_close(int fd)
@@ -160,7 +160,7 @@ long file_size(int idx)
     int fd;
     long len;
 
-    fd = open(g_A1B4[idx].name, 0x8000);
+    fd = open(file_tab[idx].name, 0x8000);
     len = filelength(fd);
     close(fd);
     return len;
@@ -171,19 +171,19 @@ int file_open(int idx, int mode)
     unsigned char tries = 0;
     int r;
 
-    if (!g_4CE6)
-        g_A1B8 = disk_swap_none;
-    if (g_A1B4[idx].drive != 'z') {
+    if (!disk_err_installed)
+        disk_swap_cb = disk_swap_none;
+    if (file_tab[idx].drive != 'z') {
         do {
-            if ((r = disk_check(g_A1B4[idx].drive, mode)) != 0)
-                g_A1B8(g_A1B4[idx].drive);
+            if ((r = disk_check(file_tab[idx].drive, mode)) != 0)
+                disk_swap_cb(file_tab[idx].drive);
         } while (r && tries++ < 10);
     }
     if (tries <= 10) {
-        g_4CE7 = g_A1B4[idx].drive;
+        cur_disk_letter = file_tab[idx].drive;
         do {
-            if ((r = open(g_A1B4[idx].name, mode | 0x8004, 0x180)) < 0)
-                g_A1B8(g_A1B4[idx].drive);
+            if ((r = open(file_tab[idx].name, mode | 0x8004, 0x180)) < 0)
+                disk_swap_cb(file_tab[idx].drive);
         } while (r < 0 && tries++ < 10);
     }
     return r;
@@ -223,10 +223,10 @@ int disk_check(unsigned char drive, int mode)
 
     fd = open("QUELDISK", mode | 0x8004, 0x180);
     if (fd > 0) {
-        file_read(fd, g_A1BA, 4L, 0);
+        file_read(fd, disk_id_buf, 4L, 0);
         file_close(fd);
-        fd = g_A1BA[0] - drive;
-        if (g_A1BA[0] == 'z' || drive == 'z')
+        fd = disk_id_buf[0] - drive;
+        if (disk_id_buf[0] == 'z' || drive == 'z')
             fd = 0;
     }
     return fd;

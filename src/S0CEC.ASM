@@ -1,7 +1,14 @@
 ; /* target: S0CEC */
 ; /* opts: /ml */
-; Sprite and blit drivers (CGA, EGA/VGA, Tandy) with their far entries: the whole far code segment at paragraph 0CECh.
-; All code is decoded. The blitters patch their own code: the 'mov ax,0 / jmp ax'
+; Sprite and blit drivers (CGA, EGA/VGA, Tandy): the whole far code segment at paragraph 0CECh.
+; Far entries, called by A93B8's C wrappers: _sprite_bank_fixup_far, _blit_desc_draw_far,
+; _rect_show_far, _sprite_list_draw_far, _clip_rect_set_far, _draw_page_set_far,
+; _sprite_list_prep_far, _flip_table_init_far and _sprite_draw_far. The first five dispatch by
+; _video_mode through T2D09..T2DC6 to the per-mode handlers: cga_* with L006A, L0228, L0262 and
+; L048E (mode 0); ega_* with L0C33, L0C34, L0DEF and L0E29 (modes 1 and 2: EGA and VGA share
+; every handler); _tdy_blit and the L25E6.. group (mode 3, Tandy). The handlers (_ega_blit,
+; _tdy_blit and the cga_*/ega_* labels) are declared 'label far' but are called near and end in retn.
+; The blitters patch their own code: the 'mov ax,0 / jmp ax'
 ; at L051D, L08B5, L08D6, L053E, L25E1 and L2BE3 get handler offsets from the
 ; tables at the end (T3217...T333B). cs: variables live at w_0DED, w_11D5 and b_320E.
 		JUMPS
@@ -92,11 +99,9 @@ _DATA		ends
 		public	_flip_table_init_far
 		public	_sprite_draw_far
 
-; _cga_rect_show: copies a rectangle of 4-plane words (cols [bp+4..6], rows [bp+8..10])
-; into the planar buffer; then plane converters and the clip setup L0228.
-; _cga_rect_show: copies a rectangle (x [bp+4..6], y [bp+8..10]) of the 4-plane
-; buffer at _draw_base_off to video memory; L006A, L0228, L0262 are the 4-colour
-; plane converter, clip setup and list walker (dispatched through T2D09..T2DC6).
+; _cga_rect_show (called near): copies a rectangle (x [bp+4..6], y [bp+8..10]) of the draw
+; page to video memory at B800h, even and odd rows interleaved. L006A, L0228 and L0262 below
+; are the CGA sprite bank fixup, clip setup and list walker (reached through T2D09..T2DC6).
 _cga_rect_show	label	far
 		mov	cx,[bp+6]
 		shr	cx,1
@@ -120,6 +125,8 @@ _cga_rect_show	label	far
 		mov	al,28h
 		mul	bl
 		mov	bx,cx
+; original's bug (latent: the menu only selects EGA/VGA): the source is the address of _draw_base_off,
+; not the page offset it holds.
 		mov	si,offset _draw_base_off
 		add	si,di
 		add	di,ax
@@ -145,6 +152,8 @@ L0048:
 		dec	dx
 		jne	L0048
 		retn
+; L006A (es:di -> sprite bank): CGA sprite_bank_fixup: turns each entry's big-endian 32-bit
+; offset into a far pointer relative to es; stops at a zero entry.
 L006A:
 		mov	ax,es
 		mov	bx,es:[di]
@@ -174,6 +183,7 @@ L006A:
 		jmp	L006A
 L00A9:
 		retn
+; dead code: nothing reaches this (to L0228): three C-callable image converters.
 		push	bp
 		mov	bp,sp
 		push	di
@@ -276,6 +286,7 @@ L017B:
 		pop	di
 		pop	bp
 		retn
+; dead code: the second converter.
 		push	bp
 		mov	bp,sp
 		push	di
@@ -315,6 +326,7 @@ L01B0:
 		pop	di
 		pop	bp
 		retn
+; dead code: the third converter.
 		push	bp
 		mov	bp,sp
 		push	di
@@ -372,6 +384,8 @@ L020F:
 		pop	di
 		pop	bp
 		retn
+; L0228: CGA clip_rect_set. It reads the arguments as left, right, top, bottom, as the Tandy
+; L283D does (EGA's L0DEF reads left, top, right, bottom).
 L0228:
 		mov	cx,[bp+6]
 		shr	cx,1
@@ -393,6 +407,8 @@ L0228:
 		sub	cx,di
 		mov	_clip_y2_or_h,cx
 		retn
+; L0262: CGA sprite_list_draw (list pointer at [bp+4]). original's bug (latent: the menu only selects EGA/VGA):
+; it ends in retf though _sprite_list_draw_far calls it near (the EGA twin L0E29 ends in retn).
 L0262:
 		les	bx,[bp+4]
 		or	bx,bx
@@ -401,7 +417,7 @@ L0262:
 L026C:
 		retf
 
-; _cga_spr_list_set (es:bx = object list): stores it in _sprite_list and draws it.
+; _cga_spr_list_set (called near, es:bx = object list): stores it in _sprite_list and draws it.
 _cga_spr_list_set	label	far
 		mov	word ptr _sprite_list,bx
 		mov	si,es
@@ -413,7 +429,7 @@ _cga_spr_list_set	label	far
 L0280:
 		retn
 
-; _cga_spr_list_draw: walks the object list at _sprite_list, clips and draws each object.
+; _cga_spr_list_draw (called near): walks the object list at _sprite_list, clips and draws each object.
 _cga_spr_list_draw	label	far
 		les	bx,dword ptr _sprite_list
 L0285:
@@ -483,6 +499,7 @@ L030B:
 L0313:
 		pop	es
 		retn
+; dead code: nothing reaches this alternate cull entry (it would fall into _cga_spr_clip).
 		test	byte ptr es:[di+0Ah],80h
 		jne	short L031F
 L031C:
@@ -504,7 +521,7 @@ L031F:
 		cmp	ax,word ptr _spr_row
 		jle	short L0395
 
-; _cga_spr_clip: computes the clipped source/destination window of one object.
+; _cga_spr_clip (called near): computes the clipped source/destination window of one object.
 _cga_spr_clip	label	far
 		mov	byte ptr _blit_clip_flags,0
 		mov	word ptr _spr_dst_col,0
@@ -589,7 +606,7 @@ L03FF:
 L0423:
 		jmp	L0395
 
-; _cga_spr_draw: sets up the clip window and the blit descriptor at _blit_desc, then
+; _cga_spr_draw (called near): sets up the clip window and the blit descriptor at _blit_desc, then
 ; L048E blits it: patches the row entry (L051D/L08B5) and the shift handlers
 ; (L053E/L08D6, from T3217/T324F) for the x parity, and loops w_3213 rows.
 ; L0C24 aborts to DOS (text mode, print dl, int 20h).
@@ -611,9 +628,12 @@ L0436:
 		mov	cx,50h
 		mov	_blit_dst_stride,cx
 		mov	_blit_width,ax
+; original's bug (latent: the menu only selects EGA/VGA): no es: override here or on [di+8] below,
+; so the sprite struct is read through DS (the EGA twin at L10A6 uses es:[di+0Ch]).
 		les	di,[di+0Ch]
 		mov	ax,es
 		mov	_blit_src_seg,ax
+; original's bug: read through DS, as above.
 		sub	ax,[di+8]
 		add	ax,_cga_mask_seg_add
 		mov	_blit_mask_seg,ax
@@ -1684,6 +1704,7 @@ L0C0F:
 		jmp	L089C
 L0C23:
 		retn
+; L0C24: abort (video_mode 4 in every table): text mode 3, print the character in al, int 20h.
 L0C24:
 		push	ax
 		mov	ax,3
@@ -1693,8 +1714,10 @@ L0C24:
 		mov	ah,2
 		int	21h
 		int	20h
+; L0C33: EGA/VGA rect_show: nothing to do.
 L0C33:
 		retn
+; L0C34 (es:di -> sprite bank): EGA/VGA sprite_bank_fixup: as L006A, with _ega_spr_image_fixup on each entry.
 L0C34:
 		mov	ax,es
 		mov	bx,es:[di]
@@ -1726,8 +1749,9 @@ L0C34:
 L0C76:
 		retn
 
-; _ega_spr_image_fixup: reorders the bytes of an image's 8-byte groups in place for the
-; video mode in _video_mode (saved in w_0DED).
+; _ega_spr_image_fixup (called near): reorders the bytes of an image's 8-byte groups in place for the
+; video mode in _video_mode (saved in w_0DED). Its only caller is the EGA/VGA L0C34, so the
+; video_mode 0 branch (L0CD3) is never reached: the CGA driver's fixup L006A does not call it.
 _ega_spr_image_fixup	label	far
 		push	ds
 		push	di
@@ -1765,6 +1789,7 @@ L0C99:
 		and	al,0C0h
 		jne	L0C96
 		mov	si,di
+; video_mode 0 falls into L0CD3: never reached (see above).
 		mov	ax,cs:w_0DED
 		cmp	ax,0
 		jne	L0DAC
@@ -1904,6 +1929,7 @@ L0DE7:
 		pop	ds
 		retn
 w_0DED		dw	0		; saved by _ega_spr_image_fixup (cs: variable)
+; L0DEF: EGA/VGA clip_rect_set (left, top, right, bottom at [bp+4..0Ah]).
 L0DEF:
 		mov	ax,[bp+4]
 		shr	ax,1
@@ -1927,6 +1953,7 @@ L0DEF:
 		sub	dx,ax
 		mov	word ptr _clip_h_or_y2,dx
 		retn
+; L0E29: EGA/VGA sprite_list_draw (list pointer at [bp+4]).
 L0E29:
 		les	bx,[bp+4]
 		or	bx,bx
@@ -1935,7 +1962,7 @@ L0E29:
 L0E33:
 		retn
 
-; _ega_spr_list_set (es:bx = object list): the 16-colour twin of _cga_spr_list_set.
+; _ega_spr_list_set (called near, es:bx = object list): the 16-colour twin of _cga_spr_list_set.
 _ega_spr_list_set	label	far
 		mov	word ptr _sprite_list,bx
 		mov	si,es
@@ -1947,7 +1974,7 @@ _ega_spr_list_set	label	far
 L0E47:
 		retn
 
-; _ega_spr_list_draw: walks the object list at _sprite_list and clips each against the view.
+; _ega_spr_list_draw (called near): walks the object list at _sprite_list and clips each against the view.
 _ega_spr_list_draw	label	far
 		les	bx,_sprite_list
 L0E4C:
@@ -2031,6 +2058,7 @@ L0EF7:
 L0EFF:
 		pop	es
 		retn
+; dead code: nothing reaches this alternate cull entry (it would fall into _ega_spr_clip).
 		test	byte ptr es:[di+0Ah],80h
 		jne	short L0F0B
 L0F08:
@@ -2058,7 +2086,7 @@ L0F0B:
 		cmp	ax,_spr_row
 		jle	short L0F9E
 
-; _ega_spr_clip: the 16-colour twin of _cga_spr_clip (clip window).
+; _ega_spr_clip (called near): the 16-colour twin of _cga_spr_clip (clip window).
 _ega_spr_clip	label	far
 		mov	byte ptr _blit_clip_flags,0
 		mov	word ptr _spr_dst_col,0
@@ -2154,7 +2182,7 @@ L1010:
 L103A:
 		jmp	L0F9E
 
-; _ega_spr_draw: sets up the blit descriptor at _blit_desc and calls _ega_blit.
+; _ega_spr_draw (called near): sets up the blit descriptor at _blit_desc and calls _ega_blit.
 _ega_spr_draw	label	far
 		call	near ptr _ega_spr_clip
 		mov	ax,word ptr _spr_skip_rows
@@ -2178,6 +2206,7 @@ L104F:
 		mov	dh,ch
 		mov	byte ptr _blit_mode,0
 		jmp	short L10A6
+; dead code: nothing reaches this blit_mode 1 entry (to L10A6).
 		mov	ax,word ptr _spr_skip_rows
 		test	ax,ax
 		je	short L1087
@@ -2216,7 +2245,7 @@ L10A6:
 		pop	es
 		retn
 
-; _ega_blit (near, ds:si -> blit descriptor): EGA planar blit; programs the
+; _ega_blit ('label far' but called near, ends in retn; ds:si -> blit descriptor): EGA planar blit; programs the
 ; graphics controller, picks a row handler from T328F by mode, patches L25E1 and
 ; the plane pattern words below, then runs the row handlers (L11EA on).
 _ega_blit	label	far
@@ -4896,6 +4925,8 @@ L25E6:
 		mov	al,28h
 		mul	bl
 		mov	bx,cx
+; original's bug (latent: the menu only selects EGA/VGA): the address of _draw_base_off, not its contents,
+; as in _cga_rect_show.
 		mov	si,offset _draw_base_off
 		add	si,di
 		add	di,ax
@@ -5291,6 +5322,7 @@ L2925:
 L292D:
 		pop	es
 		retn
+; dead code: nothing reaches this alternate cull entry (it would fall into L2975).
 		test	byte ptr es:[di+0Ah],80h
 		jne	short L2939
 L2936:
@@ -5427,6 +5459,7 @@ L2A6B:
 		mov	dh,ch
 		mov	byte ptr _blit_mode,0
 		jmp	short L2AB6
+; dead code: nothing reaches this blit_mode 1 entry (to L2AB6).
 		mov	ax,_spr_skip_rows
 		test	ax,ax
 		je	short L2A97
@@ -5448,6 +5481,8 @@ L2AB6:
 		push	di
 		mov	al,cs:b_3216
 		mov	byte ptr _blit_shift,al
+; original's bug (latent: the menu only selects EGA/VGA): no es: override, so the sprite struct is
+; read through DS (the EGA twin at L10A6 uses es:[di+0Ch]).
 		les	bp,[di+0Ch]
 		add	bp,_spr_src_off
 		mov	_blit_desc,bp
@@ -5465,7 +5500,7 @@ L2AB6:
 		pop	es
 		retn
 
-; _tdy_blit (near, ds:si -> blit descriptor): draws a byte-plane image row by row;
+; _tdy_blit ('label far' but called near, ends in retn; ds:si -> blit descriptor): draws a byte-plane image row by row;
 ; selects a row routine from T3335 by mode [si+15h], patches the mov ax at L2BE3
 ; with the per-row handler, and loops w_3213 rows.
 _tdy_blit	label	far
@@ -5602,8 +5637,9 @@ L2CEB:
 L2CEC:
 		retn
 
-; _sprite_bank_fixup_far..._draw_page_set_far: far entries that dispatch by video mode (_video_mode)
-; through T2D09/T2D61/T2DC6.
+; The far entries that dispatch by _video_mode: each table holds the handlers of modes 0 (CGA),
+; 1 (EGA), 2 (VGA), 3 (Tandy), 4 (L0C24: abort) and 5 (a bare retn); handlers are called near.
+; _sprite_bank_fixup_far: es:di = the far pointer at the caller's [bp+4], then the mode's bank fixup.
 _sprite_bank_fixup_far	label	far
 		push	di
 		push	si
@@ -5624,6 +5660,7 @@ _sprite_bank_fixup_far	label	far
 		retf
 T2D09	dw	L006A,L0C34,L0C34,L27F2,L0C24,L2CE8
 
+; _blit_desc_draw_far (dx:ax = blit descriptor): the mode's blitter with ds:si = the descriptor.
 _blit_desc_draw_far	label	far
 		push	di
 		push	si
@@ -5647,6 +5684,7 @@ _blit_desc_draw_far	label	far
 		retf
 T2D37	dw	L048E,_ega_blit,_ega_blit,_tdy_blit,L0C24,L2CE9
 
+; _rect_show_far (arguments at the caller's [bp+4..0Ah]): the mode's rectangle copy to the screen.
 _rect_show_far	label	far
 		push	di
 		push	si
@@ -5668,6 +5706,8 @@ _rect_show_far	label	far
 		retf
 T2D61	dw	_cga_rect_show,L0C33,L0C33,L25E6,L0C24,L2CEA
 
+; _sprite_list_draw_far (list pointer at the caller's [bp+4]): loads _draw_base_off/_seg from the
+; current draw page, then the mode's list walker.
 _sprite_list_draw_far	label	far
 		push	di
 		push	si
@@ -5696,6 +5736,7 @@ _sprite_list_draw_far	label	far
 		retf
 T2D9C	dw	L0262,L0E29,L0E29,L286B,L0C24,L2CEB
 
+; _clip_rect_set_far (arguments at the caller's [bp+4..0Ah]): the mode's clip setup.
 _clip_rect_set_far	label	far
 		push	di
 		push	si
@@ -5717,6 +5758,7 @@ _clip_rect_set_far	label	far
 		retf
 T2DC6	dw	L0228,L0DEF,L0DEF,L283D,L0C24,L2CEC
 
+; _draw_page_set_far (page index at the caller's [bp+4]): points _draw_page_ptr at that entry of _screen_pages.
 _draw_page_set_far	label	far
 		push	ds
 		mov	ax,DGROUP
@@ -6071,6 +6113,7 @@ L305A:
 		jmp	L2E9B
 L3068:
 		jmp	L2E9B
+; dead code: nothing reaches this (to _flip_table_init_far): a mirror path for unpacked images.
 		push	si
 		push	di
 		mov	ax,es:_spr_work_ptr

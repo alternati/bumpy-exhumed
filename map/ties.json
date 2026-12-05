@@ -8,7 +8,7 @@
     "start.h"
    ],
    [
-    "county0",
+    "c_not_read",
     ""
    ]
   ]
@@ -22,7 +22,7 @@
     "start.h"
    ],
    [
-    "county0",
+    "c_not_read",
     ""
    ]
   ]
@@ -141,6 +141,28 @@
    ],
    [
     "step_keys_fire_only",
+    ""
+   ]
+  ]
+ ],
+ [
+  "T5C87.C",
+  "publics",
+  [
+   [
+    "ball_reset_path",
+    "anim.h"
+   ],
+   [
+    "bpath_0Dp",
+    ""
+   ],
+   [
+    "bpath_1Dp",
+    ""
+   ],
+   [
+    "bpath_3Dp",
     ""
    ]
   ]

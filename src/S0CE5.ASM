@@ -9,18 +9,18 @@ _DATA		ends
 DGROUP		group	_DATA
 
 _DATA		segment
-		public	_g_5676, _g_5678, _g_567A
-_g_5676		dw	0			; seed / last result
-_g_5678		dw	0			; second state word
-_g_567A		dw	0			; third state word
+		public	_rnd_value, _rnd_mix_b, _rnd_mix_c
+_rnd_value		dw	0			; seed / last result
+_rnd_mix_b		dw	0			; second state word
+_rnd_mix_c		dw	0			; third state word
 _DATA		ends
 
 S0CE5_TEXT	segment para public 'CODE'
 		assume	cs:S0CE5_TEXT, ds:DGROUP
 
 ; Seed the generator with AX and clear the rest of the state.
-		public	_sub_1CE50
-_sub_1CE50	proc	far
+		public	_rnd_seed_far
+_rnd_seed_far	proc	far
 		push	di
 		push	si
 		push	bp
@@ -28,20 +28,20 @@ _sub_1CE50	proc	far
 		push	es
 		mov	bx,DGROUP
 		mov	ds,bx
-		mov	_g_5676,ax
-		mov	_g_5678,0
-		mov	_g_567A,0
+		mov	_rnd_value,ax
+		mov	_rnd_mix_b,0
+		mov	_rnd_mix_c,0
 		pop	es
 		pop	ds
 		pop	bp
 		pop	si
 		pop	di
 		ret
-_sub_1CE50	endp
+_rnd_seed_far	endp
 
-; Step the generator; AX = the next pseudo-random word (also kept in _g_5676).
-		public	_sub_1CE6F
-_sub_1CE6F	proc	far
+; Step the generator; AX = the next pseudo-random word (also kept in _rnd_value).
+		public	_rnd_word_far
+_rnd_word_far	proc	far
 		push	di
 		push	si
 		push	bp
@@ -49,15 +49,15 @@ _sub_1CE6F	proc	far
 		push	es
 		mov	ax,DGROUP
 		mov	ds,ax
-		mov	bx,_g_5678
-		mov	bp,_g_567A
+		mov	bx,_rnd_mix_b
+		mov	bp,_rnd_mix_c
 		mov	ax,bp			; BP = (c + 2432h) ^ b ^ seed
 		add	ax,2432h
 		xor	ax,bx
-		xor	ax,_g_5676
+		xor	ax,_rnd_value
 		mov	bp,ax
 		ror	ax,1			; BX = mixed from BP, seed and b
-		sub	ax,_g_5676
+		sub	ax,_rnd_value
 		xor	ax,bx
 		add	ax,1C12h
 		xor	ax,bp
@@ -65,20 +65,20 @@ _sub_1CE6F	proc	far
 		add	ax,bp
 		rcr	ax,1
 		mov	bx,ax
-		mov	ax,_g_5676		; new seed = (seed + BP) ^ 3812h ^ BX
+		mov	ax,_rnd_value		; new seed = (seed + BP) ^ 3812h ^ BX
 		add	ax,bp
 		xor	ax,3812h
 		xor	ax,bx
-		mov	_g_5676,ax
-		mov	_g_5678,bx
-		mov	_g_567A,bp
+		mov	_rnd_value,ax
+		mov	_rnd_mix_b,bx
+		mov	_rnd_mix_c,bp
 		pop	es
 		pop	ds
 		pop	bp
 		pop	si
 		pop	di
 		ret
-_sub_1CE6F	endp
+_rnd_word_far	endp
 
 S0CE5_TEXT	ends
 		end

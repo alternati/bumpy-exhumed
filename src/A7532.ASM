@@ -22,7 +22,7 @@ keytab		db	128 dup(0)	; nonzero while the key (scan code) is down
 kb_installed	dw	0		; nonzero while our int 9 handler is installed
 joy_tx		dw	0		; port timing of the bh axis
 joy_ty		dw	0		; port timing of the bl axis
-joy0_mode	db	0		; 1 = joystick 0 present, 0 = absent, FFh = untested
+joy0_mode	db	0	; 1 = joystick 0 present, 0 = absent (probed again at the next read), FFh = bad reading at calibration (never read)
 joy1_mode	db	0
 
 		.code
@@ -196,7 +196,8 @@ msg_defjoy_range db	"Erreur dans DefJoy: tentative d'initialisation d'un joystic
 msg_tstjoy_range db	"Erreur dans TstJoy: tentative d'utilisation d'un joystick logique hors limite.$"
 _joy_test	endp
 
-; Returns the mode byte of joystick (arg & 1), 0FFh (untested) comes back as 255: the sign test is dead.
+; Returns the mode byte of joystick (arg & 1). AH is zeroed before the sign test, so the
+; test is dead (original's): FFh comes back as 255, not 0.
 		public	_joy_status
 _joy_status	proc	near
 		push	bp
@@ -292,7 +293,8 @@ _joy_stick_bits	endp
 
 ; Calibrate joystick AX (0 or 1): read the centre position and set the
 ; direction thresholds at half and three halves of it. Marks the joystick
-; present (1) or absent (0); FFFFh in AX when absent.
+; present (1) first; no answer: mode 0, AX = FF00h; a reading below 2 on
+; either axis: mode FFh, AX = FFFFh.
 		public	_joy_calibrate
 _joy_calibrate	proc	near
 		push	ds
@@ -361,9 +363,9 @@ _joy_read_pos	proc	near
 		pop	bp
 _joy_read_pos	endp
 
-; Read the position of joystick AL & 1 from the game port: AL = x, AH = y
-; (timings halved), or AX = FFFFh when it does not answer. A joystick not
-; yet tested (mode FFh) is probed first.
+; Read the position of joystick AL & 1 from the game port: AH = timing of the bh axis
+; (port bit 0 or 2), AL = of the bl axis (bit 1 or 3), both halved; or AX = FFFFh when
+; it does not answer. Mode 1 is read, mode 0 is probed first, any other mode fails.
 		public	_joy_port_read
 _joy_port_read	proc	near
 		pushf
@@ -478,6 +480,7 @@ joy_fail:	mov	ax,0FFFFh
 joy_ret:	pop	ds
 		popf
 		ret
+; Probe (mode 0): fail if an axis bit of the port is set, else mark the joystick present.
 joy_probe0:	mov	dx,201h
 		in	al,dx
 		and	al,3
@@ -494,6 +497,9 @@ joy_probe1:	mov	dx,201h
 		mov	al,1
 		mov	joy1_mode,al
 		mov	ax,1
+; original's dead test: ax is loaded with FFFFh and compared with FFFFh, so je @@fail is
+; always taken: the probe marks the joystick present and fails; the recursive call
+; below is never reached.
 @@retry:	push	bx
 		push	ax
 		mov	ax,0FFFFh

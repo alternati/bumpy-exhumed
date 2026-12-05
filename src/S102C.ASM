@@ -10,14 +10,14 @@ _DATA		ends
 DGROUP		group	_DATA
 
 _DATA		segment
-		public	_g_6840, _g_6858, _g_689C, _g_689E
-_g_6840		db	'BUMPY (C) LORICIEL 1992$'	; title line
-_g_6858		db	'< F5 >: NO SOUND$'		; four menu lines, 11h bytes apart
+		public	_sound_menu_title_str, _sound_menu_dev_strs, _sound_dev, _sound_menu_dev_shown
+_sound_menu_title_str		db	'BUMPY (C) LORICIEL 1992$'	; title line
+_sound_menu_dev_strs		db	'< F5 >: NO SOUND$'		; four menu lines, 11h bytes apart
 		db	'< F6 >: PC BASE $'
 		db	'< F7 >: ADLIB   $'
 		db	'< F8 >: MT32    $'
-_g_689C		dw	0				; the choice: 8000h, 0, 1 or 4
-_g_689E		db	1,1,1,1				; four flags: 1 = show that menu line
+_sound_dev		dw	0				; the choice: 8000h, 0, 1 or 4
+_sound_menu_dev_shown		db	1,1,1,1				; four flags: 1 = show that menu line
 _DATA		ends
 
 		extrn	_key_test_far:far		; AL = scan code; ZF clear when that key is down
@@ -26,8 +26,8 @@ _DATA		ends
 S102C_TEXT	segment para public 'CODE'
 		assume	cs:S102C_TEXT, ds:DGROUP
 
-		public	_sub_202C0
-_sub_202C0	proc	far
+		public	_sound_menu_far
+_sound_menu_far	proc	far
 		push	di
 		push	si
 		push	bp
@@ -37,7 +37,7 @@ _sub_202C0	proc	far
 		mov	ds,ax
 		mov	ax,2			; 80x25 text mode
 		int	10h
-		mov	si,offset DGROUP:_g_6840
+		mov	si,offset DGROUP:_sound_menu_title_str
 		xor	bh,bh			; cursor to row 1, column 1
 		mov	dx,101h
 		mov	ah,2
@@ -45,8 +45,8 @@ _sub_202C0	proc	far
 		mov	ah,9			; print the title
 		mov	dx,si
 		int	21h
-		mov	si,offset DGROUP:_g_6858
-		mov	di,offset DGROUP:_g_689E
+		mov	si,offset DGROUP:_sound_menu_dev_strs
+		mov	di,offset DGROUP:_sound_menu_dev_shown
 		mov	bh,0
 		mov	cx,4
 		mov	dx,0A21h		; first line at row 10, column 33
@@ -78,13 +78,13 @@ wait_key:	mov	al,3Fh			; F5
 		jnz	short is_f8
 		jmp	wait_key
 
-is_f5:		mov	_g_689C,8000h
+is_f5:		mov	_sound_dev,8000h
 		jmp	short done
-is_f6:		mov	_g_689C,0
+is_f6:		mov	_sound_dev,0
 		jmp	short done
-is_f7:		mov	_g_689C,1
+is_f7:		mov	_sound_dev,1
 		jmp	short done
-is_f8:		mov	_g_689C,4
+is_f8:		mov	_sound_dev,4
 		jmp	short done
 		call	_kbd_flush_far		; never reached
 
@@ -94,7 +94,7 @@ done:		pop	es
 		pop	si
 		pop	di
 		ret
-_sub_202C0	endp
+_sound_menu_far	endp
 
 S102C_TEXT	ends
 		end

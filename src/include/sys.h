@@ -30,6 +30,6 @@ void text_window_set(int, int, int, int);
 void vsync_wait(void);
 
 /* S102C.ASM */
-extern int g_689C;
+extern int sound_dev;
 
 #endif

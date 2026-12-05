@@ -50,7 +50,7 @@ extern struct s_hs hiscores[7];
 extern struct fileent gamefiles[19];
 
 /* DATA25AE.C */
-extern struct s_drum drums[49];  /* sound effect n on a MIDI device (g_689C == 4): a drum note (sfx_out) */
+extern struct s_drum drums[49];  /* sound effect n on a MIDI device (sound_dev == 4): a drum note (sfx_out) */
 extern struct s_pt tilexy[96];
 extern struct s_pt wallxy[96];
 extern unsigned char wasel_01[32];
@@ -78,7 +78,7 @@ unsigned char bsteps_00[24] = {
     0x00, 0x00, 0x00, 0x00, 0xFC, 0xFF, 0x00, 0x00, 0x00, 0x00, 0xFD, 0xFF,
     0x00, 0x00, 0x00, 0x00, 0xFD, 0xFF, 0x00, 0x00, 0x00, 0x00, 0xFE, 0xFF
 };
-int g_1394[30] = {
+int ball_reset_path[30] = {
     0x0000, 0x0000, 0xFFFF, 0x0000, 0x0000, 0xFFFF, 0x0000, 0x0000,
     0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0001, 0x0000,
     0x0000, 0x0001, 0x0000, 0x0000, 0x0002, 0x0000, 0x0000, 0x0003,
@@ -97,7 +97,7 @@ unsigned char bsteps_01[54] = {
     0x06, 0x00, 0x04, 0x00, 0x00, 0x00, 0x06, 0x00, 0x04, 0x00, 0x01, 0x00,
     0x06, 0x00, 0x04, 0x00, 0x02, 0x00
 };
-int g_140C[12] = {
+int unstick_l_path[12] = {
     0x0007, 0x0004, 0x0002, 0x0007, 0x0002, 0x0003, 0x0000, 0x0002,
     0x0003, 0x0000, 0x0002, 0x0004
 };
@@ -114,7 +114,7 @@ unsigned char bsteps_02[54] = {
     0x02, 0x00, 0x04, 0x00, 0x00, 0x00, 0x02, 0x00, 0x04, 0x00, 0x01, 0x00,
     0x02, 0x00, 0x04, 0x00, 0x02, 0x00
 };
-int g_1460[12] = {
+int unstick_r_path[12] = {
     0x0001, 0x0004, 0x0002, 0x0001, 0x0002, 0x0003, 0x0000, 0x0002,
     0x0003, 0x0000, 0x0002, 0x0004
 };
@@ -148,7 +148,7 @@ unsigned char bpath_04[2] = {
 void * bpath_04p[1] = {
     (void *)(char *)bsteps_04
 };
-int g_14EA[33] = {
+int rest_sprites[33] = {
     0x0009, 0x0009, 0x000A, 0x000A, 0x000B, 0x000B, 0x0000, 0x0000,
     0x0007, 0x0006, 0x0006, 0x0007, 0x0000, 0x0001, 0x0002, 0x0002,
     0x0001, 0x0000, 0x0000, 0x000C, 0x000D, 0x000E, 0x000F, 0x0010,
@@ -218,7 +218,7 @@ unsigned char bpath_0A[2] = {
 void * bpath_0Ap[1] = {
     (void *)(char *)bsteps_0A
 };
-int g_1664[37] = {
+int hang_sprites[37] = {
     0x0000, 0x002D, 0x002E, 0x002F, 0x0030, 0x0031, 0x0032, 0x0033,
     0x0034, 0x0035, 0x0036, 0x0037, 0x0032, 0x002F, 0x002E, 0x002D,
     0x0000, 0x0007, 0x0001, 0x0007, 0x0001, 0x0007, 0x0001, 0x0007,
@@ -447,7 +447,7 @@ unsigned char bpath_1B[2] = {
 void * bpath_1Bp[1] = {
     (void *)(char *)bsteps_1A
 };
-int g_1B70[22] = {
+int lift_idle_sprites[22] = {
     0x0007, 0x0006, 0x0006, 0x0005, 0x0005, 0x0006, 0x0006, 0x0007,
     0x0000, 0x0001, 0x0002, 0x0002, 0x0003, 0x0003, 0x0002, 0x0002,
     0x0001, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000
@@ -515,11 +515,11 @@ unsigned char bpath_22[2] = {
 void * bpath_22p[1] = {
     (void *)(char *)bsteps_21
 };
-int g_1CA4[11] = {
+int stuck_r_sprites[11] = {
     0x0008, 0x0009, 0x000A, 0x000B, 0x000A, 0x000A, 0x0009, 0x000A,
     0x000A, 0x000A, 0x000A
 };
-int g_1CBA[11] = {
+int stuck_l_sprites[11] = {
     0x0008, 0x0009, 0x000A, 0x000B, 0x000A, 0x000A, 0x0009, 0x000A,
     0x000A, 0x000A, 0x000A
 };
@@ -1192,7 +1192,7 @@ void wall_open_step(void)
         cur_open_wait_no = 0x0A;
         b_wanim_square = *pbuf0;
         wallanim_start(0x18);
-        sfx_play(g_689C != 4 ? 0x11 : 0x0E);
+        sfx_play(sound_dev != 4 ? 0x11 : 0x0E);
         pbuf0++;
     } else
         cur_open_wait_no--;
@@ -1200,7 +1200,7 @@ void wall_open_step(void)
 
 void step_kill_sound(void)
 {
-    sfx_play(g_689C != 4 ? 3 : 0x0D);
+    sfx_play(sound_dev != 4 ? 3 : 0x0D);
 }
 
 void step_wall_left_kill(void)
@@ -1209,7 +1209,7 @@ void step_wall_left_kill(void)
         cur_path_step_ch = 0;
         dying_cnt = 1;
         ball_set_path(0x2E);
-        sfx_play(g_689C != 4 ? 3 : 0x0D);
+        sfx_play(sound_dev != 4 ? 3 : 0x0D);
     }
 }
 
@@ -1219,7 +1219,7 @@ void step_wall_right_kill(void)
         cur_path_step_ch = 0;
         dying_cnt = 1;
         ball_set_path(0x2E);
-        sfx_play(g_689C != 4 ? 3 : 0x0D);
+        sfx_play(sound_dev != 4 ? 3 : 0x0D);
     }
 }
 
@@ -1228,7 +1228,7 @@ void ball_hop_sound(void)
     unsigned char c;
 
     if (done_path_no != 3 && done_path_no != 0x0F) {
-        c = g_689C != 4 ? hopsnd_spk[g_tileu] : hopsnd_midi[g_tileu];
+        c = sound_dev != 4 ? hopsnd_spk[g_tileu] : hopsnd_midi[g_tileu];
         if (c)
             sfx_play(c);
     }
@@ -1238,7 +1238,7 @@ void step_wall_hit(void)
 {
     unsigned char c;
 
-    c = g_689C != 4 ? wallsnd_spk[the_wall] : wallsnd_midi[the_wall];
+    c = sound_dev != 4 ? wallsnd_spk[the_wall] : wallsnd_midi[the_wall];
     if (c)
         sfx_play(c);
     if (the_wall >= 0x0E && the_wall < 0x12)
@@ -1247,14 +1247,14 @@ void step_wall_hit(void)
 
 void step_sound_b(void)
 {
-    sfx_play(g_689C != 4 ? 0x0B : 0x2C);
+    sfx_play(sound_dev != 4 ? 0x0B : 0x2C);
 }
 
 void step_above_sound(void)
 {
     unsigned char c;
 
-    c = g_689C != 4 ? abovesnd_spk[g_above] : abovesnd_midi[g_above];
+    c = sound_dev != 4 ? abovesnd_spk[g_above] : abovesnd_midi[g_above];
     if (c)
         sfx_play(c);
     step_jump_key();
@@ -1262,7 +1262,7 @@ void step_above_sound(void)
 
 void step_sound_e(void)
 {
-    sfx_play(g_689C != 4 ? 0x0E : 0x21);
+    sfx_play(sound_dev != 4 ? 0x0E : 0x21);
 }
 
 void step_move_up(void)
@@ -1296,13 +1296,13 @@ void step_move_right(void)
 void step_jump_key(void)
 {
     if (!enter_cur && ((cmd & 0x10) || (cmd & 1)))
-        tileanim_jump(g_3CDA[enter_tile0 = g_tileu]);
+        tileanim_jump(tasel_jump[enter_tile0 = g_tileu]);
 }
 
 void step_down_key(void)
 {
     if (!jump_fx_val && g_tileu == 2 && (cmd & 2)) {
-        sfx_play(g_689C != 4 ? 4 : 9);
+        sfx_play(sound_dev != 4 ? 4 : 9);
         g_tanim_cell_ix = cell_ix;
         cur_drop_anim_no = 0x34;
         tileanim_start(0x34);
@@ -1340,7 +1340,7 @@ void step_bounce(void)
 {
     unsigned char c;
 
-    c = g_689C != 4 ? bouncesnd_spk[g_tileu] : bouncesnd_midi[g_tileu];
+    c = sound_dev != 4 ? bouncesnd_spk[g_tileu] : bouncesnd_midi[g_tileu];
     if (c)
         sfx_play(c);
     tileanim_at_ball_nz(tasel_bounce[g_tileu]);
@@ -1376,7 +1376,7 @@ void step_empty(void)
 
 void step_hop_left_8(void)
 {
-    sfx_play(g_689C != 4 ? 8 : 0x2F);
+    sfx_play(sound_dev != 4 ? 8 : 0x2F);
     tileanim_at_ball(0x18);
     if (column_of_ball)
         wallanim_start(wasel_08[the_wall]);
@@ -1384,7 +1384,7 @@ void step_hop_left_8(void)
 
 void step_hop_right_9(void)
 {
-    sfx_play(g_689C != 4 ? 8 : 0x2F);
+    sfx_play(sound_dev != 4 ? 8 : 0x2F);
     tileanim_at_ball(0x19);
     if (column_of_ball != 7)
         wallanim_start(wasel_09[the_wall]);
@@ -1526,7 +1526,7 @@ void wallanim_start(unsigned char a)
     unsigned char i, c;
 
     if ((b_wall_slot_no = a) != 0) {
-        c = g_689C != 4 ? wanimsnd_spk[a] : wanimsnd_midi[a];
+        c = sound_dev != 4 ? wanimsnd_spk[a] : wanimsnd_midi[a];
         if (c)
             sfx_play(c);
         q = wallanims[a];
@@ -1576,19 +1576,19 @@ void cell_get_item(unsigned char i)
 
 void item_collect(void)
 {
-    g_2810 = 0x0F;
+    item_collect_flag = 0x0F;
     item_score();
     level_now->item[cell_ix] = 0;
     if (cur_cell_item_no != 1 && cur_cell_item_no != 0x23) {
         num_items--;
         if (!num_items) {
-            sfx_play(g_689C != 4 ? 0x0B : 0x2C);
+            sfx_play(sound_dev != 4 ? 0x0B : 0x2C);
             g_tanim_cell_ix = exitsquare;
             tileanim_start(0x59);
             exit_open_cur = 1;
             sel2 = 0xF2;
         } else
-            sfx_play(g_689C != 4 ? 0x0E : 0x21);
+            sfx_play(sound_dev != 4 ? 0x0E : 0x21);
     }
 }
 
@@ -1650,22 +1650,22 @@ void sound_dev_setup(void)
 {
     register int m;
 
-    if (g_689C != 0x8000) {
+    if (sound_dev != 0x8000) {
         m = music_detect();
-        g_689C = g_689C & m;
-        music_set_device(g_689C);
+        sound_dev = sound_dev & m;
+        music_set_device(sound_dev);
     }
 }
 
 void sfx_play(unsigned char a)
 {
-    if (g_689C != 0x8000)
+    if (sound_dev != 0x8000)
         sfx_out(a);
 }
 
 void sfx_out(unsigned char a)
 {
-    if (g_689C == 4)
+    if (sound_dev == 4)
         midi_drum_on(drums[a].note, drums[a].vel);
     else
         switch (a) {

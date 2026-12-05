@@ -1,4 +1,4 @@
 # segment S0CE5 base 0xE050 size 0x6E org 0x0
 # asm unit at 0CE5:0000-006D (map/units.tsv); names are listing-style placeholders
-sub_1CE50	sub_1CE50	0x0	0x1F
-sub_1CE6F	sub_1CE6F	0x1F	0x4F
+rnd_seed_far	sub_1CE50	0x0	0x1F
+rnd_word_far	sub_1CE6F	0x1F	0x4F

@@ -51,7 +51,7 @@ extern struct s_hs hiscores[7];
 extern struct fileent gamefiles[19];
 
 /* DATA25AE.C */
-extern struct s_drum drums[49];  /* sound effect n on a MIDI device (g_689C == 4): a drum note (sfx_out) */
+extern struct s_drum drums[49];  /* sound effect n on a MIDI device (sound_dev == 4): a drum note (sfx_out) */
 extern struct s_pt tilexy[96];
 extern struct s_pt wallxy[96];
 extern unsigned char wasel_01[32];
@@ -165,76 +165,76 @@ unsigned game_pal[16] = {
    before each trailing digit is picked to make that order the address order.
    The gap/spare/unused arrays are spans no code in this file touches; their
    sizes come from the gaps between referenced labels. */
-unsigned char flg0;                     /* DS:6BBA, name chosen */
-unsigned char flga0;                    /* DS:6BBB, name chosen */
-int countr0;                            /* DS:6BBC, name chosen */
-int counts0;                            /* DS:6BBE, name chosen */
-int countt0;                            /* DS:6BC0, name chosen */
-int countu0;                            /* DS:6BC2, name chosen */
-unsigned char rowcnt0;                  /* DS:6BC4, name chosen */
-unsigned char flag0;                    /* DS:6BC5, name chosen */
-unsigned char flag1;                    /* DS:6BC6, name chosen */
-unsigned char ncolsv0;                  /* DS:6BC7, name chosen */
-unsigned char flag2;                    /* DS:6BC8, name chosen */
-unsigned char flgh0;                    /* DS:6BC9, name chosen */
+unsigned char f_never_read70;                     /* DS:6BBA, name chosen */
+unsigned char f_never_read90;                    /* DS:6BBB, name chosen */
+int k_never_read90;                            /* DS:6BBC, name chosen */
+int s_never_read90;                            /* DS:6BBE, name chosen */
+int c_unread0;                            /* DS:6BC0, name chosen */
+int k_unread0;                            /* DS:6BC2, name chosen */
+unsigned char r_unread0;                  /* DS:6BC4, name chosen */
+unsigned char f_unread_0;                    /* DS:6BC5, name chosen */
+unsigned char f_unread_1;                    /* DS:6BC6, name chosen */
+unsigned char f_unread_3;                  /* DS:6BC7, name chosen */
+unsigned char f_unread_2;                    /* DS:6BC8, name chosen */
+unsigned char not_read_0;                    /* DS:6BC9, name chosen */
 struct s_32C *curlvl10;              /* DS:6BCA, name chosen */
-int county0;                            /* DS:6BCE, name chosen */
-int value70;                            /* DS:6BD0, name chosen */
+int c_not_read;                            /* DS:6BCE, name chosen */
+int f_not_read;                            /* DS:6BD0, name chosen */
 struct s_32C *boardsr0;              /* DS:6BD2, name chosen */
-int ctr0;                               /* DS:6BD6, name chosen */
-int value80;                            /* DS:6BD8, name chosen */
-int value90;                            /* DS:6BDA, name chosen */
-int value91;                            /* DS:6BDC, name chosen */
-unsigned char flagc0;                   /* DS:6BDE, name chosen */
-unsigned char flagd0;                   /* DS:6BDF, name chosen */
-int ctrm0;                              /* DS:6BE0, name chosen */
-int ctrn0;                              /* DS:6BE2, name chosen */
+int k_not_read;                               /* DS:6BD6, name chosen */
+int n_not_read;                            /* DS:6BD8, name chosen */
+int v_not_read;                            /* DS:6BDA, name chosen */
+int v_never_read_90;                            /* DS:6BDC, name chosen */
+unsigned char f_set_once;                   /* DS:6BDE, name chosen */
+unsigned char f_wr_only;                   /* DS:6BDF, name chosen */
+int k_wr_only;                              /* DS:6BE0, name chosen */
+int s_wr_only;                              /* DS:6BE2, name chosen */
 char *cmdarg60;                     /* DS:6BE4, name chosen */
 void *decbuf60;                     /* DS:6BE8, name chosen */
-unsigned char state0;                   /* DS:6BEC, name chosen */
-char spare0[5];                         /* DS:6BED, name chosen */
+unsigned char c_wr_only_0;                   /* DS:6BEC, name chosen */
+char spare1[5];                         /* DS:6BED, name chosen */
 struct s_A0D8 *bumtab80;               /* DS:6BF2, name chosen */
-unsigned char flagh0;                   /* DS:6BF6, name chosen */
-int ctrq0;                              /* DS:6BF8, name chosen */
-char sparea0[44];                       /* DS:6BFA, name chosen */
-unsigned char flagk0;                   /* DS:6C26, name chosen */
-char spareb0[5];                        /* DS:6C27, name chosen */
+unsigned char no_reader_0;                   /* DS:6BF6, name chosen */
+int c_unread_a0;                              /* DS:6BF8, name chosen */
+char k_pad_z0[44];                       /* DS:6BFA, name chosen */
+unsigned char not_read_b0;                   /* DS:6C26, name chosen */
+char s_pad_z0[5];                        /* DS:6C27, name chosen */
 void *far_arrow_spr_buf;                      /* DS:6C2C, name chosen */
 void *blitbuf0;                     /* DS:6C30, name chosen */
-unsigned char flagv0;                   /* DS:6C34, name chosen */
-char gapa0[9];                          /* DS:6C35, name chosen */
-int numa0;                              /* DS:6C3E, name chosen */
-int numb0;                              /* DS:6C40, name chosen */
+unsigned char not_read_m0;                   /* DS:6C34, name chosen */
+char g_spare_y0[9];                          /* DS:6C35, name chosen */
+int n_wr_only0;                              /* DS:6C3E, name chosen */
+int v_wr_only0;                              /* DS:6C40, name chosen */
 struct s_pal pals;                    /* DS:6C42, name chosen */
-char gapf0[0x301];                      /* DS:6CA5, name chosen */
+char g_filler_v0[0x301];                      /* DS:6CA5, name chosen */
 void *ptr_tiles;                        /* DS:6FA6, name chosen */
-unsigned char stateu0;                  /* DS:6FAA, name chosen */
-char gap0;                              /* DS:6FAB, name chosen */
+unsigned char set_once_50;                  /* DS:6FAA, name chosen */
+char g_filler_x0;                              /* DS:6FAB, name chosen */
 char all_paltab[0x364];                   /* DS:6FAC, name chosen (the palette table, palette_table_set; was glyphsp0) */
 int the_stage;                            /* DS:7310, name chosen */
-unsigned char statex0;                  /* DS:7312, name chosen */
-char sparex0;                           /* DS:7313, name chosen */
-unsigned char statex1;                  /* DS:7314, name chosen */
+unsigned char set_once_80;                  /* DS:7312, name chosen */
+char spare_p0;                           /* DS:7313, name chosen */
+unsigned char set_once_81;                  /* DS:7314, name chosen */
 int limit;                              /* DS:7316, name chosen */
 char unused00[3];                       /* DS:7318, name chosen */
-unsigned char flagaz0;                  /* DS:731B, name chosen */
-char gapj0[0x34];                       /* DS:731C, name chosen */
+unsigned char not_read_y0;                  /* DS:731B, name chosen */
+char g_filler_z0[0x34];                       /* DS:731C, name chosen */
 struct s_obj blitdesc;                    /* DS:7350, name chosen */
 char unused10[0x154];                   /* DS:7376, name chosen */
 char g_blt_a_desc[0x2A];                       /* DS:74CA, name chosen */
 char g_blt_b_desc[0xD2];                       /* DS:74F4, name chosen */
-unsigned char statez0;                  /* DS:75C6, name chosen */
-int value0;                             /* DS:75C8, name chosen */
-char gapo0[4];                          /* DS:75CA, name chosen */
+unsigned char s_unread_z0;                  /* DS:75C6, name chosen */
+int never_read60;                             /* DS:75C8, name chosen */
+char g_padding_w0[4];                          /* DS:75CA, name chosen */
 unsigned char stateav0;                 /* DS:75CE, name chosen */
 unsigned char levdone;                  /* DS:75CF, name chosen */
 struct s_A0D8 *cur_bum;                /* DS:75D0, name chosen */
-char areaa0[6];                         /* DS:75D4, name chosen */
+char a_pad90[6];                         /* DS:75D4, name chosen */
 void *fntmem;                       /* DS:75DA, name chosen */
 void *bumbufv0;                     /* DS:75DE, name chosen */
-unsigned char bflag0;                   /* DS:75E2, name chosen */
-char unused0[7];                        /* DS:75E3, name chosen */
-unsigned char flag00;                   /* DS:75EA, name chosen */
+unsigned char b_unread_byte_w0;                   /* DS:75E2, name chosen */
+char unused1[7];                        /* DS:75E3, name chosen */
+unsigned char never_read_0;                   /* DS:75EA, name chosen */
 unsigned char col_r;                    /* DS:75EB, name chosen */
 unsigned char col_g;                    /* DS:75EC, name chosen */
 unsigned char col_b;                    /* DS:75ED, name chosen */
@@ -290,23 +290,23 @@ void game_startup(void)
     text_page_set(1);
     text_colors_set(14, 1);
     file_table_set(levelfiles);
-    statex1 = flgh0 = statex0 = the_stage = state0 = 0;
-    stateav0 = col_r = col_g = col_b = flg0 = flagaz0 = 0;
-    value0 = numa0 = numb0 = countt0 = countu0 = flag2 = flagv0 = 0;
-    flag0 = 1;
-    rowcnt0 = 20;
-    bflag0 = stateu0 = 0;
-    flag1 = flagd0 = statez0 = levdone = 0;
-    countr0 = counts0 = ctrq0 = 0;
-    county0 = ctr0 = 0;
-    value70 = value91 = 0;
-    value80 = value90 = 0;
-    flagk0 = flagh0 = 1;
-    ctrm0 = ctrn0 = 0;
+    set_once_81 = not_read_0 = set_once_80 = the_stage = c_wr_only_0 = 0;
+    stateav0 = col_r = col_g = col_b = f_never_read70 = not_read_y0 = 0;
+    never_read60 = n_wr_only0 = v_wr_only0 = c_unread0 = k_unread0 = f_unread_2 = not_read_m0 = 0;
+    f_unread_0 = 1;
+    r_unread0 = 20;
+    b_unread_byte_w0 = set_once_50 = 0;
+    f_unread_1 = f_wr_only = s_unread_z0 = levdone = 0;
+    k_never_read90 = s_never_read90 = c_unread_a0 = 0;
+    c_not_read = k_not_read = 0;
+    f_not_read = v_never_read_90 = 0;
+    n_not_read = v_not_read = 0;
+    not_read_b0 = no_reader_0 = 1;
+    k_wr_only = s_wr_only = 0;
     limit = 108;
-    flagc0 = flga0 = 0;
-    ncolsv0 = 9;
-    flag00 = 0;
+    f_set_once = f_never_read90 = 0;
+    f_unread_3 = 9;
+    never_read_0 = 0;
     curlvl10 = &boardsr0[the_stage];
     cur_bum = &bumtab80[the_stage];
     clip_full();

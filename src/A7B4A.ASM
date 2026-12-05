@@ -29,6 +29,8 @@
 
 		.data
 		public	_tick_channels, _timeout_slots, _tick_channels_ptr, _tick_counters
+; The data segment opens with far pointers to the two channel setters and the 500 Hz
+; divisor 0951h: unlabelled, no reader found.
 		dd	_tick_chan_start	; the two channel setters (near procs, far pointers)
 		dd	_tick_chan_stop
 		dw	0951h
@@ -60,7 +62,8 @@ _g_54F8	dw	0000h	; tick counter 1
 _timeout_slots		dw	16 dup (0)	; 4 timeout slots of 8 bytes: count (-1 off), limit, callback (far)
 
 		.code
-; Stubs: C arguments into registers, then the 0AB9h (or 0C28h) routine.
+; Stubs: C arguments into registers, then the far routine of segment 0AB9h (0C28h for _unpack_chunks).
+; rect_fill(two words): dx:ax = the argument, calls _rect_fill_far.
 		public	_rect_fill
 _rect_fill	proc	near
 		push	bp
@@ -72,6 +75,7 @@ _rect_fill	proc	near
 		ret
 _rect_fill	endp
 
+; unpack_chunks(three two-word arguments): di:si, bx:ax, dx:cx, calls S0C28's _unpack_chunks_far.
 		public	_unpack_chunks
 _unpack_chunks	proc	near
 		push	bp
@@ -87,6 +91,7 @@ _unpack_chunks	proc	near
 		ret
 _unpack_chunks	endp
 
+; gfx_nop(two words): dx:ax = the argument, calls _gfx_nop_far.
 		public	_gfx_nop
 _gfx_nop	proc	near
 		push	bp
@@ -98,6 +103,7 @@ _gfx_nop	proc	near
 		ret
 _gfx_nop	endp
 
+; rect_queue_clear(n): bx = the argument, calls _rect_queue_clear_far.
 		public	_rect_queue_clear
 _rect_queue_clear	proc	near
 		push	bp
@@ -108,6 +114,7 @@ _rect_queue_clear	proc	near
 		ret
 _rect_queue_clear	endp
 
+; palette_store(two words, n): dx:ax and bx, calls _palette_store_far. The second ret is never reached.
 		public	_palette_store
 _palette_store	proc	near
 		push	bp
@@ -121,12 +128,14 @@ _palette_store	proc	near
 		ret
 _palette_store	endp
 
+; gfx_mode_set(): calls _gfx_mode_set_far, no arguments.
 		public	_gfx_mode_set
 _gfx_mode_set	proc	near
 		call	far ptr _gfx_mode_set_far
 		ret
 _gfx_mode_set	endp
 
+; palette_table_set(two words): dx:ax = the argument, calls _palette_table_set_far.
 		public	_palette_table_set
 _palette_table_set	proc	near
 		push	bp
@@ -138,6 +147,7 @@ _palette_table_set	proc	near
 		ret
 _palette_table_set	endp
 
+; screen_pages_init(n): cl = the argument's low byte, calls _screen_pages_init_far.
 		public	_screen_pages_init
 _screen_pages_init	proc	near
 		push	bp
@@ -148,6 +158,7 @@ _screen_pages_init	proc	near
 		ret
 _screen_pages_init	endp
 
+; palette_apply(n): bx = the argument, calls _palette_apply_far.
 		public	_palette_apply
 _palette_apply	proc	near
 		push	bp
@@ -158,12 +169,14 @@ _palette_apply	proc	near
 		ret
 _palette_apply	endp
 
+; video_menu(): calls _video_menu_far, no arguments.
 		public	_video_menu
 _video_menu	proc	near
 		call	far ptr _video_menu_far
 		ret
 _video_menu	endp
 
+; page_flip(n): bx = the argument, calls _page_flip_far.
 		public	_page_flip
 _page_flip	proc	near
 		push	bp
@@ -174,6 +187,7 @@ _page_flip	proc	near
 		ret
 _page_flip	endp
 
+; rect_queue_add(two words): dx:ax = the argument, calls _rect_queue_add_far.
 		public	_rect_queue_add
 _rect_queue_add	proc	near
 		push	bp
@@ -185,19 +199,22 @@ _rect_queue_add	proc	near
 		ret
 _rect_queue_add	endp
 
-; Far entries for the keyboard routines of A7532.
+; Far entries for the keyboard routines of A7532: _key_test here, _kbd_flush below.
 		public	_key_test_retf
 _key_test_retf	proc	near
 		call	_key_test
 		retf
 _key_test_retf	endp
 
+; Far entry of _kbd_flush. The int 8 handler and its trampolines follow inside this proc.
 		public	_kbd_flush_retf
 _kbd_flush_retf	proc	near
 		call	_kbd_flush
 		retf
-; int 8 handler: advance the six tick channels; a channel whose count passes
-; 500 queues its handler as a far return; then EOI and return through them.
+; int 8 handler: advance the six tick channels; for each channel whose accumulator reaches
+; 500, push its handler's address and the trampoline L7C87 above the interrupted cs:ip.
+; Then EOI, restore the flags and retf: through each L7C87 in turn (the last channel
+; queued runs first) and at the end into the interrupted code.
 L7C02:
 		pop	word ptr cs:v_7CDA
 		pop	word ptr cs:v_7CDC
@@ -242,7 +259,8 @@ L7C5B:
 		popf
 		mov	ax,cs:v_7CCE
 		retf
-; Runs before each queued tick-channel handler (they return to L7CB9): save everything and re-enter with DS = DGROUP.
+; Trampoline, runs BEFORE each queued handler: pops the handler's address, saves flags and
+; registers, pushes the return to L7CB9 and retfs into the handler with DS = DGROUP.
 L7C87:
 		cli
 		pop	word ptr cs:v_7CDA
@@ -268,7 +286,8 @@ L7C87:
 		sti
 		inc	byte ptr _g_54D5
 		retf
-; After the channel handler: restore and fall back into the interrupted code.
+; The handlers return here: restore what L7C87 saved, then retf to the next trampoline
+; or to the interrupted code.
 L7CB9:
 		mov	ax,DGROUP
 		mov	ds,ax
@@ -286,14 +305,14 @@ L7CB9:
 		sti
 		retf
 ; cs: save area of the int 8 handler
-v_7CCE	dw	0000h
-v_7CD0	dw	0000h
-v_7CD2	dw	0000h
-v_7CD4	dw	0000h
-v_7CD6	dw	0000h
-v_7CD8	dw	0000h
-v_7CDA	dw	0000h
-v_7CDC	dw	0000h
+v_7CCE	dw	0000h	; ax
+v_7CD0	dw	0000h	; bx
+v_7CD2	dw	0000h	; cx
+v_7CD4	dw	0000h	; dx
+v_7CD6	dw	0000h	; ds
+v_7CD8	dw	0000h	; flags
+v_7CDA	dw	0000h	; offset: the interrupted ip in L7C02, the handler's in L7C87
+v_7CDC	dw	0000h	; segment, likewise
 _kbd_flush_retf	endp
 
 ; Install the timer driver: measure the PIT, clear the channels, set the
@@ -588,6 +607,8 @@ _tick_counter_set	proc	near
 		add	ax,ax
 		mov	bx,offset DGROUP:_tick_counters
 		add	bx,ax
+; original's bug: bp was popped above, so this reads through the caller's bp; harmless,
+; ax is overwritten below.
 		mov	ax,[bp+6]
 		mov	[bx],cx
 		mov	ax,1
@@ -619,7 +640,7 @@ L7EFB:
 		ret
 _tick_counter_get	endp
 
-; Wait until counter 0 reaches (arg), then clear it.
+; Wait until counter 0 is above (arg) (unsigned), then clear it.
 		public	_tick_sync
 _tick_sync	proc	near
 		push	bp
@@ -633,11 +654,12 @@ L7F05:
 		xor	ax,ax
 		mov	_tick_counters,ax
 		ret
+; dead code: nothing reaches this (it would return counter 0).
 		mov	ax,_tick_counters
 		ret
 _tick_sync	endp
 
-; Clear counter 1 and wait until it exceeds (arg).
+; Clear counter 1 and wait until it reaches (arg) (signed compare).
 		public	_tick_delay
 _tick_delay	proc	near
 		push	bp
@@ -719,16 +741,19 @@ _pit_io_delay	proc	near
 		call	_pit_io_delay_2
 _pit_io_delay	endp
 
+; Second level of the I/O delay: calls the third, then falls into it.
 		public	_pit_io_delay_2
 _pit_io_delay_2	proc	near
 		call	_pit_io_delay_3
 _pit_io_delay_2	endp
 
+; Third level of the I/O delay: calls the ret below, then falls into it.
 		public	_pit_io_delay_3
 _pit_io_delay_3	proc	near
 		call	_pit_io_delay_ret
 _pit_io_delay_3	endp
 
+; The bare ret that ends every level of the I/O delay.
 		public	_pit_io_delay_ret
 _pit_io_delay_ret	proc	near
 		ret
@@ -796,8 +821,8 @@ _timer_int8_replace	proc	near
 		ret
 _timer_int8_replace	endp
 
-; Replace int 8 with dx:cx and run the PIT at rate index ax
-; (int 0Fh hooked meanwhile).
+; Replace int 8 with dx:cx and run the PIT at rate index ax; the int 0Fh vector is
+; saved and pointed at L8086. Does nothing unless the timer driver is installed.
 		public	_tick_int8_replace
 _tick_int8_replace	proc	near
 		push	es
@@ -848,6 +873,8 @@ L8045:
 		pop	ds
 		pop	es
 		ret
+; dead code: nothing reaches this. It undoes _tick_int8_replace: PIT back to 500 Hz, and
+; int 8 (L7C02) and the saved int 0Fh vector written straight into the vector table.
 		pushf
 		cli
 		push	ds

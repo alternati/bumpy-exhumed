@@ -32,7 +32,9 @@ _snd_disabled		dw	0		; nonzero: sound switched off
 		extrn	_tick_chan_start:near		; ax = rate, bx = 2, dx:cx = tick handler
 		extrn	_tick_chan_stop:near		; ax = 2: stop the tick handler
 
-; Wrappers: pass a far pointer (two words) in dx:ax, or nothing.
+; Wrappers for the far entries of S0AB9 and S0CEC: a far pointer argument goes in dx:ax;
+; those that only set up bp leave the C arguments for the far routine to read at [bp+4].
+; blit_page_to_mem(far ptr): dx:ax = the pointer, calls _blit_page_to_mem_far.
 		public	_blit_page_to_mem
 _blit_page_to_mem	proc	near
 		push	bp
@@ -44,6 +46,7 @@ _blit_page_to_mem	proc	near
 		ret
 _blit_page_to_mem	endp
 
+; blit_page_to_page(far ptr): dx:ax = the pointer, calls _blit_page_to_page_far.
 		public	_blit_page_to_page
 _blit_page_to_page	proc	near
 		push	bp
@@ -55,6 +58,7 @@ _blit_page_to_page	proc	near
 		ret
 _blit_page_to_page	endp
 
+; sprite_bank_fixup(far ptr bank): S0CEC's _sprite_bank_fixup_far reads the pointer at [bp+4].
 		public	_sprite_bank_fixup
 _sprite_bank_fixup	proc	near
 		push	bp
@@ -64,6 +68,7 @@ _sprite_bank_fixup	proc	near
 		ret
 _sprite_bank_fixup	endp
 
+; blit_desc_draw(far ptr desc): S0CEC's _blit_desc_draw_far with dx:ax = the blit descriptor.
 		public	_blit_desc_draw
 _blit_desc_draw	proc	near
 		push	bp
@@ -75,6 +80,7 @@ _blit_desc_draw	proc	near
 		ret
 _blit_desc_draw	endp
 
+; rect_show(four words): S0CEC's _rect_show_far reads them at [bp+4..0Ah]; its EGA/VGA handler is a bare retn.
 		public	_rect_show
 _rect_show	proc	near
 		push	bp
@@ -84,6 +90,7 @@ _rect_show	proc	near
 		ret
 _rect_show	endp
 
+; sprite_list_draw(far ptr list): S0CEC's _sprite_list_draw_far reads the list pointer at [bp+4].
 		public	_sprite_list_draw
 _sprite_list_draw	proc	near
 		push	bp
@@ -93,6 +100,7 @@ _sprite_list_draw	proc	near
 		ret
 _sprite_list_draw	endp
 
+; clip_rect_set(left, top, right, bottom): S0CEC's _clip_rect_set_far reads the four words at [bp+4..0Ah].
 		public	_clip_rect_set
 _clip_rect_set	proc	near
 		push	bp
@@ -102,6 +110,7 @@ _clip_rect_set	proc	near
 		ret
 _clip_rect_set	endp
 
+; draw_page_set(n): S0CEC's _draw_page_set_far reads the page index at [bp+4].
 		public	_draw_page_set
 _draw_page_set	proc	near
 		push	bp
@@ -111,6 +120,7 @@ _draw_page_set	proc	near
 		ret
 _draw_page_set	endp
 
+; sprite_list_prep(far ptr list): S0CEC's _sprite_list_prep_far reads the list pointer at [bp+4].
 		public	_sprite_list_prep
 _sprite_list_prep	proc	near
 		push	bp
@@ -120,12 +130,14 @@ _sprite_list_prep	proc	near
 		ret
 _sprite_list_prep	endp
 
+; flip_table_init(): S0CEC's _flip_table_init_far, no arguments.
 		public	_flip_table_init
 _flip_table_init	proc	near
 		call	_flip_table_init_far
 		ret
 _flip_table_init	endp
 
+; sprite_draw(far ptr sprite): S0CEC's _sprite_draw_far reads the pointer at [bp+4].
 		public	_sprite_draw
 _sprite_draw	proc	near
 		push	bp
@@ -164,6 +176,7 @@ _snd_spk_on	proc	near
 		ret
 _snd_spk_on	endp
 
+; Speaker off: clear the gate and data bits of port 61h.
 		public	_snd_spk_off
 _snd_spk_off	proc	near
 		in	al,61h
@@ -173,8 +186,8 @@ _snd_spk_off	proc	near
 		ret
 _snd_spk_off	endp
 
-; Priority of the sound playing: ax = 0FFh resets it, otherwise CF set
-; (refused) when ax is below the current one, else ax becomes current.
+; Priority of the sound playing; lower numbers win, 0FFh is idle. ax = 0FFh resets it;
+; otherwise CF set (refused) when ax is above the current one, else ax becomes current.
 		public	_snd_priority_claim
 _snd_priority_claim	proc	near
 		cmp	ax,0FFh
@@ -186,7 +199,8 @@ _snd_priority_claim	proc	near
 priority	dw	0FFh
 _snd_priority_claim	endp
 
-; Silence: reset the priority, and switch the speaker off if sound is on.
+; Silence. Sound on: priority back to 0FFh (idle) and speaker off. Sound off: priority 0,
+; which refuses every later request but priority 0; the speaker is not touched.
 		public	_snd_silence
 _snd_silence	proc	near
 		mov	ax,_snd_disabled
@@ -202,7 +216,7 @@ _snd_silence	proc	near
 _snd_silence	endp
 
 ; Start a tone sweep: (priority, count, freq, steps, fstep, rate, period, rstep).
-; Returns 0, or -1 when a sound of higher priority is playing.
+; Returns 0, or -1 when a sound of higher priority (a lower number) is playing.
 		public	_snd_tone_sweep
 _snd_tone_sweep	proc	near
 		push	bp

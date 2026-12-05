@@ -11,8 +11,8 @@
 		extrn	_farptr_add_far:far
 		extrn	_farptr_sub_far:far
 		extrn	_farptr_norm_far:far
-		extrn	_sub_1CE50:far
-		extrn	_sub_1CE6F:far
+		extrn	_rnd_seed_far:far
+		extrn	_rnd_word_far:far
 
 		.data
 		public	_mouse_present
@@ -249,13 +249,13 @@ _rnd_seed	proc	near
 		mov	bp,sp
 		mov	ax,[bp+4]
 		pop	bp
-		call	_sub_1CE50
+		call	_rnd_seed_far
 		ret
 _rnd_seed	endp
 
 		public	_rnd_word
 _rnd_word	proc	near
-		call	_sub_1CE6F
+		call	_rnd_word_far
 		ret
 _rnd_word	endp
 

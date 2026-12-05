@@ -520,3 +520,11 @@ C197	text_char_planar	text_char_fns entry for modes 1,2,5: renders one character
 930C	mouse_get_x	returns the pointer x / 2 (int 33h fn 3: 0-639 to 0-319); AL = 0 without a mouse; no caller found src/A927C.ASM:131-151 sure
 9327	mouse_get_y	returns the pointer y (int 33h fn 3); AL = 0 without a mouse; no caller found src/A927C.ASM:154-173 sure
 9340	mouse_buttons	returns the left and right button state (int 33h fn 3, BX & 3); AL = 0 without a mouse; no caller found src/A927C.ASM:176-196 sure
+10360	vsync_wait_far	far entry 1036:0000: saves registers and calls the retrace wait of the adapter type through the near table; called by the near stub vsync_wait S1036.ASM:25-40; A97A4.ASM:191-195 sure
+10375	vsync_wait_crt	waits on port 3DAh bit 3 for a vertical retrace to begin and to end; table entries 0, 1, 2, 5 (CGA, EGA, VGA, VGA256) S1036.ASM:43-53,19-20 sure
+10383	vsync_none_tandy	a bare ret: table entry 3 (Tandy), no retrace wait S1036.ASM:56-59,20; S0AB9B.ASM:34 sure
+10384	vsync_none_mcga	a bare ret: table entry 4 (MCGA), no retrace wait S1036.ASM:61-64,20; S0AB9B.ASM:35 sure
+10385	vsync_wait_mono	waits on the monochrome status port 3BAh bit 7 (clear, then set); not in the table, never called S1036.ASM:66-77 sure
+CE50	rnd_seed_far	far entry 0CE5:0000: seeds the pseudo-random generator with AX and clears the two other state words; called by the near stub rnd_seed S0CE5.ASM:21-38; A927C.ASM:246-254 sure
+CE6F	rnd_word_far	far entry: steps the generator and returns the next pseudo-random word in AX; called by the near stub rnd_word S0CE5.ASM:41-76; A927C.ASM:256-260 sure
+102C0	sound_menu_far	far entry 102C:0000: text mode, prints the title and the shown sound menu lines, waits for F5..F8 and stores the sound device; called by the near stub sound_menu (parallel to video_menu_far) S102C.ASM:27-94; A97A4.ASM:37-42; S0AB9B.ASM:248 sure

@@ -11,8 +11,8 @@
 
 ; far routines of other segments: declared outside any segment, so each fixup takes
 ; its frame from the target (inside .data they took DGROUP and overflowed at link time)
-		extrn	_sub_202C0:far		; 102C:0000 text-mode title and menu
-		extrn	_sub_20360:far		; 1036:0000
+		extrn	_sound_menu_far:far		; 102C:0000 text-mode title and menu
+		extrn	_vsync_wait_far:far		; 1036:0000
 		extrn	_text_char_w_far:far		; 0AB9:12B0
 		extrn	_text_widest_char_far:far		; 0AB9:12D5
 		extrn	_text_colors_set_far:far		; 0AB9:1311
@@ -37,7 +37,7 @@
 ; Near entry to the far start-up screen at 102C:0000.
 		public	_sound_menu
 _sound_menu	proc	near
-		call	_sub_202C0
+		call	_sound_menu_far
 		ret
 _sound_menu	endp
 
@@ -191,7 +191,7 @@ _text_str_w	endp
 ; Near entry to the far routine at 1036:0000.
 		public	_vsync_wait
 _vsync_wait	proc	near
-		call	_sub_20360
+		call	_vsync_wait_far
 		ret
 _vsync_wait	endp
 
