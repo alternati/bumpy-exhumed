@@ -14,7 +14,7 @@ for a key (ball_lift_wait); then Right 20h, Down 1Eh, Up 1Dh, Left 1Fh move it o
 """
 import os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from play_pretty import pretty, byte, Session, FL1, BFB0, serve, in_build
+from play_pretty import pretty, started, byte, Session, FL1, BFB0, serve, in_build
 import names as N      # The log label follows a rename
 
 LOST = (0x2D, 0x2E)
@@ -78,8 +78,7 @@ def main(argv):
     os.makedirs(a.out, exist_ok=True)
     t = time.time()
     def log(*x): print('%5.0fs' % (time.time() - t), *x, flush=True)
-    with Session(os.environ.get('BUMPY_DATA', '~/game/data'), a.exe, a.out.rstrip('/') + '/', as_name='BUMPY.EXE') as s:
-        pretty(s, log)
+    with started(a.exe, a.out, log) as s:                      # The start retried in a new session
         lift(s, log, hold=a.hold)
         if a.fifo: s.step('s:lift'); return serve(s, a.fifo)
         s.steps('h:ArrowRight:60')                       # one move: 20h to cell 15, back to 1Ch

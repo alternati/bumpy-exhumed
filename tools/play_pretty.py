@@ -35,10 +35,45 @@ def in_build(path, what):
     return path
 
 
+SWEEP = os.path.join(ROOT, 'build', 'allcontrols', 'sweep.pid')     # controls/all.sh writes its pid here
+PLAYING = os.path.join(ROOT, 'build', 'playing')                    # one file per live session: its pid
+
+
+def alive(pid):
+    try: os.kill(int(pid), 0); return True
+    except (OSError, ValueError): return False
+
+
+def sweep_running():
+    """The pid of a live control sweep (controls/all.sh), or None. Two play experiments beside
+    the sweep cost three controls their copy-protection question (the emulators share the processor)."""
+    try: pid = open(SWEEP).read().strip()
+    except OSError: return None
+    return pid if alive(pid) else None
+
+
 class Session(_Session):
-    """rungame_session.Session with the output prefix checked (in_build); drivers import it from here"""
+    """rungame_session.Session with the output prefix checked (in_build); drivers import it from here.
+    Refused while a control sweep runs, unless the sweep itself started it (BUMPY_SWEEP is the
+    sweep's pid); and each live session leaves its pid in build/playing/, which the sweep reads before it
+    starts."""
     def __init__(self, data, exe, prefix, **kw):
-        in_build(prefix, 'the session output'); _Session.__init__(self, data, exe, prefix, **kw)
+        in_build(prefix, 'the session output')
+        pid = sweep_running()
+        if pid and os.environ.get('BUMPY_SWEEP') != pid:
+            raise SystemExit('a control sweep is running (pid %s, %s): no play session beside it' % (pid, SWEEP))
+        os.makedirs(PLAYING, exist_ok=True); self._mark = os.path.join(PLAYING, str(os.getpid()))
+        open(self._mark, 'w').write(prefix + '\n')
+        try: _Session.__init__(self, data, exe, prefix, **kw)
+        except BaseException: self._unmark(); raise
+
+    def _unmark(self):
+        try: os.remove(self._mark)
+        except OSError: pass
+
+    def close(self):
+        try: _Session.close(self)
+        finally: self._unmark()
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import frames
 import names as N      # Symbol names, carried by make rename ([rename] also)
@@ -135,6 +170,29 @@ def pretty(s, log=print, poke=True, password=PASSWORD):
     # in cell 40 too; world_id must be PRETTY's 5
     if c != home or w != world: raise RuntimeError(f'not in {PASSWORD} level 1 (cell {c}, world_id {w})')
     return f, c
+
+
+class started:
+    """`with started(exe, out, log) as s:` is a session already in level 1 of PASSWORD's world. The
+    start is tried again, in a new session, when pretty() fails ("no question on screen" three times
+    in one sweep; every loss so far was at the start, before any step of the driver): TRIES sessions in all,
+    each failure logged. The failure of the last try is raised."""
+    def __init__(self, exe, out, log=print, password=PASSWORD, tries=3, start=None):
+        self.a = (exe, out, log, password, tries, start or pretty); self.s = None; self.tries = 0
+
+    def __enter__(self):
+        exe, out, log, password, tries, start = self.a
+        for n in range(1, tries + 1):
+            self.tries = n
+            self.s = Session(os.environ.get('BUMPY_DATA', '~/game/data'), exe, out.rstrip('/') + '/', as_name='BUMPY.EXE')
+            try: self.at = start(self.s, log, password=password); return self.s
+            except RuntimeError as e:
+                self.s.close(); self.s = None
+                if n == tries: raise
+                log('start %d of %d failed (%s): a new session' % (n, tries, e))
+
+    def __exit__(self, *x):
+        if self.s: self.s.close()
 
 
 def code_phys(s, ip):
@@ -304,8 +362,7 @@ def main(argv):
     t = time.time()
     def log(*x): print('%5.0fs' % (time.time() - t), *x, flush=True)
     if a.map: frames.use_map(a.map, a.exe)           # A modding build's holds from its own map
-    with Session(os.environ.get('BUMPY_DATA', '~/game/data'), a.exe, a.out.rstrip('/') + '/', as_name='BUMPY.EXE') as s:
-        pretty(s, log, password=a.password)
+    with started(a.exe, a.out, log, a.password) as s:          # The start retried in a new session
         if a.run: start_play(s, log)
         if a.hold:
             ph = hold_at_start(s, a.hold, log)
