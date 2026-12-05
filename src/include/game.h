@@ -247,18 +247,18 @@ extern unsigned char exitsquare;  /* DS:8572, name chosen */
 extern struct s_hs *recptr;  /* DS:8574, name chosen */
 extern unsigned char slot_next0;  /* DS:8578, name chosen */
 extern unsigned char slot_next1;  /* DS:8579, name chosen */
-extern int t2;  /* DS:857A, name chosen */
+extern int s_bg_col_kept0;  /* DS:857A, name chosen */
 extern int t6;  /* DS:857C, name chosen */
-extern unsigned char *linku0;  /* DS:857E, name chosen */
+extern unsigned char *the_io_ptr;  /* DS:857E, name chosen */
 extern unsigned char the_cut_blk[768];  /* DS:8582, name chosen */
-extern int tb;  /* DS:8882, name chosen */
+extern int the_x_ball0;  /* DS:8882, name chosen */
 extern struct s_xyz *linku1;
 extern unsigned char tmp_blk[768];  /* DS:8888, name chosen */
 extern unsigned char the_bar_blk[768];  /* DS:8B88, name chosen */
-extern int tf;  /* DS:8E88, name chosen */
-extern unsigned char dn2;  /* DS:8E8A, name chosen */
-extern unsigned char dn3;  /* DS:8E8B, name chosen */
-extern unsigned char dn4;  /* DS:8E8C, name chosen */
+extern int the_y_ball0;  /* DS:8E88, name chosen */
+extern unsigned char last_sel;  /* DS:8E8A, name chosen */
+extern unsigned char the_on_tile;  /* DS:8E8B, name chosen */
+extern unsigned char the_on_wall;  /* DS:8E8C, name chosen */
 extern unsigned char m_tile_img_cur[1024];  /* DS:8E8D, name chosen */
 extern unsigned char gameend;  /* DS:928D, name chosen */
 extern int s_prev_col_cur;  /* DS:928E, name chosen */

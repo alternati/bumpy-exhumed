@@ -133,18 +133,18 @@ char gapz0[1];                          /* DS:8573, name chosen */
 struct s_hs *recptr;                     /* DS:8574, name chosen */
 unsigned char slot_next0;                      /* DS:8578, name chosen */
 unsigned char slot_next1;                      /* DS:8579, name chosen */
-int t2;                                 /* DS:857A, name chosen */
+int s_bg_col_kept0;                                 /* DS:857A, name chosen */
 int t6;                                 /* DS:857C, name chosen */
-unsigned char *linku0;                  /* DS:857E, name chosen */
+unsigned char *the_io_ptr;                  /* DS:857E, name chosen */
 unsigned char the_cut_blk[768];             /* DS:8582, name chosen */
-int tb;                                 /* DS:8882, name chosen */
+int the_x_ball0;                                 /* DS:8882, name chosen */
 struct s_xyz *linku1;                   /* DS:8884: sprite view of b_glyph: text glyphs (0x175 + char) and single sprites; the name is held by Turbo C's _BSS order: it must keep key 660 exactly (a tie of six) and no readable name has it (bssorder.py --fit) */
 unsigned char tmp_blk[768];             /* DS:8888, name chosen */
 unsigned char the_bar_blk[768];             /* DS:8B88, name chosen */
-int tf;                                 /* DS:8E88, name chosen */
-unsigned char dn2;                      /* DS:8E8A, name chosen */
-unsigned char dn3;                      /* DS:8E8B, name chosen */
-unsigned char dn4;                      /* DS:8E8C, name chosen */
+int the_y_ball0;                                 /* DS:8E88, name chosen */
+unsigned char last_sel;                      /* DS:8E8A, name chosen */
+unsigned char the_on_tile;                      /* DS:8E8B, name chosen */
+unsigned char the_on_wall;                      /* DS:8E8C, name chosen */
 unsigned char m_tile_img_cur[1024];            /* DS:8E8D, name chosen */
 unsigned char gameend;                      /* DS:928D, name chosen */
 int s_prev_col_cur;                                 /* DS:928E, name chosen */
@@ -669,17 +669,17 @@ void password_show(void)
 
     file_table_set(gamefiles);
     draw_page_set(0);
-    linku0 = iobuf;
+    the_io_ptr = iobuf;
     fd = file_open(3, 4);
-    file_read(fd, linku0, 0x63L, 0);
+    file_read(fd, the_io_ptr, 0x63L, 0);
     file_close(fd);
     if (video_mode == 1) {
-        gvi0 = (struct s_pal *)linku0;
+        gvi0 = (struct s_pal *)the_io_ptr;
         for (i = 0; i < 16; i++)
             gvi0->map[i] = g_071E[i];
     }
     screen_wipe();
-    palette_store(linku0, 0);
+    palette_store(the_io_ptr, 0);
     palette_apply(0);
     vsync_wait();
     col = 4;
@@ -722,17 +722,17 @@ void password_enter(void)
 
     file_table_set(gamefiles);
     draw_page_set(0);
-    linku0 = iobuf;
+    the_io_ptr = iobuf;
     fd = file_open(3, 4);
-    file_read(fd, linku0, 0x63L, 0);
+    file_read(fd, the_io_ptr, 0x63L, 0);
     file_close(fd);
     if (video_mode == 1) {
-        gvi0 = (struct s_pal *)linku0;
+        gvi0 = (struct s_pal *)the_io_ptr;
         for (i = 0; i < 16; i++)
             gvi0->map[i] = g_071E[i];
     }
     screen_wipe();
-    palette_store(linku0, 0);
+    palette_store(the_io_ptr, 0);
     palette_apply(0);
     vsync_wait();
     col = 0;
@@ -789,17 +789,17 @@ void gameover_show(void)
 
     file_table_set(gamefiles);
     draw_page_set(0);
-    linku0 = iobuf;
+    the_io_ptr = iobuf;
     fd = file_open(3, 4);
-    file_read(fd, linku0, 0x63L, 0);
+    file_read(fd, the_io_ptr, 0x63L, 0);
     file_close(fd);
     if (video_mode == 1) {
-        gvi0 = (struct s_pal *)linku0;
+        gvi0 = (struct s_pal *)the_io_ptr;
         for (i = 0; i < 16; i++)
             gvi0->map[i] = g_071E[i];
     }
     screen_wipe();
-    palette_store(linku0, 0);
+    palette_store(the_io_ptr, 0);
     palette_apply(0);
     vsync_wait();
     col = row = 6;
@@ -831,9 +831,9 @@ void speed_wait(void)
 
 void ball_keep_rect(void)
 {
-    tb = t2;
-    tf = t6;
-    t2 = s_ball_save_col_at;
+    the_x_ball0 = s_bg_col_kept0;
+    the_y_ball0 = t6;
+    s_bg_col_kept0 = s_ball_save_col_at;
     t6 = s_ball_save_row_at;
 }
 
@@ -1035,8 +1035,8 @@ void mon_restore_bg(void)
 
 void ball_restore_bg(void)
 {
-    blt_restl3->x = tb;
-    blt_restl3->y = tf;
+    blt_restl3->x = the_x_ball0;
+    blt_restl3->y = the_y_ball0;
     blt_restl3->cw = cur_ball_w;
     blt_restl3->ch = wb;
     blit_mem_to_page(blt_restl3);
@@ -1100,12 +1100,12 @@ void wallanim_show(void)
 void ball_save_bg(void)
 {
     cur_ball_w = 4;
-    if (t2 > 0x10)
-        cur_ball_w = 0x14 - t2;
+    if (s_bg_col_kept0 > 0x10)
+        cur_ball_w = 0x14 - s_bg_col_kept0;
     wb = 4;
     if (t6 > 0x15)
         wb = 0x19 - t6;
-    blt_savel3->sx = t2;
+    blt_savel3->sx = s_bg_col_kept0;
     blt_savel3->sy = t6;
     blt_savel3->cw = cur_ball_w;
     blt_savel3->ch = wb;
@@ -1777,8 +1777,8 @@ void board_draw(void)
     g_4CA4 = 0;
     p1 = tanim_slots[0];
     p2 = (struct s_animslot *)wanim_slots[0];
-    dn3 = p1->state = 1;
-    dn4 = p2->state = 1;
+    the_on_tile = p1->state = 1;
+    the_on_wall = p2->state = 1;
     slot_next0 = p1->frame = 1;
     slot_next1 = p2->frame = 1;
     cell_ix = pp60->startcell;
@@ -1958,8 +1958,8 @@ void ball_reset(void)
     cur_path_step_ch = 0;
     spr_now = 0;
     dying_cnt = 0;
-    dn3 = slot_next0 = 0;
-    dn4 = slot_next1 = 0;
+    the_on_tile = slot_next0 = 0;
+    the_on_wall = slot_next1 = 0;
     cmd = 0;
     jump_fx_val = 0;
     cur_drop_anim_no = 0;
@@ -2169,7 +2169,7 @@ void map_run(void)
     register int fd;
 
     done = 0;
-    dn2 = sel1;
+    last_sel = sel1;
     sel1 = 0;
     cmd = 0;
     file_table_set(gamefiles);
@@ -2230,7 +2230,7 @@ void map_run(void)
             done = gameend = 0xFF;
         cmd = 0;
     }
-    sel1 = dn2;
+    sel1 = last_sel;
 }
 
 void map_entry_set(void)
@@ -3336,18 +3336,18 @@ void hiscore_show(void)
     register int fd;
 
     file_table_set(gamefiles);
-    linku0 = iobuf;
+    the_io_ptr = iobuf;
     fd = file_open(3, 4);
-    n = file_read(fd, linku0, gamefiles[3].size, 0);
+    n = file_read(fd, the_io_ptr, gamefiles[3].size, 0);
     file_close(fd);
-    unpack_chunks(linku0, n, 0x7D63L);
+    unpack_chunks(the_io_ptr, n, 0x7D63L);
     if (video_mode == 1) {
-        gvi0 = (struct s_pal *)linku0;
+        gvi0 = (struct s_pal *)the_io_ptr;
         for (i = 0; i < 16; i++)
             gvi0->map[i] = g_071E[i];
     }
     screen_wipe();
-    g_0574->img = linku0 + 0x63;
+    g_0574->img = the_io_ptr + 0x63;
     g_0574->sx = 0;
     g_0574->sy = 0;
     g_0574->w = 0x14;
@@ -3359,7 +3359,7 @@ void hiscore_show(void)
     g_0574->cw = 0x14;
     g_0574->ch = 0x19;
     blit_mem_to_page(g_0574);
-    palette_store(linku0, 0);
+    palette_store(the_io_ptr, 0);
     palette_apply(0);
     page_flip(1);
     vsync_wait();

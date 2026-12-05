@@ -369,9 +369,6 @@ _disk_get_curdir	0000:7221	provisional
 _disk_get_drive	0000:721D	provisional
 _disk_set_drive	0000:74B6	provisional
 _disk_swap_prompt	0000:06A9	provisional
-_dn2	DS:8E8A	provisional
-_dn3	DS:8E8B	provisional
-_dn4	DS:8E8C	provisional
 _done_path_no	DS:8552	provisional
 _dosmem_alloc	0000:808E	provisional
 _dosmem_free	0000:809E	provisional
@@ -639,6 +636,7 @@ _kbd_flush_far	0000:97AE	provisional
 _key_down	0000:7AB4	provisional
 _key_test_far	0000:97AA	provisional
 _key_wait	0000:328F	provisional
+_last_sel	DS:8E8A	provisional
 _letter_entry_draw	0000:5FDB	provisional
 _levdone	DS:75CF	provisional
 _level_copy	0000:32B0	provisional
@@ -647,7 +645,6 @@ _levelfiles	DS:0090	provisional
 _life_lose	0000:22FC	provisional
 _limit	DS:7316	provisional
 _link0	DS:8554	provisional
-_linku0	DS:857E	provisional
 _linku1	DS:8884	provisional
 _lives_draw	0000:6130	provisional
 _lvlno80	DS:7310	provisional
@@ -800,6 +797,7 @@ _rowcnt0	DS:6BC4	provisional
 _s_anim_timer0	DS:855D	provisional
 _s_ball_save_col_at	DS:9D36	provisional
 _s_ball_save_row_at	DS:9D38	provisional
+_s_bg_col_kept0	DS:857A	provisional
 _s_prev_col_cur	DS:928E	provisional
 _save_col0	DS:A0CA	provisional
 _screen_pages	DS:5415	provisional
@@ -1094,7 +1092,6 @@ _sub_20375	1036:0015	provisional
 _sub_20383	1036:0023	provisional
 _sub_20384	1036:0024	provisional
 _sub_20385	1036:0025	provisional
-_t2	DS:857A	provisional
 _t6	DS:857C	provisional
 _taba0	DS:824E	provisional
 _tanim_01	DS:281A	provisional
@@ -1292,7 +1289,6 @@ _tasel_01	DS:3C7A	provisional
 _tasel_02	DS:3CAA	provisional
 _tasel_bounce	DS:3D0A	provisional
 _tasel_enter	DS:4396	provisional
-_tb	DS:8882	provisional
 _text_at	0000:07F0	provisional
 _text_at_cell	0000:07AD	provisional
 _text_bg_planes	DS:68AE	provisional
@@ -1336,7 +1332,6 @@ _text_x_get_far	0AB9:1355	provisional
 _text_y	DS:6944	provisional
 _text_y_get	0000:97EB	provisional
 _text_y_get_far	0AB9:1368	provisional
-_tf	DS:8E88	provisional
 _the_aframe_no	DS:A0DC	provisional
 _the_bar_blk	DS:8B88	provisional
 _the_bx_cur	DS:9290	provisional
@@ -1346,10 +1341,15 @@ _the_cut_blk	DS:8582	provisional
 _the_cut_img_at	DS:9D3A	provisional
 _the_cut_part	DS:9FBA	provisional
 _the_img_cut_at	DS:9EBA	provisional
+_the_io_ptr	DS:857E	provisional
 _the_mon_spr	DS:9B9E	provisional
+_the_on_tile	DS:8E8B	provisional
+_the_on_wall	DS:8E8C	provisional
 _the_row_bg	DS:855A	provisional
 _the_slot0	DS:856C	provisional
 _the_wall	DS:8551	provisional
+_the_x_ball0	DS:8882	provisional
+_the_y_ball0	DS:8E88	provisional
 _tick_channels	DS:549C	provisional
 _tick_channels_ptr	DS:54CC	provisional
 _tick_counters	DS:54F6	provisional
