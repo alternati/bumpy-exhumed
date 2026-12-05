@@ -8,6 +8,7 @@ in DGROUP's lines. Opaque names are of two kinds:
   placeholder  listing-style names: sub_1XXXX, g_XXXX, s_XXXX, loc_/byte_/word_/unk_...
   short        chosen but cryptic names with no word in them: at most 7 characters, no underscore, and
                ending in a digit (st2, pd0, k7, gvi0, fill40), or one of CRYPTIC below
+  filler       honest names of unreferenced fillers: pad1, spare1, unused1, fill41: not opaque
 Everything else counts as named (a name with a word in it; the C library's names too).
 --list MODULE prints that module's opaque names; --tsv writes the table (names only, no game data).
 """
@@ -15,14 +16,17 @@ import os, re, sys, bisect
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAP = os.path.join(ROOT, 'build', 'LINK', 'out', 'BUMPY.MAP')
 PLACEHOLDER = re.compile(r'(sub|loc|byte|word|dword|unk|off|seg|nullsub)_[0-9A-Fa-f]+$|[gs]_[0-9A-F]{4}$')
+# A variable nothing references, named as what it is (tools/fillernames.py's short forms): not opaque
+FILLER = re.compile(r'(unused|spare|pad|padding|fill|filler)_?\d*$')
 SHORT = re.compile(r'[a-z]{1,6}\d+[a-z]?\d*$')
-# Short names without a digit that say nothing: one per line in map/opaque-cryptic.txt, which
-# [rename] also lists (a tool must not quote a symbol's name: controls/rename.sh)
+# Short names without a digit that say nothing: one per line in map/opaque-cryptic.txt (a tool must
+# not quote a symbol's name: controls/rename.sh). Not in [rename] also: a renamed one is no longer cryptic.
 CRYPTIC = set(open(os.path.join(ROOT, 'map', 'opaque-cryptic.txt')).read().split())
 
 
 def kind(name):
     if PLACEHOLDER.match(name): return 'placeholder'
+    if FILLER.match(name): return 'filler'
     if (len(name) <= 7 and '_' not in name and SHORT.match(name)) or name in CRYPTIC: return 'short'
     return 'named'
 
@@ -59,6 +63,7 @@ def main(argv):
     m = modules(); tab = {}
     for name, (mod, what, src) in m.items():
         k = 'named' if src == 'library' else kind(name)
+        if k == 'filler': k = 'named'
         tab.setdefault(mod, {}).setdefault((what, k), []).append(name)
     if '--list' in argv:
         mod = argv[argv.index('--list') + 1]

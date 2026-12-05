@@ -37,7 +37,7 @@ struct s_pal { char pad[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
    scripts monpaths[g_monpath_cur] (mon_set_path, mon_path_step), path being its first one, and kills the ball on
    contact (mon_check_catch: monster_caught_flag, ball_caught). monturn (cur_mon_odds0): where it could go on, a random byte
    (mon_roll, rnd_word) below it makes it turn instead (mon_try_up..mon_try_right). monkind picks its
-   sprites (h3 = monsprbase[monkind - 1], counted from 1). */
+   sprites (sprite_of_mon = monsprbase[monkind - 1], counted from 1). */
 struct s_A0D8 { unsigned char tile[0x30], wall[0x30], item[0x30], startcell, exitcell, nitems, moncell, path, monturn, monkind, pad[0x2B]; };
 
 /* a level record (boardsr0 points to the levels, curlvl10 to the current one): 16 words, then a

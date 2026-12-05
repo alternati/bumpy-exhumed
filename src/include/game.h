@@ -62,18 +62,18 @@ extern struct s_obj *blt_tile_mask;
 void board_draw_save(void);
 extern unsigned char ega_map_menu[16];
 extern unsigned char *menu_speed_imgs[3];
-extern unsigned char *ega_map_world_tab[10];
+extern unsigned char *ega_map_world_tab[9];
 void map_marks_draw(void);
 void map_go_up(void);
 void map_go_down(void);
 void map_go_left(void);
 void map_go_right(void);
 unsigned char map_enter_level(void);
-extern unsigned char ega_map_worlds[140];
+extern unsigned char ega_map_worlds[9][16];
 extern int protect_pal[16];
 extern unsigned char protect_state;
 extern unsigned char *map_nodes_tab[9];
-extern int *map_marks_tab[10];
+extern int *map_marks_tab[9];
 void copy_protect(void);
 void sprites_setup(void);
 void files_load_game(void);
@@ -217,7 +217,7 @@ extern unsigned char cmd;
 extern char pad1[1];  /* DS:8245, name chosen */
 extern unsigned char *s_map_table;  /* DS:8246, name chosen */
 extern int spr_now;  /* DS:824A, name chosen */
-extern unsigned char x1;  /* DS:824C, name chosen */
+extern unsigned char s_cnt_down;  /* DS:824C, name chosen */
 extern unsigned char steps_val;  /* DS:824D, name chosen */
 extern unsigned char b_speed1_img[768];  /* DS:824E, name chosen */
 extern unsigned char choiceno;  /* DS:854E, name chosen */
@@ -267,7 +267,7 @@ extern int the_by_cur;  /* DS:9292, name chosen */
 extern unsigned char area0[1024];  /* DS:9294, name chosen */
 extern unsigned char screen_save_pos[1280];  /* DS:9694, name chosen */
 extern int was_row;  /* DS:9B94, name chosen */
-extern struct s_pal *gvi0;  /* DS:9B96, name chosen */
+extern struct s_pal *g_palette_of_pic;  /* DS:9B96, name chosen */
 extern int g_col_of_cell_ix;  /* DS:9B9A, name chosen */
 extern int wb;  /* DS:9B9C, name chosen */
 extern struct s_xyz *the_mon_spr;
@@ -278,7 +278,7 @@ extern unsigned char *map_spot;  /* DS:9BAA, name chosen */
 extern unsigned char bflip;
 extern unsigned char tile_cut_b[384];  /* DS:9BAF, name chosen */
 extern unsigned char mflip;
-extern unsigned char gvr0;  /* DS:9D30, name chosen */
+extern unsigned char g_finished_board;  /* DS:9D30, name chosen */
 extern char p_pad90[1];  /* DS:9D31, name chosen */
 extern int rest_h_id;  /* DS:9D32, name chosen */
 extern int rest_w_id;  /* DS:9D34, name chosen */
@@ -290,7 +290,7 @@ extern unsigned char the_cut_part[256];  /* DS:9FBA, name chosen */
 extern int *pp30;  /* DS:A0BA, name chosen */
 extern unsigned char *pp31;  /* DS:A0BE, name chosen */
 extern unsigned char *wanim_sp;  /* DS:A0C2, name chosen */
-extern void *gvu0;  /* DS:A0C6, name chosen */
+extern void *game_sheet;  /* DS:A0C6, name chosen */
 extern unsigned char dying_cnt;
 extern unsigned char num_items;  /* DS:A0CF, name chosen */
 extern struct s_xyz *hud_icons;
@@ -298,12 +298,12 @@ extern long s_game_score_cur;  /* DS:A0D4, name chosen */
 extern struct s_A0D8 *level_now;  /* DS:A0D8, name chosen */
 extern unsigned char the_aframe_no;  /* DS:A0DC, name chosen */
 extern char h_fill80[1];  /* DS:A0DD, name chosen */
-extern int h3;
+extern int sprite_of_mon;
 extern unsigned char shut_over_now;  /* DS:A0E0, name chosen */
 extern unsigned char shut_down_now;  /* DS:A0E1, name chosen */
 extern unsigned char shut_left_now;  /* DS:A0E2, name chosen */
 extern char h_fill90[1];  /* DS:A0E3, name chosen */
-extern unsigned char arrr0[194];  /* DS:A0E4, name chosen */
+extern unsigned char buf_board[194];  /* DS:A0E4, name chosen */
 extern unsigned char bfz0;  /* DS:A1A6, name chosen */
 extern unsigned char jump_fx_val;  /* DS:A1A7, name chosen */
 extern unsigned char bfz2;  /* DS:A1A8, name chosen */
@@ -339,7 +339,7 @@ extern unsigned char map_marks_w7[48];
 extern unsigned char map_nodes_w8[154];
 extern unsigned char map_marks_w8[60];
 extern unsigned char map_nodes_w9[126];
-extern unsigned char map_marks_w9[44];
+extern unsigned char map_marks_w9[48];
 extern char protect_state_pad;
 extern char g_never_used_j0[1];  /* DS:8573, name chosen */
 extern unsigned char ega_map_ending[16];

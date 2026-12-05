@@ -262,7 +262,7 @@ void main(char argc, char * *argv)
     }
 }
 
-/* Game loop: run game_run until both gvr0 and balldead are clear. */
+/* Game loop: run game_run until both g_finished_board and balldead are clear. */
 void game_loop(void)
 {
     world_id = 1;
@@ -270,7 +270,7 @@ void game_loop(void)
     sound_dev_setup();
     do {
         game_run();
-    } while (gvr0 != 0 || balldead != 0);
+    } while (g_finished_board != 0 || balldead != 0);
 }
 
 void game_startup(void)
@@ -329,7 +329,7 @@ unsigned char buffers_alloc(void)
     if ((ptr_tiles = dosmem_alloc(30726L, 1)) == 0)
         err = 0xFF;
     if (!err)
-        if ((gvu0 = dosmem_alloc(0x15C70L, 1)) == 0)
+        if ((game_sheet = dosmem_alloc(0x15C70L, 1)) == 0)
             err = 0xFF;
     if (!err) {
         if ((decbuf60 = dosmem_alloc(12182L, 1)) == 0)
@@ -359,7 +359,7 @@ void buffers_free(void)
     dosmem_free(iobuf);
     dosmem_free(blitbuf0);
     dosmem_free(decbuf60);
-    dosmem_free(gvu0);
+    dosmem_free(game_sheet);
     dosmem_free(ptr_tiles);
     dosmem_free(far_arrow_spr_buf);
     dosmem_free(fntmem);
@@ -486,9 +486,9 @@ void pal_set(unsigned *pal)
     unsigned char j, i, r, g, b;
 
     if (video_mode == 1) {
-        gvi0 = &pals;
+        g_palette_of_pic = &pals;
         for (i = 0; i < 16; i++)
-            gvi0->map[i] = ega_map_game[i];
+            g_palette_of_pic->map[i] = ega_map_game[i];
     } else {
         for (j = 0; j < 16; j++) {
             r = pal[j] >> 8;

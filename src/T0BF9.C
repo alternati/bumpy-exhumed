@@ -98,7 +98,7 @@ unsigned char cmd;                   /* DS:8244: the player's input bits (joy_te
 char pad1[1];                           /* DS:8245, name chosen */
 unsigned char *s_map_table;                    /* DS:8246, name chosen */
 int spr_now;                                 /* DS:824A, name chosen */
-unsigned char x1;                       /* DS:824C, name chosen */
+unsigned char s_cnt_down;                       /* DS:824C, name chosen */
 unsigned char steps_val;                       /* DS:824D, name chosen */
 unsigned char b_speed1_img[768];               /* DS:824E, name chosen */
 unsigned char choiceno;                     /* DS:854E, name chosen */
@@ -152,7 +152,7 @@ int the_by_cur;                                 /* DS:9292, name chosen */
 unsigned char area0[1024];              /* DS:9294, name chosen */
 unsigned char screen_save_pos[1280];              /* DS:9694, name chosen */
 int was_row;                                 /* DS:9B94, name chosen */
-struct s_pal *gvi0;                     /* DS:9B96, name chosen */
+struct s_pal *g_palette_of_pic;                     /* DS:9B96, name chosen */
 int g_col_of_cell_ix;                                 /* DS:9B9A, name chosen */
 int wb;                                 /* DS:9B9C, name chosen */
 struct s_xyz *the_mon_spr;                   /* DS:9B9E: sprite view of mon_spr: the monster, moved by the path scripts (s_path); key 692, name fitted with bssorder.py --fit */
@@ -163,7 +163,7 @@ unsigned char *map_spot;                   /* DS:9BAA, name chosen */
 unsigned char bflip;                     /* DS:9BAE: the ball path's flip (negates dx); fitted with bssorder.py --fit */
 unsigned char tile_cut_b[384];                /* DS:9BAF, name chosen */
 unsigned char mflip;                     /* DS:9D2F: the monster path's flip (negates dx); fitted with bssorder.py --fit */
-unsigned char gvr0;                     /* DS:9D30, name chosen */
+unsigned char g_finished_board;                     /* DS:9D30, name chosen */
 char p_pad90[1];                           /* DS:9D31, name chosen */
 int rest_h_id;                               /* DS:9D32, name chosen */
 int rest_w_id;                               /* DS:9D34, name chosen */
@@ -175,7 +175,7 @@ unsigned char the_cut_part[256];             /* DS:9FBA, name chosen */
 int *pp30;                              /* DS:A0BA, name chosen */
 unsigned char *pp31;                    /* DS:A0BE, name chosen */
 unsigned char *wanim_sp;                    /* DS:A0C2, name chosen */
-void *gvu0;                             /* DS:A0C6, name chosen */
+void *game_sheet;                             /* DS:A0C6, name chosen */
 int save_col0;                              /* DS:A0CA, name chosen */
 int cur_y_cnt;                              /* DS:A0CC, name chosen */
 unsigned char dying_cnt;                     /* DS:A0CE: 1 when the ball dies, +1 per run of death script 0x2E; at 3 a life is lost (likely); fitted with bssorder.py --fit */
@@ -185,12 +185,12 @@ long s_game_score_cur;                              /* DS:A0D4, name chosen */
 struct s_A0D8 *level_now;                    /* DS:A0D8, name chosen */
 unsigned char the_aframe_no;                     /* DS:A0DC, name chosen */
 char h_fill80[1];                           /* DS:A0DD, name chosen */
-int h3;                                 /* DS:A0DE: the monster's first sprite (monsprbase[monkind - 1]); keys 808-809 only, no readable name fits (bssorder.py --fit) */
+int sprite_of_mon;                                 /* DS:A0DE: the monster's first sprite (monsprbase[monkind - 1]); keys 808-809 only, no readable name fits (bssorder.py --fit) */
 unsigned char shut_over_now;                     /* DS:A0E0, name chosen */
 unsigned char shut_down_now;                     /* DS:A0E1, name chosen */
 unsigned char shut_left_now;                     /* DS:A0E2, name chosen */
 char h_fill90[1];                           /* DS:A0E3, name chosen */
-unsigned char arrr0[194];               /* DS:A0E4, name chosen */
+unsigned char buf_board[194];               /* DS:A0E4, name chosen */
 unsigned char bfz0;                     /* DS:A1A6, name chosen */
 unsigned char jump_fx_val;                     /* DS:A1A7, name chosen */
 unsigned char bfz2;                     /* DS:A1A8, name chosen */
@@ -212,7 +212,7 @@ unsigned char ega_map_menu[16] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x0A, 0x04, 0x06, 0x06,
     0x0C, 0x0E, 0x0F, 0x0F
 };
-unsigned char ega_map_worlds[140] = {
+unsigned char ega_map_worlds[9][16] = {
     0x00, 0x00, 0x01, 0x09, 0x0B, 0x05, 0x04, 0x06, 0x0C, 0x02, 0x0A, 0x09,
     0x0B, 0x05, 0x07, 0x00, 0x00, 0x00, 0x06, 0x0E, 0x07, 0x08, 0x04, 0x06,
     0x0B, 0x02, 0x0A, 0x01, 0x09, 0x07, 0x0B, 0x00, 0x00, 0x00, 0x04, 0x0B,
@@ -224,19 +224,18 @@ unsigned char ega_map_worlds[140] = {
     0x00, 0x08, 0x09, 0x07, 0x01, 0x09, 0x04, 0x06, 0x0C, 0x02, 0x0A, 0x08,
     0x01, 0x0B, 0x07, 0x00, 0x00, 0x04, 0x06, 0x0C, 0x0C, 0x01, 0x04, 0x06,
     0x0C, 0x02, 0x0A, 0x09, 0x09, 0x09, 0x07, 0x00, 0x00, 0x07, 0x09, 0x09,
-    0x0D, 0x00, 0x04, 0x06, 0x09, 0x02, 0x0A, 0x07
+    0x0D, 0x00, 0x04, 0x06, 0x09, 0x02, 0x0A, 0x07, 0x09, 0x05, 0x07, 0x00
 };
-unsigned char *ega_map_world_tab[10] = {
-    (unsigned char *)0x00070509L,
-    ega_map_worlds + 0x00,
-    ega_map_worlds + 0x10,
-    ega_map_worlds + 0x20,
-    ega_map_worlds + 0x30,
-    ega_map_worlds + 0x40,
-    ega_map_worlds + 0x50,
-    ega_map_worlds + 0x60,
-    ega_map_worlds + 0x70,
-    ega_map_worlds + 0x80
+unsigned char *ega_map_world_tab[9] = {
+    ega_map_worlds[0],
+    ega_map_worlds[1],
+    ega_map_worlds[2],
+    ega_map_worlds[3],
+    ega_map_worlds[4],
+    ega_map_worlds[5],
+    ega_map_worlds[6],
+    ega_map_worlds[7],
+    ega_map_worlds[8]
 };
 unsigned char ega_map_game[16] = {
     0x00, 0x01, 0x09, 0x0E, 0x0A, 0x05, 0x04, 0x06, 0x0C, 0x02, 0x0A, 0x09,
@@ -519,18 +518,17 @@ unsigned char map_nodes_w9[126] = {
     0x00, 0x09, 0x30, 0x00, 0x00, 0x0B, 0xA0, 0x00, 0x00, 0xFF, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 };
-unsigned char map_marks_w9[44] = {
+unsigned char map_marks_w9[48] = {
     0x20, 0x00, 0x20, 0x00, 0xC0, 0x00, 0x20, 0x00, 0x10, 0x01, 0x20, 0x00,
     0x70, 0x00, 0x50, 0x00, 0xC0, 0x00, 0x50, 0x00, 0x10, 0x01, 0x50, 0x00,
     0x20, 0x00, 0x80, 0x00, 0x70, 0x00, 0x80, 0x00, 0x10, 0x01, 0x80, 0x00,
-    0x20, 0x00, 0xB0, 0x00, 0x70, 0x00, 0xB0, 0x00
+    0x20, 0x00, 0xB0, 0x00, 0x70, 0x00, 0xB0, 0x00, 0x10, 0x01, 0xB0, 0x00
 };
 unsigned char *map_nodes_tab[9] = {
-    (unsigned char *)0x00B00110L,
-    map_nodes_w1, map_nodes_w2, map_nodes_w3, map_nodes_w4, map_nodes_w5, map_nodes_w6, map_nodes_w7, map_nodes_w8
+    map_nodes_w1, map_nodes_w2, map_nodes_w3, map_nodes_w4, map_nodes_w5, map_nodes_w6, map_nodes_w7, map_nodes_w8,
+    map_nodes_w9
 };
-int *map_marks_tab[10] = {
-    (int *)map_nodes_w9,
+int *map_marks_tab[9] = {
     (int *)map_marks_w1,
     (int *)map_marks_w2,
     (int *)map_marks_w3,
@@ -562,7 +560,7 @@ void level_setup(void)
     level_copy();
     board_draw();
     ball_reset();
-    balldead = gvr0 = 0;
+    balldead = g_finished_board = 0;
 }
 
 void game_run(void)
@@ -611,7 +609,7 @@ restart:    /* goto kept: the original jumps back here from inside the loop belo
         ball_restore_bg();
         ball_calc_rect();
         mon_calc_rect();
-        while (gameend == 0 && balldead == 0 && gvr0 == 0) {
+        while (gameend == 0 && balldead == 0 && g_finished_board == 0) {
             mon_roll = rnd_word();
             ball_keep_rect();
             mon_keep_rect();
@@ -673,9 +671,9 @@ void password_show(void)
     file_read(fd, the_io_ptr, 0x63L, 0);
     file_close(fd);
     if (video_mode == 1) {
-        gvi0 = (struct s_pal *)the_io_ptr;
+        g_palette_of_pic = (struct s_pal *)the_io_ptr;
         for (i = 0; i < 16; i++)
-            gvi0->map[i] = ega_map_score[i];
+            g_palette_of_pic->map[i] = ega_map_score[i];
     }
     screen_wipe();
     palette_store(the_io_ptr, 0);
@@ -726,9 +724,9 @@ void password_enter(void)
     file_read(fd, the_io_ptr, 0x63L, 0);
     file_close(fd);
     if (video_mode == 1) {
-        gvi0 = (struct s_pal *)the_io_ptr;
+        g_palette_of_pic = (struct s_pal *)the_io_ptr;
         for (i = 0; i < 16; i++)
-            gvi0->map[i] = ega_map_score[i];
+            g_palette_of_pic->map[i] = ega_map_score[i];
     }
     screen_wipe();
     palette_store(the_io_ptr, 0);
@@ -793,9 +791,9 @@ void gameover_show(void)
     file_read(fd, the_io_ptr, 0x63L, 0);
     file_close(fd);
     if (video_mode == 1) {
-        gvi0 = (struct s_pal *)the_io_ptr;
+        g_palette_of_pic = (struct s_pal *)the_io_ptr;
         for (i = 0; i < 16; i++)
-            gvi0->map[i] = ega_map_score[i];
+            g_palette_of_pic->map[i] = ega_map_score[i];
     }
     screen_wipe();
     palette_store(the_io_ptr, 0);
@@ -1141,7 +1139,7 @@ void ball_draw(void)
 void mon_draw(void)
 {
     if (monster_cell_ix != 0xFF) {
-        the_mon_spr->spr = h3 + monster_spr_idx;
+        the_mon_spr->spr = sprite_of_mon + monster_spr_idx;
         the_mon_spr->x = mon_xpos;
         the_mon_spr->y = mon_ypos;
         sprite_draw(mon_spr);
@@ -1164,7 +1162,7 @@ void game_keys(void)
         life_lose();
     else if (key_down(0x44)) {
         gameend = 1;
-        balldead = gvr0 = 0;
+        balldead = g_finished_board = 0;
     }
     if (monster_caught_flag)
         ball_caught();
@@ -1198,7 +1196,7 @@ void ball_path_end(void)
 
 void ball_exit_end(void)
 {
-    bfz3 = gvr0 = 1;
+    bfz3 = g_finished_board = 1;
     map_entry_set();
     *map_spot = 1;
 }
@@ -1490,7 +1488,7 @@ void ball_rest_wait(void)
 
 void ball_hang_end(void)
 {
-    x1 = 8;
+    s_cnt_down = 8;
     ball_set_path(0x0B);
     ball_path_handler();
 }
@@ -1540,11 +1538,11 @@ void ball_stay_down(void)
         ball_burst_end();
     step_keys_no_down();
     sfx_play(sound_dev != 4 ? 0x14 : 9);
-    x1++;
-    if (x1 == 9) {
+    s_cnt_down++;
+    if (s_cnt_down == 9) {
         g_tanim_cell_ix = cell_ix - 8;
         tileanim_start(0x24);
-        x1 = 0;
+        s_cnt_down = 0;
     }
     ball_set_path(0x0D);
     ball_path_handler();
@@ -1696,7 +1694,7 @@ void ball_fall(void)
 
 void ball_land(void)
 {
-    x1 = 8;
+    s_cnt_down = 8;
     if (cur_drop_anim_no || g_tileu == 0) {
         cur_drop_anim_no = 0;
         if (cell_ix < 0x28)
@@ -1790,7 +1788,7 @@ void board_draw(void)
     monster_cell_ix = cur_bum->moncell - 1;
     cur_mon_odds0 = cur_bum->monturn;
     g_monpath_cur = cur_bum->path;
-    h3 = monsprbase[cur_bum->monkind - 1];   /* the table counts from 1 */
+    sprite_of_mon = monsprbase[cur_bum->monkind - 1];   /* the table counts from 1 */
     board_draw_save();
     for (y = 0; y < 6; y++)
         for (x = 0; x < 8; x++) {
@@ -1835,8 +1833,8 @@ void world_load(void)
         copy_protect();
     if (protect_state == 0xFF)
         world_id = 1;
-    s_map_table = map_nodes_tab[world_id];
-    b_mark_pos_tab = map_marks_tab[world_id];
+    s_map_table = map_nodes_tab[world_id - 1];
+    b_mark_pos_tab = map_marks_tab[world_id - 1];
     choiceno = 1;
     map_xpos_cur = map_ypos_cur = 0x1F;
     if (world_id == 2 || world_id == 5)
@@ -1871,9 +1869,9 @@ void files_load_game(void)
     file_table_set(gamefiles);
     title_show();
     fd = file_open(0, 4);
-    file_read(fd, gvu0, gamefiles[0].size, 0);
+    file_read(fd, game_sheet, gamefiles[0].size, 0);
     file_close(fd);
-    sprite_bank_fixup(gvu0);
+    sprite_bank_fixup(game_sheet);
     fd = file_open(1, 4);
     n = file_read(fd, iobuf, gamefiles[1].size, 0);
     file_close(fd);
@@ -1892,9 +1890,9 @@ void title_show(void)
     file_close(fd);
     unpack_chunks(iobuf, n, 0x7D63L);
     if (video_mode == 1) {
-        gvi0 = (struct s_pal *)iobuf;
+        g_palette_of_pic = (struct s_pal *)iobuf;
         for (i = 0; i < 16; i++)
-            gvi0->map[i] = ega_map_title[i];
+            g_palette_of_pic->map[i] = ega_map_title[i];
     }
     screen_wipe();
     blt_work->img = (unsigned char *)iobuf + 0x63;
@@ -1926,11 +1924,11 @@ void title_music(void)
     file_read(fd, iobuf, gamefiles[4].size, 0);
     file_close(fd);
     fd = file_open(5, 4);
-    file_read(fd, gvu0, gamefiles[5].size, 0);
+    file_read(fd, game_sheet, gamefiles[5].size, 0);
     file_close(fd);
     if (sound_dev != 0x8000) {
         while (!done) {
-            music_play(gvu0, iobuf, 1);
+            music_play(game_sheet, iobuf, 1);
             while (music_playing() && !done) {
                 title_wait_seed = title_wait_seed + 7;
                 if (joy_test(0) & 0x10)
@@ -1963,7 +1961,7 @@ void ball_reset(void)
     jump_fx_val = 0;
     cur_drop_anim_no = 0;
     enter_cur = 0;
-    x1 = 0;
+    s_cnt_down = 0;
     bfz2 = 0;
     exit_open_cur = 0;
     sel2 = 0;
@@ -1996,7 +1994,7 @@ void level_copy(void)
 
     cur_bum = bumtab80 + the_stage;
     curlvl10 = boardsr0 + the_stage;
-    level_now = (struct s_A0D8 *)arrr0;
+    level_now = (struct s_A0D8 *)buf_board;
     for (i = 0; i < 0x30; i++) {
         level_now->tile[i] = cur_bum->tile[i];
         level_now->wall[i] = cur_bum->wall[i];
@@ -2013,21 +2011,21 @@ void level_copy(void)
 void sprites_setup(void)
 {
     txt_sprite = (struct s_xyz *)b_glyph;
-    txt_sprite->bank = gvu0;
+    txt_sprite->bank = game_sheet;
     txt_sprite->b7 = 1;
     txt_sprite->b6 = 0;
     txt_sprite->flip = 0;
     txt_sprite->b4 = 0;
     txt_sprite->b3 = 0;
     the_mon_spr = (struct s_xyz *)mon_spr;
-    the_mon_spr->bank = gvu0;
+    the_mon_spr->bank = game_sheet;
     the_mon_spr->b7 = 1;
     the_mon_spr->b6 = 0;
     the_mon_spr->flip = 0;
     the_mon_spr->b4 = 0;
     the_mon_spr->b3 = 0;
     hud_icons = (struct s_xyz *)my_blk_hud_sprs;
-    hud_icons->bank = gvu0;
+    hud_icons->bank = game_sheet;
     hud_icons->b7 = 1;
     hud_icons->b6 = 0;
     hud_icons->flip = 0;
@@ -2091,9 +2089,9 @@ unsigned char menu_run(void)
     file_close(fd);
     unpack_chunks(iobuf, n, 0x7D63L);
     if (video_mode == 1) {
-        gvi0 = (struct s_pal *)iobuf;
+        g_palette_of_pic = (struct s_pal *)iobuf;
         for (i = 0; i < 16; i++)
-            gvi0->map[i] = ega_map_menu[i];
+            g_palette_of_pic->map[i] = ega_map_menu[i];
     }
     draw_page_set(0);
     txt_sprite->bank = far_arrow_spr_buf;
@@ -2155,7 +2153,7 @@ unsigned char menu_run(void)
             ;
     }
     s_slow_bits = tab[cur_speed_opt_no];
-    txt_sprite->bank = gvu0;
+    txt_sprite->bank = game_sheet;
     draw_page_set(1);
     return res;
 }
@@ -2177,10 +2175,10 @@ void map_run(void)
     file_close(fd);
     unpack_chunks(iobuf, n, 0x7D63L);
     if (video_mode == 1) {
-        gvi0 = (struct s_pal *)iobuf;
-        pal = ega_map_world_tab[world_id];
+        g_palette_of_pic = (struct s_pal *)iobuf;
+        pal = ega_map_world_tab[world_id - 1];
         for (i = 0; i < 16; i++)
-            gvi0->map[i] = pal[i];
+            g_palette_of_pic->map[i] = pal[i];
     }
     screen_wipe();
     blt_work->img = (unsigned char *)iobuf + 0x63;
@@ -2439,9 +2437,9 @@ void game_won_show(void)
     file_close(fd);
     unpack_chunks(iobuf, n, 0x7D63L);
     if (video_mode == 1) {
-        gvi0 = (struct s_pal *)iobuf;
+        g_palette_of_pic = (struct s_pal *)iobuf;
         for (i = 0; i < 16; i++)
-            gvi0->map[i] = ega_map_ending[i];
+            g_palette_of_pic->map[i] = ega_map_ending[i];
     }
     screen_wipe();
     blt_work->img = (unsigned char *)iobuf + 0x63;
@@ -2481,9 +2479,9 @@ void copy_protect(void)
     file_read(fd, decbuf60, 0x63L, 0);
     file_close(fd);
     if (video_mode == 1) {
-        gvi0 = (struct s_pal *)decbuf60;
+        g_palette_of_pic = (struct s_pal *)decbuf60;
         for (i = 0; i < 16; i++)
-            gvi0->map[i] = ega_map_worlds[i];
+            g_palette_of_pic->map[i] = ega_map_worlds[0][i];
     }
     for (i = 0; i < 16; i++)
         curlvl10->w[i] = protect_pal[i];
@@ -3341,9 +3339,9 @@ void hiscore_show(void)
     file_close(fd);
     unpack_chunks(the_io_ptr, n, 0x7D63L);
     if (video_mode == 1) {
-        gvi0 = (struct s_pal *)the_io_ptr;
+        g_palette_of_pic = (struct s_pal *)the_io_ptr;
         for (i = 0; i < 16; i++)
-            gvi0->map[i] = ega_map_score[i];
+            g_palette_of_pic->map[i] = ega_map_score[i];
     }
     screen_wipe();
     blt_work->img = the_io_ptr + 0x63;

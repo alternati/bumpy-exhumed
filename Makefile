@@ -65,7 +65,7 @@ GATE := $(PY) $(EXHUME)/tools/gate.py --config exhume.toml
 HOOK ?= make check
 PORT := $(PY) $(EXHUME)/tools
 
-.PHONY: game exact check check-all fast boot ties hooks repocheck help \
+.PHONY: controls game exact check check-all fast boot ties hooks repocheck help \
         setup-exhume setup-port setup-libs setup-sound port-check port port-debug port-release package icons \
         test test-full verify blackbox golden golden-check fuzz vectors coverage
 .DEFAULT_GOAL := game
@@ -90,6 +90,10 @@ boot:
 
 ties:
 	@$(GATE) ties --write
+
+# Every control; the rule at the end of a run that renamed anything (after make check)
+controls:
+	@sh controls/all.sh
 
 rename:
 	@test -n "$(R)" || { echo 'make rename R=RENAMES.tsv (old<TAB>new[<TAB>evidence])'; exit 2; }

@@ -24,7 +24,6 @@ _adlib_write	0000:9007	provisional
 _all_paltab	DS:6FAC	provisional
 _animframes	DS:3D6A	provisional
 _area0	DS:9294	provisional
-_arrr0	DS:A0E4	provisional
 _b_enemy_col_no	DS:8564	provisional
 _b_enemy_row_no	DS:8565	provisional
 _b_glyph	DS:792E	provisional
@@ -396,6 +395,7 @@ _bsteps_3C	DS:20EA	provisional
 _bsteps_3D	DS:2144	provisional
 _bsteps_3E	DS:219E	provisional
 _bsteps_3F	DS:21F8	provisional
+_buf_board	DS:A0E4	provisional
 _buffers_alloc	0000:0416	provisional
 _buffers_free	0000:0569	provisional
 _bumbufv0	DS:75DE	provisional
@@ -489,7 +489,7 @@ _ega_map_game	DS:070E	provisional
 _ega_map_menu	DS:064A	provisional
 _ega_map_score	DS:071E	provisional
 _ega_map_title	DS:063A	provisional
-_ega_map_world_tab	DS:06E6	provisional
+_ega_map_world_tab	DS:06EA	provisional
 _ega_map_worlds	DS:065A	provisional
 _ega_spr_clip	0CEC:0F50	provisional
 _ega_spr_draw	0CEC:103D	provisional
@@ -561,9 +561,11 @@ _g_filler_v0	DS:6CA5	provisional
 _g_filler_x0	DS:6FAB	provisional
 _g_filler_x1	DS:8553	provisional
 _g_filler_z0	DS:731C	provisional
+_g_finished_board	DS:9D30	provisional
 _g_monpath_cur	DS:8562	provisional
 _g_never_used_j0	DS:8573	provisional
 _g_padding_w0	DS:75CA	provisional
+_g_palette_of_pic	DS:9B96	provisional
 _g_row_of_ball	DS:855C	provisional
 _g_spare_y0	DS:6C35	provisional
 _g_tanim_cell_ix	DS:856F	provisional
@@ -573,6 +575,7 @@ _game_loop	0000:0258	provisional
 _game_pal	DS:0578	provisional
 _game_pause	0000:49D7	provisional
 _game_run	0000:0C18	provisional
+_game_sheet	DS:A0C6	provisional
 _game_startup	0000:0282	provisional
 _game_won_show	0000:3ED4	provisional
 _gameend	DS:928D	provisional
@@ -584,10 +587,6 @@ _gfx_mode_set	0000:7BA7	provisional
 _gfx_mode_set_far	0AB9:01FF	provisional
 _gfx_nop	0000:7B76	provisional
 _gfx_nop_far	0AB9:01C0	provisional
-_gvi0	DS:9B96	provisional
-_gvr0	DS:9D30	provisional
-_gvu0	DS:A0C6	provisional
-_h3	DS:A0DE	provisional
 _h_fill80	DS:A0DD	provisional
 _h_fill90	DS:A0E3	provisional
 _h_filler_50	DS:A1B3	provisional
@@ -660,7 +659,7 @@ _map_go_right	0000:3BC9	provisional
 _map_go_up	0000:3AB2	provisional
 _map_mark_draw	0000:3C9D	provisional
 _map_marks_draw	0000:3C4F	provisional
-_map_marks_tab	DS:10EC	provisional
+_map_marks_tab	DS:10F0	provisional
 _map_marks_w1	DS:0A80	provisional
 _map_marks_w2	DS:0B56	provisional
 _map_marks_w3	DS:0C2C	provisional
@@ -670,7 +669,7 @@ _map_marks_w6	DS:0E5E	provisional
 _map_marks_w7	DS:0F18	provisional
 _map_marks_w8	DS:0FE2	provisional
 _map_marks_w9	DS:109C	provisional
-_map_nodes_tab	DS:10C8	provisional
+_map_nodes_tab	DS:10CC	provisional
 _map_nodes_w1	DS:09E6	provisional
 _map_nodes_w2	DS:0ABC	provisional
 _map_nodes_w3	DS:0B92	provisional
@@ -880,6 +879,7 @@ _s_anim_timer0	DS:855D	provisional
 _s_ball_save_col_at	DS:9D36	provisional
 _s_ball_save_row_at	DS:9D38	provisional
 _s_bg_col_kept0	DS:857A	provisional
+_s_cnt_down	DS:824C	provisional
 _s_game_score_cur	DS:A0D4	provisional
 _s_map_table	DS:8246	provisional
 _s_never_read90	DS:6BBE	provisional
@@ -970,6 +970,7 @@ _sprite_list_draw_far	0CEC:2D6D	provisional
 _sprite_list_prep	0000:941A	provisional
 _sprite_list_prep_far	0CEC:2DED	provisional
 _sprite_list_seg	DS:680B	provisional
+_sprite_of_mon	DS:A0DE	provisional
 _sprites_setup	0000:33C5	provisional
 _stateav0	DS:75CE	provisional
 _step_above_sound	0000:647E	provisional
@@ -1487,7 +1488,6 @@ _world_all_done	0000:3E8A	provisional
 _world_id	DS:79B2	provisional
 _world_load	0000:2D14	provisional
 _write	0000:9DFE	library
-_x1	DS:824C	provisional
 N_LUDIV@	0000:A8EE	library
 N_LXMUL@	0000:AA14	library
 N_OVERFLOW@	0000:AB83	library
