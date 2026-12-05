@@ -3,7 +3,7 @@
 broke after dn1 -> slot_next1); the tools take every symbol name from here, not from string literals. The keys (upper case)
 are stable: a rename changes only the quoted value (lower-case keys were renamed too)."""
 # ball and board (DS variables, from symbols.tsv)
-PATH = 'fl1'                            # the ball's path
+PATH = 'g_path'                            # the ball's path
 CELL = 'cell_ix'                    # the ball's cell
 TILE_UNDER = 'g_tileu'                    # the tile under the ball
 PATH_STEP = 'cur_path_step_ch'  # the step number in the path

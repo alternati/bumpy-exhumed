@@ -16,8 +16,8 @@ void step_keys_fire_only(void);
 /* game.h: the game: the C files' functions and data. */
 
 struct s_path;
-struct s_32C;
-struct s_A0D8;
+struct s_decor;
+struct s_level;
 struct s_animslot;
 struct s_hs;
 struct s_obj;
@@ -32,10 +32,6 @@ extern struct s_pt wall_spr_xy[96];
 extern struct s_obj blitdesc;
 
 /* T0BF9.C */
-extern unsigned char s_anim_timer0;  /* DS:855D, name chosen */
-extern unsigned char column_of_ball;  /* DS:855E, name chosen */
-extern int save_col0;  /* DS:A0CA, name chosen */
-extern int cur_y_cnt;  /* DS:A0CC, name chosen */
 extern struct s_tilefx tilefx[48];  /* per tile type: the ball's bounce and the tile's animation (ball_up_path) */
 extern struct s_hs hiscores[7];
 extern struct fileent gamefiles[19];

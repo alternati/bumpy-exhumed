@@ -26,8 +26,8 @@ struct s_obj;
 /* game.h: the game: the C files' functions and data. */
 
 struct s_path;
-struct s_32C;
-struct s_A0D8;
+struct s_decor;
+struct s_level;
 struct s_animslot;
 struct s_hs;
 struct s_obj;
@@ -42,10 +42,6 @@ extern struct s_pt wall_spr_xy[96];
 extern struct s_obj blitdesc;
 
 /* T0BF9.C */
-extern unsigned char s_anim_timer0;  /* DS:855D, name chosen */
-extern unsigned char column_of_ball;  /* DS:855E, name chosen */
-extern int save_col0;  /* DS:A0CA, name chosen */
-extern int cur_y_cnt;  /* DS:A0CC, name chosen */
 extern struct s_tilefx tilefx[48];  /* per tile type: the ball's bounce and the tile's animation (ball_up_path) */
 extern struct s_hs hiscores[7];
 extern struct fileent gamefiles[19];
@@ -177,10 +173,10 @@ unsigned char f_unread_1;                    /* DS:6BC6, name chosen */
 unsigned char f_unread_3;                  /* DS:6BC7, name chosen */
 unsigned char f_unread_2;                    /* DS:6BC8, name chosen */
 unsigned char not_read_0;                    /* DS:6BC9, name chosen */
-struct s_32C *curlvl10;              /* DS:6BCA, name chosen */
+struct s_decor *curlvl10;              /* DS:6BCA, name chosen */
 int c_not_read;                            /* DS:6BCE, name chosen */
 int f_not_read;                            /* DS:6BD0, name chosen */
-struct s_32C *boardsr0;              /* DS:6BD2, name chosen */
+struct s_decor *boardsr0;              /* DS:6BD2, name chosen */
 int k_not_read;                               /* DS:6BD6, name chosen */
 int n_not_read;                            /* DS:6BD8, name chosen */
 int v_not_read;                            /* DS:6BDA, name chosen */
@@ -193,7 +189,7 @@ char *cmdarg60;                     /* DS:6BE4, name chosen */
 void *decbuf60;                     /* DS:6BE8, name chosen */
 unsigned char c_wr_only_0;                   /* DS:6BEC, name chosen */
 char spare1[5];                         /* DS:6BED, name chosen */
-struct s_A0D8 *bumtab80;               /* DS:6BF2, name chosen */
+struct s_level *bumtab80;               /* DS:6BF2, name chosen */
 unsigned char no_reader_0;                   /* DS:6BF6, name chosen */
 int c_unread_a0;                              /* DS:6BF8, name chosen */
 char k_pad_z0[44];                       /* DS:6BFA, name chosen */
@@ -228,7 +224,7 @@ int never_read60;                             /* DS:75C8, name chosen */
 char g_padding_w0[4];                          /* DS:75CA, name chosen */
 unsigned char stateav0;                 /* DS:75CE, name chosen */
 unsigned char levdone;                  /* DS:75CF, name chosen */
-struct s_A0D8 *cur_bum;                /* DS:75D0, name chosen */
+struct s_level *cur_bum;                /* DS:75D0, name chosen */
 char a_pad90[6];                         /* DS:75D4, name chosen */
 void *fntmem;                       /* DS:75DA, name chosen */
 void *bumbufv0;                     /* DS:75DE, name chosen */
@@ -238,7 +234,7 @@ unsigned char never_read_0;                   /* DS:75EA, name chosen */
 unsigned char col_r;                    /* DS:75EB, name chosen */
 unsigned char col_g;                    /* DS:75EC, name chosen */
 unsigned char col_b;                    /* DS:75ED, name chosen */
-unsigned char unusedea[0x32C];               /* DS:75EE-7919: nothing references it, but the space is there (the first link); owner T0203 by convention, could equally be the start of T0BF9; name chosen to sort last (bssnames.py) */
+unsigned char unusedea[0x32C];               /* DS:75EE-7919 (0x32C bytes, the size of a struct s_decor): nothing references it, but the space is there (the first link); owner T0203 by convention, could equally be the start of T0BF9; name chosen to sort last (bssnames.py) */
 
 void video_mode_set();
 /* One-time start-up: graphics, input, file table, then zero the game state
@@ -326,28 +322,28 @@ unsigned char buffers_alloc(void)
 
     fntmem = dosmem_alloc(1987L, 1);
     far_arrow_spr_buf = dosmem_alloc(2200L, 1);
-    if ((ptr_tiles = dosmem_alloc(30726L, 1)) == 0)
+    if ((ptr_tiles = dosmem_alloc(PAV_HDR + 30720L, 1)) == 0)   /* D1.PAV: 20 x 24 tiles of 16 x 8 pixels, 4 bits a pixel */
         err = 0xFF;
     if (!err)
         if ((game_sheet = dosmem_alloc(0x15C70L, 1)) == 0)
             err = 0xFF;
     if (!err) {
-        if ((decbuf60 = dosmem_alloc(12182L, 1)) == 0)
+        if ((decbuf60 = dosmem_alloc(LEVFILE_HDR + LEVELS_PER_WORLD * (long)sizeof(struct s_decor), 1)) == 0)
             err = 0xFF;
         else
-            boardsr0 = (struct s_32C *)((char *)decbuf60 + 2);
+            boardsr0 = (struct s_decor *)((char *)decbuf60 + LEVFILE_HDR);
     }
     if (!err)
         if ((blitbuf0 = dosmem_alloc(1280L, 1)) == 0)
             err = 0xFF;
     if (!err)
-        if ((iobuf = dosmem_alloc(32099L, 1)) == 0)
+        if ((iobuf = dosmem_alloc(PIC_HDR + 32000L, 1)) == 0)   /* a picture (.VEC): header, then 320 x 200 pixels, 4 bits a pixel */
             err = 0xFF;
     if (!err) {
-        if ((bumbufv0 = dosmem_alloc(2912L, 1)) == 0)
+        if ((bumbufv0 = dosmem_alloc(LEVFILE_HDR + LEVELS_PER_WORLD * (long)sizeof(struct s_level), 1)) == 0)
             err = 0xFF;
         else
-            bumtab80 = (struct s_A0D8 *)((char *)bumbufv0 + 2);
+            bumtab80 = (struct s_level *)((char *)bumbufv0 + LEVFILE_HDR);
     }
     return err;
 }
@@ -375,7 +371,7 @@ void frames_wait(unsigned char n)
 /* Load the current level's 16-colour palette once, then apply game_pal. */
 void pal_level_apply(void)
 {
-    if (!levdone && curlvl10->w[14] != 0)
+    if (!levdone && curlvl10->pal[14] != 0)
         pal_from_level();
     else
         levdone = 1;
@@ -388,7 +384,7 @@ void pal_from_level(void)
     unsigned v, lo, hi;
 
     for (i = 0; i < 16; i++) {
-        v = curlvl10->w[i];
+        v = curlvl10->pal[i];
         lo = (v & 0xFF) << 8;
         hi = (v & 0xFF00) >> 8;
         game_pal[i] = lo | hi;
@@ -519,13 +515,15 @@ void font_arrow_load(void)
     sprite_bank_fixup(far_arrow_spr_buf);
 }
 
-/* Draw the tile(s) of level cell (b, c) from the D1.PAV tile sheet. */
+/* Draw the tile(s) of background cell (b, c) from the D1.PAV tile sheet: a is curlvl10->bg[b][c / 2][0];
+   at most 240 it is the tile number + 1 of the one layer, above 240 layers 1 .. 250 - a are drawn.
+   Tile n is at column n % 20, row pair n / 20 of the 20 x 24-cell sheet. */
 void bgcell_draw(unsigned char a, int b, int c, int d)
 {
     unsigned char end, k;
     int row, col;
 
-    blt_work->img = (char *)ptr_tiles + 6;
+    blt_work->img = (char *)ptr_tiles + PAV_HDR;
     blt_work->w = 20;
     blt_work->h = 24;
     blt_work->dpage = d;
@@ -543,7 +541,7 @@ void bgcell_draw(unsigned char a, int b, int c, int d)
         end = 1;
     }
     for (; k < end; k++) {
-        a = curlvl10->m[b][c >> 1][k] - 1;
+        a = curlvl10->bg[b][c >> 1][k] - 1;
         row = a / 20 * 2;
         col = a - row * 10;
         blt_work->sx = col;

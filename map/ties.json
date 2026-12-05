@@ -32,83 +32,11 @@
   "publics",
   [
    [
-    "s_32C",
-    "bumpy.h"
-   ],
-   [
-    "s_anim_timer0",
-    ""
-   ],
-   [
-    "column_of_ball",
-    ""
-   ]
-  ]
- ],
- [
-  "T0BF9.C",
-  "publics",
-  [
-   [
-    "s_A0D8",
-    "bumpy.h"
-   ],
-   [
-    "save_col0",
-    ""
-   ],
-   [
-    "cur_y_cnt",
-    ""
-   ]
-  ]
- ],
- [
-  "T0BF9.C",
-  "publics",
-  [
-   [
     "s_xyz",
     "bumpy.h"
    ],
    [
     "cur_path_step_ch",
-    ""
-   ]
-  ]
- ],
- [
-  "T0BF9.C",
-  "_BSS",
-  [
-   [
-    "s_32C",
-    "bumpy.h"
-   ],
-   [
-    "s_anim_timer0",
-    ""
-   ],
-   [
-    "column_of_ball",
-    ""
-   ]
-  ]
- ],
- [
-  "T0BF9.C",
-  "_BSS",
-  [
-   [
-    "s_A0D8",
-    "bumpy.h"
-   ],
-   [
-    "save_col0",
-    ""
-   ],
-   [
-    "cur_y_cnt",
     ""
    ]
   ]

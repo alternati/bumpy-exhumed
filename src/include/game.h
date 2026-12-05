@@ -2,8 +2,8 @@
 #ifndef GAME_H
 #define GAME_H
 
-struct s_A0D8;
 struct s_hs;
+struct s_level;
 struct s_obj;
 struct s_pal;
 struct s_xyz;
@@ -295,7 +295,7 @@ extern unsigned char dying_cnt;
 extern unsigned char num_items;  /* DS:A0CF, name chosen */
 extern struct s_xyz *hud_icons;
 extern long s_game_score_cur;  /* DS:A0D4, name chosen */
-extern struct s_A0D8 *level_now;  /* DS:A0D8, name chosen */
+extern struct s_level *level_now;  /* DS:A0D8, name chosen */
 extern unsigned char the_aframe_no;  /* DS:A0DC, name chosen */
 extern char h_fill80[1];  /* DS:A0DD, name chosen */
 extern int sprite_of_mon;
@@ -359,5 +359,9 @@ void ball_hang_end(void);
 void game_run(void);
 void blit_setup(void);
 extern unsigned char g_row_of_ball;  /* DS:855C, name chosen */
+extern unsigned char s_anim_timer0;  /* DS:855D, name chosen */
+extern unsigned char column_of_ball;  /* DS:855E, name chosen */
+extern int save_col0;  /* DS:A0CA, name chosen */
+extern int cur_y_cnt;  /* DS:A0CC, name chosen */
 
 #endif

@@ -162,7 +162,7 @@
 0569	buffers_free	frees the buffers buffers_alloc allocated src/T0203.C:369 sure
 05E7	frames_wait	waits n vertical retraces (sub_19864 -> S1036 retrace wait); pause_50 is frames_wait(50) src/T0203.C:382 sure
 0604	pal_level_apply	takes the level's palette once (pal_from_level) then sets the palette from g_0578; called by game_run src/T0203.C:389 likely
-063B	pal_from_level	copies the level's 16 palette words (curlvl10->w) into g_0578, bytes swapped src/T0203.C:402 sure
+063B	pal_from_level	copies the level's 16 palette words (curlvl10->pal) into g_0578, bytes swapped src/T0203.C:402 sure
 0698	disk_err_retry	harderr handler: returns 1 (retry); passed to disk_err_install by game_startup src/T0203.C:415 likely
 06A9	disk_swap_prompt	saves a screen strip, shows INSERT THE OTHER DISK AND PRESS A KEY !, waits for a key, restores src/T0203.C:422 sure
 07AD	text_at_cell	draws a string at 8x8 text cell (x, y) src/T0203.C:460 sure

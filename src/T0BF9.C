@@ -25,8 +25,8 @@ struct s_obj;
 /* game.h: the game: the C files' functions and data. */
 
 struct s_path;
-struct s_32C;
-struct s_A0D8;
+struct s_decor;
+struct s_level;
 struct s_animslot;
 struct s_hs;
 struct s_obj;
@@ -41,10 +41,6 @@ extern struct s_pt wall_spr_xy[96];
 extern struct s_obj blitdesc;
 
 /* T0BF9.C */
-extern unsigned char s_anim_timer0;  /* DS:855D, name chosen */
-extern unsigned char column_of_ball;  /* DS:855E, name chosen */
-extern int save_col0;  /* DS:A0CA, name chosen */
-extern int cur_y_cnt;  /* DS:A0CC, name chosen */
 extern struct s_tilefx tilefx[48];  /* per tile type: the ball's bounce and the tile's animation (ball_up_path) */
 extern struct s_hs hiscores[7];
 extern struct fileent gamefiles[19];
@@ -65,7 +61,7 @@ unsigned char cur_life_ball;                      /* DS:791A, name chosen */
 char c_pad0[1];                         /* DS:791B, name chosen */
 int map_xpos_cur;                               /* DS:791C, name chosen */
 int map_ypos_cur;                               /* DS:791E, name chosen */
-unsigned char cur_mon_odds0;                      /* DS:7920: the monster keeps its direction while the frame's random byte >= this (s_A0D8.monturn); key fitted with bssorder.py --fit */
+unsigned char cur_mon_odds0;                      /* DS:7920: the monster keeps its direction while the frame's random byte >= this (s_level.monturn); key fitted with bssorder.py --fit */
 unsigned char m_tile;                      /* DS:7921, name chosen */
 unsigned char enter_tile0;                      /* DS:7922, name chosen */
 unsigned char enter_cur;                      /* DS:7923, name chosen */
@@ -115,7 +111,7 @@ unsigned char s_anim_timer0;                       /* DS:855D, name chosen */
 unsigned char column_of_ball;                       /* DS:855E, name chosen */
 char w_padding_z0[1];                          /* DS:855F, name chosen */
 int monster_spr_idx;                              /* DS:8560, name chosen */
-unsigned char g_monpath_cur;                      /* DS:8562: the monster's current path script (s_A0D8.path to start); keys 590-594: g_monpath_cur fits (held live in mon_think: 4 while it went right) */
+unsigned char g_monpath_cur;                      /* DS:8562: the monster's current path script (s_level.path to start); keys 590-594: g_monpath_cur fits (held live in mon_think: 4 while it went right) */
 unsigned char b_mon_step_cnt;                      /* DS:8563, name chosen */
 unsigned char b_enemy_col_no;                      /* DS:8564, name chosen */
 unsigned char b_enemy_row_no;                      /* DS:8565, name chosen */
@@ -126,7 +122,7 @@ unsigned char balldead;                     /* DS:856D, name chosen */
 unsigned char cell_ix;                     /* DS:856E, name chosen */
 unsigned char g_tanim_cell_ix;                     /* DS:856F, name chosen */
 unsigned char b_wanim_square;                     /* DS:8570, name chosen */
-unsigned char monster_cell_ix;                     /* DS:8571: the monster's cell (0xFF: none; s_A0D8.moncell - 1); key 626 exactly; name fitted with bssorder.py --check */
+unsigned char monster_cell_ix;                     /* DS:8571: the monster's cell (0xFF: none; s_level.moncell - 1); key 626 exactly; name fitted with bssorder.py --check */
 unsigned char exitsquare;                     /* DS:8572, name chosen */
 char g_never_used_j0[1];                          /* DS:8573, name chosen */
 struct s_hs *recptr;                     /* DS:8574, name chosen */
@@ -182,7 +178,7 @@ unsigned char dying_cnt;                     /* DS:A0CE: 1 when the ball dies, +
 unsigned char num_items;                     /* DS:A0CF, name chosen */
 struct s_xyz *hud_icons;                     /* DS:A0D0: sprite view of my_blk_hud_sprs: a row of cur_life_ball icons at the top; key 792, name fitted with bssorder.py --fit */
 long s_game_score_cur;                              /* DS:A0D4, name chosen */
-struct s_A0D8 *level_now;                    /* DS:A0D8, name chosen */
+struct s_level *level_now;                    /* DS:A0D8, name chosen */
 unsigned char the_aframe_no;                     /* DS:A0DC, name chosen */
 char h_fill80[1];                           /* DS:A0DD, name chosen */
 int sprite_of_mon;                                 /* DS:A0DE: the monster's first sprite (monsprbase[monkind - 1]); keys 808-809 only, no readable name fits (bssorder.py --fit) */
@@ -668,7 +664,7 @@ void password_show(void)
     draw_page_set(0);
     the_io_ptr = iobuf;
     fd = file_open(3, 4);
-    file_read(fd, the_io_ptr, 0x63L, 0);
+    file_read(fd, the_io_ptr, (long)PIC_HDR, 0);
     file_close(fd);
     if (video_mode == 1) {
         g_palette_of_pic = (struct s_pal *)the_io_ptr;
@@ -721,7 +717,7 @@ void password_enter(void)
     draw_page_set(0);
     the_io_ptr = iobuf;
     fd = file_open(3, 4);
-    file_read(fd, the_io_ptr, 0x63L, 0);
+    file_read(fd, the_io_ptr, (long)PIC_HDR, 0);
     file_close(fd);
     if (video_mode == 1) {
         g_palette_of_pic = (struct s_pal *)the_io_ptr;
@@ -788,7 +784,7 @@ void gameover_show(void)
     draw_page_set(0);
     the_io_ptr = iobuf;
     fd = file_open(3, 4);
-    file_read(fd, the_io_ptr, 0x63L, 0);
+    file_read(fd, the_io_ptr, (long)PIC_HDR, 0);
     file_close(fd);
     if (video_mode == 1) {
         g_palette_of_pic = (struct s_pal *)the_io_ptr;
@@ -1750,7 +1746,7 @@ void board_draw_bg(void)
     for (y = 0; y < 0x1A; y = y + 2)
         for (x = 0; x < 0x14; x++) {
             bgcell_clear(x, y, 1);
-            if ((c = curlvl10->m[x][y >> 1][0]) != 0)
+            if ((c = curlvl10->bg[x][y >> 1][0]) != 0)
                 bgcell_draw(c, x, y, 1);
         }
 }
@@ -1895,7 +1891,7 @@ void title_show(void)
             g_palette_of_pic->map[i] = ega_map_title[i];
     }
     screen_wipe();
-    blt_work->img = (unsigned char *)iobuf + 0x63;
+    blt_work->img = (unsigned char *)iobuf + PIC_HDR;
     blt_work->sx = 0;
     blt_work->sy = 0;
     blt_work->w = 0x14;
@@ -1994,7 +1990,7 @@ void level_copy(void)
 
     cur_bum = bumtab80 + the_stage;
     curlvl10 = boardsr0 + the_stage;
-    level_now = (struct s_A0D8 *)buf_board;
+    level_now = (struct s_level *)buf_board;
     for (i = 0; i < 0x30; i++) {
         level_now->tile[i] = cur_bum->tile[i];
         level_now->wall[i] = cur_bum->wall[i];
@@ -2097,7 +2093,7 @@ unsigned char menu_run(void)
     txt_sprite->bank = far_arrow_spr_buf;
     cmd = s_slow_bits = 0;
     screen_wipe();
-    blt_work->img = (unsigned char *)iobuf + 0x63;
+    blt_work->img = (unsigned char *)iobuf + PIC_HDR;
     blt_work->sx = 0;
     blt_work->sy = 0;
     blt_work->w = 0x14;
@@ -2181,7 +2177,7 @@ void map_run(void)
             g_palette_of_pic->map[i] = pal[i];
     }
     screen_wipe();
-    blt_work->img = (unsigned char *)iobuf + 0x63;
+    blt_work->img = (unsigned char *)iobuf + PIC_HDR;
     blt_work->sx = 0;
     blt_work->sy = 0;
     blt_work->w = 0x14;
@@ -2442,7 +2438,7 @@ void game_won_show(void)
             g_palette_of_pic->map[i] = ega_map_ending[i];
     }
     screen_wipe();
-    blt_work->img = (unsigned char *)iobuf + 0x63;
+    blt_work->img = (unsigned char *)iobuf + PIC_HDR;
     blt_work->sx = 0;
     blt_work->sy = 0;
     blt_work->w = 0x14;
@@ -2476,7 +2472,7 @@ void copy_protect(void)
     file_table_set(levelfiles);
     rnd_seed(title_wait_seed);
     fd = file_open(1, 4);
-    file_read(fd, decbuf60, 0x63L, 0);
+    file_read(fd, decbuf60, (long)PIC_HDR, 0);   /* only the first 0x63 bytes, as a palette scratch */
     file_close(fd);
     if (video_mode == 1) {
         g_palette_of_pic = (struct s_pal *)decbuf60;
@@ -2484,7 +2480,7 @@ void copy_protect(void)
             g_palette_of_pic->map[i] = ega_map_worlds[0][i];
     }
     for (i = 0; i < 16; i++)
-        curlvl10->w[i] = protect_pal[i];
+        curlvl10->pal[i] = protect_pal[i];
     pal_from_level();
     tries = 0;
     while (tries < 3) {
@@ -3163,7 +3159,7 @@ void page_copy(int a, int b)
 
 void tiles_cut(void)
 {
-    blt_work->img = (unsigned char *)iobuf + 0x63;
+    blt_work->img = (unsigned char *)iobuf + PIC_HDR;
     blt_work->sx = 0;
     blt_work->sy = 0;
     blt_work->w = 0x14;
@@ -3344,7 +3340,7 @@ void hiscore_show(void)
             g_palette_of_pic->map[i] = ega_map_score[i];
     }
     screen_wipe();
-    blt_work->img = the_io_ptr + 0x63;
+    blt_work->img = the_io_ptr + PIC_HDR;
     blt_work->sx = 0;
     blt_work->sy = 0;
     blt_work->w = 0x14;

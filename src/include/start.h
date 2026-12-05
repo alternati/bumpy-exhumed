@@ -2,22 +2,22 @@
 #ifndef START_H
 #define START_H
 
-struct s_32C;
-struct s_A0D8;
+struct s_decor;
+struct s_level;
 struct s_obj;
 
 /* T0203.C */
-extern struct s_32C *curlvl10;
-extern struct s_32C *boardsr0;
+extern struct s_decor *curlvl10;
+extern struct s_decor *boardsr0;
 extern void *decbuf60;
-extern struct s_A0D8 *bumtab80;
+extern struct s_level *bumtab80;
 extern void *far_arrow_spr_buf;
 extern void *ptr_tiles;
 extern int the_stage;
 extern char unused10[0x154];
 extern char g_blt_a_desc[0x2A];
 extern char g_blt_b_desc[0xD2];
-extern struct s_A0D8 *cur_bum;
+extern struct s_level *cur_bum;
 extern void *bumbufv0;
 int disk_err_retry(void);
 void bgcell_draw(unsigned char a, int b, int c, int d);

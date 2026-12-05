@@ -21,7 +21,7 @@ another chunk header. Header, 12 bytes, big-endian:
 A file that is not a valid chunk (bad checksum) is used as is (unpack returns 3).
 
 Level layout (T0203.C / bumpy.h): unpacked D?.BUM = 2 bytes, then records of 0xC2 bytes
-(struct s_A0D8): tile[48], wall[48], item[48], startcell, exitcell, nitems, moncell,
+(struct s_level): tile[48], wall[48], item[48], startcell, exitcell, nitems, moncell,
 path, monturn, monkind, pad[0x2B]. Board 6 rows x 8 columns (cell = row*8+col, assumed).
 """
 import sys, struct, glob, os
