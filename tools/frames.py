@@ -233,6 +233,7 @@ def exit_ip(func, exe=EXE):
     t = open(exe, 'rb').read()[HEADER + ip:HEADER + end]
     i = t.rfind(b'\x8b\xe5')
     if i < 0: i = t.rfind(b'\x5d\xc3')
+    if i < 0: i = t.rfind(b'\xc3')            # No BP frame: its ret (SP then points at the return IP)
     return ip + i if i >= 0 else None
 
 
@@ -262,6 +263,7 @@ class Break:
         r = [l for l in fifo_step(fifo, 'm:' + M[1:-1]) if l.startswith('memory ')]
         ds4 = int(r[0].split(': ')[1].split()[0], 16)
         self.phys = ds4 - 4 - DS0_IMAGE + self.ip
+        self.cs = (ds4 - 4 - DS0_IMAGE) >> 4      # the load segment (CS), checked beside the pushed IP
     # Exhume's rungame_session b:/u: steps (they save and restore the bytes themselves)
     def arm(self): return 'b:%X' % self.phys
     def disarm(self): return 'u:%X' % self.phys
@@ -312,8 +314,12 @@ def main(argv):
                 # below FUNC's locals; an idle game (a screen waiting for a key) also leaves DGROUP still
                 bp = frame(d, a.func[0], stopped=True); seen = None
                 if bp is not None:
-                    for x in range(bp - 0x60, bp, 2):
-                        if int.from_bytes(d[x - 4:x - 2], 'little') == brk.ip: seen = x
+                    # The interrupt's IP word, with CS (the code's segment) above it; from 60h below
+                    # BP up to just below the return IP: held at a frameless function's ret, SP is at the
+                    # return IP (BP + 2 here), so the pushed IP is at BP - 4
+                    w = lambda x: int.from_bytes(d[x - 4:x - 2], 'little')
+                    for x in range(bp - 0x60, bp + 2, 2):
+                        if w(x) == brk.ip and w(x + 2) == brk.cs: seen = x
                 if seen is not None: fifo_step(a.fifo, 'p:%s%X:0000' % (M, seen - 4))  # no stale mark next time
                 if moved >= STILL or seen is None:     # not reached: say so once, show no stale frame
                     if last.get('') != 'run': print(f'{i:4d} (not held in {a.func[0]}: not reached)', flush=True)

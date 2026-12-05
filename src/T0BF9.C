@@ -116,7 +116,7 @@ unsigned char k6;                       /* DS:855D, name chosen */
 unsigned char column_of_ball;                       /* DS:855E, name chosen */
 char gapt0[1];                          /* DS:855F, name chosen */
 int monster_spr_idx;                              /* DS:8560, name chosen */
-unsigned char bf0;                      /* DS:8562: the monster's current path script (s_A0D8.path to start); keys 591-594 only, no readable name fits (bssorder.py --fit) */
+unsigned char g_monpath_cur;                      /* DS:8562: the monster's current path script (s_A0D8.path to start); keys 590-594: g_monpath_cur fits (held live in mon_think: 4 while it went right) */
 unsigned char bf1;                      /* DS:8563, name chosen */
 unsigned char bf2;                      /* DS:8564, name chosen */
 unsigned char bf3;                      /* DS:8565, name chosen */
@@ -199,7 +199,7 @@ unsigned char bfz3;                     /* DS:A1A9, name chosen */
 unsigned char monster_caught_flag;                     /* DS:A1AA, name chosen */
 char pd90[1];                           /* DS:A1AB, name chosen */
 int *ball_path;                             /* DS:A1AC: the ball's movement script, 3 bytes a step; fitted with bssorder.py --fit */
-unsigned char k3;                       /* DS:A1B0, name chosen */
+unsigned char b_mon_steps_left0;                       /* DS:A1B0, name chosen */
 unsigned char k7;                       /* DS:A1B1, name chosen */
 unsigned char right_shut;                       /* DS:A1B2, name chosen */
 char hole0[1];                          /* DS:A1B3, name chosen */
@@ -288,7 +288,7 @@ int g_0856 = 0x0000;
 int g_0858 = 0x0000;
 int g_085A = 0x0000;
 void (*g_085C[10])(void) = { step_none, mon_cell_up, mon_cell_down, mon_cell_left, mon_cell_right, step_none, step_none, step_none, step_none, step_none };
-void (*g_0870[11])(void) = { step_none, mon_after_up, mon_after_down, mon_after_left, mon_after_right, mon_after_up, mon_after_up, mon_after_up, mon_after_up, mon_after_up, step_none };
+void (*mon_after_path[11])(void) = { step_none, mon_after_up, mon_after_down, mon_after_left, mon_after_right, mon_after_up, mon_after_up, mon_after_up, mon_after_up, mon_after_up, step_none };
 unsigned char g_0886[50] = {
     0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -592,7 +592,7 @@ restart:    /* goto kept: the original jumps back here from inside the loop belo
         lvlno80 = choiceno - 1;
         screen_wipe();
         level_setup();
-        mon_set_path(bf0);
+        mon_set_path(g_monpath_cur);
         page_copy(1, 0);
         ball_draw();
         mon_draw();
@@ -1224,13 +1224,13 @@ void ball_wall_r_end(void)
 
 void ball_stuck_r_wait(void)
 {
-    unsigned char a, b;
-    int *p;
+    unsigned char nframes, ticks;
+    int *sprites;
 
-    a = 0x0B;
-    b = 5;
-    p = g_1CA4;
-    ball_anim_tick(a, b, p);
+    nframes = 0x0B;
+    ticks = 5;
+    sprites = g_1CA4;
+    ball_anim_tick(nframes, ticks, sprites);
     if (cmd & 2)
         ball_unstick_l();
 }
@@ -1248,13 +1248,13 @@ void ball_unstick_l(void)
 
 void ball_stuck_l_wait(void)
 {
-    unsigned char a, b;
-    int *p;
+    unsigned char nframes, ticks;
+    int *sprites;
 
-    a = 0x0B;
-    b = 5;
-    p = g_1CBA;
-    ball_anim_tick(a, b, p);
+    nframes = 0x0B;
+    ticks = 5;
+    sprites = g_1CBA;
+    ball_anim_tick(nframes, ticks, sprites);
     if (cmd & 2)
         ball_unstick_r();
 }
@@ -1337,7 +1337,7 @@ void ball_longhop_right(void)
 
 void ball_fly_l_end(void)
 {
-    unsigned char c;
+    unsigned char wpath;
 
     sel3 = 0;
     if (cmd & 0x12) {
@@ -1348,9 +1348,9 @@ void ball_fly_l_end(void)
         ball_set_path(0x27);
     } else {
         cell_get_wall(bfb2 = cell_ix - 1);
-        c = wallpath_25[sel3];
-        if (c != 0x25)
-            ball_set_path(c);
+        wpath = wallpath_25[sel3];
+        if (wpath != 0x25)
+            ball_set_path(wpath);
         else
             ball_left_25();
     }
@@ -1365,7 +1365,7 @@ void ball_left_25(void)
 
 void ball_fly_r_end(void)
 {
-    unsigned char c;
+    unsigned char wpath;
 
     if (cmd & 0x12) {
         sfx_play(g_689C != 4 ? 0x15 : 0x2A);
@@ -1375,9 +1375,9 @@ void ball_fly_r_end(void)
         ball_set_path(0x28);
     } else {
         cell_get_wall(bfb2 = cell_ix);
-        c = wallpath_26[sel3];
-        if (c != 0x26)
-            ball_set_path(c);
+        wpath = wallpath_26[sel3];
+        if (wpath != 0x26)
+            ball_set_path(wpath);
         else
             ball_right_26();
     }
@@ -1476,13 +1476,13 @@ void ball_rise_end(void)
 
 void ball_rest_wait(void)
 {
-    unsigned char a, b;
-    int *p;
+    unsigned char nframes, ticks;
+    int *sprites;
 
-    a = 0x21;
-    b = 4;
-    p = g_14EA;
-    ball_anim_tick(a, b, p);
+    nframes = 0x21;
+    ticks = 4;
+    sprites = g_14EA;
+    ball_anim_tick(nframes, ticks, sprites);
     if (cmd & 4)
         ball_hop_left();
     else if (cmd & 8)
@@ -1498,13 +1498,13 @@ void ball_hang_end(void)
 
 void ball_hang_wait(void)
 {
-    unsigned char a, b;
-    int *p;
+    unsigned char nframes, ticks;
+    int *sprites;
 
-    a = 0x25;
-    b = 6;
-    p = g_1664;
-    ball_anim_tick(a, b, p);
+    nframes = 0x25;
+    ticks = 6;
+    sprites = g_1664;
+    ball_anim_tick(nframes, ticks, sprites);
     if (cmd & 2) {
         ball_set_path(0x0C);
         ball_path_handler();
@@ -1575,7 +1575,7 @@ void ball_teleport(void)
 
 void ball_hop_left(void)
 {
-    unsigned char c;
+    unsigned char wpath;
 
     sel3 = 0;
     ball_hop_sound();
@@ -1584,8 +1584,8 @@ void ball_hop_left(void)
         ball_set_path(0x12);
     } else {
         cell_get_wall(bfb2 = cell_ix - 1);
-        if ((c = wallpath_01[sel3]) != 1)
-            ball_set_path(c);
+        if ((wpath = wallpath_01[sel3]) != 1)
+            ball_set_path(wpath);
         else {
             cell_get_tile(bfb2);
             ball_set_path(md1 == 0x0B ? 0x16 : 1);
@@ -1596,7 +1596,7 @@ void ball_hop_left(void)
 
 void ball_hop_right(void)
 {
-    unsigned char c;
+    unsigned char wpath;
 
     sel3 = 0;
     ball_hop_sound();
@@ -1605,8 +1605,8 @@ void ball_hop_right(void)
         ball_set_path(0x13);
     } else {
         cell_get_wall(bfb2 = cell_ix);
-        if ((c = wallpath_02[sel3]) != 2)
-            ball_set_path(c);
+        if ((wpath = wallpath_02[sel3]) != 2)
+            ball_set_path(wpath);
         else {
             cell_get_tile(cell_ix + 1);
             ball_set_path(md1 == 0x0B ? 0x17 : 2);
@@ -1617,7 +1617,7 @@ void ball_hop_right(void)
 
 void ball_hop_left_8(void)
 {
-    unsigned char c;
+    unsigned char wpath;
 
     sel3 = 0;
     if (!column_of_ball) {
@@ -1625,8 +1625,8 @@ void ball_hop_left_8(void)
         ball_set_path(0x14);
     } else {
         cell_get_wall(bfb2 = cell_ix - 1);
-        if ((c = wallpath_08[sel3]) != 8)
-            ball_set_path(c);
+        if ((wpath = wallpath_08[sel3]) != 8)
+            ball_set_path(wpath);
         else {
             cell_get_tile(bfb2);
             ball_set_path(md1 == 0x0B ? 0x18 : 8);
@@ -1637,7 +1637,7 @@ void ball_hop_left_8(void)
 
 void ball_hop_right_9(void)
 {
-    unsigned char c;
+    unsigned char wpath;
 
     sel3 = 0;
     if (column_of_ball == 7) {
@@ -1645,8 +1645,8 @@ void ball_hop_right_9(void)
         ball_set_path(0x15);
     } else {
         cell_get_wall(bfb2 = cell_ix);
-        if ((c = wallpath_09[sel3]) != 9)
-            ball_set_path(c);
+        if ((wpath = wallpath_09[sel3]) != 9)
+            ball_set_path(wpath);
         else {
             cell_get_tile(cell_ix + 1);
             ball_set_path(md1 == 0x0B ? 0x19 : 9);
@@ -1790,7 +1790,7 @@ void board_draw(void)
     num_items = pp60->nitems;
     monster_cell_ix = cur_bum->moncell - 1;
     monodds = cur_bum->monturn;
-    bf0 = cur_bum->path;
+    g_monpath_cur = cur_bum->path;
     h3 = monsprbase[cur_bum->monkind - 1];   /* the table counts from 1 */
     board_draw_save();
     for (y = 0; y < 6; y++)
@@ -1969,7 +1969,7 @@ void ball_reset(void)
     k7 = 0;
     sel2 = 0;
     bf1 = 0;
-    k3 = 0;
+    b_mon_steps_left0 = 0;
     phase = 0;
     st4 = 0;
     pbuf0 = g_0886;
@@ -2580,13 +2580,13 @@ void ball_lift_wait(void)
 
 void ball_lift_idle(void)
 {
-    unsigned char a, b;
-    int *p;
+    unsigned char nframes, ticks;
+    int *sprites;
 
-    a = 0x15;
-    b = 4;
-    p = g_1B70;
-    ball_anim_tick(a, b, p);
+    nframes = 0x15;
+    ticks = 4;
+    sprites = g_1B70;
+    ball_anim_tick(nframes, ticks, sprites);
 }
 
 void ball_lift_keys(void)
@@ -2868,20 +2868,20 @@ void ball_place(void)
     vb = cellxy[cell_ix].y + 0x0F;
 }
 
-void ball_anim_tick(unsigned char a, unsigned char b, int *p)
+void ball_anim_tick(unsigned char nframes, unsigned char ticks, int *sprites)
 {
     k6++;
-    if (k6 == b)
-        ball_anim_next(a, p);
-    else if (k6 > b)
+    if (k6 == ticks)
+        ball_anim_next(nframes, sprites);
+    else if (k6 > ticks)
         k6 = 0;
 }
 
-void ball_anim_next(unsigned char a, int *p)
+void ball_anim_next(unsigned char nframes, int *sprites)
 {
     k6 = 0;
-    the_aframe_no + 1 < a ? the_aframe_no++ : (the_aframe_no = 0);
-    spr_now = p[the_aframe_no];
+    the_aframe_no + 1 < nframes ? the_aframe_no++ : (the_aframe_no = 0);
+    spr_now = sprites[the_aframe_no];
 }
 
 void game_pause(void)
@@ -2950,8 +2950,8 @@ void mon_set_path(unsigned char a)
 {
     struct s_path *q;
 
-    q = monpaths[bf0 = a];
-    k3 = q->n;
+    q = monpaths[g_monpath_cur = a];
+    b_mon_steps_left0 = q->n;
     mflip = q->flip;
     pp30 = q->steps;
 }
@@ -2964,14 +2964,14 @@ void mon_path_step(void)
         mflip ? (mon_xpos = mon_xpos + -pp30[1]) : (mon_xpos += pp30[1]);
         mon_ypos += pp30[2];
         pp30 += 3;
-        !--k3 ? (bf1 = 0) : bf1++;
+        !--b_mon_steps_left0 ? (bf1 = 0) : bf1++;
     }
 }
 
 void mon_think(void)
 {
     if (phase && monster_cell_ix != 0xFF) {
-        if (k3)
+        if (b_mon_steps_left0)
             mon_cell_update();
         else {
             shut_over_now = shut_down_now = shut_left_now = right_shut = 1;
@@ -2992,7 +2992,7 @@ void mon_think(void)
             if (shut_over_now + shut_down_now + shut_left_now + right_shut == 4)
                 mon_boxed_in();
             else
-                (*g_0870[bf0])();
+                (*mon_after_path[g_monpath_cur])();
         }
     }
 }
@@ -3085,7 +3085,7 @@ void mon_boxed_in(void)
 void mon_cell_update(void)
 {
     if (bf1 == 5)
-        (*g_085C[bf0])();
+        (*g_085C[g_monpath_cur])();
 }
 
 void mon_cell_up(void)

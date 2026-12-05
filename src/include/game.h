@@ -41,8 +41,8 @@ void ball_stay_down(void);
 void ball_hop_left(void);
 void ball_hop_right(void);
 void ball_up_path(void);
-void ball_anim_tick(unsigned char a, unsigned char b, int *p);
-void ball_anim_next(unsigned char a, int *p);
+void ball_anim_tick(unsigned char nframes, unsigned char ticks, int *sprites);
+void ball_anim_next(unsigned char nframes, int *sprites);
 void mon_set_path(unsigned char a);
 void mon_try_up(void);
 void mon_try_left(void);
@@ -110,7 +110,7 @@ void world_load(void);
 void hiscore_name_enter(unsigned char row);
 void hiscore_show(void);
 void key_wait(void);
-extern void (*g_0870[11])(void);
+extern void (*mon_after_path[11])(void);
 void mon_boxed_in(void);
 void mon_cell_update(void);
 extern struct s_obj *g_08D4;
@@ -231,7 +231,7 @@ extern int d2;  /* DS:8558, name chosen */
 extern int d6;  /* DS:855A, name chosen */
 extern char gapt0[1];  /* DS:855F, name chosen */
 extern int monster_spr_idx;  /* DS:8560, name chosen */
-extern unsigned char bf0;
+extern unsigned char g_monpath_cur;
 extern unsigned char bf1;  /* DS:8563, name chosen */
 extern unsigned char bf2;  /* DS:8564, name chosen */
 extern unsigned char bf3;  /* DS:8565, name chosen */
@@ -311,7 +311,7 @@ extern unsigned char bfz3;  /* DS:A1A9, name chosen */
 extern unsigned char monster_caught_flag;  /* DS:A1AA, name chosen */
 extern char pd90[1];  /* DS:A1AB, name chosen */
 extern int *ball_path;
-extern unsigned char k3;  /* DS:A1B0, name chosen */
+extern unsigned char b_mon_steps_left0;  /* DS:A1B0, name chosen */
 extern unsigned char k7;  /* DS:A1B1, name chosen */
 extern unsigned char right_shut;  /* DS:A1B2, name chosen */
 extern char hole0[1];  /* DS:A1B3, name chosen */

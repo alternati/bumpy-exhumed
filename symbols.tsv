@@ -10,6 +10,7 @@ _area1	DS:9694	provisional
 _areaa0	DS:75D4	provisional
 _arr0	DS:9BAF	provisional
 _arrr0	DS:A0E4	provisional
+_b_mon_steps_left0	DS:A1B0	provisional
 _ball_anim_next	0000:4995	provisional
 _ball_anim_tick	0000:495C	provisional
 _ball_bounce	0000:4747	provisional
@@ -102,7 +103,6 @@ _ballpaths_1C	DS:22C2	provisional
 _ballpaths_1D	DS:22C6	provisional
 _ballpaths_23	DS:22DE	provisional
 _ballpaths_25	DS:22E6	provisional
-_bf0	DS:8562	provisional
 _bf1	DS:8563	provisional
 _bf2	DS:8564	provisional
 _bf3	DS:8565	provisional
@@ -424,7 +424,6 @@ _g_0856	DS:0856	provisional
 _g_0858	DS:0858	provisional
 _g_085A	DS:085A	provisional
 _g_085C	DS:085C	provisional
-_g_0870	DS:0870	provisional
 _g_0886	DS:0886	provisional
 _g_08C8	DS:08C8	provisional
 _g_08CC	DS:08CC	provisional
@@ -637,6 +636,7 @@ _g_A1B4	DS:A1B4	provisional
 _g_A1B8	DS:A1B8	provisional
 _g_A1BA	DS:A1BA	provisional
 _g_above	DS:79B9	provisional
+_g_monpath_cur	DS:8562	provisional
 _g_tanim_cell_ix	DS:856F	provisional
 _g_tileu	DS:7924	provisional
 _game_keys	0000:1D26	provisional
@@ -682,7 +682,6 @@ _joy_init	0000:7532	provisional
 _joy_test	0000:75A2	provisional
 _jump_fx_val	DS:A1A7	provisional
 _k2	DS:855C	provisional
-_k3	DS:A1B0	provisional
 _k6	DS:855D	provisional
 _k7	DS:A1B1	provisional
 _kb_install	0000:798A	provisional
@@ -722,6 +721,7 @@ _mflip	DS:9D2F	provisional
 _midi_drum_on	0000:8A07	provisional
 _mon_after_down	0000:4E44	provisional
 _mon_after_left	0000:4EC9	provisional
+_mon_after_path	DS:0870	provisional
 _mon_after_right	0000:4F4E	provisional
 _mon_after_up	0000:4DBF	provisional
 _mon_boxed_in	0000:4FD3	provisional
