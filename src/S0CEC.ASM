@@ -14,8 +14,8 @@ S0CEC_TEXT	segment para public 'CODE'
 
 _DATA		segment
 		extrn	_g_541D:word
-		extrn	_g_5415:word
-		public	_g_56DE, _g_56E0, _g_56E2, _g_56E4, _g_56E6, _g_56E8
+		extrn	_screen_pages:word
+		public	_draw_page_ptr, _g_56E0, _g_56E2, _g_56E4, _g_56E6, _g_56E8
 		public	_g_56EC, _g_56EE, _g_56F0, _g_66F0, _g_67F0, _g_67F2
 		public	_g_67F9, _g_6809, _g_680B, _g_680D, _g_680F, _g_6811
 		public	_g_6813, _g_6815, _g_6817, _g_6819, _g_681B, _g_681D
@@ -25,8 +25,8 @@ _DATA		segment
 ; DS:567C-56DD: near tables used only by S0AB9 (the graphics segment): offsets of S0AB9
 ; code (mov ax,[bx+_g_568A]; call [bx+_g_5698]; call [si+_g_56C2]) and EGA graphics
 ; controller index/value words (_g_56A4, _g_56CE). DS:567C itself is not referenced.
-_g_56DE		dd	_g_5415		; far pointer to _g_5415
-_g_56E0		equ	word ptr _g_56DE+2	; its segment word
+_draw_page_ptr		dd	_screen_pages		; far pointer to _screen_pages
+_g_56E0		equ	word ptr _draw_page_ptr+2	; its segment word
 _g_56E2		dw	00000h
 _g_56E4		dw	00000h
 _g_56E6		dw	00000h
@@ -5673,7 +5673,7 @@ _sub_1FC2D	label	far
 		mov	ax,DGROUP
 		mov	ds,ax
 		push	ds
-		lds	si,dword ptr _g_56DE
+		lds	si,dword ptr _draw_page_ptr
 		lds	si,[si]
 		mov	ax,ds
 		pop	ds
@@ -5720,8 +5720,8 @@ _sub_1FC92	label	far
 		mov	ax,[bp+4]
 		shl	ax,1
 		shl	ax,1
-		add	ax,offset _g_5415	; table of far pointers
-		mov	word ptr _g_56DE,ax
+		add	ax,offset _screen_pages	; table of far pointers
+		mov	word ptr _draw_page_ptr,ax
 		mov	ax,DGROUP
 		mov	word ptr _g_56E0,ax
 		pop	ds

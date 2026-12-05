@@ -28,12 +28,12 @@
 		extrn	_sub_1C280:far
 
 		.data
-		public	_g_549C, _g_5516
+		public	_tick_channels, _timeout_slots
 		dd	_sub_17DF9	; the two channel setters (near procs, far pointers)
 		dd	_sub_17E1F
 		dw	0951h
-_g_549C		dw	24 dup (0)	; 6 tick channels of 8 bytes: count, rate, handler (far)
-_g_54CC	dd	_g_549C		; far pointer to the channel table
+_tick_channels		dw	24 dup (0)	; 6 tick channels of 8 bytes: count, rate, handler (far)
+_g_54CC	dd	_tick_channels		; far pointer to the channel table
 _g_54D0	dw	0000h	; old int 8 vector (offset, segment)
 _g_54D2	dw	0000h
 _g_54D4	db	00h	; nonzero while the timer driver is installed
@@ -57,7 +57,7 @@ _g_54F4	dw	003Ch
 _g_54F6	dw	0000h	; tick counter 0 (of the 16-word counter table)
 _g_54F8	dw	0000h	; tick counter 1
 		dw	14 dup (0)	; tick counters 2-15
-_g_5516		dw	16 dup (0)	; 4 timeout slots of 8 bytes: count (-1 off), limit, callback (far)
+_timeout_slots		dw	16 dup (0)	; 4 timeout slots of 8 bytes: count (-1 off), limit, callback (far)
 
 		.code
 ; Stubs: C arguments into registers, then the 0AB9h (or 0C28h) routine.
@@ -324,7 +324,7 @@ L7D08:
 		mov	[bx],ax
 		add	bx,2
 		loop	L7D08
-		mov	bx,offset DGROUP:_g_5516
+		mov	bx,offset DGROUP:_timeout_slots
 		mov	cx,10h
 		mov	ax,0FFFFh
 L7D18:
@@ -514,7 +514,7 @@ _sub_17E3D	proc	near
 		add	bx,bx
 		add	bx,bx
 		add	bx,bx
-		add	bx,offset DGROUP:_g_549C
+		add	bx,offset DGROUP:_tick_channels
 		mov	ax,[bx]
 		ret
 L7E5F:
@@ -528,7 +528,7 @@ _sub_17E62	proc	near
 		add	bx,bx
 		add	bx,bx
 		add	bx,bx
-		add	bx,offset DGROUP:_g_549C
+		add	bx,offset DGROUP:_tick_channels
 		mov	[bx],ax
 		xor	ax,ax
 		mov	[bx+2],ax
@@ -549,7 +549,7 @@ L7E86:
 		add	bx,2
 		loop	L7E86
 		mov	cx,4
-		mov	bx,offset DGROUP:_g_5516
+		mov	bx,offset DGROUP:_timeout_slots
 L7E93:
 		mov	ax,[bx]
 		cmp	ax,0FFFFh
@@ -657,7 +657,7 @@ _sub_17F17	endp
 _sub_17F2B	proc	near
 		push	bp
 		mov	bp,sp
-		mov	bx,offset DGROUP:_g_5516
+		mov	bx,offset DGROUP:_timeout_slots
 		mov	ax,[bp+4]
 		and	ax,ax
 		js	short L7F61
@@ -691,7 +691,7 @@ _sub_17F2B	endp
 _sub_17F65	proc	near
 		push	bp
 		mov	bp,sp
-		mov	bx,offset DGROUP:_g_5516
+		mov	bx,offset DGROUP:_timeout_slots
 		mov	ax,[bp+4]
 		and	ax,ax
 		js	short L7F8C

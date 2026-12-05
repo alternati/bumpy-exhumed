@@ -24,7 +24,7 @@ NOT_LOOKUPS = ('exit', 'wb')
 
 # _DATA words that hold page-flip and timer state, not game state: they differ between two
 # sessions as a hold falls at another point of the page flip or the timer ticks (tracediff --names
-# --clock skips them). In a TLINK map's publics: g_5315's span holds the page table g_5415/g_5417
-# (A000h/A200h, swapped by each flip); g_549C the 6 tick channels and the tick counters (54F6h on);
+# --clock skips them). In a TLINK map's publics: g_5315's span holds the page table screen_pages/screen_pages_seg
+# (A000h/A200h, swapped by each flip); tick_channels the 6 tick channels and the tick counters (54F6h on);
 # g_56E4 the draw page; g_682F and g_695E page segments (S0CEC, S0AB9G).
-CLOCK = ('g_5315', 'g_549C', 'g_56E4', 'g_682F', 'g_695E', '_StartTime')   # and the C runtime's start time
+CLOCK = ('g_5315', 'tick_channels', 'g_56E4', 'g_682F', 'g_695E', '_StartTime')   # and the C runtime's start time

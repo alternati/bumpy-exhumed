@@ -361,6 +361,7 @@ _dn4	DS:8E8C	provisional
 _done_path_no	DS:8552	provisional
 _dosmem_alloc	0000:808E	provisional
 _dosmem_free	0000:809E	provisional
+_draw_page_ptr	DS:56DE	provisional
 _draw_page_set	0000:9410	provisional
 _drums	DS:27AE	provisional
 _dying_cnt	DS:A0CE	provisional
@@ -520,8 +521,6 @@ _g_5310	DS:5310	provisional
 _g_5311	DS:5311	provisional
 _g_5313	DS:5313	provisional
 _g_5315	DS:5315	provisional
-_g_5415	DS:5415	provisional
-_g_5417	DS:5417	provisional
 _g_541D	DS:541D	provisional
 _g_541F	DS:541F	provisional
 _g_5420	DS:5420	provisional
@@ -542,8 +541,6 @@ _g_5469	DS:5469	provisional
 _g_5475	DS:5475	provisional
 _g_5481	DS:5481	provisional
 _g_548B	DS:548B	provisional
-_g_549C	DS:549C	provisional
-_g_5516	DS:5516	provisional
 _g_5536	DS:5536	provisional
 _g_5544	DS:5544	provisional
 _g_5550	DS:5550	provisional
@@ -561,7 +558,6 @@ _g_56A4	DS:56A4	provisional
 _g_56B4	DS:56B4	provisional
 _g_56C2	DS:56C2	provisional
 _g_56CE	DS:56CE	provisional
-_g_56DE	DS:56DE	provisional
 _g_56E0	DS:56E0	provisional
 _g_56E2	DS:56E2	provisional
 _g_56E4	DS:56E4	provisional
@@ -827,7 +823,9 @@ _rowcnt0	DS:6BC4	provisional
 _s_anim_timer0	DS:855D	provisional
 _s_prev_col_cur	DS:928E	provisional
 _save_col0	DS:A0CA	provisional
+_screen_pages	DS:5415	provisional
 _screen_pages_init	0000:7BBD	provisional
+_screen_pages_seg	DS:5417	provisional
 _screen_wipe	0000:3467	provisional
 _sel1	DS:854F	provisional
 _sel2	DS:8550	provisional
@@ -1353,6 +1351,7 @@ _the_col_bg	DS:8558	provisional
 _the_row_bg	DS:855A	provisional
 _the_slot0	DS:856C	provisional
 _the_wall	DS:8551	provisional
+_tick_channels	DS:549C	provisional
 _tileanim_at_ball	0000:6D94	provisional
 _tileanim_at_ball_nz	0000:6987	provisional
 _tileanim_ball_sel	0000:6D6A	provisional
@@ -1369,6 +1368,7 @@ _tilemove_l	DS:36EE	provisional
 _tilemove_r	DS:371E	provisional
 _tiles_cut	0000:51D8	provisional
 _tilexy	DS:32BE	provisional
+_timeout_slots	DS:5516	provisional
 _timer_chan_stop	0000:7E18	provisional
 _timer_install	0000:7CDE	provisional
 _timer_remove	0000:7DB9	provisional

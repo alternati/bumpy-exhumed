@@ -27,8 +27,8 @@
 
 _DATA		segment word public 'DATA'
 		public	_g_68A2, _g_68A4, _g_68A6, _g_68AE, _g_68B6, _g_6936, _g_6938, _g_693A, _g_693C, _g_693E, _g_6940, _g_6942, _g_6944, _g_6946, _g_6952, _g_695E
-		extrn	_g_5415:word
-		extrn	_g_5417:word
+		extrn	_screen_pages:word
+		extrn	_screen_pages_seg:word
 		extrn	_g_541D:word
 _g_68A2		dw	00000h
 _g_68A4		dw	00000h
@@ -409,9 +409,9 @@ _sub_1C01E	proc	far
 		mov	bp,ds:_g_6940
 		shl	bp,1
 		shl	bp,1
-		add	ax,word ptr ds:[bp+_g_5415]
+		add	ax,word ptr ds:[bp+_screen_pages]
 		mov	[si+8],ax
-		mov	ax,word ptr ds:[bp+_g_5417]
+		mov	ax,word ptr ds:[bp+_screen_pages_seg]
 		mov	[si+0Ah],ax
 		xor	ax,ax
 		mov	al,bl
