@@ -27,7 +27,7 @@
 
 _DATA		segment word public 'DATA'
 		public	_g_56B4, _g_56C2, _g_56CE
-		extrn	_g_541D:word
+		extrn	_video_mode:word
 		extrn	_g_541F:word
 		extrn	_g_5420:word
 		extrn	_g_5431:word
@@ -358,7 +358,7 @@ _sub_1BDFE	proc	far
 		jg	short L12A1
 		mov	byte ptr ds:_g_541F,1
 		mov	byte ptr ds:_g_5420,1
-		mov	si,ds:_g_541D
+		mov	si,ds:_video_mode
 		shl	si,1
 		call	word ptr [si+_g_56C2]
 L12A1:

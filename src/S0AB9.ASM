@@ -27,7 +27,7 @@
 
 _DATA		segment word public 'DATA'
 		public	_g_4DCC, _g_4DDA, _g_4DE6
-		extrn	_g_541D:word
+		extrn	_video_mode:word
 		extrn	_g_541F:word
 		extrn	_g_5420:word
 		extrn	_g_5429:word
@@ -265,7 +265,7 @@ _sub_1AD09	proc	far
 		mov	word ptr es:[di+1Ah],19h
 		mov	byte ptr ds:_g_541F,2
 		mov	byte ptr ds:_g_5420,1
-		mov	bx,ds:_g_541D
+		mov	bx,ds:_video_mode
 		shl	bx,1
 		call	word ptr [bx+_g_4DDA]
 		pop	es

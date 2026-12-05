@@ -13,7 +13,7 @@ S0CEC_TEXT	segment para public 'CODE'
 		assume	cs:S0CEC_TEXT, ds:DGROUP
 
 _DATA		segment
-		extrn	_g_541D:word
+		extrn	_video_mode:word
 		extrn	_screen_pages:word
 		public	_draw_page_ptr, _g_56E0, _draw_base_off, _draw_base_seg, _spr_src_off, _spr_dst_off
 		public	_g_56EC, _g_56EE, _g_56F0, _g_66F0, _g_67F0, _g_67F2
@@ -1727,14 +1727,14 @@ L0C76:
 		retn
 
 ; _sub_1DB37: reorders the bytes of an image's 8-byte groups in place for the
-; video mode in _g_541D (saved in w_0DED).
+; video mode in _video_mode (saved in w_0DED).
 _sub_1DB37	label	far
 		push	ds
 		push	di
 		push	si
 		push	ax
 		push	cx
-		mov	ax,word ptr _g_541D
+		mov	ax,word ptr _video_mode
 		mov	cs:w_0DED,ax
 		lds	di,es:[di]
 		mov	cx,[di-2]
@@ -5179,6 +5179,10 @@ L2837:
 		jmp	L27F5
 L283C:
 		retn
+; L283D: the Tandy driver's clip setup (video_mode 3). A latent bug in the original: it
+; reads clip_rect_set's arguments as left, right, top, bottom (they are left, top, right, bottom) and
+; writes only _clip_x2_or_w/_clip_y2_or_h, while its clipper reads _clip_w_or_x2/_clip_h_or_y2 (left at
+; EGA's 28h, C8h). Never seen: only EGA and VGA can be chosen (S0AB9B's _g_548B, keys F2/F3).
 L283D:
 		mov	cx,[bp+6]
 		shr	cx,1
@@ -5598,7 +5602,7 @@ L2CEB:
 L2CEC:
 		retn
 
-; _sub_1FBAD..._sub_1FC92: far entries that dispatch by video mode (_g_541D)
+; _sub_1FBAD..._sub_1FC92: far entries that dispatch by video mode (_video_mode)
 ; through T2D09/T2D61/T2DC6.
 _sub_1FBAD	label	far
 		push	di
@@ -5607,7 +5611,7 @@ _sub_1FBAD	label	far
 		push	ds
 		push	es
 		mov	bx,offset T2D09
-		mov	di,word ptr _g_541D
+		mov	di,word ptr _video_mode
 		add	di,di
 		mov	ax,cs:[bx+di]
 		les	di,[bp+4]
@@ -5631,7 +5635,7 @@ _sub_1FBD5	label	far
 		mov	ds,dx
 		mov	si,ax
 		mov	bx,offset T2D37
-		mov	di,word ptr _g_541D
+		mov	di,word ptr _video_mode
 		add	di,di
 		mov	ax,cs:[bx+di]
 		call	ax
@@ -5652,7 +5656,7 @@ _sub_1FC03	label	far
 		mov	ax,DGROUP
 		mov	ds,ax
 		mov	bx,offset T2D61
-		mov	di,word ptr _g_541D
+		mov	di,word ptr _video_mode
 		add	di,di
 		mov	ax,cs:[bx+di]
 		call	ax
@@ -5680,7 +5684,7 @@ _sub_1FC2D	label	far
 		mov	word ptr _draw_base_off,si
 		mov	word ptr _draw_base_seg,ax
 		mov	bx,offset T2D9C
-		mov	di,word ptr _g_541D
+		mov	di,word ptr _video_mode
 		add	di,di
 		mov	ax,cs:[bx+di]
 		call	ax
@@ -5701,7 +5705,7 @@ _sub_1FC68	label	far
 		mov	ax,DGROUP
 		mov	ds,ax
 		mov	bx,offset T2DC6
-		mov	di,word ptr _g_541D
+		mov	di,word ptr _video_mode
 		add	di,di
 		mov	ax,cs:[bx+di]
 		call	ax
@@ -6180,7 +6184,7 @@ _sub_1FFF7	label	far
 		mov	ds,ax
 		mov	bx,offset _g_66F0
 		mov	cx,0
-		mov	ax,word ptr _g_541D
+		mov	ax,word ptr _video_mode
 		cmp	ax,0
 		jne	short L3185
 L314F:

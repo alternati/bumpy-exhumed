@@ -77,9 +77,9 @@ unsigned char cur_path_step_ch;                      /* DS:792A, name chosen */
 char fill40[1];                         /* DS:792B, name chosen */
 unsigned char fl1;                      /* DS:792C, name chosen */
 char pdc0[1];                           /* DS:792D, name chosen */
-unsigned char blk0[44];                 /* DS:792E, name chosen */
-unsigned char blk1[44];                 /* DS:795A, name chosen */
-unsigned char blk2[44];                 /* DS:7986, name chosen */
+unsigned char b_glyph[44];                 /* DS:792E, name chosen */
+unsigned char mon_spr[44];                 /* DS:795A, name chosen */
+unsigned char my_blk_hud_sprs[44];                 /* DS:7986, name chosen */
 unsigned char world_id;                     /* DS:79B2, name chosen */
 unsigned char mon_roll;                      /* DS:79B3: a random byte (rnd_word), drawn every frame; keys 192-211 keep its place, no readable name found (bssorder.py --fit) */
 unsigned char cur_drop_anim_no;                      /* DS:79B4, name chosen */
@@ -138,7 +138,7 @@ int t6;                                 /* DS:857C, name chosen */
 unsigned char *linku0;                  /* DS:857E, name chosen */
 unsigned char tablel0[768];             /* DS:8582, name chosen */
 int tb;                                 /* DS:8882, name chosen */
-struct s_xyz *linku1;                   /* DS:8884: sprite view of blk0: text glyphs (0x175 + char) and single sprites; the name is held by Turbo C's _BSS order: it must keep key 660 exactly (a tie of six) and no readable name has it (bssorder.py --fit) */
+struct s_xyz *linku1;                   /* DS:8884: sprite view of b_glyph: text glyphs (0x175 + char) and single sprites; the name is held by Turbo C's _BSS order: it must keep key 660 exactly (a tie of six) and no readable name has it (bssorder.py --fit) */
 unsigned char tablel1[768];             /* DS:8888, name chosen */
 unsigned char tablel2[768];             /* DS:8B88, name chosen */
 int tf;                                 /* DS:8E88, name chosen */
@@ -156,7 +156,7 @@ int was_row;                                 /* DS:9B94, name chosen */
 struct s_pal *gvi0;                     /* DS:9B96, name chosen */
 int w6;                                 /* DS:9B9A, name chosen */
 int wb;                                 /* DS:9B9C, name chosen */
-struct s_xyz *pathspr;                   /* DS:9B9E: sprite view of blk1: the monster, moved by the path scripts (s_path); key 692, name fitted with bssorder.py --fit */
+struct s_xyz *pathspr;                   /* DS:9B9E: sprite view of mon_spr: the monster, moved by the path scripts (s_path); key 692, name fitted with bssorder.py --fit */
 int cell_row;                              /* DS:9BA2, name chosen */
 int cur_ball_w;                              /* DS:9BA4, name chosen */
 unsigned char *pbuf0;                   /* DS:9BA6, name chosen */
@@ -181,7 +181,7 @@ int save_col0;                              /* DS:A0CA, name chosen */
 int cur_y_cnt;                              /* DS:A0CC, name chosen */
 unsigned char dying_cnt;                     /* DS:A0CE: 1 when the ball dies, +1 per run of death script 0x2E; at 3 a life is lost (likely); fitted with bssorder.py --fit */
 unsigned char num_items;                     /* DS:A0CF, name chosen */
-struct s_xyz *hud_icons;                     /* DS:A0D0: sprite view of blk2: a row of x90 icons at the top; key 792, name fitted with bssorder.py --fit */
+struct s_xyz *hud_icons;                     /* DS:A0D0: sprite view of my_blk_hud_sprs: a row of x90 icons at the top; key 792, name fitted with bssorder.py --fit */
 long lvv0;                              /* DS:A0D4, name chosen */
 struct s_A0D8 *pp60;                    /* DS:A0D8, name chosen */
 unsigned char the_aframe_no;                     /* DS:A0DC, name chosen */
@@ -673,7 +673,7 @@ void password_show(void)
     fd = file_open(3, 4);
     file_read(fd, linku0, 0x63L, 0);
     file_close(fd);
-    if (g_541D == 1) {
+    if (video_mode == 1) {
         gvi0 = (struct s_pal *)linku0;
         for (i = 0; i < 16; i++)
             gvi0->map[i] = g_071E[i];
@@ -691,7 +691,7 @@ void password_show(void)
         linku1->spr = ch + 0x175;
         linku1->x = col << 4;
         if (ch != ' ')
-            sprite_draw(blk0);
+            sprite_draw(b_glyph);
         col++;
     }
     col = 7;
@@ -702,7 +702,7 @@ void password_show(void)
         ch = p[j];
         linku1->spr = ch + 0x175;
         linku1->x = col << 4;
-        sprite_draw(blk0);
+        sprite_draw(b_glyph);
         col++;
     }
     while (!(joy_test(0) & 0x10))
@@ -726,7 +726,7 @@ void password_enter(void)
     fd = file_open(3, 4);
     file_read(fd, linku0, 0x63L, 0);
     file_close(fd);
-    if (g_541D == 1) {
+    if (video_mode == 1) {
         gvi0 = (struct s_pal *)linku0;
         for (i = 0; i < 16; i++)
             gvi0->map[i] = g_071E[i];
@@ -744,7 +744,7 @@ void password_enter(void)
         linku1->spr = ch + 0x175;
         linku1->x = col << 4;
         if (ch != ' ')
-            sprite_draw(blk0);
+            sprite_draw(b_glyph);
         col++;
     }
     col = 7;
@@ -754,7 +754,7 @@ void password_enter(void)
         ch = 'A';
         linku1->spr = ch + 0x175;
         linku1->x = col << 4;
-        sprite_draw(blk0);
+        sprite_draw(b_glyph);
         col++;
     }
     if ((r = password_input(0x0A, 7)) != 0) {
@@ -772,7 +772,7 @@ void password_enter(void)
         linku1->spr = ch + 0x175;
         linku1->x = col << 4;
         if (ch != ' ')
-            sprite_draw(blk0);
+            sprite_draw(b_glyph);
         col++;
     }
     for (j = 0; j < 3; j++)
@@ -793,7 +793,7 @@ void gameover_show(void)
     fd = file_open(3, 4);
     file_read(fd, linku0, 0x63L, 0);
     file_close(fd);
-    if (g_541D == 1) {
+    if (video_mode == 1) {
         gvi0 = (struct s_pal *)linku0;
         for (i = 0; i < 16; i++)
             gvi0->map[i] = g_071E[i];
@@ -810,7 +810,7 @@ void gameover_show(void)
         linku1->spr = ch + 0x175;
         linku1->x = col << 4;
         if (ch != ' ')
-            sprite_draw(blk0);
+            sprite_draw(b_glyph);
         col++;
     }
     for (j = 0; j < 2; j++)
@@ -955,7 +955,7 @@ void tileanim_render(void)
             linku1->y = oy + p->dy;
             linku1->spr = p->spr;
             if (!(p->spr & 0x200))
-                sprite_draw(blk0);
+                sprite_draw(b_glyph);
             blt_save70->sx = x;
             blt_save70->sy = y;
             blt_save70->dst = cur_glyph_imgs_id[i];
@@ -1011,7 +1011,7 @@ void wallanim_render(void)
             linku1->y = oy + p->dy;
             if (!(p->spr & 0x200)) {
                 linku1->spr = p->spr + 0xF1;
-                sprite_draw(blk0);
+                sprite_draw(b_glyph);
             }
             blt_save71->sx = x;
             blt_save71->sy = y;
@@ -1135,7 +1135,7 @@ void ball_draw(void)
         linku1->spr = spr_now;
         linku1->x = the_bx_cur;
         linku1->y = the_by_cur;
-        sprite_draw(blk0);
+        sprite_draw(b_glyph);
     }
 }
 
@@ -1145,7 +1145,7 @@ void mon_draw(void)
         pathspr->spr = h3 + monster_spr_idx;
         pathspr->x = mon_xpos;
         pathspr->y = mon_ypos;
-        sprite_draw(blk1);
+        sprite_draw(mon_spr);
     }
 }
 
@@ -1818,7 +1818,7 @@ void board_draw(void)
                 linku1->x = ((int *)cellxy)[(x << 1) + (y << 3 << 1)];
                 linku1->y = ((int *)cellxy)[(x << 1) + (y << 3 << 1) + 1];
                 linku1->spr = v + 0x179;
-                sprite_draw(blk0);
+                sprite_draw(b_glyph);
             }
         }
     p1->state = p1->frame = 0;
@@ -1892,7 +1892,7 @@ void title_show(void)
     n = file_read(fd, iobuf, gamefiles[2].size, 0);
     file_close(fd);
     unpack_chunks(iobuf, n, 0x7D63L);
-    if (g_541D == 1) {
+    if (video_mode == 1) {
         gvi0 = (struct s_pal *)iobuf;
         for (i = 0; i < 16; i++)
             gvi0->map[i] = g_063A[i];
@@ -2013,21 +2013,21 @@ void level_copy(void)
 
 void sprites_setup(void)
 {
-    linku1 = (struct s_xyz *)blk0;
+    linku1 = (struct s_xyz *)b_glyph;
     linku1->bank = gvu0;
     linku1->b7 = 1;
     linku1->b6 = 0;
     linku1->flip = 0;
     linku1->b4 = 0;
     linku1->b3 = 0;
-    pathspr = (struct s_xyz *)blk1;
+    pathspr = (struct s_xyz *)mon_spr;
     pathspr->bank = gvu0;
     pathspr->b7 = 1;
     pathspr->b6 = 0;
     pathspr->flip = 0;
     pathspr->b4 = 0;
     pathspr->b3 = 0;
-    hud_icons = (struct s_xyz *)blk2;
+    hud_icons = (struct s_xyz *)my_blk_hud_sprs;
     hud_icons->bank = gvu0;
     hud_icons->b7 = 1;
     hud_icons->b6 = 0;
@@ -2091,7 +2091,7 @@ unsigned char menu_run(void)
     n = file_read(fd, iobuf, gamefiles[18].size, 0);
     file_close(fd);
     unpack_chunks(iobuf, n, 0x7D63L);
-    if (g_541D == 1) {
+    if (video_mode == 1) {
         gvi0 = (struct s_pal *)iobuf;
         for (i = 0; i < 16; i++)
             gvi0->map[i] = g_064A[i];
@@ -2130,7 +2130,7 @@ unsigned char menu_run(void)
         linku1->spr = 0;
         linku1->x = 0x30;
         linku1->y = (sel << 4) + 0x70;
-        sprite_draw(blk0);
+        sprite_draw(b_glyph);
         vsync_wait();
         input_poll();
         if ((cmd & 1) && sel != 0)
@@ -2177,7 +2177,7 @@ void map_run(void)
     n = file_read(fd, iobuf, gamefiles[world_id + 7].size, 0);
     file_close(fd);
     unpack_chunks(iobuf, n, 0x7D63L);
-    if (g_541D == 1) {
+    if (video_mode == 1) {
         gvi0 = (struct s_pal *)iobuf;
         pal = g_06E6[world_id];
         for (i = 0; i < 16; i++)
@@ -2339,7 +2339,7 @@ void map_mark_draw(void)
     linku1->spr = 0x1DA;
     linku1->x = link0[(choiceno - 1) * 2] - 1;
     linku1->y = link0[(choiceno - 1) * 2 + 1];
-    sprite_draw(blk0);
+    sprite_draw(b_glyph);
 }
 
 unsigned char map_enter_level(void)
@@ -2439,7 +2439,7 @@ void game_won_show(void)
     n = file_read(fd, iobuf, gamefiles[17].size, 0);
     file_close(fd);
     unpack_chunks(iobuf, n, 0x7D63L);
-    if (g_541D == 1) {
+    if (video_mode == 1) {
         gvi0 = (struct s_pal *)iobuf;
         for (i = 0; i < 16; i++)
             gvi0->map[i] = g_072E[i];
@@ -2481,7 +2481,7 @@ void copy_protect(void)
     fd = file_open(1, 4);
     file_read(fd, decbuf60, 0x63L, 0);
     file_close(fd);
-    if (g_541D == 1) {
+    if (video_mode == 1) {
         gvi0 = (struct s_pal *)decbuf60;
         for (i = 0; i < 16; i++)
             gvi0->map[i] = g_065A[i];
@@ -2501,7 +2501,7 @@ void copy_protect(void)
         linku1->spr = tab1[k];
         linku1->x = 0x90;
         linku1->y = 0x64;
-        sprite_draw(blk0);
+        sprite_draw(b_glyph);
         text_at("Enter the platform number", 0x54, 0x87);
         num_text_draw(val, 2, 0x98, 0x96);
         while (!done) {
@@ -3341,7 +3341,7 @@ void hiscore_show(void)
     n = file_read(fd, linku0, gamefiles[3].size, 0);
     file_close(fd);
     unpack_chunks(linku0, n, 0x7D63L);
-    if (g_541D == 1) {
+    if (video_mode == 1) {
         gvi0 = (struct s_pal *)linku0;
         for (i = 0; i < 16; i++)
             gvi0->map[i] = g_071E[i];
@@ -3399,7 +3399,7 @@ void hiscore_list(void)
             linku1->spr = ch + 0x175;
             linku1->x = j << 4;
             if (ch != ' ')
-                sprite_draw(blk0);
+                sprite_draw(b_glyph);
         }
         num_sprite_draw(recptr->score, 7, 0xB0, (i << 4) + 0x41);
     }
@@ -3453,7 +3453,7 @@ void hiscore_name_enter(unsigned char row)
             if (ch == '.')
                 ch = '[';
             ch = ch + 0x175;
-            sprite_draw(blk0);
+            sprite_draw(b_glyph);
             letter_entry_draw((row << 4) + 0x41, pos, ch, 0);
         } else if ((key & 8) && pos < 7) {
             if (ch == 0x1D0)
@@ -3465,16 +3465,16 @@ void hiscore_name_enter(unsigned char row)
             if (ch == '.')
                 ch = '[';
             ch = ch + 0x175;
-            sprite_draw(blk0);
+            sprite_draw(b_glyph);
             letter_entry_draw((row << 4) + 0x41, pos, ch, 0);
         } else {
             blink++;
             if (blink & 8)
                 rect_fill(g_0574);
             else
-                sprite_draw(blk0);
+                sprite_draw(b_glyph);
             frames_wait(1);
         }
     }
-    sprite_draw(blk0);
+    sprite_draw(b_glyph);
 }

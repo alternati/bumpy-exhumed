@@ -27,7 +27,7 @@
 
 _DATA		segment word public 'DATA'
 		public	_g_567C, _g_568A, _g_5698, _g_56A4
-		extrn	_g_541D:word
+		extrn	_video_mode:word
 		extrn	_g_541F:word
 		extrn	_g_5420:word
 		extrn	_g_5425:word
@@ -434,7 +434,7 @@ _sub_1BBB8	proc	far
 		jg	short L1052
 		mov	byte ptr ds:_g_541F,1
 		mov	byte ptr ds:_g_5420,0
-		mov	bx,ds:_g_541D
+		mov	bx,ds:_video_mode
 		shl	bx,1
 		call	word ptr [bx+_g_5698]
 L1052:

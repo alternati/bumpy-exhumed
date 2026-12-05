@@ -486,7 +486,7 @@ void pal_set(unsigned *pal)
     struct s_pal *p = &pals;
     unsigned char j, i, r, g, b;
 
-    if (g_541D == 1) {
+    if (video_mode == 1) {
         gvi0 = &pals;
         for (i = 0; i < 16; i++)
             gvi0->map[i] = g_070E[i];

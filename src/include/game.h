@@ -195,9 +195,9 @@ extern void *iobuf;  /* DS:7926, name chosen */
 extern char fill40[1];  /* DS:792B, name chosen */
 extern unsigned char fl1;  /* DS:792C, name chosen */
 extern char pdc0[1];  /* DS:792D, name chosen */
-extern unsigned char blk0[44];  /* DS:792E, name chosen */
-extern unsigned char blk1[44];  /* DS:795A, name chosen */
-extern unsigned char blk2[44];  /* DS:7986, name chosen */
+extern unsigned char b_glyph[44];  /* DS:792E, name chosen */
+extern unsigned char mon_spr[44];  /* DS:795A, name chosen */
+extern unsigned char my_blk_hud_sprs[44];  /* DS:7986, name chosen */
 extern unsigned char world_id;  /* DS:79B2, name chosen */
 extern unsigned char mon_roll;
 extern unsigned char cur_drop_anim_no;  /* DS:79B4, name chosen */

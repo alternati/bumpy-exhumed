@@ -33,7 +33,7 @@ struct s_pal { char pad[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
 
 /* a 0xC2-byte record (the array at DS:A0D8, T0203's bumtab80 and cur_bum point into such records):
    the 6 x 8 board. moncell is the monster's start cell + 1 (0: no monster; monster_cell_ix = moncell - 1,
-   0xFF tested as absent); it is drawn with pathspr (blk1), walks cell to cell on the path
+   0xFF tested as absent); it is drawn with pathspr (mon_spr), walks cell to cell on the path
    scripts monpaths[g_monpath_cur] (mon_set_path, mon_path_step), path being its first one, and kills the ball on
    contact (mon_check_catch: monster_caught_flag, ball_caught). monturn (cur_mon_odds0): where it could go on, a random byte
    (mon_roll, rnd_word) below it makes it turn instead (mon_try_up..mon_try_right). monkind picks its

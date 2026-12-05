@@ -1064,7 +1064,7 @@ unsigned char password_input(unsigned char row, unsigned char col)
             if (ch == '.')
                 ch = '[';
             ch = ch + 0x175;
-            sprite_draw(blk0);
+            sprite_draw(b_glyph);
             letter_entry_draw(row << 4, col, ch, 0);
         } else if ((key & 8) && pos < 5) {
             if (ch == 0x1D0)
@@ -1077,18 +1077,18 @@ unsigned char password_input(unsigned char row, unsigned char col)
             if (ch == '.')
                 ch = '[';
             ch = ch + 0x175;
-            sprite_draw(blk0);
+            sprite_draw(b_glyph);
             letter_entry_draw(row << 4, col, ch, 0);
         } else {
             blink++;
             if (blink & 8)
                 rect_fill(g_0574);
             else
-                sprite_draw(blk0);
+                sprite_draw(b_glyph);
             frames_wait(1);
         }
     }
-    sprite_draw(blk0);
+    sprite_draw(b_glyph);
     k = found = 0;
     for (; k < 8 && !found; k++) {
         q = passwords[k];
@@ -1110,7 +1110,7 @@ void letter_entry_draw(unsigned char a, unsigned char b, int c, unsigned char d)
     linku1->x = b << 4;
     linku1->y = a;
     if (d)
-        sprite_draw(blk0);
+        sprite_draw(b_glyph);
     frames_wait(8);
 }
 
@@ -1133,7 +1133,7 @@ void num_sprite_draw(unsigned long n, unsigned char digits, register int x, int 
     for (i = 0; i < len; i++) {
         linku1->spr = buf[i] + 0x17C;
         linku1->x = x + (i << 4);
-        sprite_draw(blk0);
+        sprite_draw(b_glyph);
     }
 }
 
@@ -1145,7 +1145,7 @@ void lives_draw(void)
     hud_icons->y = 0;
     for (c = x90; c; c--) {
         hud_icons->x = (c << 3) + 0x50;
-        sprite_draw(blk2);
+        sprite_draw(my_blk_hud_sprs);
     }
 }
 

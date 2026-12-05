@@ -4,7 +4,7 @@
 #define BLIT_H
 
 /* S0AB9B.ASM */
-extern int g_541D;
+extern int video_mode;
 
 /* A93B8.ASM */
 void blit_page_to_mem(void *);

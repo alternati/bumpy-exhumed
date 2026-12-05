@@ -26,25 +26,25 @@
 		extrn	_sub_1FBD5:far		; 0CEC:2D15
 
 _DATA		segment word public 'DATA'
-		public	_g_68A2, _g_68A4, _g_68A6, _g_68AE, _g_68B6, _g_6936, _g_6938, _g_693A, _g_693C, _g_693E, _g_6940, _g_6942, _g_6944, _g_6946, _g_6952, _page_blit_req
+		public	_text_font, _text_font_seg, _text_fg_planes, _text_bg_planes, _text_glyph_buf, _text_win_x0, _text_win_y0, _text_win_x1, _text_win_y1, _text_line_h, _text_page, _text_x, _text_y, _text_color_fns, _text_char_fns, _page_blit_req
 		extrn	_screen_pages:word
 		extrn	_screen_pages_seg:word
-		extrn	_g_541D:word
-_g_68A2		dw	00000h
-_g_68A4		dw	00000h
-_g_68A6		dw	00000h,00000h,00000h,00000h
-_g_68AE		dw	0000Fh,0000Fh,0000Fh,0000Fh
-_g_68B6		dw	64 dup (0)
-_g_6936		dw	00000h
-_g_6938		dw	00000h
-_g_693A		dw	0013Fh
-_g_693C		dw	000C7h
-_g_693E		dw	00008h
-_g_6940		dw	00000h
-_g_6942		dw	0000Ah
-_g_6944		dw	0000Ah
-_g_6946		dw	014EEh,014EFh,014EFh,0152Fh,0152Eh,014EFh
-_g_6952		dw	01606h,01607h,01607h,016E2h,016E1h,01607h
+		extrn	_video_mode:word
+_text_font		dw	00000h
+_text_font_seg		dw	00000h
+_text_fg_planes		dw	00000h,00000h,00000h,00000h
+_text_bg_planes		dw	0000Fh,0000Fh,0000Fh,0000Fh
+_text_glyph_buf		dw	64 dup (0)
+_text_win_x0		dw	00000h
+_text_win_y0		dw	00000h
+_text_win_x1		dw	0013Fh
+_text_win_y1		dw	000C7h
+_text_line_h		dw	00008h
+_text_page		dw	00000h
+_text_x		dw	0000Ah
+_text_y		dw	0000Ah
+_text_color_fns		dw	014EEh,014EFh,014EFh,0152Fh,0152Eh,014EFh
+_text_char_fns		dw	01606h,01607h,01607h,016E2h,016E1h,01607h
 _page_blit_req		dw	12 dup (0)
 _DATA		ends
 DGROUP		group	_DATA
@@ -61,7 +61,7 @@ _sub_1BE40	proc	far
 		push	es
 		mov	bx,DGROUP
 		mov	ds,bx
-		mov	di,offset DGROUP:_g_68A2
+		mov	di,offset DGROUP:_text_font
 		mov	bx,[di+2]
 		mov	es,bx
 		mov	di,[di]
@@ -87,7 +87,7 @@ _sub_1BE65	proc	far
 		cld
 		mov	bx,DGROUP
 		mov	ds,bx
-		mov	di,offset DGROUP:_g_68A2
+		mov	di,offset DGROUP:_text_font
 		mov	bx,[di+2]
 		mov	es,bx
 		mov	di,[di]
@@ -125,9 +125,9 @@ _sub_1BEA1	proc	far
 		push	es
 		mov	bx,DGROUP
 		mov	ds,bx
-		mov	bx,ds:_g_541D
+		mov	bx,ds:_video_mode
 		shl	bx,1
-		call	word ptr [bx+_g_6946]
+		call	word ptr [bx+_text_color_fns]
 		pop	es
 		pop	ds
 		pop	bp
@@ -145,15 +145,15 @@ _sub_1BEBB	proc	far
 		push	es
 		mov	bx,DGROUP
 		mov	ds,bx
-		mov	ds:_g_68A4,dx
-		mov	ds:_g_68A2,ax
-		mov	di,offset DGROUP:_g_68A2
+		mov	ds:_text_font_seg,dx
+		mov	ds:_text_font,ax
+		mov	di,offset DGROUP:_text_font
 		mov	bx,[di+2]
 		mov	es,bx
 		mov	di,[di]
 		mov	al,es:[di+3]
 		add	al,2
-		mov	byte ptr ds:_g_693E,al
+		mov	byte ptr ds:_text_line_h,al
 		pop	es
 		pop	ds
 		pop	bp
@@ -171,7 +171,7 @@ _sub_1BEE5	proc	far
 		push	es
 		mov	ax,DGROUP
 		mov	ds,ax
-		mov	ax,ds:_g_6942
+		mov	ax,ds:_text_x
 		pop	es
 		pop	ds
 		pop	bp
@@ -189,7 +189,7 @@ _sub_1BEF8	proc	far
 		push	es
 		mov	ax,DGROUP
 		mov	ds,ax
-		mov	ax,ds:_g_6944
+		mov	ax,ds:_text_y
 		pop	es
 		pop	ds
 		pop	bp
@@ -245,7 +245,7 @@ _sub_1BF4C	proc	far
 		cld
 		mov	bx,DGROUP
 		mov	ds,bx
-		mov	di,offset DGROUP:_g_68A2
+		mov	di,offset DGROUP:_text_font
 		mov	bx,[di+2]
 		mov	es,bx
 		mov	di,[di]
@@ -253,9 +253,9 @@ _sub_1BF4C	proc	far
 		jb	short L13E6
 		cmp	al,es:[di+1]
 		jae	short L13E6
-		mov	bx,ds:_g_541D
+		mov	bx,ds:_video_mode
 		shl	bx,1
-		call	word ptr [bx+_g_6952]
+		call	word ptr [bx+_text_char_fns]
 L13E6:
 		pop	es
 		pop	ds
@@ -303,7 +303,7 @@ _sub_1BF99	proc	far
 		jg	short L141C
 		mov	ax,DGROUP
 		mov	ds,ax
-		mov	ds:_g_6940,bx
+		mov	ds:_text_page,bx
 L141C:
 		pop	es
 		pop	ds
@@ -322,10 +322,10 @@ _sub_1BFB2	proc	far
 		push	es
 		mov	bp,DGROUP
 		mov	ds,bp
-		mov	ds:_g_6936,ax
-		mov	ds:_g_6938,bx
-		mov	ds:_g_693A,cx
-		mov	ds:_g_693C,dx
+		mov	ds:_text_win_x0,ax
+		mov	ds:_text_win_y0,bx
+		mov	ds:_text_win_x1,cx
+		mov	ds:_text_win_y1,dx
 		pop	es
 		pop	ds
 		pop	bp
@@ -343,8 +343,8 @@ _sub_1BFD1	proc	far
 		push	es
 		mov	bx,DGROUP
 		mov	ds,bx
-		mov	ds:_g_6944,dx
-		mov	ds:_g_6942,ax
+		mov	ds:_text_y,dx
+		mov	ds:_text_x,ax
 		pop	es
 		pop	ds
 		pop	bp
@@ -362,7 +362,7 @@ _sub_1BFE8	proc	far
 		push	es
 		mov	bx,DGROUP
 		mov	ds,bx
-		mov	byte ptr ds:_g_693E,al
+		mov	byte ptr ds:_text_line_h,al
 		pop	es
 		pop	ds
 		pop	bp
@@ -404,9 +404,9 @@ _sub_1BFFB	endp
 		public	_sub_1C01E
 _sub_1C01E	proc	far
 		mov	si,offset DGROUP:_page_blit_req
-		mov	word ptr [si],offset DGROUP:_g_68B6
+		mov	word ptr [si],offset DGROUP:_text_glyph_buf
 		mov	[si+2],ds
-		mov	bp,ds:_g_6940
+		mov	bp,ds:_text_page
 		shl	bp,1
 		shl	bp,1
 		add	ax,word ptr ds:[bp+_screen_pages]
@@ -449,9 +449,9 @@ _sub_1C063	endp
 
 		public	_sub_1C07F
 _sub_1C07F	proc	far
-		mov	si,offset DGROUP:_g_68A6
+		mov	si,offset DGROUP:_text_fg_planes
 		call	near ptr _sub_1C08F
-		mov	si,offset DGROUP:_g_68AE
+		mov	si,offset DGROUP:_text_bg_planes
 		mov	ax,dx
 		call	near ptr _sub_1C08F
 		jmp	short L152D
@@ -487,23 +487,23 @@ _sub_1C08F	endp
 _sub_1C0C0	proc	far
 		push	ax
 		push	dx
-		cmp	ax,ds:_g_6936
+		cmp	ax,ds:_text_win_x0
 		jl	short L155B
 		add	al,bh
 		jae	short L153E
 		inc	ah
 L153E:
 		dec	ax
-		cmp	ax,ds:_g_693A
+		cmp	ax,ds:_text_win_x1
 		jg	short L155B
-		cmp	dx,ds:_g_6938
+		cmp	dx,ds:_text_win_y0
 		jl	short L155B
 		add	dl,bl
 		jae	short L1551
 		inc	dh
 L1551:
 		dec	dx
-		cmp	dx,ds:_g_693C
+		cmp	dx,ds:_text_win_y1
 		jg	short L155B
 		clc
 		jmp	short L155C
@@ -526,8 +526,8 @@ _sub_1C0EF	proc	far
 		push	si
 		push	ds
 		push	es
-		mov	si,offset DGROUP:_g_68AE
-		mov	di,offset DGROUP:_g_68B6
+		mov	si,offset DGROUP:_text_bg_planes
+		mov	di,offset DGROUP:_text_glyph_buf
 		mov	cx,80h
 		shr	cx,1
 		shr	cx,1
@@ -566,8 +566,8 @@ _sub_1C11E	proc	far
 		mov	bp,DGROUP
 		mov	ds,bp
 		mov	es,bp
-		mov	bp,offset DGROUP:_g_68A6
-		mov	di,offset DGROUP:_g_68B6
+		mov	bp,offset DGROUP:_text_fg_planes
+		mov	di,offset DGROUP:_text_glyph_buf
 		pop	ds
 		retn
 _sub_1C11E	endp
@@ -695,11 +695,11 @@ L168A:
 		pop	dx
 		xor	dh,dh
 		neg	dx
-		add	dx,ds:_g_6944
-		mov	ax,ds:_g_6942
-		add	byte ptr ds:_g_6942,bh
+		add	dx,ds:_text_y
+		mov	ax,ds:_text_x
+		add	byte ptr ds:_text_x,bh
 		jae	short L16A8
-		add	word ptr ds:_g_6942,100h
+		add	word ptr ds:_text_x,100h
 L16A8:
 		call	near ptr _sub_1C0C0
 		jb	short L16DD
