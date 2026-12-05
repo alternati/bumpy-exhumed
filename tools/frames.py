@@ -22,7 +22,9 @@ return IPs: the call stack, innermost first, with each frame's BP (= the word's 
 frame(dump, func) is the BP of FUNC's newest frame (the return IP of a call to it).
     python3 tools/frames.py --stack DUMP.bin     the live call stack in a dump (DS:4 onward; chain())
     python3 tools/frames.py --callers FUNC       the return IPs of the calls to FUNC
-    python3 tools/frames.py --watch FUNC... (--fifo PATH | --dump FILE) [--count N] [--every MS] [--key N:STEP]
+    python3 tools/frames.py --watch FUNC... (--fifo PATH | --dump FILE) [--count N] [--every MS] [--key N:STEP] [--break]
+                                                 --break stops the game in FUNC's epilogue (a jmp $
+                                                 patched over it) for each poll, so its locals are live
                                                  FUNC's locals by name in its live frame (when it
                                                  is on the stack) and the globals FUNC names, from a dump
                                                  or a live session (play_pretty --fifo PATH); a line each
@@ -129,9 +131,11 @@ def chain(dump, base=4, exe=EXE):
     return best
 
 
-def frame(dump, func, base=4, exe=EXE):
-    """the BP of FUNC's innermost frame on the live call stack, or None"""
-    for a, caller, callee in chain(dump, base, exe):
+def frame(dump, func, base=4, exe=EXE, stopped=False):
+    """the BP of FUNC's innermost frame on the live call stack, or None. STOPPED (the game is held
+    in FUNC by a breakpoint): the innermost return IP of a call to FUNC, without chain(), which breaks at
+    calls through pointers (the ball's path handlers: call [bx] pushes no E8 return IP)"""
+    for a, caller, callee in (stack(dump, base, exe) if stopped else chain(dump, base, exe)):
         if callee == func: return a - 2
     return None
 
@@ -175,6 +179,14 @@ def local(dump, func, name, base=4, exe=EXE, objs=None):
 M = '@Turbo C++ - Copyright 1990+'        # C0's string at DS:4: rungame's d: marker for DS:4
 
 
+def fifo_dumps(fifo, pre, gap=50):
+    """two dumps GAP ms apart after the steps PRE: (first, number of bytes below dgroup_end that differ)"""
+    r = fifo_step(fifo, pre + f'; d:w:{M}0:FFF0; w:{gap}; d:v:{M}0:FFF0')
+    h = {l.split(' ', 2)[1]: bytes.fromhex(l.split(' ', 2)[2]) for l in r if l.startswith('hex ')}
+    a, b = h['w'], h['v']
+    return a, sum(x != y for x, y in zip(a[:DGROUP_END - 4], b[:DGROUP_END - 4]))
+
+
 def fifo_dump(fifo, name='w', pre=''):
     """DS:4 onward from a session that rungame_session.py --fifo (or play_pretty --fifo) serves at FIFO,
     after the steps PRE (the game runs only during steps: a poll without w: sees the same state)"""
@@ -209,15 +221,65 @@ def globals_of(func):
     return out
 
 
-def watch(dump, func, objs=None, base=4):
+DS0_IMAGE = 0x103B0         # DS:0's offset in the load image (C0's string, DS:4, is at 103B4h)
+
+
+def exit_ip(func, exe=EXE):
+    """the IP of FUNC's epilogue: its last `mov sp,bp` (8B E5), else its last `pop bp; ret` (5D C3)"""
+    import bisect
+    fn = functions(); ip = {v: k for k, v in fn.items()}.get(func)
+    if ip is None: return None
+    starts = sorted(fn); k = bisect.bisect_right(starts, ip); end = starts[k] if k < len(starts) else 0x10000
+    t = open(exe, 'rb').read()[HEADER + ip:HEADER + end]
+    i = t.rfind(b'\x8b\xe5')
+    if i < 0: i = t.rfind(b'\x5d\xc3')
+    return ip + i if i >= 0 else None
+
+
+def fifo_step(fifo, line):
+    """send LINE to a --fifo session and return the lines of its reply"""
+    import time
+    out = fifo + '.out'; n = os.path.getsize(out)
+    with open(fifo, 'w') as f: f.write(line + '\n')
+    for _ in range(1200):
+        t = open(out, encoding='latin1').read()[n:]
+        if t.endswith('ok\n'): return t.splitlines()
+        time.sleep(0.05)
+    raise RuntimeError('no reply from ' + fifo)
+
+
+STILL = 32                   # Held, two dumps 50 ms apart differ in 18-20 bytes; running, 50 to 1300
+
+
+class Break:
+    """a breakpoint in a --fifo session: `jmp $` (EB FE) written over FUNC's epilogue, so the game spins
+    inside FUNC with its frame intact (BP set, the locals at their last values) until the bytes are put
+    back. The code's physical address is DS:4's (found by C0's string) - 4 - DS0_IMAGE."""
+    def __init__(self, fifo, func, exe=EXE):
+        self.fifo = fifo; self.ip = exit_ip(func, exe)
+        if self.ip is None: raise RuntimeError(f'no epilogue found for {func}')
+        self.orig = open(exe, 'rb').read()[HEADER + self.ip:HEADER + self.ip + 2]
+        r = [l for l in fifo_step(fifo, 'm:' + M[1:-1]) if l.startswith('memory ')]
+        ds4 = int(r[0].split(': ')[1].split()[0], 16)
+        self.phys = ds4 - 4 - DS0_IMAGE + self.ip
+    def arm(self): return 'p:%X:EBFE' % self.phys
+    def disarm(self): return 'p:%X:%s' % (self.phys, self.orig.hex().upper())
+
+
+def watch(dump, func, objs=None, base=4, stopped=False):
     """'name=value ...' of FUNC's locals in its live frame (if it is on the stack) and the globals it names"""
     import struct
     rd = lambda a, n: int.from_bytes(dump[a - base:a - base + n], 'little')
     parts = []
-    bp = frame(dump, func, base)
+    bp = frame(dump, func, base, stopped=stopped)
     if bp is not None:
-        for n, kind, v in locals_of(func, objs) or []:
-            if kind == 'bp': parts.append(f'{n}={rd(bp + v, 1):02X}')
+        ls = locals_of(func, objs) or []
+        offs = sorted({v for _, k, v in ls if k == 'bp'} | {0})
+        for n, kind, v in ls:
+            # The size is the gap to the next local above it (or to BP), at most 4 bytes
+            if kind == 'bp':
+                z = min(4, offs[offs.index(v) + 1] - v)
+                parts.append(f'{n}={rd(bp + v, z):0{2 * z}X}')
     else: parts.append('(not on the stack)')
     for n, a, size in globals_of(func):
         parts.append(f'{n}={rd(a, size):0{2 * size}X}')
@@ -232,14 +294,35 @@ def main(argv):
         ap.add_argument('--count', type=int, default=1); ap.add_argument('--every', type=int, default=100,
                         help='ms of game time between polls (a w: step)')
         ap.add_argument('--key', action='append', default=[], help='N:STEP, a step sent before poll N (h:ArrowUp:300)')
+        ap.add_argument('--break', dest='brk', action='store_true',
+                        help='stop the game in the (first) FUNC\'s epilogue for each poll')
         a = ap.parse_args(argv[1:])
         objs = debug_objects(); last = {}
+        brk = Break(a.fifo, a.func[0]) if a.brk else None
         for i in range(a.count):
             keys = '; '.join(k.split(':', 1)[1] for k in a.key if int(k.split(':', 1)[0]) == i)
-            d = open(a.dump, 'rb').read() if a.dump else fifo_dump(a.fifo, pre='; '.join(x for x in (keys, f'w:{a.every}' if i else '') if x))
+            pre = [x for x in (keys, f'w:{a.every}' if i or brk else '') if x]
+            if brk: pre.insert(0, brk.arm())
+            if brk:
+                # Held in FUNC, DGROUP does not change between two dumps (the game runs
+                # only in the steps, the timer ISR's bytes aside); otherwise FUNC was not reached
+                d, moved = fifo_dumps(a.fifo, '; '.join(pre)); fifo_step(a.fifo, brk.disarm())
+                # Held at the jmp $, the timer interrupt pushes the loop's IP (and CS, flags) just
+                # below FUNC's locals; an idle game (a screen waiting for a key) also leaves DGROUP still
+                bp = frame(d, a.func[0], stopped=True); seen = None
+                if bp is not None:
+                    for x in range(bp - 0x60, bp, 2):
+                        if int.from_bytes(d[x - 4:x - 2], 'little') == brk.ip: seen = x
+                if seen is not None: fifo_step(a.fifo, 'p:%s%X:0000' % (M, seen - 4))  # no stale mark next time
+                if moved >= STILL or seen is None:     # not reached: say so once, show no stale frame
+                    if last.get('') != 'run': print(f'{i:4d} (not held in {a.func[0]}: not reached)', flush=True)
+                    last[''] = 'run'; continue
+                last[''] = 'stop'
+                print(f'{i:4d} stopped in {a.func[0]} at {brk.ip:04X} ({moved} bytes of DGROUP moved; its IP pushed at DS:{seen:04X})', flush=True)
+            else: d = open(a.dump, 'rb').read() if a.dump else fifo_dump(a.fifo, pre='; '.join(pre))
             for f in a.func:
-                w = watch(d, f, objs)
-                if last.get(f) != w: print(f'{i:4d} {f}: {w}', flush=True); last[f] = w
+                w = watch(d, f, objs, stopped=bool(brk) and f == a.func[0])
+                if brk or last.get(f) != w: print(f'{i:4d} {f}: {w}', flush=True); last[f] = w
         return 0
     if argv[:1] == ['--locals']:
         objs = debug_objects()
