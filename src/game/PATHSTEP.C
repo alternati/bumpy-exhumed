@@ -1,10 +1,10 @@
 /* target: PATHSTEP */
 /* opts: -mc -G -O -N -Z */
-/* Boundary: CHOSEN by us, by subject: code of the original's second C file (the one of password_input), which ran to 711Fh. */
 /* PATHSTEP.C: the path step handlers step_*. A ball path is a list of steps (bsteps_* in STEPS.C), and a
    step may call one of these: a sound, a key mask, a wall or tile animation, a move of one cell.
    Code only: its variables and tables are defined in GAME.C and STEPS.C (one _BSS block, two _DATA blocks,
    as in the original), and reached through game.h. Split from STEPS.C: see docs/MATCHING.md. */
+/* Boundary: CHOSEN by us, by subject: code of the original's second C file (the one of password_input), which ran to 711Fh. */
 #include "bumpy.h"
 #include "anim.h"
 #include "blit.h"

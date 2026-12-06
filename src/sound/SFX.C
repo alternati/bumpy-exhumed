@@ -1,9 +1,9 @@
 /* target: SFX */
 /* opts: -mc -G -O -N -Z */
-/* Boundary: CHOSEN by us, by subject: code of the original's second C file (the one of password_input); its end at 711Fh is PROVED (the pad byte before DISKIO). */
 /* SFX.C: sound effects from C: the device choice at start-up, and one effect as a MIDI drum note or a PC speaker sweep.
    Code only: its variables and tables are defined in GAME.C and STEPS.C (one _BSS block, two _DATA blocks,
    as in the original), and reached through game.h. Split from STEPS.C: see docs/MATCHING.md. */
+/* Boundary: CHOSEN by us, by subject: code of the original's second C file (the one of password_input); its end at 711Fh is PROVED (the pad byte before DISKIO). */
 #include "bumpy.h"
 #include "anim.h"
 #include "blit.h"

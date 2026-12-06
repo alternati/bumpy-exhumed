@@ -1,9 +1,9 @@
 /* target: BALLMOVE */
 /* opts: -mc -G -O -N -Z */
-/* Boundary: CHOSEN by us, by subject. The bytes prove two C files in 0BF9h-711Fh and that the first ends somewhere in 4263h-5C87h. */
 /* BALLMOVE.C: the ball's second group of path handlers (falling off, the lift, tile moves, bounce, teleport), then board_draw_save, placing the ball and the monster on their cells, the ball's animation tick and the pause key.
    Code only: its variables and tables are defined in GAME.C (one _BSS block and one _DATA block,
    as in the original), and reached through game.h. Split from GAME.C: see docs/MATCHING.md. */
+/* Boundary: CHOSEN by us, by subject. The bytes prove two C files in 0BF9h-711Fh and that the first ends somewhere in 4263h-5C87h. */
 #include "bumpy.h"
 #include "anim.h"
 #include "blit.h"

@@ -1,6 +1,5 @@
 /* target: STEPS */
 /* opts: -mc -G -O -N -Z */
-/* Boundary: partly PROVED: password_input (5C87h) is the original's second file (its local initialiser lies in that file's data); where that file began (4263h-5C87h) is not known, and the end at step_kill_sound is CHOSEN by us. */
 /* STEPS.C: the ball's and the monster's path data, the password entry and the HUD.
    Does: password_input (the six-letter entry), drawing a letter, a number in sprite digits and the
    lives; the walls that open when one colour is left (wall_match_check, wall_open_step).
@@ -10,6 +9,7 @@
    File C of the original as far as the bytes show: its _DATA block, with password_input's local
    initialiser at its end before the strings. Where its code began, between ball_set_path (4263h) and
    password_input (5C87h), no byte tells: the modules BALLMOVE.C to HISCORE.C lie in that range. */
+/* Boundary: partly PROVED: password_input (5C87h) is the original's second file (its local initialiser lies in that file's data); where that file began (4263h-5C87h) is not known, and the end at step_kill_sound is CHOSEN by us. */
 #include "bumpy.h"
 #include "anim.h"
 #include "blit.h"

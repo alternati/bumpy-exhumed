@@ -1,6 +1,5 @@
 /* target: STARTUP */
 /* opts: -mc -G -O -N -Z */
-/* Boundary: PROVED by the bytes: its own _DATA block (DS:0090-0639) and _BSS block (DS:6BBA), after C0C.OBJ. */
 /* STARTUP.C: the program's entry and what every screen needs.
    Does: main (arguments, start-up, the game loop, shutdown), game_startup (disk-error handler, timer,
    keyboard, joystick, mouse, the video and sound menus, the screen pages, text and the file table), the work buffers (buffers_alloc, buffers_free), frame waits, the
@@ -11,6 +10,7 @@
    Needs: GAME.C for the screens it calls from game_loop (title, menu, map, level), DISKIO.C for files,
    and the assembly drivers through their C stubs (sys.h, blit.h, input.h, music.h).
    File A of the original: its own _DATA (DS:0090-0639) and _BSS block (74 variables). */
+/* Boundary: PROVED by the bytes: its own _DATA block (DS:0090-0639) and _BSS block (DS:6BBA), after C0C.OBJ. */
 #include "bumpy.h"
 #include <stdlib.h>
 #include "anim.h"

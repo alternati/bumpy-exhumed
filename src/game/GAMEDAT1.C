@@ -1,12 +1,12 @@
 /* target: GAMEDAT1 */
 /* opts: -mc -G -O -N */
-/* Boundary: NOT PROVED (provisional): the data is in link order, but that it was a file of its own, and where it ends, is our choice. */
 /* GAMEDAT1.C: data only (DS:25AE-37BD): the tile animations (tanim_*, with their scripts tascript_*), the wall
    animations (wanim_*, wascript_*), the wall animation selectors (wasel_*), the animations' sounds, the
    drum notes of the sound effects and the pixel positions of the 96 tiles and walls, with the
    far-pointer tables into them.
    Offers: its tables (anim.h, game.h). Needs: nothing. No code: linked for its _DATA alone, after the
    last C code module, where the original's data order puts it (provisional as a file: see map/units.tsv). */
+/* Boundary: NOT PROVED (provisional): the data is in link order, but that it was a file of its own, and where it ends, is our choice. */
 #include "bumpy.h"
 
 

@@ -1,6 +1,5 @@
 /* target: DISKIO */
 /* opts: -mc -G -O -k- */
-/* Boundary: PROVED by the bytes: compiled without the stack check, unlike the code before it, and word-aligned after the pad byte at 711Fh. */
 /* DISKIO.C: files and disks, on top of the C library.
    Does: the file table (file_table_set) and files by their index in it (file_open, file_size,
    file_read, file_write, file_close; reads and writes go in chunks of FA00h bytes through a huge
@@ -9,6 +8,7 @@
    Offers: those functions (disk.h). Needs: the C library only; the callers pass their own tables.
    File N of the original: compiled without -N (no stack checks), unlike the game's files, and with its
    own _DATA and three _BSS variables (my reading: a module written apart from the game's files). */
+/* Boundary: PROVED by the bytes: compiled without the stack check, unlike the code before it, and word-aligned after the pad byte at 711Fh. */
 #include "bumpy.h"
 #include <dos.h>
 #include <dir.h>

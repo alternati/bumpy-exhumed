@@ -1,6 +1,5 @@
 /* target: GLOBALS */
 /* opts: -mc -G -O -N -Z */
-/* Boundary: CHOSEN by us. The bytes prove one _BSS block for all the C code of 0BF9h-711Fh and say nothing of the file that defined it. */
 /* GLOBALS.C: every variable of the game, and nothing else.
    Offers: the one _BSS block of the game (DS:791A-A1B3, 141 variables), declared for the code in game.h.
    Needs: nothing. No code and no initialised data.
@@ -10,6 +9,7 @@
    Split from GAME.C. The bytes allow it (the object is linked just before GAME.C) and do not
    say whether the original kept its variables in a file of their own. The tables could not follow:
    their strings lie in GAME.C's string pool, after its functions' local initialisers. */
+/* Boundary: CHOSEN by us. The bytes prove one _BSS block for all the C code of 0BF9h-711Fh and say nothing of the file that defined it. */
 #include "bumpy.h"
 #include "anim.h"
 #include "blit.h"

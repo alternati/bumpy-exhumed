@@ -1,6 +1,5 @@
 /* target: GAME */
 /* opts: -mc -G -O -N -Z */
-/* Boundary: start PROVED (its own _DATA block; the local initialisers bind level_setup..copy_protect into one object); its end at ball_set_path is CHOSEN by us. */
 /* GAME.C: the game proper, from the title to the end of a level.
    Does, in this order (the banners below mark the groups): the level loop (level_setup, game_run); the
    password and game-over screens; the frame's drawing (rectangles kept, tile and wall animations, saving
@@ -18,6 +17,7 @@
    copy_protect lie together at DS:119E-11E5, before the strings of all of them: one object emitted
    them; and the tables' strings (the file names) lie in that same pool, so the tables belong to this
    object too. Everything after copy_protect owns no data and was split off. */
+/* Boundary: start PROVED (its own _DATA block; the local initialisers bind level_setup..copy_protect into one object); its end at ball_set_path is CHOSEN by us. */
 #include "bumpy.h"
 #include "anim.h"
 #include "blit.h"

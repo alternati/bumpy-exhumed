@@ -1,9 +1,9 @@
 /* target: BOARDFX */
 /* opts: -mc -G -O -N -Z */
-/* Boundary: CHOSEN by us, by subject: code of the original's second C file (the one of password_input), which ran to 711Fh. */
 /* BOARDFX.C: what the ball does to the board: starting tile and wall animations, reading a cell's tile, wall and item, collecting and scoring items, entering a tile.
    Code only: its variables and tables are defined in GAME.C and STEPS.C (one _BSS block, two _DATA blocks,
    as in the original), and reached through game.h. Split from STEPS.C: see docs/MATCHING.md. */
+/* Boundary: CHOSEN by us, by subject: code of the original's second C file (the one of password_input), which ran to 711Fh. */
 #include "bumpy.h"
 #include "anim.h"
 #include "blit.h"
