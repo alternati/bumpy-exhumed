@@ -1,15 +1,24 @@
 ; /* target: UNPACK */
 ; /* opts: /ml */
-; Unpacker, in place, by layered passes: the whole far code segment at paragraph 0C28h.
-; _unpack_chunks_far runs passes over the buffer at DI:SI; each pass starts with a 12-byte
-; big-endian header (long unpacked size, a long folded only into the check, type word, XOR
-; check word) that _upk_check_header validates; the type word picks a handler from the
-; DGROUP table _upk_handlers (near offsets into this segment): 4 is RLE with an escape byte,
-; 12 a bitmask (1 = the fill byte, 0 = the next literal); bit 15 marks the last pass.
-; Pointers go through the huge-pointer routines of segment 0CDAh. State lives in DGROUP
-; words _upk_ptr_a_off.._upk_outlen_hi (_upk_ptr_a_off.._upk_ptr_c_seg: three far pointers, a role per routine).
-; DGROUP data are named _g_<offset> by extern; _upk_check_header is the probe ASMPROBE.ASM
-; verbatim, which still writes its DGROUP addresses as numbers.
+; UNPACK.ASM: the data unpacker, in place, by layered passes; the whole far code segment at paragraph 0C28h.
+; Packed format, as the code reads it: each pass starts with a 12-byte big-endian header: +0 long unpacked
+; size (at most 0FFFFFh), +4 long that is only folded into the check, +8 type word, +0Ah check word = XOR
+; of the five words before it. The low six bits of the type index _upk_type_ok (negative entry = rejected),
+; bits 8..14 must be clear, bit 15 marks the last pass; (type & 7FFFh) - 1 indexes _upk_handlers.
+;   type 4, RLE: byte +0Ch is the escape key; key,key is a literal key; key,value,count is a run.
+;   type 12, bitmask: word +0Ch holds the fill byte (low byte); then one mask bit per output byte, in
+;     big-endian longs taken from the top bit (size rounded up to 32 bits), then the literals; bit 1 = the
+;     fill byte, bit 0 = the next literal.
+;   every other type has the empty handler _upk_type_nop.
+; Each handler first moves the packed data to the top of the buffer and unpacks downwards from its start;
+; the last 400h bytes go through _upk_tail_buf in DGROUP.
+; Public entry: _unpack_chunks_far (far). In: DI:SI = buffer, BX:AX = packed length, DX:CX = buffer
+;   capacity (added to DI:SI for the limit). Out: AX = 3 when a header fails the check; otherwise AX is
+;   not a status (low word of the last unpacked size). Saves DI, SI, BP, DS, ES; loads DS itself.
+; Near publics, for the table and the tools: _upk_move_to_top, _upk_type_nop, _upk_type4_rle,
+;   _upk_type12_bitmask, _upk_check_header (carry set = bad header); state in the public _upk_* words.
+; Depends on (extrn, far): _farptr_add_far and _farptr_sub_far (ES:DI +/- BX:AX -> DX:AX) and
+;   _farptr_norm_far (ES:DI -> DX:AX normalized), the huge-pointer routines.
 		JUMPS
 
 _DATA		segment word public 'DATA'
@@ -104,12 +113,12 @@ _unpack_chunks_far	proc	far
 		call	far ptr _farptr_add_far
 		mov	_upk_limit_seg,dx
 		mov	_upk_limit_off,ax
-L003C:
+uc_pass_loop:
 		call	_upk_check_header
-		jae	short L0046
+		jae	short uc_header_ok
 		mov	ax,3
-		jmp	short L0078
-L0046:
+		jmp	short uc_exit
+uc_header_ok:
 		push	si
 		push	ds
 		mov	bp,DGROUP
@@ -129,8 +138,8 @@ L0046:
 		mov	ax,_upk_outlen_lo
 		mov	_upk_inlen_lo,ax
 		cmp	_upk_type,0
-		jg	L003C
-L0078:
+		jg	uc_pass_loop
+uc_exit:
 		pop	es
 		pop	ds
 		pop	bp
@@ -144,21 +153,21 @@ _unpack_chunks_far	endp
 ; Result in _upk_n_hi:_upk_n_lo: 0:2 when the data does not fit, 0:1 when done.
 		public	_upk_move_to_top
 _upk_move_to_top	proc	near
-L007E:
+mt_entry:
 		mov	dx,_upk_size_hi
 		mov	_upk_n_hi,dx
 		mov	ax,_upk_size_lo
 		mov	_upk_n_lo,ax
 		and	byte ptr _upk_n_lo,0F0h
 		cmp	dx,_upk_n_hi
-		jne	short L009D
+		jne	short mt_round_up
 		cmp	ax,_upk_n_lo
-		je	short L00A8
-L009D:
+		je	short mt_rounded
+mt_round_up:
 		add	_upk_n_lo,16
-		jae	short L00A8
+		jae	short mt_rounded
 		inc	_upk_n_hi
-L00A8:
+mt_rounded:
 		mov	ax,_upk_limit_seg
 		mov	_upk_tmp_hi,ax
 		mov	ax,_upk_limit_off
@@ -195,15 +204,15 @@ L00A8:
 		mov	_upk_ptr_c_seg,dx
 		mov	_upk_ptr_c_off,ax
 		cmp	dx,_upk_ptr_b_seg
-		jb	short L0135
-		jne	short L0128
+		jb	short mt_copy_setup
+		jne	short mt_no_room
 		cmp	ax,_upk_ptr_b_off
-		jbe	short L0135
-L0128:
+		jbe	short mt_copy_setup
+mt_no_room:
 		mov	_upk_n_hi,0
 		mov	_upk_n_lo,2
 		retn
-L0135:
+mt_copy_setup:
 		mov	cx,_upk_n_hi
 		mov	bx,_upk_n_lo
 		mov	ax,_upk_ptr_b_seg
@@ -212,32 +221,32 @@ L0135:
 		mov	si,_upk_ptr_a_off
 		mov	ax,_upk_ptr_a_seg
 		mov	ds,ax
-L014F:
+mt_copy_loop:
 		sub	si,2
-		jae	short L015C
+		jae	short mt_src_stepped
 		add	si,16
 		mov	ax,ds
 		dec	ax
 		mov	ds,ax
-L015C:
+mt_src_stepped:
 		sub	di,2
-		jae	short L0169
+		jae	short mt_copy_word
 		add	di,16
 		mov	ax,es
 		dec	ax
 		mov	es,ax
-L0169:
+mt_copy_word:
 		mov	ax,[si]
 		mov	es:[di],ax
 		sub	bx,2
-		jae	short L0177
+		jae	short mt_count_test
 		add	bx,16
 		dec	cx
-L0177:
+mt_count_test:
 		cmp	cx,0
-		jne	L014F
+		jne	mt_copy_loop
 		cmp	bx,0
-		jne	L014F
+		jne	mt_copy_loop
 		mov	ax,DGROUP
 		mov	ds,ax
 		mov	_upk_n_hi,0
@@ -298,21 +307,21 @@ _upk_type4_rle	proc	near
 		mov	ax,_upk_ptr_b_seg
 		mov	ds,ax
 		mov	cx,400h
-L0220:
+rle_tail_loop:
 		sub	si,1
-		jae	short L022D
+		jae	short rle_tail_src_ok
 		add	si,16
 		mov	ax,ds
 		dec	ax
 		mov	ds,ax
-L022D:
+rle_tail_src_ok:
 		sub	di,1
-		jae	short L023A
+		jae	short rle_tail_store
 		add	di,16
 		mov	ax,es
 		dec	ax
 		mov	es,ax
-L023A:
+rle_tail_store:
 		mov	al,[si]
 		mov	es:[di],al
 		mov	ax,ds
@@ -323,12 +332,12 @@ L023A:
 		mov	cx,_upk_src_off
 		mov	ds,ax
 		cmp	ax,dx
-		jne	short L025A
+		jne	short rle_tail_next
 		cmp	si,cx
-		je	short L02AF
-L025A:
+		je	short rle_decode_start
+rle_tail_next:
 		mov	cx,bp
-		loop	L0220
+		loop	rle_tail_loop
 		mov	bp,ds
 		mov	ax,DGROUP
 		mov	ds,ax
@@ -338,21 +347,21 @@ L025A:
 		mov	_upk_srcend_off,di
 		mov	es,ax
 		mov	ds,bp
-L0277:
+rle_body_loop:
 		sub	si,1
-		jae	short L0284
+		jae	short rle_body_src_ok
 		add	si,16
 		mov	ax,ds
 		dec	ax
 		mov	ds,ax
-L0284:
+rle_body_src_ok:
 		sub	di,1
-		jae	short L0291
+		jae	short rle_body_store
 		add	di,16
 		mov	ax,es
 		dec	ax
 		mov	es,ax
-L0291:
+rle_body_store:
 		mov	al,[si]
 		mov	es:[di],al
 		mov	ax,ds
@@ -362,10 +371,10 @@ L0291:
 		mov	cx,_upk_src_off
 		mov	ds,ax
 		cmp	ax,dx
-		jne	L0277
+		jne	rle_body_loop
 		cmp	si,cx
-		jne	L0277
-L02AF:
+		jne	rle_body_loop
+rle_decode_start:
 		mov	ax,DGROUP
 		mov	ds,ax
 		mov	ax,_upk_buf_seg
@@ -375,7 +384,7 @@ L02AF:
 		mov	ax,es
 		mov	ds,ax
 		mov	si,di
-L02C6:
+rle_next_byte:
 		mov	al,[si]
 		mov	bp,ds
 		mov	bx,DGROUP
@@ -402,16 +411,16 @@ L02C6:
 		mov	cx,_upk_ptr_a_off
 		mov	ds,bx
 		cmp	bx,dx
-		jne	short L0315
+		jne	short rle_test_escape
 		cmp	si,cx
-		jne	short L0315
+		jne	short rle_test_escape
 		mov	ds,bp
 		mov	ax,DGROUP
 		mov	_upk_srcend_seg,ax
 		mov	si,offset DGROUP:_upk_tail_buf
 		mov	_upk_srcend_off,si
 		mov	ds,ax
-L0315:
+rle_test_escape:
 		mov	bp,ds
 		mov	bx,DGROUP
 		mov	ds,bx
@@ -419,8 +428,8 @@ L0315:
 		mov	ah,byte ptr _upk_cur_byte
 		mov	ds,bp
 		cmp	al,ah
-		jne	L0415
-L032C:
+		jne	rle_put_literal
+rle_read_value:
 		mov	al,[si]
 		mov	ds,bx
 		mov	byte ptr _upk_aux_lo,al
@@ -445,16 +454,16 @@ L032C:
 		mov	cx,_upk_ptr_a_off
 		mov	ds,bx
 		cmp	bx,dx
-		jne	short L0376
+		jne	short rle_test_literal
 		cmp	si,cx
-		jne	short L0376
+		jne	short rle_test_literal
 		mov	ds,bp
 		mov	ax,DGROUP
 		mov	_upk_srcend_seg,ax
 		mov	si,offset DGROUP:_upk_tail_buf
 		mov	_upk_srcend_off,si
 		mov	ds,ax
-L0376:
+rle_test_literal:
 		mov	bp,ds
 		mov	bx,DGROUP
 		mov	ds,bx
@@ -462,8 +471,8 @@ L0376:
 		mov	ah,byte ptr _upk_aux_lo
 		mov	ds,bp
 		cmp	al,ah
-		je	L0415
-L038D:
+		je	rle_put_literal
+rle_read_count:
 		mov	al,[si]
 		mov	ds,bx
 		mov	byte ptr _upk_tmp_lo,al
@@ -488,16 +497,16 @@ L038D:
 		mov	cx,_upk_ptr_a_off
 		mov	ds,bx
 		cmp	bx,dx
-		jne	short L03D7
+		jne	short rle_run_loop
 		cmp	si,cx
-		jne	short L03D7
+		jne	short rle_run_loop
 		mov	ds,bp
 		mov	ax,DGROUP
 		mov	_upk_srcend_seg,ax
 		mov	si,offset DGROUP:_upk_tail_buf
 		mov	_upk_srcend_off,si
 		mov	ds,ax
-L03D7:
+rle_run_loop:
 		mov	bp,ds
 		mov	bx,DGROUP
 		mov	ds,bx
@@ -513,15 +522,15 @@ L03D7:
 		mov	_upk_ptr_c_seg,dx
 		mov	_upk_ptr_c_off,ax
 		cmp	bp,dx
-		jne	short L040B
+		jne	short rle_run_dec
 		cmp	si,di
-		je	L04AE
-L040B:
+		je	rle_overrun_ret
+rle_run_dec:
 		dec	byte ptr _upk_tmp_lo
 		mov	ds,bp
-		jne	L03D7
-		jmp	short L0440
-L0415:
+		jne	rle_run_loop
+		jmp	short rle_test_overrun
+rle_put_literal:
 		mov	bp,ds
 		mov	ax,DGROUP
 		mov	ds,ax
@@ -537,27 +546,27 @@ L0415:
 		mov	_upk_ptr_c_seg,dx
 		mov	_upk_ptr_c_off,ax
 		mov	ds,bp
-L0440:
+rle_test_overrun:
 		mov	bp,ds
 		mov	dx,es
 		cmp	bp,dx
-		jne	short L044C
+		jne	short rle_test_stop
 		cmp	si,di
-		je	short L04AE
-L044C:
+		je	short rle_overrun_ret
+rle_test_stop:
 		mov	bx,DGROUP
 		mov	ds,bx
 		mov	dx,_upk_stop_seg
 		mov	cx,_upk_stop_off
 		mov	ds,bp
 		cmp	bp,dx
-		je	short L0462
-		jmp	L02C6
-L0462:
+		je	short rle_test_stop_off
+		jmp	rle_next_byte
+rle_test_stop_off:
 		cmp	si,cx
-		je	short L0469
-		jmp	L02C6
-L0469:
+		je	short rle_finished
+		jmp	rle_next_byte
+rle_finished:
 		mov	ax,DGROUP
 		mov	ds,ax
 		push	di
@@ -572,24 +581,24 @@ L0469:
 		pop	di
 		mov	ax,_upk_buf_off
 		sub	di,ax
-		jae	short L0496
+		jae	short rle_len_compare
 		add	di,16
 		mov	ax,es
 		dec	ax
 		mov	es,ax
-L0496:
+rle_len_compare:
 		mov	bx,_upk_buf_seg
 		mov	ax,es
 		sub	ax,bx
 		cmp	ax,_upk_size_hi
-		jne	short L04AF
+		jne	short rle_badlen_ret
 		cmp	di,_upk_size_lo
-		jne	short L04AF
+		jne	short rle_badlen_ret
 		mov	ax,1
 		retn
-L04AE:
+rle_overrun_ret:
 		retn
-L04AF:
+rle_badlen_ret:
 		retn
 _upk_type4_rle	endp
 
@@ -605,11 +614,11 @@ _upk_type12_bitmask	proc	near
 		mov	ax,_upk_size_lo
 		call	far ptr _farptr_add_far
 		cmp	dx,_upk_limit_seg
-		ja	L04AE
-		jne	short L04D8
+		ja	rle_overrun_ret
+		jne	short bm_fits
 		cmp	ax,_upk_limit_off
-		ja	L04AE
-L04D8:
+		ja	rle_overrun_ret
+bm_fits:
 		mov	ax,_upk_buf_seg
 		mov	es,ax
 		mov	di,_upk_buf_off
@@ -630,16 +639,16 @@ L04D8:
 		mov	_upk_aux_lo,ax
 		and	byte ptr _upk_aux_lo,0E0h
 		cmp	dx,_upk_aux_hi
-		jne	short L0529
+		jne	short bm_round_up
 		cmp	ax,_upk_aux_lo
-		je	short L052F
+		je	short bm_rounded
 		mov	dx,_upk_aux_hi
 		mov	ax,_upk_aux_lo
-L0529:
+bm_round_up:
 		add	ax,20h
-		jae	short L052F
+		jae	short bm_rounded
 		inc	dx
-L052F:
+bm_rounded:
 		shr	dx,1
 		rcr	ax,1
 		shr	dx,1
@@ -674,7 +683,7 @@ L052F:
 		mov	si,_upk_ptr_a_off
 		mov	ax,_upk_ptr_a_seg
 		mov	ds,ax
-L0598:
+bm_mask_loop:
 		mov	ax,[si+2]
 		mov	es:[di+2],ax
 		mov	ax,[si]
@@ -713,9 +722,9 @@ L0598:
 		mov	_upk_tmp_lo,ax
 		mov	ds,bp
 		cmp	dx,0
-		jne	L0598
+		jne	bm_mask_loop
 		cmp	ax,0
-		jne	L0598
+		jne	bm_mask_loop
 		mov	ax,DGROUP
 		mov	ds,ax
 		mov	_upk_ptr_a_seg,bp
@@ -743,7 +752,7 @@ L0598:
 		mov	_upk_size_hi,ax
 		mov	ax,_upk_inlen_lo
 		mov	_upk_size_lo,ax
-		call	L007E
+		call	mt_entry
 		pop	ax
 		mov	_upk_limit_off,ax
 		pop	ax
@@ -757,11 +766,11 @@ L0598:
 		pop	ax
 		mov	_upk_size_hi,ax
 		cmp	_upk_n_hi,0
-		jne	short L066B
+		jne	short bm_moved_ok
 		cmp	_upk_n_lo,2
-		jne	short L066B
-		jmp	L04AE
-L066B:
+		jne	short bm_moved_ok
+		jmp	rle_overrun_ret
+bm_moved_ok:
 		mov	ax,_upk_size_hi
 		push	ax
 		mov	ax,_upk_size_lo
@@ -816,10 +825,10 @@ L066B:
 		mov	_upk_n_lo,0
 		mov	_upk_tmp_hi,0
 		mov	_upk_tmp_lo,0
-L071D:
+bm_bit_loop:
 		sub	_upk_tmp_lo,1
 		cmp	_upk_tmp_lo,0
-		jns	short L0772
+		jns	short bm_shift_bit
 		mov	bp,ds
 		mov	si,_upk_limit_off
 		mov	ax,_upk_limit_seg
@@ -852,15 +861,15 @@ L071D:
 		mov	_upk_tmp_lo,1Fh
 		mov	_upk_size_hi,ax
 		mov	_upk_size_lo,dx
-L0772:
+bm_shift_bit:
 		mov	dx,_upk_size_hi
 		mov	ax,_upk_size_lo
 		shl	ax,1
 		rcl	dx,1
 		mov	_upk_size_hi,dx
 		mov	_upk_size_lo,ax
-		jb	L08D7
-L0789:
+		jb	bm_put_fill
+bm_put_literal:
 		mov	ax,_upk_ptr_a_seg
 		mov	es,ax
 		mov	di,_upk_ptr_a_off
@@ -895,48 +904,48 @@ L0789:
 		mov	_upk_ptr_a_seg,ax
 		mov	_upk_ptr_a_off,di
 		add	_upk_n_lo,1
-		jae	short L07E7
+		jae	short bm_lit_counted
 		inc	_upk_n_hi
-L07E7:
+bm_lit_counted:
 		mov	dx,_upk_ptr_c_seg
 		mov	ax,_upk_ptr_c_off
 		cmp	dx,_upk_ptr_a_seg
-		jne	short L0812
+		jne	short bm_test_src_end
 		cmp	ax,_upk_ptr_a_off
-		jne	short L0812
+		jne	short bm_test_src_end
 		mov	ax,DGROUP
 		mov	_upk_ptr_a_seg,ax
 		mov	ax,offset DGROUP:_upk_tail_buf
 		mov	_upk_ptr_a_off,ax
 		mov	_upk_wrap_hi,0
 		mov	_upk_wrap_lo,1
-L0812:
+bm_test_src_end:
 		mov	dx,_upk_src_seg
 		mov	ax,_upk_src_off
 		cmp	dx,_upk_srcend_seg
-		jne	short L0828
+		jne	short bm_test_collide
 		cmp	ax,_upk_srcend_off
-		je	L0934
-L0828:
+		je	bm_src_done
+bm_test_collide:
 		mov	dx,_upk_src_seg
 		mov	ax,_upk_src_off
 		cmp	dx,_upk_ptr_a_seg
-		jbe	short L0838
-		jmp	L071D
-L0838:
-		jne	short L0843
+		jbe	short bm_collide_off
+		jmp	bm_bit_loop
+bm_collide_off:
+		jne	short bm_test_wrap_hi
 		cmp	ax,_upk_ptr_a_off
-		jbe	short L0843
-		jmp	L071D
-L0843:
+		jbe	short bm_test_wrap_hi
+		jmp	bm_bit_loop
+bm_test_wrap_hi:
 		cmp	_upk_wrap_hi,0
-		je	short L084D
-		jmp	L071D
-L084D:
+		je	short bm_test_wrap_lo
+		jmp	bm_bit_loop
+bm_test_wrap_lo:
 		cmp	_upk_wrap_lo,0
-		je	short L0857
-		jmp	L071D
-L0857:
+		je	short bm_relocate
+		jmp	bm_bit_loop
+bm_relocate:
 		mov	ax,_upk_limit_seg
 		mov	_upk_ptr_b_seg,ax
 		mov	ax,_upk_limit_off
@@ -949,28 +958,28 @@ L0857:
 		mov	si,_upk_srcend_off
 		mov	ax,_upk_srcend_seg
 		mov	ds,ax
-L087D:
+bm_reloc_loop:
 		sub	si,1
-		jae	short L088A
+		jae	short bm_reloc_src_ok
 		add	si,16
 		mov	ax,ds
 		dec	ax
 		mov	ds,ax
-L088A:
+bm_reloc_src_ok:
 		sub	di,1
-		jae	short L0897
+		jae	short bm_reloc_store
 		add	di,16
 		mov	ax,es
 		dec	ax
 		mov	es,ax
-L0897:
+bm_reloc_store:
 		mov	al,[si]
 		mov	es:[di],al
 		mov	ax,ds
 		cmp	dx,ax
-		jne	L087D
+		jne	bm_reloc_loop
 		cmp	cx,si
-		jne	L087D
+		jne	bm_reloc_loop
 		mov	ax,DGROUP
 		mov	ds,ax
 		mov	_upk_srcend_seg,bp
@@ -986,8 +995,8 @@ L0897:
 		mov	_upk_srcend_seg,ax
 		mov	ax,_upk_limit_off
 		mov	_upk_srcend_off,ax
-		jmp	L071D
-L08D7:
+		jmp	bm_bit_loop
+bm_put_fill:
 		mov	ax,_upk_ptr_a_seg
 		mov	es,ax
 		mov	di,_upk_ptr_a_off
@@ -1001,24 +1010,24 @@ L08D7:
 		mov	_upk_ptr_a_seg,ax
 		mov	_upk_ptr_a_off,di
 		add	_upk_n_lo,1
-		jae	short L0906
+		jae	short bm_fill_counted
 		inc	_upk_n_hi
-L0906:
+bm_fill_counted:
 		mov	dx,_upk_ptr_c_seg
 		mov	ax,_upk_ptr_c_off
 		cmp	dx,_upk_ptr_a_seg
-		jne	short L0931
+		jne	short bm_fill_done
 		cmp	ax,_upk_ptr_a_off
-		jne	short L0931
+		jne	short bm_fill_done
 		mov	ax,DGROUP
 		mov	_upk_ptr_a_seg,ax
 		mov	ax,offset DGROUP:_upk_tail_buf
 		mov	_upk_ptr_a_off,ax
 		mov	_upk_wrap_hi,0
 		mov	_upk_wrap_lo,1
-L0931:
-		jmp	L0828
-L0934:
+bm_fill_done:
+		jmp	bm_test_collide
+bm_src_done:
 		pop	ax
 		mov	_upk_limit_off,ax
 		pop	ax
@@ -1031,7 +1040,7 @@ L0934:
 		mov	_upk_size_lo,ax
 		pop	ax
 		mov	_upk_size_hi,ax
-L094C:
+bm_pad_loop:
 		mov	al,byte ptr _upk_key
 		mov	es:[di],al
 		add	di,1
@@ -1039,30 +1048,30 @@ L094C:
 		mov	es,dx
 		mov	di,ax
 		add	_upk_n_lo,1
-		jae	short L0969
+		jae	short bm_pad_counted
 		inc	_upk_n_hi
-L0969:
+bm_pad_counted:
 		mov	dx,_upk_ptr_c_seg
 		mov	ax,_upk_ptr_c_off
 		cmp	dx,_upk_ptr_a_seg
-		jne	short L0994
+		jne	short bm_pad_test
 		cmp	ax,_upk_ptr_a_off
-		jne	short L0994
+		jne	short bm_pad_test
 		mov	ax,DGROUP
 		mov	_upk_ptr_a_seg,ax
 		mov	ax,offset DGROUP:_upk_tail_buf
 		mov	_upk_ptr_a_off,ax
 		mov	_upk_wrap_hi,0
 		mov	_upk_wrap_lo,1
-L0994:
+bm_pad_test:
 		mov	dx,_upk_size_hi
 		mov	ax,_upk_size_lo
 		cmp	dx,_upk_n_hi
-		ja	L094C
-		jne	short L09A9
+		ja	bm_pad_loop
+		jne	short bm_tail_setup
 		cmp	ax,_upk_n_lo
-		ja	L094C
-L09A9:
+		ja	bm_pad_loop
+bm_tail_setup:
 		mov	ax,DGROUP
 		mov	_upk_ptr_a_seg,ax
 		mov	ax,offset DGROUP:_upk_tail_buf
@@ -1076,7 +1085,7 @@ L09A9:
 		mov	si,_upk_ptr_a_off
 		mov	ax,_upk_ptr_a_seg
 		mov	ds,ax
-L09CE:
+bm_tail_loop:
 		mov	ax,[si+2]
 		mov	es:[di+2],ax
 		mov	ax,[si]
@@ -1098,7 +1107,7 @@ L09CE:
 		call	far ptr _farptr_norm_far
 		mov	es,dx
 		mov	di,ax
-		loop	L09CE
+		loop	bm_tail_loop
 		mov	ax,DGROUP
 		mov	ds,ax
 		mov	ax,1

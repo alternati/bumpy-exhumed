@@ -4,18 +4,18 @@
 ; Far entries, called by SPEAKER's C wrappers: _sprite_bank_fixup_far, _blit_desc_draw_far,
 ; _rect_show_far, _sprite_list_draw_far, _clip_rect_set_far, _draw_page_set_far,
 ; _sprite_list_prep_far, _flip_table_init_far and _sprite_draw_far. The first five dispatch by
-; _video_mode through T2D09..T2DC6 to the per-mode handlers: cga_* with L006A, L0228, L0262 and
-; L048E (mode 0); ega_* with L0C33, L0C34, L0DEF and L0E29 (modes 1 and 2: EGA and VGA share
-; every handler); _tdy_blit and the L25E6.. group (mode 3, Tandy). The handlers (_ega_blit,
+; _video_mode through T2D09..T2DC6 to the per-mode handlers: cga_* with cga_bank_fixup, cga_clip_rect_set, cga_list_draw and
+; cga_blit (mode 0); ega_* with ega_rect_show_ret, ega_bank_fixup, ega_clip_rect_set and ega_list_draw (modes 1 and 2: EGA and VGA share
+; every handler); _tdy_blit and the tdy_rect_show.. group (mode 3, Tandy). The handlers (_ega_blit,
 ; _tdy_blit and the cga_*/ega_* labels) are declared 'label far' but are called near and end in retn.
 ; NOT LIVE IN THIS RELEASE: only video modes 1 (EGA) and 2 (VGA) can be chosen. GFXMODE's
 ; _mode_avail is 0,1,1,0,0,0, nothing writes it, and _video_menu_far tests F2 and F3 only. So the CGA
-; code (mode 0: _cga_rect_show to the end of L048E's blitters) and the Tandy code (mode 3: L25E6 to
-; _tdy_blit) are never reached, nor is the abort L0C24 (mode 4) or the retn of mode 5. Forced by a poke
+; code (mode 0: _cga_rect_show to the end of cga_blit's blitters) and the Tandy code (mode 3: tdy_rect_show to
+; _tdy_blit) are never reached, nor is the abort spr_mode_abort (mode 4) or the retn of mode 5. Forced by a poke
 ; mode 0 draws into BIOS mode 0Dh with no palette (a black screen) and mode 3 sets no mode
 ; at all. The latent bugs noted in those handlers cannot show.
 ; The blitters patch their own code: the 'mov ax,0 / jmp ax'
-; at L051D, L08B5, L08D6, L053E, L25E1 and L2BE3 get handler offsets from the
+; at cblt_and_entry_patch, cblt_or_entry_patch, cblt_or_words_patch, cblt_and_words_patch, eblt_handler_patch and tblt_handler_patch get handler offsets from the
 ; tables at the end (T3217...T333B). cs: variables live at w_0DED, w_11D5 and b_320E.
 		JUMPS
 _DATA		segment word public 'DATA'
@@ -107,7 +107,7 @@ _DATA		ends
 
 ; ---- CGA (video mode 0): not live in this release (see the head of this file and GFXMODE's _mode_avail) ----
 ; _cga_rect_show (called near): copies a rectangle (x [bp+4..6], y [bp+8..10]) of the draw
-; page to video memory at B800h, even and odd rows interleaved. L006A, L0228 and L0262 below
+; page to video memory at B800h, even and odd rows interleaved. cga_bank_fixup, cga_clip_rect_set and cga_list_draw below
 ; are the CGA sprite bank fixup, clip setup and list walker (reached through T2D09..T2DC6).
 _cga_rect_show	label	far
 		mov	cx,[bp+6]
@@ -142,7 +142,7 @@ _cga_rect_show	label	far
 		mov	ax,bx
 		add	ax,ax
 		mov	bp,50h
-L0048:
+cga_show_row_pair:
 		mov	cx,bx
 		rep	movsw
 		sub	si,ax
@@ -157,11 +157,11 @@ L0048:
 		add	di,bp
 		add	si,bp
 		dec	dx
-		jne	L0048
+		jne	cga_show_row_pair
 		retn
-; L006A (es:di -> sprite bank): CGA sprite_bank_fixup: turns each entry's big-endian 32-bit
+; cga_bank_fixup (es:di -> sprite bank): CGA sprite_bank_fixup: turns each entry's big-endian 32-bit
 ; offset into a far pointer relative to es; stops at a zero entry.
-L006A:
+cga_bank_fixup:
 		mov	ax,es
 		mov	bx,es:[di]
 		xchg	bh,bl
@@ -173,7 +173,7 @@ L006A:
 		mov	cx,bx
 		mov	bx,es:[di+2]
 		or	cx,bx
-		je	short L00A9
+		je	short cga_bank_done
 		xchg	bh,bl
 		mov	cx,bx
 		and	cx,15
@@ -187,10 +187,10 @@ L006A:
 		mov	es:[di+2],ax
 		mov	es:[di],cx
 		add	di,4
-		jmp	L006A
-L00A9:
+		jmp	cga_bank_fixup
+cga_bank_done:
 		retn
-; dead code: nothing reaches this (to L0228): three C-callable image converters.
+; dead code: nothing reaches this (to cga_clip_rect_set): three C-callable image converters.
 		push	bp
 		mov	bp,sp
 		push	di
@@ -206,7 +206,7 @@ L00A9:
 		shr	ax,1
 		shr	ax,1
 		mov	cx,ax
-L00C6:
+dead_c2p_group:
 		push	cx
 		mov	al,es:[di]
 		mov	ah,es:[di+2]
@@ -215,7 +215,7 @@ L00C6:
 		mov	cx,8
 		xor	si,si
 		xor	dx,dx
-L00DD:
+dead_c2p_bit_hi:
 		xor	bp,bp
 		shl	bh,1
 		rcl	bp,1
@@ -232,15 +232,15 @@ L00DD:
 		shl	dx,1
 		cmp	bp,offset _cga_color_map
 		mov	bp,[bp]
-		je	short L010B
+		je	short dead_c2p_zero_hi
 		and	bp,3
 		or	si,bp
-		jmp	short L0110
-L010B:
+		jmp	short dead_c2p_bit_hi_nx
+dead_c2p_zero_hi:
 		and	bp,3
 		or	dx,bp
-L0110:
-		loop	L00DD
+dead_c2p_bit_hi_nx:
+		loop	dead_c2p_bit_hi
 		mov	al,es:[di+1]
 		mov	ah,es:[di+3]
 		mov	bl,es:[di+5]
@@ -251,7 +251,7 @@ L0110:
 		mov	cx,8
 		xor	si,si
 		xor	dx,dx
-L0132:
+dead_c2p_bit_lo:
 		xor	bp,bp
 		shl	bh,1
 		rcl	bp,1
@@ -268,24 +268,24 @@ L0132:
 		shl	dx,1
 		cmp	bp,offset _cga_color_map
 		mov	bp,[bp]
-		je	short L0160
+		je	short dead_c2p_zero_lo
 		and	bp,3
 		or	si,bp
-		jmp	short L0165
-L0160:
+		jmp	short dead_c2p_bit_lo_nx
+dead_c2p_zero_lo:
 		and	bp,3
 		or	dx,bp
-L0165:
-		loop	L0132
+dead_c2p_bit_lo_nx:
+		loop	dead_c2p_bit_lo
 		mov	es:[di+4],si
 		not	dx
 		mov	es:[di+6],dx
 		add	di,8
 		pop	cx
 		dec	cx
-		je	short L017B
-		jmp	L00C6
-L017B:
+		je	short dead_c2p_done
+		jmp	dead_c2p_group
+dead_c2p_done:
 		pop	es
 		pop	ds
 		pop	bp
@@ -311,21 +311,21 @@ L017B:
 		shr	ax,1
 		add	si,ax
 		mov	cx,ax
-L01A2:
+dead_expand_group:
 		push	cx
 		mov	ah,[bx]
 		inc	bx
 		mov	cx,8
-L01A9:
+dead_expand_bit:
 		xor	al,al
 		shl	ah,1
-		jae	short L01B0
+		jae	short dead_expand_store
 		lodsb
-L01B0:
+dead_expand_store:
 		stosb
-		loop	L01A9
+		loop	dead_expand_bit
 		pop	cx
-		loop	L01A2
+		loop	dead_expand_group
 		pop	es
 		pop	ds
 		pop	bp
@@ -351,7 +351,7 @@ L01B0:
 		shr	ax,1
 		add	di,ax
 		mov	cx,ax
-L01DF:
+dead_pack_group:
 		push	cx
 		push	bx
 		mov	ax,[si]
@@ -367,19 +367,19 @@ L01DF:
 		pop	bx
 		xor	ax,ax
 		mov	cx,8
-L0204:
+dead_pack_byte:
 		shl	ah,1
 		lodsb
 		or	al,al
-		je	short L020F
+		je	short dead_pack_byte_nx
 		stosb
 		or	ah,1
-L020F:
-		loop	L0204
+dead_pack_byte_nx:
+		loop	dead_pack_byte
 		mov	es:[bx],ah
 		inc	bx
 		pop	cx
-		loop	L01DF
+		loop	dead_pack_group
 		mov	si,[bp+4]
 		sub	di,si
 		mov	ax,di
@@ -391,9 +391,9 @@ L020F:
 		pop	di
 		pop	bp
 		retn
-; L0228: CGA clip_rect_set. It reads the arguments as left, right, top, bottom, as the Tandy
-; L283D does (EGA's L0DEF reads left, top, right, bottom).
-L0228:
+; cga_clip_rect_set: CGA clip_rect_set. It reads the arguments as left, right, top, bottom, as the Tandy
+; tdy_clip_rect_set does (EGA's ega_clip_rect_set reads left, top, right, bottom).
+cga_clip_rect_set:
 		mov	cx,[bp+6]
 		shr	cx,1
 		shr	cx,1
@@ -414,21 +414,21 @@ L0228:
 		sub	cx,di
 		mov	_clip_y2_or_h,cx
 		retn
-; L0262: CGA sprite_list_draw (list pointer at [bp+4]). original's bug (latent: the menu only selects EGA/VGA):
-; it ends in retf though _sprite_list_draw_far calls it near (the EGA twin L0E29 ends in retn).
+; cga_list_draw: CGA sprite_list_draw (list pointer at [bp+4]). original's bug (latent: the menu only selects EGA/VGA):
+; it ends in retf though _sprite_list_draw_far calls it near (the EGA twin ega_list_draw ends in retn).
 ; Seen with _video_mode forced to 0 after the menu: the title picture shows (no sprite list), then
 ; the first sprite_draw of menu_run never returns. The retf pops the near return IP and, as CS, the es
 ; that _sprite_list_draw_far pushed, so execution leaves the code segment. Only the timer's counters
 ; still change; no key is read. CGA is not just unoffered: it cannot pass the main menu.
-; Confirmed with breaks (tools/walker_ret.py): held at L0262 the stack holds 2D96h (the return
+; Confirmed with breaks (tools/walker_ret.py): held at cga_list_draw the stack holds 2D96h (the return
 ; address in _sprite_list_draw_far) and above it the pushed es (DGROUP); let go, the game is next held at
 ; DGROUP:2D96h, in the data, and never after the call. The EGA/VGA twin comes back to the caller.
-L0262:
+cga_list_draw:
 		les	bx,[bp+4]
 		or	bx,bx
-		je	short L026C
+		je	short cga_list_draw_ret
 		call	near ptr _cga_spr_list_set
-L026C:
+cga_list_draw_ret:
 		retf
 
 ; _cga_spr_list_set (called near, es:bx = object list): stores it in _sprite_list and draws it.
@@ -438,31 +438,31 @@ _cga_spr_list_set	label	far
 		mov	word ptr _sprite_list_seg,si
 		mov	ax,bx
 		or	ax,si
-		je	short L0280
+		je	short cga_list_set_ret
 		call	near ptr _cga_spr_list_draw
-L0280:
+cga_list_set_ret:
 		retn
 
 ; _cga_spr_list_draw (called near): walks the object list at _sprite_list, clips and draws each object.
 _cga_spr_list_draw	label	far
 		les	bx,dword ptr _sprite_list
-L0285:
+cga_walk_obj:
 		push	es
 		les	di,es:[bx]
 		mov	ax,es
 		or	ax,di
-		je	short L0295
+		je	short cga_walk_end_j
 		push	bx
 		mov	si,offset _draw_base_off
-		jmp	short L029B
-L0295:
-		jmp	L0313
-L0298:
-		jmp	L030B
-L029B:
+		jmp	short cga_walk_test
+cga_walk_end_j:
+		jmp	cga_walk_done
+cga_walk_next_j:
+		jmp	cga_walk_next
+cga_walk_test:
 		mov	al,es:[di+0Ah]
 		test	al,80h
-		je	L0298
+		je	cga_walk_next_j
 		mov	ax,es:[di]
 		sub	ax,es:[di+14h]
 		mov	bx,ax
@@ -478,62 +478,62 @@ L029B:
 		mov	dx,word ptr _clip_h_or_y2
 		mov	ax,word ptr _spr_row
 		cmp	dx,ax
-		jle	short L0309
+		jle	short cga_walk_culled_j
 		mov	dx,word ptr _clip_w_or_x2
 		mov	ax,word ptr _spr_col
 		cmp	dx,ax
-		jle	short L0309
+		jle	short cga_walk_culled_j
 		mov	dx,ax
 		mov	ax,es:[di+10h]
 		add	dx,ax
-		js	L0298
+		js	cga_walk_next_j
 		mov	ax,word ptr _clip_left
 		cmp	dx,ax
-		jle	short L0309
+		jle	short cga_walk_culled_j
 		mov	ax,word ptr _spr_row
 		mov	dx,ax
 		mov	ax,es:[di+12h]
 		add	dx,ax
-		js	short L0309
+		js	short cga_walk_culled_j
 		mov	ax,word ptr _clip_top
 		cmp	dx,ax
-		jle	short L0309
+		jle	short cga_walk_culled_j
 		push	bx
 		push	di
 		call	near ptr _cga_spr_draw
 		pop	di
 		pop	bx
-L0309:
-		jmp	L0298
-L030B:
+cga_walk_culled_j:
+		jmp	cga_walk_next_j
+cga_walk_next:
 		pop	bx
 		pop	es
 		add	bx,4
-		jmp	L0285
-L0313:
+		jmp	cga_walk_obj
+cga_walk_done:
 		pop	es
 		retn
 ; dead code: nothing reaches this alternate cull entry (it would fall into _cga_spr_clip).
 		test	byte ptr es:[di+0Ah],80h
-		jne	short L031F
-L031C:
-		jmp	L0395
-L031F:
+		jne	short cga_dead_cull_test
+cga_dead_cull_out_j:
+		jmp	cga_clip_reject
+cga_dead_cull_test:
 		mov	ax,word ptr _spr_col
 		add	ax,es:[di+10h]
-		js	L031C
+		js	cga_dead_cull_out_j
 		cmp	ax,word ptr _clip_left
-		jle	L031C
+		jle	cga_dead_cull_out_j
 		mov	ax,word ptr _spr_row
 		add	ax,es:[di+12h]
-		js	short L0395
+		js	short cga_clip_reject
 		cmp	ax,word ptr _clip_top
-		jle	short L0395
+		jle	short cga_clip_reject
 		cmp	ax,word ptr _spr_col
-		jle	short L0395
+		jle	short cga_clip_reject
 		mov	ax,word ptr _clip_h_or_y2
 		cmp	ax,word ptr _spr_row
-		jle	short L0395
+		jle	short cga_clip_reject
 
 ; _cga_spr_clip (called near): computes the clipped source/destination window of one object.
 _cga_spr_clip	label	far
@@ -541,97 +541,97 @@ _cga_spr_clip	label	far
 		mov	word ptr _spr_dst_col,0
 		mov	ax,word ptr _clip_left
 		sub	ax,word ptr _spr_col
-		jns	short L0367
+		jns	short cga_clip_skipc_set
 		neg	ax
 		mov	word ptr _spr_dst_col,ax
 		xor	ax,ax
-L0367:
+cga_clip_skipc_set:
 		mov	word ptr _spr_skip_cols,ax
 		and	ax,ax
-		je	short L0373
+		je	short cga_clip_right
 		or	byte ptr _blit_clip_flags,2
-L0373:
+cga_clip_right:
 		mov	ax,word ptr _clip_w_or_x2
 		sub	ax,word ptr _spr_col
-		js	short L0398
+		js	short cga_clip_right_cut
 		sub	ax,es:[di+10h]
-		js	short L0398
+		js	short cga_clip_right_cut
 		or	byte ptr _blit_clip_flags,1
 		mov	ax,word ptr _spr_skip_cols
 		neg	ax
 		add	ax,es:[di+10h]
 		mov	word ptr _blit_width,ax
-		jmp	short L03AA
-L0395:
+		jmp	short cga_clip_width_set
+cga_clip_reject:
 		xor	ax,ax
 		retn
-L0398:
+cga_clip_right_cut:
 		or	byte ptr _blit_clip_flags,1
 		mov	ax,word ptr _spr_skip_cols
 		neg	ax
 		add	ax,word ptr _clip_w_or_x2
 		sub	ax,word ptr _spr_col
-L03AA:
+cga_clip_width_set:
 		mov	word ptr _blit_width,ax
 		mov	word ptr _spr_dst_row,0
 		mov	ax,word ptr _clip_top
 		sub	ax,word ptr _spr_row
-		jns	short L03C3
+		jns	short cga_clip_skipr_set
 		neg	ax
 		mov	word ptr _spr_dst_row,ax
 		xor	ax,ax
-L03C3:
+cga_clip_skipr_set:
 		mov	word ptr _spr_skip_rows,ax
 		mov	ax,word ptr _clip_h_or_y2
 		sub	ax,word ptr _spr_row
-		js	short L03E0
+		js	short cga_clip_bottom_cut
 		sub	ax,es:[di+12h]
-		js	short L03E0
+		js	short cga_clip_bottom_cut
 		mov	ax,word ptr _spr_skip_rows
 		neg	ax
 		add	ax,es:[di+12h]
-		jmp	short L03ED
-L03E0:
+		jmp	short cga_clip_rows_set
+cga_clip_bottom_cut:
 		mov	ax,word ptr _spr_skip_rows
 		neg	ax
 		add	ax,word ptr _clip_h_or_y2
 		sub	ax,word ptr _spr_row
-L03ED:
+cga_clip_rows_set:
 		mov	word ptr _blit_rows,ax
 		mov	ax,word ptr _spr_dst_row
 		add	ax,word ptr _clip_top
 		test	ax,ax
-		je	short L03FF
+		je	short cga_clip_dst_off
 		mov	bl,50h
 		mul	bl
-L03FF:
+cga_clip_dst_off:
 		add	ax,si
 		add	ax,word ptr _spr_dst_col
 		add	ax,word ptr _clip_left
 		mov	word ptr _spr_dst_off,ax
 		cmp	word ptr _blit_width,0FFFFh
-		je	short L0423
-		js	short L0423
+		je	short cga_clip_reject_j
+		js	short cga_clip_reject_j
 		test	word ptr _blit_rows,0FFFFh
-		je	short L0423
-		js	short L0423
+		je	short cga_clip_reject_j
+		js	short cga_clip_reject_j
 		or	ax,1
 		retn
-L0423:
-		jmp	L0395
+cga_clip_reject_j:
+		jmp	cga_clip_reject
 
 ; _cga_spr_draw (called near): sets up the clip window and the blit descriptor at _blit_desc, then
-; L048E blits it: patches the row entry (L051D/L08B5) and the shift handlers
-; (L053E/L08D6, from T3217/T324F) for the x parity, and loops w_3213 rows.
-; L0C24 aborts to DOS (text mode, print dl, int 20h).
+; cga_blit blits it: patches the row entry (cblt_and_entry_patch/cblt_or_entry_patch) and the shift handlers
+; (cblt_and_words_patch/cblt_or_words_patch, from T3217/T324F) for the x parity, and loops w_3213 rows.
+; spr_mode_abort aborts to DOS (text mode, print dl, int 20h).
 _cga_spr_draw	label	far
 		call	near ptr _cga_spr_clip
 		mov	ax,_spr_skip_rows
 		test	ax,ax
-		je	short L0436
+		je	short cga_draw_src_off
 		mov	bl,es:[di+10h]
 		mul	bl
-L0436:
+cga_draw_src_off:
 		add	ax,_spr_skip_cols
 		mov	_spr_src_off,ax
 		mov	ax,_blit_rows
@@ -643,7 +643,7 @@ L0436:
 		mov	_blit_dst_stride,cx
 		mov	_blit_width,ax
 ; original's bug (latent: the menu only selects EGA/VGA): no es: override here or on [di+8] below,
-; so the sprite struct is read through DS (the EGA twin at L10A6 uses es:[di+0Ch]).
+; so the sprite struct is read through DS (the EGA twin at ega_draw_desc uses es:[di+0Ch]).
 		les	di,[di+0Ch]
 		mov	ax,es
 		mov	_blit_src_seg,ax
@@ -661,11 +661,11 @@ L0436:
 		mov	si,offset _blit_desc
 		push	es
 		push	di
-		call	L048E
+		call	cga_blit
 		pop	di
 		pop	es
 		retn
-L048E:
+cga_blit:
 		mov	ax,[si+12h]
 		dec	ax
 		mov	cs:w_3213,ax
@@ -679,23 +679,23 @@ L048E:
 		sub	bx,ax
 		mov	cs:w_320F,bx
 		test	ax,1
-		mov	bx,offset L0522
-		jne	short L04BF
-		mov	bx,offset L053E
-L04BF:
-		mov	word ptr cs:L051D+1,bx
+		mov	bx,offset cblt_and_odd_byte
+		jne	short cblt_and_entry_set
+		mov	bx,offset cblt_and_words_patch
+cblt_and_entry_set:
+		mov	word ptr cs:cblt_and_entry_patch+1,bx
 		test	ax,1
-		mov	bx,offset L08BA
-		jne	short L04CF
-		mov	bx,offset L08D6
-L04CF:
-		mov	word ptr cs:L08B5+1,bx
+		mov	bx,offset cblt_or_odd_byte
+		jne	short cblt_or_entry_set
+		mov	bx,offset cblt_or_words_patch
+cblt_or_entry_set:
+		mov	word ptr cs:cblt_or_entry_patch+1,bx
 		xchg	bx,ax
 		and	bx,-2
 		mov	ax,word ptr cs:T3217[bx]
-		mov	word ptr cs:L053E+1,ax
+		mov	word ptr cs:cblt_and_words_patch+1,ax
 		mov	ax,word ptr cs:T324F[bx]
-		mov	word ptr cs:L08D6+1,ax
+		mov	word ptr cs:cblt_or_words_patch+1,ax
 		push	word ptr cs:w_3213
 		push	ds
 		push	si
@@ -705,22 +705,22 @@ L04CF:
 		xor	bh,bh
 		mov	di,word ptr cs:T3287[bx]
 		lds	si,[si+8]
-L0503:
+cblt_and_row:
 		mov	dx,di
 		not	dx
 		mov	al,cs:b_3215
 		test	al,2
-		je	short L051D
+		je	short cblt_and_entry_patch
 		mov	dl,es:[bp-1]
 		mov	dh,0FFh
 		ror	dx,cl
 		not	di
 		and	dx,di
 		not	di
-L051D:
+cblt_and_entry_patch:
 		mov	ax,0
 		jmp	ax
-L0522:
+cblt_and_odd_byte:
 		mov	ah,es:[bp]
 		mov	al,0FFh
 		ror	ax,cl
@@ -735,10 +735,10 @@ L0522:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L053E:
+cblt_and_words_patch:
 		mov	ax,0
 		jmp	ax
-L0543:
+cblt_and_w27:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -755,7 +755,7 @@ L0543:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L0561:
+cblt_and_w26:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -772,7 +772,7 @@ L0561:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L057F:
+cblt_and_w25:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -789,7 +789,7 @@ L057F:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L059D:
+cblt_and_w24:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -806,7 +806,7 @@ L059D:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L05BB:
+cblt_and_w23:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -823,7 +823,7 @@ L05BB:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L05D9:
+cblt_and_w22:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -840,7 +840,7 @@ L05D9:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L05F7:
+cblt_and_w21:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -857,7 +857,7 @@ L05F7:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L0615:
+cblt_and_w20:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -874,7 +874,7 @@ L0615:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L0633:
+cblt_and_w19:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -891,7 +891,7 @@ L0633:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L0651:
+cblt_and_w18:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -908,7 +908,7 @@ L0651:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L066F:
+cblt_and_w17:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -925,7 +925,7 @@ L066F:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L068D:
+cblt_and_w16:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -942,7 +942,7 @@ L068D:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L06AB:
+cblt_and_w15:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -959,7 +959,7 @@ L06AB:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L06C9:
+cblt_and_w14:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -976,7 +976,7 @@ L06C9:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L06E7:
+cblt_and_w13:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -993,7 +993,7 @@ L06E7:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L0705:
+cblt_and_w12:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1010,7 +1010,7 @@ L0705:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L0723:
+cblt_and_w11:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1027,7 +1027,7 @@ L0723:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L0741:
+cblt_and_w10:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1044,7 +1044,7 @@ L0741:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L075F:
+cblt_and_w9:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1061,7 +1061,7 @@ L075F:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L077D:
+cblt_and_w8:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1078,7 +1078,7 @@ L077D:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L079B:
+cblt_and_w7:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1095,7 +1095,7 @@ L079B:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L07B9:
+cblt_and_w6:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1112,7 +1112,7 @@ L07B9:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L07D7:
+cblt_and_w5:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1129,7 +1129,7 @@ L07D7:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L07F5:
+cblt_and_w4:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1146,7 +1146,7 @@ L07F5:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L0813:
+cblt_and_w3:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1163,7 +1163,7 @@ L0813:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L0831:
+cblt_and_w2:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1180,7 +1180,7 @@ L0831:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L084F:
+cblt_and_w1:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1199,37 +1199,37 @@ L084F:
 		not	di
 		mov	al,cs:b_3215
 		and	al,1
-		jne	short L0879
+		jne	short cblt_and_row_next
 		or	dx,di
 		and	[si],dh
-L0879:
+cblt_and_row_next:
 		dec	word ptr cs:w_3213
-		js	short L088D
+		js	short cblt_or_setup
 		add	bp,cs:w_3211
 		add	si,cs:w_320F
-		jmp	L0503
-L088D:
+		jmp	cblt_and_row
+cblt_or_setup:
 		pop	si
 		pop	ds
 		pop	word ptr cs:w_3213
 		mov	cl,[si+16h]
 		les	bp,[si]
 		lds	si,[si+8]
-L089C:
+cblt_or_row:
 		mov	dx,0
 		mov	al,cs:b_3215
 		test	al,2
-		je	short L08B5
+		je	short cblt_or_entry_patch
 		mov	dl,es:[bp-1]
 		xor	dh,dh
 		ror	dx,cl
 		not	di
 		and	dx,di
 		not	di
-L08B5:
+cblt_or_entry_patch:
 		mov	ax,0
 		jmp	ax
-L08BA:
+cblt_or_odd_byte:
 		mov	ah,es:[bp]
 		xor	al,al
 		ror	ax,cl
@@ -1244,10 +1244,10 @@ L08BA:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L08D6:
+cblt_or_words_patch:
 		mov	ax,0
 		jmp	ax
-L08DB:
+cblt_or_w27:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1264,7 +1264,7 @@ L08DB:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L08F9:
+cblt_or_w26:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1281,7 +1281,7 @@ L08F9:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L0917:
+cblt_or_w25:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1298,7 +1298,7 @@ L0917:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L0935:
+cblt_or_w24:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1315,7 +1315,7 @@ L0935:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L0953:
+cblt_or_w23:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1332,7 +1332,7 @@ L0953:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L0971:
+cblt_or_w22:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1349,7 +1349,7 @@ L0971:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L098F:
+cblt_or_w21:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1366,7 +1366,7 @@ L098F:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L09AD:
+cblt_or_w20:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1383,7 +1383,7 @@ L09AD:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L09CB:
+cblt_or_w19:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1400,7 +1400,7 @@ L09CB:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L09E9:
+cblt_or_w18:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1417,7 +1417,7 @@ L09E9:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L0A07:
+cblt_or_w17:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1434,7 +1434,7 @@ L0A07:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L0A25:
+cblt_or_w16:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1451,7 +1451,7 @@ L0A25:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L0A43:
+cblt_or_w15:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1468,7 +1468,7 @@ L0A43:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L0A61:
+cblt_or_w14:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1485,7 +1485,7 @@ L0A61:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L0A7F:
+cblt_or_w13:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1502,7 +1502,7 @@ L0A7F:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L0A9D:
+cblt_or_w12:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1519,7 +1519,7 @@ L0A9D:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L0ABB:
+cblt_or_w11:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1536,7 +1536,7 @@ L0ABB:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L0AD9:
+cblt_or_w10:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1553,7 +1553,7 @@ L0AD9:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L0AF7:
+cblt_or_w9:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1570,7 +1570,7 @@ L0AF7:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L0B15:
+cblt_or_w8:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1587,7 +1587,7 @@ L0B15:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L0B33:
+cblt_or_w7:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1604,7 +1604,7 @@ L0B33:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L0B51:
+cblt_or_w6:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1621,7 +1621,7 @@ L0B51:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L0B6F:
+cblt_or_w5:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1638,7 +1638,7 @@ L0B6F:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L0B8D:
+cblt_or_w4:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1655,7 +1655,7 @@ L0B8D:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L0BAB:
+cblt_or_w3:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1672,7 +1672,7 @@ L0BAB:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L0BC9:
+cblt_or_w2:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1689,7 +1689,7 @@ L0BC9:
 		and	bx,di
 		mov	dx,bx
 		not	di
-L0BE7:
+cblt_or_w1:
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1708,18 +1708,18 @@ L0BE7:
 		not	di
 		mov	al,cs:b_3215
 		and	al,1
-		jne	short L0C0F
+		jne	short cblt_or_row_next
 		or	[si],dh
-L0C0F:
+cblt_or_row_next:
 		dec	word ptr cs:w_3213
-		js	short L0C23
+		js	short cblt_done
 		add	bp,cs:w_3211
 		add	si,cs:w_320F
-		jmp	L089C
-L0C23:
+		jmp	cblt_or_row
+cblt_done:
 		retn
-; L0C24: abort (video_mode 4 in every table): text mode 3, print the character in al, int 20h.
-L0C24:
+; spr_mode_abort: abort (video_mode 4 in every table): text mode 3, print the character in al, int 20h.
+spr_mode_abort:
 		push	ax
 		mov	ax,3
 		int	10h
@@ -1728,11 +1728,11 @@ L0C24:
 		mov	ah,2
 		int	21h
 		int	20h
-; L0C33: EGA/VGA rect_show: nothing to do.
-L0C33:
+; ega_rect_show_ret: EGA/VGA rect_show: nothing to do.
+ega_rect_show_ret:
 		retn
-; L0C34 (es:di -> sprite bank): EGA/VGA sprite_bank_fixup: as L006A, with _ega_spr_image_fixup on each entry.
-L0C34:
+; ega_bank_fixup (es:di -> sprite bank): EGA/VGA sprite_bank_fixup: as cga_bank_fixup, with _ega_spr_image_fixup on each entry.
+ega_bank_fixup:
 		mov	ax,es
 		mov	bx,es:[di]
 		xchg	bh,bl
@@ -1744,7 +1744,7 @@ L0C34:
 		mov	cx,bx
 		mov	bx,es:[di+2]
 		or	cx,bx
-		je	short L0C76
+		je	short ega_bank_done
 		xchg	bh,bl
 		mov	cx,bx
 		and	cx,15
@@ -1759,13 +1759,13 @@ L0C34:
 		mov	es:[di],cx
 		call	near ptr _ega_spr_image_fixup
 		add	di,4
-		jmp	L0C34
-L0C76:
+		jmp	ega_bank_fixup
+ega_bank_done:
 		retn
 
 ; _ega_spr_image_fixup (called near): reorders the bytes of an image's 8-byte groups in place for the
-; video mode in _video_mode (saved in w_0DED). Its only caller is the EGA/VGA L0C34, so the
-; video_mode 0 branch (L0CD3) is never reached: the CGA driver's fixup L006A does not call it.
+; video mode in _video_mode (saved in w_0DED). Its only caller is the EGA/VGA ega_bank_fixup, so the
+; video_mode 0 branch (efix_dead_cga_row) is never reached: the CGA driver's fixup cga_bank_fixup does not call it.
 _ega_spr_image_fixup	label	far
 		push	ds
 		push	di
@@ -1779,12 +1779,12 @@ _ega_spr_image_fixup	label	far
 		xchg	ch,cl
 		mov	[di-2],cx
 		and	cx,cx
-		js	short L0C96
-		je	short L0C96
-		jmp	short L0C99
-L0C96:
-		jmp	L0DE7
-L0C99:
+		js	short efix_exit_j
+		je	short efix_exit_j
+		jmp	short efix_header
+efix_exit_j:
+		jmp	efix_exit
+efix_header:
 		mov	ax,[di-4]
 		xchg	ah,al
 		mov	[di-4],ax
@@ -1801,21 +1801,21 @@ L0C99:
 		xchg	al,ah
 		mov	[di-0Ah],ax
 		and	al,0C0h
-		jne	L0C96
+		jne	efix_exit_j
 		mov	si,di
-; video_mode 0 falls into L0CD3: never reached (see above).
+; video_mode 0 falls into efix_dead_cga_row: never reached (see above).
 		mov	ax,cs:w_0DED
 		cmp	ax,0
-		jne	L0DAC
-L0CD3:
+		jne	efix_row
+efix_dead_cga_row:
 		mov	ax,[di-4]
 		shr	ax,1
 		shr	ax,1
 		mov	dx,ax
 		and	dx,dx
-		js	L0C96
-		je	L0C96
-L0CE2:
+		js	efix_exit_j
+		je	efix_exit_j
+efix_dead_cga_group:
 		mov	al,[si+2]
 		mov	ah,[si+1]
 		mov	[si+1],al
@@ -1903,22 +1903,22 @@ L0CE2:
 		mov	[si+6],ax
 		add	si,8
 		dec	dx
-		jne	short L0DA6
-		loop	short L0DA9
-		jmp	short L0DE7
-L0DA6:
-		jmp	L0CE2
-L0DA9:
-		jmp	L0CD3
-L0DAC:
+		jne	short efix_dead_group_j
+		loop	short efix_dead_row_j
+		jmp	short efix_exit
+efix_dead_group_j:
+		jmp	efix_dead_cga_group
+efix_dead_row_j:
+		jmp	efix_dead_cga_row
+efix_row:
 		mov	ax,[di-4]
 		shr	ax,1
 		shr	ax,1
 		mov	dx,ax
 		and	dx,dx
-		js	short L0DE7
-		je	short L0DE7
-L0DBB:
+		js	short efix_exit
+		je	short efix_exit
+efix_group:
 		mov	al,[si+2]
 		mov	ah,[si+1]
 		mov	[si+1],al
@@ -1933,9 +1933,9 @@ L0DBB:
 		mov	[si+6],al
 		add	si,8
 		dec	dx
-		jne	L0DBB
-		loop	L0DAC
-L0DE7:
+		jne	efix_group
+		loop	efix_row
+efix_exit:
 		pop	cx
 		pop	ax
 		pop	si
@@ -1943,8 +1943,8 @@ L0DE7:
 		pop	ds
 		retn
 w_0DED		dw	0		; saved by _ega_spr_image_fixup (cs: variable)
-; L0DEF: EGA/VGA clip_rect_set (left, top, right, bottom at [bp+4..0Ah]).
-L0DEF:
+; ega_clip_rect_set: EGA/VGA clip_rect_set (left, top, right, bottom at [bp+4..0Ah]).
+ega_clip_rect_set:
 		mov	ax,[bp+4]
 		shr	ax,1
 		shr	ax,1
@@ -1967,13 +1967,13 @@ L0DEF:
 		sub	dx,ax
 		mov	word ptr _clip_h_or_y2,dx
 		retn
-; L0E29: EGA/VGA sprite_list_draw (list pointer at [bp+4]).
-L0E29:
+; ega_list_draw: EGA/VGA sprite_list_draw (list pointer at [bp+4]).
+ega_list_draw:
 		les	bx,[bp+4]
 		or	bx,bx
-		je	short L0E33
+		je	short ega_list_draw_ret
 		call	near ptr _ega_spr_list_set
-L0E33:
+ega_list_draw_ret:
 		retn
 
 ; _ega_spr_list_set (called near, es:bx = object list): the 16-colour twin of _cga_spr_list_set.
@@ -1983,47 +1983,47 @@ _ega_spr_list_set	label	far
 		mov	word ptr _sprite_list_seg,si
 		mov	ax,bx
 		or	ax,si
-		je	short L0E47
+		je	short ega_list_set_ret
 		call	near ptr _ega_spr_list_draw
-L0E47:
+ega_list_set_ret:
 		retn
 
 ; _ega_spr_list_draw (called near): walks the object list at _sprite_list and clips each against the view.
 _ega_spr_list_draw	label	far
 		les	bx,_sprite_list
-L0E4C:
+ega_walk_obj:
 		push	es
 		les	di,es:[bx]
 		mov	ax,es
 		or	ax,di
-		je	short L0E59
+		je	short ega_walk_end_j
 		push	bx
-		jmp	short L0E5F
-L0E59:
-		jmp	L0EFF
-L0E5C:
-		jmp	L0EF7
-L0E5F:
+		jmp	short ega_walk_test
+ega_walk_end_j:
+		jmp	ega_walk_done
+ega_walk_next_j:
+		jmp	ega_walk_next
+ega_walk_test:
 		mov	al,es:[di+0Ah]
 		test	al,80h
-		je	L0E5C
+		je	ega_walk_next_j
 		mov	ax,es:[di]
 		test	byte ptr es:[di+0Ah],20h
-		je	short L0E81
+		je	short ega_walk_x_noflip
 		mov	bx,es:[di+10h]
 		shl	bx,1
 		shl	bx,1
 		sub	ax,bx
 		add	ax,es:[di+14h]
-		jmp	short L0E85
-L0E81:
+		jmp	short ega_walk_x_snap
+ega_walk_x_noflip:
 		sub	ax,es:[di+14h]
-L0E85:
+ega_walk_x_snap:
 		test	byte ptr es:[di+0Ah],1
-		je	short L0E92
+		je	short ega_walk_cull
 		add	ax,4
 		and	ax,0FFF8h
-L0E92:
+ega_walk_cull:
 		mov	bx,ax
 		and	bx,7
 		mov	cs:b_3216,bl
@@ -2037,68 +2037,68 @@ L0E92:
 		mov	dx,_clip_y2_or_h
 		mov	ax,_spr_row
 		cmp	dx,ax
-		jle	L0E5C
+		jle	ega_walk_next_j
 		mov	dx,_clip_x2_or_w
 		mov	ax,_spr_col
 		cmp	dx,ax
-		jle	L0E5C
+		jle	ega_walk_next_j
 		mov	dx,ax
 		mov	ax,es:[di+10h]
 		shr	ax,1
 		add	dx,ax
-		js	L0E5C
+		js	ega_walk_next_j
 		mov	ax,_clip_left
 		cmp	dx,ax
-		jl	L0E5C
+		jl	ega_walk_next_j
 		mov	ax,_spr_row
 		mov	dx,ax
 		mov	ax,es:[di+12h]
 		add	dx,ax
-		js	short L0EF7
+		js	short ega_walk_next
 		mov	ax,_clip_top
 		cmp	dx,ax
-		jl	short L0EF7
+		jl	short ega_walk_next
 		push	bx
 		push	di
 		call	near ptr _ega_spr_draw
 		pop	di
 		pop	bx
-		jmp	L0E5C
-L0EF7:
+		jmp	ega_walk_next_j
+ega_walk_next:
 		pop	bx
 		pop	es
 		add	bx,4
-		jmp	L0E4C
-L0EFF:
+		jmp	ega_walk_obj
+ega_walk_done:
 		pop	es
 		retn
 ; dead code: nothing reaches this alternate cull entry (it would fall into _ega_spr_clip).
 		test	byte ptr es:[di+0Ah],80h
-		jne	short L0F0B
-L0F08:
-		jmp	L0F9E
-L0F0B:
+		jne	short ega_dead_cull_test
+ega_dead_cull_out_j:
+		jmp	ega_clip_reject
+ega_dead_cull_test:
 		mov	ax,es:[di+10h]
 		shr	ax,1
 		add	ax,_spr_col
-		js	L0F08
+		js	ega_dead_cull_out_j
 		cmp	ax,_clip_left
-		jle	L0F08
+		jle	ega_dead_cull_out_j
 		mov	ax,es:[di+12h]
 		cmp	ax,64h
-		jge	L0F08
+		jge	ega_dead_cull_out_j
 		add	ax,_spr_row
-		js	L0F9E
+		js	ega_clip_reject
 		cmp	ax,_clip_top
-		jle	L0F9E
+		jle	ega_clip_reject
 		mov	ax,_clip_x2_or_w
 		cmp	ax,_spr_col
-		jle	short L0F9E
+		jle	short ega_clip_reject
 		mov	ax,_clip_top
 		add	ax,_clip_y2_or_h
-		js	short L0F9E
+		js	short ega_clip_reject
 		cmp	ax,_spr_row
-		jle	short L0F9E
+		jle	short ega_clip_reject
 
 ; _ega_spr_clip (called near): the 16-colour twin of _cga_spr_clip (clip window).
 _ega_spr_clip	label	far
@@ -2106,106 +2106,106 @@ _ega_spr_clip	label	far
 		mov	word ptr _spr_dst_col,0
 		mov	ax,word ptr _clip_left
 		sub	ax,word ptr _spr_col
-		jns	short L0F6B
+		jns	short ega_clip_skipc_set
 		neg	ax
 		mov	word ptr _spr_dst_col,ax
 		xor	ax,ax
-L0F6B:
+ega_clip_skipc_set:
 		mov	word ptr _spr_skip_cols,ax
 		and	ax,ax
-		je	short L0F77
+		je	short ega_clip_right
 		or	byte ptr _blit_clip_flags,2
-L0F77:
+ega_clip_right:
 		mov	ax,word ptr _clip_x2_or_w
 		sub	ax,word ptr _spr_col
-		js	short L0FA1
+		js	short ega_clip_right_cut
 		mov	bx,es:[di+10h]
 		shr	bx,1
 		inc	bx
 		sub	ax,bx
-		js	short L0FA1
+		js	short ega_clip_right_cut
 		mov	ax,es:[di+10h]
 		shr	ax,1
 		sub	ax,word ptr _spr_skip_cols
-		jns	short L0F99
+		jns	short ega_clip_width_pos
 		xor	ax,ax
-L0F99:
+ega_clip_width_pos:
 		mov	word ptr _blit_width,ax
-		jmp	short L0FB3
-L0F9E:
+		jmp	short ega_clip_width_set
+ega_clip_reject:
 		xor	ax,ax
 		retn
-L0FA1:
+ega_clip_right_cut:
 		mov	ax,word ptr _spr_skip_cols
 		neg	ax
 		add	ax,word ptr _clip_x2_or_w
 		sub	ax,word ptr _spr_col
 		or	byte ptr _blit_clip_flags,1
-L0FB3:
+ega_clip_width_set:
 		mov	word ptr _blit_width,ax
 		mov	word ptr _spr_dst_row,0
 		mov	ax,word ptr _clip_top
 		sub	ax,word ptr _spr_row
-		jns	short L0FCC
+		jns	short ega_clip_skipr_set
 		neg	ax
 		mov	word ptr _spr_dst_row,ax
 		xor	ax,ax
-L0FCC:
+ega_clip_skipr_set:
 		mov	word ptr _spr_skip_rows,ax
 		mov	ax,word ptr _clip_top
 		add	ax,word ptr _clip_h_or_y2
 		sub	ax,word ptr _spr_row
-		js	short L0FED
+		js	short ega_clip_bottom_cut
 		sub	ax,es:[di+12h]
-		js	short L0FED
+		js	short ega_clip_bottom_cut
 		mov	ax,word ptr _spr_skip_rows
 		neg	ax
 		add	ax,es:[di+12h]
-		jmp	short L0FFE
-L0FED:
+		jmp	short ega_clip_rows_set
+ega_clip_bottom_cut:
 		mov	ax,word ptr _spr_skip_rows
 		neg	ax
 		add	ax,word ptr _clip_top
 		add	ax,word ptr _clip_h_or_y2
 		sub	ax,word ptr _spr_row
-L0FFE:
+ega_clip_rows_set:
 		mov	word ptr _blit_rows,ax
 		mov	ax,word ptr _spr_dst_row
 		add	ax,word ptr _clip_top
 		test	ax,ax
-		je	short L1010
+		je	short ega_clip_dst_off
 		mov	bl,28h
 		mul	bl
-L1010:
+ega_clip_dst_off:
 		add	ax,word ptr _draw_base_off
 		add	ax,word ptr _spr_dst_col
 		add	ax,word ptr _clip_left
 		mov	word ptr _spr_dst_off,ax
 		mov	ax,word ptr _blit_width
 		and	ax,ax
-		je	short L103A
-		js	short L103A
+		je	short ega_clip_reject_j
+		js	short ega_clip_reject_j
 		mov	ax,word ptr _blit_rows
 		and	ax,ax
-		je	short L103A
-		js	short L103A
+		je	short ega_clip_reject_j
+		js	short ega_clip_reject_j
 		cmp	ax,64h
-		jge	short L103A
+		jge	short ega_clip_reject_j
 		or	ax,1
 		retn
-L103A:
-		jmp	L0F9E
+ega_clip_reject_j:
+		jmp	ega_clip_reject
 
 ; _ega_spr_draw (called near): sets up the blit descriptor at _blit_desc and calls _ega_blit.
 _ega_spr_draw	label	far
 		call	near ptr _ega_spr_clip
 		mov	ax,word ptr _spr_skip_rows
 		test	ax,ax
-		je	short L104F
+		je	short ega_draw_src_off
 		mov	bl,es:[di+10h]
 		add	bl,bl
 		mul	bl
-L104F:
+ega_draw_src_off:
 		add	ax,word ptr _spr_skip_cols
 		add	ax,word ptr _spr_skip_cols
 		add	ax,word ptr _spr_skip_cols
@@ -2219,14 +2219,14 @@ L104F:
 		xor	ch,ch
 		mov	dh,ch
 		mov	byte ptr _blit_mode,0
-		jmp	short L10A6
-; dead code: nothing reaches this blit_mode 1 entry (to L10A6).
+		jmp	short ega_draw_desc
+; dead code: nothing reaches this blit_mode 1 entry (to ega_draw_desc).
 		mov	ax,word ptr _spr_skip_rows
 		test	ax,ax
-		je	short L1087
+		je	short ega_dead_m1_src_off
 		mov	bl,es:[di+10h]
 		mul	bl
-L1087:
+ega_dead_m1_src_off:
 		add	ax,word ptr _spr_skip_cols
 		add	ax,word ptr _spr_skip_cols
 		mov	word ptr _spr_src_off,ax
@@ -2237,7 +2237,7 @@ L1087:
 		sub	cl,al
 		xor	ch,ch
 		mov	byte ptr _blit_mode,1
-L10A6:
+ega_draw_desc:
 		push	es
 		push	di
 		mov	al,cs:b_3216
@@ -2260,8 +2260,8 @@ L10A6:
 		retn
 
 ; _ega_blit ('label far' but called near, ends in retn; ds:si -> blit descriptor): EGA planar blit; programs the
-; graphics controller, picks a row handler from T328F by mode, patches L25E1 and
-; the plane pattern words below, then runs the row handlers (L11EA on).
+; graphics controller, picks a row handler from T328F by mode, patches eblt_handler_patch and
+; the plane pattern words below, then runs the row handlers (eblt_col_40 on).
 _ega_blit	label	far
 		push	ds
 		mov	al,[si+17h]
@@ -2271,8 +2271,8 @@ _ega_blit	label	far
 		mov	ax,[si+12h]
 		dec	ax
 		mov	cs:w_3213,ax
-		js	L2139
-L10FD:
+		js	eblt_done
+eblt_setup:
 		mov	bx,[si+10h]
 		mov	ax,[si+0Eh]
 		sub	ax,bx
@@ -2285,10 +2285,10 @@ L10FD:
 		mov	dx,3CEh
 		mov	al,5
 		out	dx,al
-		jmp	short L111B
-L111B:
-		jmp	short L111D
-L111D:
+		jmp	short eblt_gc5_delay
+eblt_gc5_delay:
+		jmp	short eblt_gc5_data
+eblt_gc5_data:
 		inc	dx
 		mov	al,0
 		out	dx,al
@@ -2299,10 +2299,10 @@ L111D:
 		mov	dx,3CEh
 		mov	al,3
 		out	dx,al
-		jmp	short L112D
-L112D:
-		jmp	short L112F
-L112F:
+		jmp	short eblt_gc3_delay
+eblt_gc3_delay:
+		jmp	short eblt_gc3_data
+eblt_gc3_data:
 		inc	dx
 		mov	al,0
 		out	dx,al
@@ -2313,10 +2313,10 @@ L112F:
 		mov	dx,3C4h
 		mov	al,2
 		out	dx,al
-		jmp	short L113F
-L113F:
-		jmp	short L1141
-L1141:
+		jmp	short eblt_seq2_delay
+eblt_seq2_delay:
+		jmp	short eblt_seq2_data
+eblt_seq2_data:
 		inc	dx
 		mov	al,0Fh
 		out	dx,al
@@ -2333,16 +2333,16 @@ L1141:
 		mov	dx,cs:[bp+4]
 		mov	di,cs:[bp]
 		mov	ax,cs:[bx+di]
-		mov	word ptr cs:L25E1+1,ax
+		mov	word ptr cs:eblt_handler_patch+1,ax
 		mov	ax,cs:[bp+2]
 		push	ax
 		push	bx
 		mov	al,cs:b_320E
 		mov	bx,offset T11DA
 		and	al,40h
-		je	short L117B
+		je	short eblt_planes_copy
 		mov	bx,offset T11E2
-L117B:
+eblt_planes_copy:
 		mov	ax,cs:[bx]
 		mov	cs:w_11D5,ax
 		mov	al,cs:[bx+2]
@@ -2360,21 +2360,21 @@ L117B:
 		add	bx,bx
 		mov	di,word ptr cs:T3325[bx]
 		cmp	dx,4
-		je	short L11CA
+		je	short eblt_step4
 		cmp	dx,2
-		je	short L11CC
+		je	short eblt_step2
 		cmp	dx,1
-		je	short L11C8
+		je	short eblt_bad_step_j
 		cmp	dx,3
-		je	short L11C8
-L11C3:
+		je	short eblt_bad_step_j
+eblt_bad_step:
 		mov	ah,1
-		jmp	L0C24
-L11C8:
-		jmp	L11C3
-L11CA:
+		jmp	spr_mode_abort
+eblt_bad_step_j:
+		jmp	eblt_bad_step
+eblt_step4:
 		add	cx,cx
-L11CC:
+eblt_step2:
 		add	cx,cx
 		mov	cs:w_3211,cx
 		jmp	ax
@@ -2385,7 +2385,7 @@ b_11D8		db	0
 b_11D9		db	0
 T11DA		dw	0102h,2,4,8		; plane patterns, mode bit 40h clear
 T11E2		dw	0102h,2,8,4		; mode bit 40h set
-L11EA:
+eblt_col_40:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -2431,7 +2431,7 @@ L11EA:
 		and	bx,di
 		and	cx,di
 		not	di
-L1249:
+eblt_col_39:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -2477,7 +2477,7 @@ L1249:
 		and	bx,di
 		and	cx,di
 		not	di
-L12A8:
+eblt_col_38:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -2523,7 +2523,7 @@ L12A8:
 		and	bx,di
 		and	cx,di
 		not	di
-L1307:
+eblt_col_37:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -2569,7 +2569,7 @@ L1307:
 		and	bx,di
 		and	cx,di
 		not	di
-L1366:
+eblt_col_36:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -2615,7 +2615,7 @@ L1366:
 		and	bx,di
 		and	cx,di
 		not	di
-L13C5:
+eblt_col_35:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -2661,7 +2661,7 @@ L13C5:
 		and	bx,di
 		and	cx,di
 		not	di
-L1424:
+eblt_col_34:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -2707,7 +2707,7 @@ L1424:
 		and	bx,di
 		and	cx,di
 		not	di
-L1483:
+eblt_col_33:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -2753,7 +2753,7 @@ L1483:
 		and	bx,di
 		and	cx,di
 		not	di
-L14E2:
+eblt_col_32:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -2799,7 +2799,7 @@ L14E2:
 		and	bx,di
 		and	cx,di
 		not	di
-L1541:
+eblt_col_31:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -2845,7 +2845,7 @@ L1541:
 		and	bx,di
 		and	cx,di
 		not	di
-L15A0:
+eblt_col_30:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -2891,7 +2891,7 @@ L15A0:
 		and	bx,di
 		and	cx,di
 		not	di
-L15FF:
+eblt_col_29:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -2937,7 +2937,7 @@ L15FF:
 		and	bx,di
 		and	cx,di
 		not	di
-L165E:
+eblt_col_28:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -2983,7 +2983,7 @@ L165E:
 		and	bx,di
 		and	cx,di
 		not	di
-L16BD:
+eblt_col_27:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3029,7 +3029,7 @@ L16BD:
 		and	bx,di
 		and	cx,di
 		not	di
-L171C:
+eblt_col_26:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3075,7 +3075,7 @@ L171C:
 		and	bx,di
 		and	cx,di
 		not	di
-L177B:
+eblt_col_25:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3121,7 +3121,7 @@ L177B:
 		and	bx,di
 		and	cx,di
 		not	di
-L17DA:
+eblt_col_24:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3167,7 +3167,7 @@ L17DA:
 		and	bx,di
 		and	cx,di
 		not	di
-L1839:
+eblt_col_23:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3213,7 +3213,7 @@ L1839:
 		and	bx,di
 		and	cx,di
 		not	di
-L1898:
+eblt_col_22:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3259,7 +3259,7 @@ L1898:
 		and	bx,di
 		and	cx,di
 		not	di
-L18F7:
+eblt_col_21:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3305,7 +3305,7 @@ L18F7:
 		and	bx,di
 		and	cx,di
 		not	di
-L1956:
+eblt_col_20:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3351,7 +3351,7 @@ L1956:
 		and	bx,di
 		and	cx,di
 		not	di
-L19B5:
+eblt_col_19:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3397,7 +3397,7 @@ L19B5:
 		and	bx,di
 		and	cx,di
 		not	di
-L1A14:
+eblt_col_18:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3443,7 +3443,7 @@ L1A14:
 		and	bx,di
 		and	cx,di
 		not	di
-L1A73:
+eblt_col_17:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3489,7 +3489,7 @@ L1A73:
 		and	bx,di
 		and	cx,di
 		not	di
-L1AD2:
+eblt_col_16:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3535,7 +3535,7 @@ L1AD2:
 		and	bx,di
 		and	cx,di
 		not	di
-L1B31:
+eblt_col_15:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3581,7 +3581,7 @@ L1B31:
 		and	bx,di
 		and	cx,di
 		not	di
-L1B90:
+eblt_col_14:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3627,7 +3627,7 @@ L1B90:
 		and	bx,di
 		and	cx,di
 		not	di
-L1BEF:
+eblt_col_13:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3673,7 +3673,7 @@ L1BEF:
 		and	bx,di
 		and	cx,di
 		not	di
-L1C4E:
+eblt_col_12:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3719,7 +3719,7 @@ L1C4E:
 		and	bx,di
 		and	cx,di
 		not	di
-L1CAD:
+eblt_col_11:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3765,7 +3765,7 @@ L1CAD:
 		and	bx,di
 		and	cx,di
 		not	di
-L1D0C:
+eblt_col_10:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3811,7 +3811,7 @@ L1D0C:
 		and	bx,di
 		and	cx,di
 		not	di
-L1D6B:
+eblt_col_9:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3857,7 +3857,7 @@ L1D6B:
 		and	bx,di
 		and	cx,di
 		not	di
-L1DCA:
+eblt_col_8:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3903,7 +3903,7 @@ L1DCA:
 		and	bx,di
 		and	cx,di
 		not	di
-L1E29:
+eblt_col_7:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3949,7 +3949,7 @@ L1E29:
 		and	bx,di
 		and	cx,di
 		not	di
-L1E88:
+eblt_col_6:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3995,7 +3995,7 @@ L1E88:
 		and	bx,di
 		and	cx,di
 		not	di
-L1EE7:
+eblt_col_5:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -4041,7 +4041,7 @@ L1EE7:
 		and	bx,di
 		and	cx,di
 		not	di
-L1F46:
+eblt_col_4:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -4087,7 +4087,7 @@ L1F46:
 		and	bx,di
 		and	cx,di
 		not	di
-L1FA5:
+eblt_col_3:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -4133,7 +4133,7 @@ L1FA5:
 		and	bx,di
 		and	cx,di
 		not	di
-L2004:
+eblt_col_2:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -4179,7 +4179,7 @@ L2004:
 		and	bx,di
 		and	cx,di
 		not	di
-L2063:
+eblt_col_1:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -4227,7 +4227,7 @@ L2063:
 		not	di
 		mov	al,cs:b_3215
 		and	al,1
-		jne	short L20FA
+		jne	short eblt_row_next
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
@@ -4250,17 +4250,17 @@ L2063:
 		mov	al,cs:b_11D9
 		out	dx,al
 		mov	[si],ch
-L20FA:
+eblt_row_next:
 		dec	word ptr cs:w_3213
-		js	short L2139
+		js	short eblt_done
 		add	bp,cs:w_3211
 		add	si,cs:w_320F
-L210B:
+eblt_row_start:
 		xor	bx,bx
 		xor	cx,cx
 		mov	al,cs:b_3215
 		and	al,2
-		je	short L2136
+		je	short eblt_row_go
 		mov	bx,es:[bp-4]
 		mov	ax,es:[bp-2]
 		mov	cl,cs:b_3216
@@ -4273,15 +4273,15 @@ L210B:
 		and	bx,di
 		and	cx,di
 		not	di
-L2136:
-		jmp	L25E1
-L2139:
+eblt_row_go:
+		jmp	eblt_handler_patch
+eblt_done:
 		mov	dx,3CEh
 		mov	ax,0FF08h
 		out	dx,ax
 		pop	ds
 		retn
-L2142:
+eblt_m1_col_27:
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4304,7 +4304,7 @@ L2142:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-L216D:
+eblt_m1_col_26:
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4327,7 +4327,7 @@ L216D:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-L2198:
+eblt_m1_col_25:
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4350,7 +4350,7 @@ L2198:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-L21C3:
+eblt_m1_col_24:
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4373,7 +4373,7 @@ L21C3:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-L21EE:
+eblt_m1_col_23:
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4396,7 +4396,7 @@ L21EE:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-L2219:
+eblt_m1_col_22:
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4419,7 +4419,7 @@ L2219:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-L2244:
+eblt_m1_col_21:
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4442,7 +4442,7 @@ L2244:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-L226F:
+eblt_m1_col_20:
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4465,7 +4465,7 @@ L226F:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-L229A:
+eblt_m1_col_19:
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4488,7 +4488,7 @@ L229A:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-L22C5:
+eblt_m1_col_18:
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4511,7 +4511,7 @@ L22C5:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-L22F0:
+eblt_m1_col_17:
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4534,7 +4534,7 @@ L22F0:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-L231B:
+eblt_m1_col_16:
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4557,7 +4557,7 @@ L231B:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-L2346:
+eblt_m1_col_15:
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4580,7 +4580,7 @@ L2346:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-L2371:
+eblt_m1_col_14:
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4603,7 +4603,7 @@ L2371:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-L239C:
+eblt_m1_col_13:
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4626,7 +4626,7 @@ L239C:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-L23C7:
+eblt_m1_col_12:
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4649,7 +4649,7 @@ L23C7:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-L23F2:
+eblt_m1_col_11:
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4672,7 +4672,7 @@ L23F2:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-L241D:
+eblt_m1_col_10:
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4695,7 +4695,7 @@ L241D:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-L2448:
+eblt_m1_col_9:
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4718,7 +4718,7 @@ L2448:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-L2473:
+eblt_m1_col_8:
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4741,7 +4741,7 @@ L2473:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-L249E:
+eblt_m1_col_7:
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4764,7 +4764,7 @@ L249E:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-L24C9:
+eblt_m1_col_6:
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4787,7 +4787,7 @@ L24C9:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-L24F4:
+eblt_m1_col_5:
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4810,7 +4810,7 @@ L24F4:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-L251F:
+eblt_m1_col_4:
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4833,7 +4833,7 @@ L251F:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-L254A:
+eblt_m1_col_3:
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4856,7 +4856,7 @@ L254A:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-L2575:
+eblt_m1_col_2:
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4879,7 +4879,7 @@ L2575:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-L25A0:
+eblt_m1_col_1:
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4902,23 +4902,23 @@ L25A0:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-L25CB:
+eblt_m1_row_next:
 		dec	word ptr cs:w_3213
-		js	short L25DE
+		js	short eblt_m1_done_j
 		add	bp,cs:w_3211
 		add	si,cs:w_320F
-L25DC:
-		jmp	short L25E1
-L25DE:
-		jmp	L2139
-L25E1:
+eblt_m1_row_start:
+		jmp	short eblt_handler_patch
+eblt_m1_done_j:
+		jmp	eblt_done
+eblt_handler_patch:
 		mov	ax,0
 		jmp	ax
 
 ; ---- Tandy (video mode 3): not live in this release (see the head of this file and GFXMODE's _mode_avail) ----
-; L25E6: the Tandy (mode 3) rectangle copy; L266A converts planar words;
-; L27F2/L283D/L286B: the Tandy (mode 3) variants of L006A, L0228, L0262 and _ega_spr_list_draw.
-L25E6:
+; tdy_rect_show: the Tandy (mode 3) rectangle copy; tdy_image_fixup converts planar words;
+; tdy_bank_fixup/tdy_clip_rect_set/tdy_list_draw: the Tandy (mode 3) variants of cga_bank_fixup, cga_clip_rect_set, cga_list_draw and _ega_spr_list_draw.
+tdy_rect_show:
 		mov	cx,[bp+6]
 		shr	cx,1
 		add	cx,1
@@ -4950,7 +4950,7 @@ L25E6:
 		mov	ax,bx
 		add	ax,ax
 		mov	bp,0A0h
-L262C:
+tdy_show_row_quad:
 		mov	cx,bx
 		rep	movsw
 		sub	si,ax
@@ -4977,9 +4977,9 @@ L262C:
 		add	di,bp
 		add	si,bp
 		dec	dx
-		jne	L262C
+		jne	tdy_show_row_quad
 		retn
-L266A:
+tdy_image_fixup:
 		push	ds
 		push	di
 		push	si
@@ -4991,26 +4991,26 @@ L266A:
 		mov	cx,[di-24h]
 		xchg	ch,cl
 		and	cx,cx
-		js	short L2683
-		je	short L2683
+		js	short tfix_exit_j
+		je	short tfix_exit_j
 		mov	si,di
-		jmp	short L2686
-L2683:
-		jmp	L27EE
-L2686:
+		jmp	short tfix_row
+tfix_exit_j:
+		jmp	tfix_empty_j
+tfix_row:
 		mov	ax,[di-22h]
 		xchg	ah,al
 		shr	ax,1
 		shr	ax,1
 		mov	dx,ax
 		and	dx,dx
-		js	L2683
-		je	L2683
+		js	tfix_exit_j
+		je	tfix_exit_j
 		mov	ax,[di-16h]
 		xchg	ah,al
 		cmp	ax,3
-		jne	L27F0
-L26A4:
+		jne	tfix_not3_j
+tfix_group:
 		push	cx
 		push	dx
 		push	di
@@ -5171,9 +5171,9 @@ L26A4:
 		pop	cx
 		add	si,8
 		dec	dx
-		jne	short L27EB
-		loop	short L27E8
-L27E0:
+		jne	short tfix_group_j
+		loop	short tfix_row_j
+tfix_exit:
 		pop	dx
 		pop	cx
 		pop	bx
@@ -5182,21 +5182,21 @@ L27E0:
 		pop	di
 		pop	ds
 		retn
-L27E8:
-		jmp	L2686
-L27EB:
-		jmp	L26A4
-L27EE:
-		jmp	L27E0
-L27F0:
-		jmp	L27E0
-L27F2:
+tfix_row_j:
+		jmp	tfix_row
+tfix_group_j:
+		jmp	tfix_group
+tfix_empty_j:
+		jmp	tfix_exit
+tfix_not3_j:
+		jmp	tfix_exit
+tdy_bank_fixup:
 		les	di,[bp+4]
-L27F5:
+tdy_bank_entry:
 		mov	ax,es
 		mov	bx,es:[di]
 		cmp	bx,-1
-		je	short L2837
+		je	short tdy_bank_next
 		xchg	bh,bl
 		ror	bx,1
 		ror	bx,1
@@ -5206,7 +5206,7 @@ L27F5:
 		mov	cx,bx
 		mov	bx,es:[di+2]
 		or	cx,bx
-		je	short L283C
+		je	short tdy_bank_done
 		xchg	bh,bl
 		mov	cx,bx
 		and	cx,15
@@ -5219,17 +5219,17 @@ L27F5:
 		add	ax,bx
 		mov	es:[di+2],ax
 		mov	es:[di],cx
-		call	L266A
-L2837:
+		call	tdy_image_fixup
+tdy_bank_next:
 		add	di,4
-		jmp	L27F5
-L283C:
+		jmp	tdy_bank_entry
+tdy_bank_done:
 		retn
-; L283D: the Tandy driver's clip setup (video_mode 3). A latent bug in the original: it
+; tdy_clip_rect_set: the Tandy driver's clip setup (video_mode 3). A latent bug in the original: it
 ; reads clip_rect_set's arguments as left, right, top, bottom (they are left, top, right, bottom) and
 ; writes only _clip_x2_or_w/_clip_y2_or_h, while its clipper reads _clip_w_or_x2/_clip_h_or_y2 (left at
 ; EGA's 28h, C8h). Never seen: only EGA and VGA can be chosen (GFXMODE's _mode_avail, keys F2/F3).
-L283D:
+tdy_clip_rect_set:
 		mov	cx,[bp+6]
 		shr	cx,1
 		add	cx,1
@@ -5246,41 +5246,41 @@ L283D:
 		sub	cx,di
 		mov	_clip_y2_or_h,cx
 		retn
-L286B:
+tdy_list_draw:
 		les	bx,[bp+4]
 		or	bx,bx
-		je	short L2875
-		call	L2876
-L2875:
+		je	short tdy_list_draw_ret
+		call	tdy_spr_list_set
+tdy_list_draw_ret:
 		retn
-L2876:
+tdy_spr_list_set:
 		mov	word ptr _sprite_list,bx
 		mov	si,es
 		mov	_sprite_list_seg,si
 		mov	ax,bx
 		or	ax,si
-		je	short L2889
-		call	L288A
-L2889:
+		je	short tdy_list_set_ret
+		call	tdy_spr_list_draw
+tdy_list_set_ret:
 		retn
-L288A:
+tdy_spr_list_draw:
 		les	bx,_sprite_list
-L288E:
+tdy_walk_obj:
 		push	es
 		les	di,es:[bx]
 		mov	ax,es
 		or	ax,di
-		je	short L289B
+		je	short tdy_walk_end_j
 		push	bx
-		jmp	short L28A1
-L289B:
-		jmp	L292D
-L289E:
-		jmp	L2925
-L28A1:
+		jmp	short tdy_walk_test
+tdy_walk_end_j:
+		jmp	tdy_walk_done
+tdy_walk_next_j:
+		jmp	tdy_walk_next
+tdy_walk_test:
 		mov	al,es:[di+0Ah]
 		test	al,80h
-		je	L289E
+		je	tdy_walk_next_j
 		mov	ax,es:[di]
 		sub	ax,es:[di+14h]
 		mov	bx,ax
@@ -5295,174 +5295,174 @@ L28A1:
 		mov	_spr_row,ax
 		mov	ax,es:[di+10h]
 		shr	ax,1
-		je	L289E
+		je	tdy_walk_next_j
 		mov	ax,es:[di+12h]
 		and	ax,ax
-		je	L289E
+		je	tdy_walk_next_j
 		mov	dx,_clip_h_or_y2
 		mov	ax,_spr_row
 		cmp	dx,ax
-		jle	L289E
+		jle	tdy_walk_next_j
 		mov	dx,_clip_w_or_x2
 		mov	ax,_spr_col
 		cmp	dx,ax
-		jle	L289E
+		jle	tdy_walk_next_j
 		mov	dx,ax
 		mov	ax,es:[di+10h]
 		shr	ax,1
 		add	dx,ax
-		js	L289E
+		js	tdy_walk_next_j
 		mov	ax,_clip_left
 		cmp	dx,ax
-		jle	L289E
+		jle	tdy_walk_next_j
 		mov	ax,_spr_row
 		mov	dx,ax
 		mov	ax,es:[di+12h]
 		add	dx,ax
-		js	short L2925
+		js	short tdy_walk_next
 		mov	ax,_clip_top
 		cmp	dx,ax
-		jle	short L2925
+		jle	short tdy_walk_next
 		push	bx
 		push	di
-		call	L2A59
+		call	tdy_spr_draw
 		pop	di
 		pop	bx
-		jmp	L289E
-L2925:
+		jmp	tdy_walk_next_j
+tdy_walk_next:
 		pop	bx
 		pop	es
 		add	bx,4
-		jmp	L288E
-L292D:
+		jmp	tdy_walk_obj
+tdy_walk_done:
 		pop	es
 		retn
-; dead code: nothing reaches this alternate cull entry (it would fall into L2975).
+; dead code: nothing reaches this alternate cull entry (it would fall into tdy_spr_clip).
 		test	byte ptr es:[di+0Ah],80h
-		jne	short L2939
-L2936:
-		jmp	L29C3
-L2939:
+		jne	short tdy_dead_cull_test
+tdy_dead_cull_out_j:
+		jmp	tdy_clip_reject
+tdy_dead_cull_test:
 		mov	ax,es:[di+10h]
 		shr	ax,1
 		add	ax,_spr_col
-		js	L2936
+		js	tdy_dead_cull_out_j
 		cmp	ax,_clip_left
-		jle	L2936
+		jle	tdy_dead_cull_out_j
 		mov	ax,es:[di+12h]
 		cmp	ax,64h
-		jge	L2936
+		jge	tdy_dead_cull_out_j
 		add	ax,_spr_row
-		js	L29C3
+		js	tdy_clip_reject
 		cmp	ax,_clip_top
-		jle	short L29C3
+		jle	short tdy_clip_reject
 		mov	ax,_clip_w_or_x2
 		cmp	ax,_spr_col
-		jle	short L29C3
+		jle	short tdy_clip_reject
 		mov	ax,_clip_h_or_y2
 		cmp	ax,_spr_row
-		jle	short L29C3
-L2975:
+		jle	short tdy_clip_reject
+tdy_spr_clip:
 		mov	byte ptr _blit_clip_flags,0
 		mov	word ptr _spr_dst_col,0
 		mov	ax,_clip_left
 		sub	ax,_spr_col
-		jns	short L2990
+		jns	short tdy_clip_skipc_set
 		neg	ax
 		mov	_spr_dst_col,ax
 		xor	ax,ax
-L2990:
+tdy_clip_skipc_set:
 		mov	_spr_skip_cols,ax
 		and	ax,ax
-		je	short L299C
+		je	short tdy_clip_right
 		or	byte ptr _blit_clip_flags,2
-L299C:
+tdy_clip_right:
 		mov	ax,_clip_w_or_x2
 		sub	ax,_spr_col
-		js	short L29C6
+		js	short tdy_clip_right_cut
 		mov	bx,es:[di+10h]
 		shr	bx,1
 		inc	bx
 		sub	ax,bx
-		js	short L29C6
+		js	short tdy_clip_right_cut
 		mov	ax,es:[di+10h]
 		shr	ax,1
 		sub	ax,_spr_skip_cols
-		jns	short L29BE
+		jns	short tdy_clip_width_pos
 		xor	ax,ax
-L29BE:
+tdy_clip_width_pos:
 		mov	_blit_width,ax
-		jmp	short L29D8
-L29C3:
+		jmp	short tdy_clip_width_set
+tdy_clip_reject:
 		xor	ax,ax
 		retn
-L29C6:
+tdy_clip_right_cut:
 		mov	ax,_spr_skip_cols
 		neg	ax
 		add	ax,_clip_w_or_x2
 		sub	ax,_spr_col
 		or	byte ptr _blit_clip_flags,1
-L29D8:
+tdy_clip_width_set:
 		mov	_blit_width,ax
 		mov	word ptr _spr_dst_row,0
 		mov	ax,_clip_top
 		sub	ax,_spr_row
-		jns	short L29F1
+		jns	short tdy_clip_skipr_set
 		neg	ax
 		mov	_spr_dst_row,ax
 		xor	ax,ax
-L29F1:
+tdy_clip_skipr_set:
 		mov	_spr_skip_rows,ax
 		mov	ax,_clip_h_or_y2
 		sub	ax,_spr_row
-		js	short L2A0E
+		js	short tdy_clip_bottom_cut
 		sub	ax,es:[di+12h]
-		js	short L2A0E
+		js	short tdy_clip_bottom_cut
 		mov	ax,_spr_skip_rows
 		neg	ax
 		add	ax,es:[di+12h]
-		jmp	short L2A1B
-L2A0E:
+		jmp	short tdy_clip_rows_set
+tdy_clip_bottom_cut:
 		mov	ax,_spr_skip_rows
 		neg	ax
 		add	ax,_clip_h_or_y2
 		sub	ax,_spr_row
-L2A1B:
+tdy_clip_rows_set:
 		mov	_blit_rows,ax
 		mov	ax,_spr_dst_row
 		add	ax,_clip_top
 		test	ax,ax
-		je	short L2A2D
+		je	short tdy_clip_dst_off
 		mov	bl,0A0h
 		mul	bl
-L2A2D:
+tdy_clip_dst_off:
 		add	ax,offset _draw_base_off
 		add	ax,_spr_dst_col
 		add	ax,_clip_left
 		mov	_spr_dst_off,ax
 		mov	ax,_blit_width
 		and	ax,ax
-		je	short L2A56
-		js	short L2A56
+		je	short tdy_clip_reject_j
+		js	short tdy_clip_reject_j
 		mov	ax,_blit_rows
 		and	ax,ax
-		je	short L2A56
-		js	short L2A56
+		je	short tdy_clip_reject_j
+		js	short tdy_clip_reject_j
 		cmp	ax,64h
-		jge	short L2A56
+		jge	short tdy_clip_reject_j
 		or	ax,1
 		retn
-L2A56:
-		jmp	L29C3
-L2A59:
-		call	L2975
+tdy_clip_reject_j:
+		jmp	tdy_clip_reject
+tdy_spr_draw:
+		call	tdy_spr_clip
 		mov	ax,_spr_skip_rows
 		test	ax,ax
-		je	short L2A6B
+		je	short tdy_draw_src_off
 		mov	bl,es:[di+10h]
 		shr	bl,1
 		mul	bl
-L2A6B:
+tdy_draw_src_off:
 		add	ax,_spr_skip_cols
 		mov	_spr_src_off,ax
 		mov	ax,_blit_width
@@ -5473,14 +5473,14 @@ L2A6B:
 		xor	ch,ch
 		mov	dh,ch
 		mov	byte ptr _blit_mode,0
-		jmp	short L2AB6
-; dead code: nothing reaches this blit_mode 1 entry (to L2AB6).
+		jmp	short tdy_draw_desc
+; dead code: nothing reaches this blit_mode 1 entry (to tdy_draw_desc).
 		mov	ax,_spr_skip_rows
 		test	ax,ax
-		je	short L2A97
+		je	short tdy_dead_m1_src_off
 		mov	bl,es:[di+10h]
 		mul	bl
-L2A97:
+tdy_dead_m1_src_off:
 		add	ax,_spr_skip_cols
 		add	ax,_spr_skip_cols
 		mov	_spr_src_off,ax
@@ -5491,13 +5491,13 @@ L2A97:
 		sub	cl,al
 		xor	ch,ch
 		mov	byte ptr _blit_mode,1
-L2AB6:
+tdy_draw_desc:
 		push	es
 		push	di
 		mov	al,cs:b_3216
 		mov	byte ptr _blit_shift,al
 ; original's bug (latent: the menu only selects EGA/VGA): no es: override, so the sprite struct is
-; read through DS (the EGA twin at L10A6 uses es:[di+0Ch]).
+; read through DS (the EGA twin at ega_draw_desc uses es:[di+0Ch]).
 		les	bp,[di+0Ch]
 		add	bp,_spr_src_off
 		mov	_blit_desc,bp
@@ -5516,7 +5516,7 @@ L2AB6:
 		retn
 
 ; _tdy_blit ('label far' but called near, ends in retn; ds:si -> blit descriptor): draws a byte-plane image row by row;
-; selects a row routine from T3335 by mode [si+15h], patches the mov ax at L2BE3
+; selects a row routine from T3335 by mode [si+15h], patches the mov ax at tblt_handler_patch
 ; with the per-row handler, and loops w_3213 rows.
 _tdy_blit	label	far
 		push	ds
@@ -5527,8 +5527,8 @@ _tdy_blit	label	far
 		mov	ax,[si+12h]
 		dec	ax
 		mov	cs:w_3213,ax
-		js	L2BDF
-L2B0C:
+		js	tblt_done
+tblt_setup:
 		mov	bx,[si+10h]
 		mov	ax,[si+0Eh]
 		sub	ax,bx
@@ -5547,7 +5547,7 @@ L2B0C:
 		add	bp,ax
 		mov	di,cs:[bp]
 		mov	ax,cs:[bx+di]
-		mov	word ptr cs:L2BE3+1,ax
+		mov	word ptr cs:tblt_handler_patch+1,ax
 		mov	ax,cs:[bp+2]
 		les	bp,[si]
 		lds	si,[si+8]
@@ -5558,11 +5558,11 @@ L2B0C:
 		mov	dl,byte ptr cs:T33FB[bx]
 		mov	cs:w_3211,cx
 		jmp	ax
-L2B5E:
+tblt_row:
 		push	dx
 		and	cl,cl
-		jne	short L2B7B
-L2B63:
+		jne	short tblt_byte_shift
+tblt_byte_plain:
 		mov	bl,es:[bp]
 		inc	bp
 		xor	bh,bh
@@ -5572,10 +5572,10 @@ L2B63:
 		mov	[si],al
 		inc	si
 		dec	dh
-		jne	L2B63
+		jne	tblt_byte_plain
 		pop	dx
-		jmp	short L2BAE
-L2B7B:
+		jmp	short tblt_row_next
+tblt_byte_shift:
 		mov	al,es:[bp]
 		inc	bp
 		mov	cl,cs:b_3216
@@ -5594,35 +5594,35 @@ L2B7B:
 		and	bl,dl
 		not	dl
 		dec	dh
-		jne	L2B7B
+		jne	tblt_byte_shift
 		pop	dx
 		mov	al,cs:b_3215
 		and	al,1
-		jne	short L2BAE
-L2BAE:
+		jne	short tblt_row_next
+tblt_row_next:
 		dec	word ptr cs:w_3213
-		js	short L2BDF
+		js	short tblt_done
 		add	bp,cs:w_3211
 		add	si,cs:w_320F
-L2BBF:
+tblt_row_start:
 		mov	cl,cs:b_3216
 		mov	di,offset T2BE8
 		xor	bl,bl
 		mov	al,cs:b_3215
 		and	al,2
-		je	short L2BDD
+		je	short tblt_row_go
 		mov	bl,es:[bp-1]
 		ror	bl,cl
 		not	dl
 		and	bl,dl
 		not	dl
-L2BDD:
-		jmp	short L2BE3
-L2BDF:
+tblt_row_go:
+		jmp	short tblt_handler_patch
+tblt_done:
 		pop	ds
 		retn
-		jmp	L2BDF
-L2BE3:
+		jmp	tblt_done
+tblt_handler_patch:
 		mov	ax,0
 		jmp	ax
 T2BE8		db	0FFh,15 dup (0F0h)	; 16x16 nibble mask table for _tdy_blit
@@ -5641,19 +5641,19 @@ T2BE8		db	0FFh,15 dup (0F0h)	; 16x16 nibble mask table for _tdy_blit
 		db	0Fh,15 dup (0)
 		db	0Fh,15 dup (0)
 		db	0Fh,15 dup (0)
-L2CE8:
+bank_fixup_m5_ret:
 		retn
-L2CE9:
+blit_desc_m5_ret:
 		retn
-L2CEA:
+rect_show_m5_ret:
 		retn
-L2CEB:
+list_draw_m5_ret:
 		retn
-L2CEC:
+clip_set_m5_ret:
 		retn
 
 ; The far entries that dispatch by _video_mode: each table holds the handlers of modes 0 (CGA),
-; 1 (EGA), 2 (VGA), 3 (Tandy), 4 (L0C24: abort) and 5 (a bare retn); handlers are called near.
+; 1 (EGA), 2 (VGA), 3 (Tandy), 4 (spr_mode_abort: abort) and 5 (a bare retn); handlers are called near.
 ; _sprite_bank_fixup_far: es:di = the far pointer at the caller's [bp+4], then the mode's bank fixup.
 _sprite_bank_fixup_far	label	far
 		push	di
@@ -5673,7 +5673,7 @@ _sprite_bank_fixup_far	label	far
 		pop	si
 		pop	di
 		retf
-T2D09	dw	L006A,L0C34,L0C34,L27F2,L0C24,L2CE8
+T2D09	dw	cga_bank_fixup,ega_bank_fixup,ega_bank_fixup,tdy_bank_fixup,spr_mode_abort,bank_fixup_m5_ret
 
 ; _blit_desc_draw_far (dx:ax = blit descriptor): the mode's blitter with ds:si = the descriptor.
 _blit_desc_draw_far	label	far
@@ -5697,7 +5697,7 @@ _blit_desc_draw_far	label	far
 		pop	si
 		pop	di
 		retf
-T2D37	dw	L048E,_ega_blit,_ega_blit,_tdy_blit,L0C24,L2CE9
+T2D37	dw	cga_blit,_ega_blit,_ega_blit,_tdy_blit,spr_mode_abort,blit_desc_m5_ret
 
 ; _rect_show_far (arguments at the caller's [bp+4..0Ah]): the mode's rectangle copy to the screen.
 _rect_show_far	label	far
@@ -5719,7 +5719,7 @@ _rect_show_far	label	far
 		pop	si
 		pop	di
 		retf
-T2D61	dw	_cga_rect_show,L0C33,L0C33,L25E6,L0C24,L2CEA
+T2D61	dw	_cga_rect_show,ega_rect_show_ret,ega_rect_show_ret,tdy_rect_show,spr_mode_abort,rect_show_m5_ret
 
 ; _sprite_list_draw_far (list pointer at the caller's [bp+4]): loads _draw_base_off/_seg from the
 ; current draw page, then the mode's list walker.
@@ -5749,7 +5749,7 @@ _sprite_list_draw_far	label	far
 		pop	si
 		pop	di
 		retf
-T2D9C	dw	L0262,L0E29,L0E29,L286B,L0C24,L2CEB
+T2D9C	dw	cga_list_draw,ega_list_draw,ega_list_draw,tdy_list_draw,spr_mode_abort,list_draw_m5_ret
 
 ; _clip_rect_set_far (arguments at the caller's [bp+4..0Ah]): the mode's clip setup.
 _clip_rect_set_far	label	far
@@ -5771,7 +5771,7 @@ _clip_rect_set_far	label	far
 		pop	si
 		pop	di
 		retf
-T2DC6	dw	L0228,L0DEF,L0DEF,L283D,L0C24,L2CEC
+T2DC6	dw	cga_clip_rect_set,ega_clip_rect_set,ega_clip_rect_set,tdy_clip_rect_set,spr_mode_abort,clip_set_m5_ret
 
 ; _draw_page_set_far (page index at the caller's [bp+4]): points _draw_page_ptr at that entry of _screen_pages.
 _draw_page_set_far	label	far
@@ -5815,7 +5815,7 @@ prep_sprite:
 		les	bx,es:[si]
 		mov	ax,es
 		or	ax,bx
-		jne	short L2E11
+		jne	short prep_have_obj
 		pop	es
 		pop	es
 		pop	ds
@@ -5823,7 +5823,7 @@ prep_sprite:
 		pop	si
 		pop	di
 		retf
-L2E11:
+prep_have_obj:
 		mov	ax,es:[bx+4]
 		shl	ax,1
 		shl	ax,1
@@ -5836,9 +5836,9 @@ L2E11:
 		mov	ax,ds
 		mov	es:[bx+0Eh],ax
 		or	ax,di
-		jne	short L2E3A
+		jne	short prep_copy_header
 		mov	word ptr es:[bx+0Ah],0
-L2E3A:
+prep_copy_header:
 		mov	ax,[di-2]
 		mov	es:[bx+12h],ax
 		mov	ax,[di-4]
@@ -5850,12 +5850,12 @@ L2E3A:
 		mov	ax,[di-0Ch]
 		mov	es:[bx+18h],ax
 		cmp	ax,3
-		jb	short L2E65
+		jb	short prep_recs_clamped
 		mov	ax,3
-L2E65:
+prep_recs_clamped:
 		mov	es:[bx+18h],ax
 		or	ax,ax
-		je	short L2E90
+		je	short prep_flags
 		push	ds
 		push	di
 		push	es
@@ -5864,7 +5864,7 @@ L2E65:
 		mov	cx,ax
 		lea	si,[di-0Ch]
 		lea	di,[bx+1Ah]
-L2E7A:
+prep_rec_copy:
 		dec	si
 		dec	si
 		movsw
@@ -5880,13 +5880,13 @@ L2E7A:
 		movsw
 		dec	si
 		dec	si
-		loop	L2E7A
+		loop	prep_rec_copy
 		pop	cx
 		pop	si
 		pop	es
 		pop	di
 		pop	ds
-L2E90:
+prep_flags:
 		mov	al,[di-0Ah]
 		mov	es:[bx+0Bh],al
 		and	al,0C0h
@@ -6262,8 +6262,8 @@ _flip_table_init_far	label	far
 		mov	cx,0
 		mov	ax,word ptr _video_mode
 		cmp	ax,0
-		jne	short L3185
-L314F:
+		jne	short flip_ega_byte
+flip_cga_byte:
 		mov	dl,cl
 		shr	dl,1
 		rcr	al,1
@@ -6289,9 +6289,9 @@ L314F:
 		inc	bx
 		inc	cx
 		cmp	cx,0FFh
-		jle	L314F
-		jmp	short L31B1
-L3185:
+		jle	flip_cga_byte
+		jmp	short flip_init_done
+flip_ega_byte:
 		mov	ah,cl
 		shr	ah,1
 		rcl	al,1
@@ -6313,8 +6313,8 @@ L3185:
 		inc	bx
 		inc	cx
 		cmp	cx,0FFh
-		jle	L3185
-L31B1:
+		jle	flip_ega_byte
+flip_init_done:
 		pop	es
 		pop	ds
 		pop	bp
@@ -6377,41 +6377,41 @@ b_3216		db	0		; bit shift (x & 7)
 
 ; Tables: T3217/T324F/T3287 are code offsets into _cga_spr_draw's blitter (patched in),
 ; T3335 holds (table, entry) pairs per blit mode for _tdy_blit, T33FB the edge masks.
-T3217		dw	L0879,L084F,L0831,L0813,L07F5,L07D7,L07B9,L079B	; shift handlers in L048E, even x
-		dw	L077D,L075F,L0741,L0723,L0705,L06E7,L06C9,L06AB
-		dw	L068D,L066F,L0651,L0633,L0615,L05F7,L05D9,L05BB
-		dw	L059D,L057F,L0561,L0543
-T324F		dw	L0C0F,L0BE7,L0BC9,L0BAB,L0B8D,L0B6F,L0B51,L0B33	; odd x
-		dw	L0B15,L0AF7,L0AD9,L0ABB,L0A9D,L0A7F,L0A61,L0A43
-		dw	L0A25,L0A07,L09E9,L09CB,L09AD,L098F,L0971,L0953
-		dw	L0935,L0917,L08F9,L08DB
+T3217		dw	cblt_and_row_next,cblt_and_w1,cblt_and_w2,cblt_and_w3,cblt_and_w4,cblt_and_w5,cblt_and_w6,cblt_and_w7	; shift handlers in cga_blit, even x
+		dw	cblt_and_w8,cblt_and_w9,cblt_and_w10,cblt_and_w11,cblt_and_w12,cblt_and_w13,cblt_and_w14,cblt_and_w15
+		dw	cblt_and_w16,cblt_and_w17,cblt_and_w18,cblt_and_w19,cblt_and_w20,cblt_and_w21,cblt_and_w22,cblt_and_w23
+		dw	cblt_and_w24,cblt_and_w25,cblt_and_w26,cblt_and_w27
+T324F		dw	cblt_or_row_next,cblt_or_w1,cblt_or_w2,cblt_or_w3,cblt_or_w4,cblt_or_w5,cblt_or_w6,cblt_or_w7	; odd x
+		dw	cblt_or_w8,cblt_or_w9,cblt_or_w10,cblt_or_w11,cblt_or_w12,cblt_or_w13,cblt_or_w14,cblt_or_w15
+		dw	cblt_or_w16,cblt_or_w17,cblt_or_w18,cblt_or_w19,cblt_or_w20,cblt_or_w21,cblt_or_w22,cblt_or_w23
+		dw	cblt_or_w24,cblt_or_w25,cblt_or_w26,cblt_or_w27
 T3287		dw	0FFFFh,3FFFh,0FFFh,03FFh	; edge masks
-T328F		dw	offset T329B,L210B,4	; per mode: handler list, entry, step
-		dw	offset T32ED,L25DC,2
-T329B		dw	L20FA,L2063,L2004,L1FA5,L1F46,L1EE7,L1E88,L1E29
-		dw	L1DCA,L1D6B,L1D0C,L1CAD,L1C4E,L1BEF,L1B90,L1B31
-		dw	L1AD2,L1A73,L1A14,L19B5,L1956,L18F7,L1898,L1839
-		dw	L17DA,L177B,L171C,L16BD,L165E,L15FF,L15A0,L1541
-		dw	L14E2,L1483,L1424,L13C5,L1366,L1307,L12A8,L1249
-		dw	L11EA
-T32ED		dw	L25CB,L25A0,L2575,L254A,L251F,L24F4,L24C9,L249E
-		dw	L2473,L2448,L241D,L23F2,L23C7,L239C,L2371,L2346
-		dw	L231B,L22F0,L22C5,L229A,L226F,L2244,L2219,L21EE
-		dw	L21C3,L2198,L216D,L2142
+T328F		dw	offset T329B,eblt_row_start,4	; per mode: handler list, entry, step
+		dw	offset T32ED,eblt_m1_row_start,2
+T329B		dw	eblt_row_next,eblt_col_1,eblt_col_2,eblt_col_3,eblt_col_4,eblt_col_5,eblt_col_6,eblt_col_7
+		dw	eblt_col_8,eblt_col_9,eblt_col_10,eblt_col_11,eblt_col_12,eblt_col_13,eblt_col_14,eblt_col_15
+		dw	eblt_col_16,eblt_col_17,eblt_col_18,eblt_col_19,eblt_col_20,eblt_col_21,eblt_col_22,eblt_col_23
+		dw	eblt_col_24,eblt_col_25,eblt_col_26,eblt_col_27,eblt_col_28,eblt_col_29,eblt_col_30,eblt_col_31
+		dw	eblt_col_32,eblt_col_33,eblt_col_34,eblt_col_35,eblt_col_36,eblt_col_37,eblt_col_38,eblt_col_39
+		dw	eblt_col_40
+T32ED		dw	eblt_m1_row_next,eblt_m1_col_1,eblt_m1_col_2,eblt_m1_col_3,eblt_m1_col_4,eblt_m1_col_5,eblt_m1_col_6,eblt_m1_col_7
+		dw	eblt_m1_col_8,eblt_m1_col_9,eblt_m1_col_10,eblt_m1_col_11,eblt_m1_col_12,eblt_m1_col_13,eblt_m1_col_14,eblt_m1_col_15
+		dw	eblt_m1_col_16,eblt_m1_col_17,eblt_m1_col_18,eblt_m1_col_19,eblt_m1_col_20,eblt_m1_col_21,eblt_m1_col_22,eblt_m1_col_23
+		dw	eblt_m1_col_24,eblt_m1_col_25,eblt_m1_col_26,eblt_m1_col_27
 T3325		dw	0FFFFh,7F7Fh,3F3Fh,1F1Fh,0F0Fh,0707h,0303h,0101h	; edge masks
-T3335		dw	offset T333B,L2BBF,4	; _tdy_blit: handler list, entry, step
-T333B		dw	L2BAE,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E
-		dw	L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E
-		dw	L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E
-		dw	L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E
-		dw	L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E
-		dw	L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E
-		dw	L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E
-		dw	L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E
-		dw	L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E
-		dw	L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E
-		dw	L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E
-		dw	L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E,L2B5E
+T3335		dw	offset T333B,tblt_row_start,4	; _tdy_blit: handler list, entry, step
+T333B		dw	tblt_row_next,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row
+		dw	tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row
+		dw	tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row
+		dw	tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row
+		dw	tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row
+		dw	tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row
+		dw	tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row
+		dw	tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row
+		dw	tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row
+		dw	tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row
+		dw	tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row
+		dw	tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row
 T33FB		dw	0FFFh
 
 S0CEC_TEXT	ends

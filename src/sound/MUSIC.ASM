@@ -9,7 +9,7 @@
 ; meta event (type, one-byte length): 51h tempo, 2Fh end of track, 20h channel prefix, the
 ; rest skipped. Running status is not decoded (see song_track_step).
 ;
-; Device: the word cs:L85B3 (copy in g_5586): 0 PC speaker, 4 MPU-401, 1 AdLib (OPL2). The
+; Device: the word cs:music_dev_word (copy in g_5586): 0 PC speaker, 4 MPU-401, 1 AdLib (OPL2). The
 ; four dispatchers music_silence, song_ev_escape, song_ev_sysex and song_ev_channel pick the
 ; handler of that device; any other value does nothing:
 ;	                0 speaker        4 MPU-401        1 AdLib
@@ -55,7 +55,7 @@ _g_5582	db	000h
 _g_5583	db	000h
 _g_5584	db	000h	; g_5584/5, word: set to 1 by music_detect; otherwise used only by the dead code in music_stop
 _g_5585	db	000h
-_g_5586	dw	0000h	; word: copy of the device word cs:L85B3; music_play does nothing when it is 8000h
+_g_5586	dw	0000h	; word: copy of the device word cs:music_dev_word; music_play does nothing when it is 8000h
 ; three controller messages (B0 7B 00, B0 79 00, B0 07 00) and a word 1: no reader found
 		db	0B0h,07Bh,000h,0B0h,079h,000h,0B0h,007h	; DS:5588, not referenced by name
 		db	000h,001h,000h
@@ -108,19 +108,19 @@ _blit_mem_to_page	proc	near
 _blit_mem_to_page	endp
 
 ; The player's work area in the code segment (0x80CC-0x85B4).
-L80CC	label	byte	; AdLib register shadow: last value written to each OPL2 register (adlib_write), indexed by register
+adlib_reg_shadow	label	byte	; AdLib register shadow: last value written to each OPL2 register (adlib_write), indexed by register
 		db	256 dup (0)
-L81CC	label	byte	; track table, indexed by 4*track: +0 far pointer to the track's next event (16 tracks), +40h dword delta time left (FFFF:FFFF = track ended), +80h byte channel prefix (meta 20h); from +0C0h not referenced
+song_track_tab	label	byte	; track table, indexed by 4*track: +0 far pointer to the track's next event (16 tracks), +40h dword delta time left (FFFF:FFFF = track ended), +80h byte channel prefix (meta 20h); from +0C0h not referenced
 		db	512 dup (0)
-L83CC	label	byte	; speaker: the note sounding on each MIDI channel, one byte per channel (0 = none)
+spk_chan_note	label	byte	; speaker: the note sounding on each MIDI channel, one byte per channel (0 = none)
 		db	32 dup (0)
-L83EC	label	byte	; speaker: word toggling 0/1, which of channels 1 and 2 spk_tick plays next
+spk_turn	label	byte	; speaker: word toggling 0/1, which of channels 1 and 2 spk_tick plays next
 		db	2 dup (0)
-L83EE	label	byte	; speaker: byte, nonzero while the speaker gate (port 61h bits 0-1) is on
+spk_gate_on	label	byte	; speaker: byte, nonzero while the speaker gate (port 61h bits 0-1) is on
 		db	1 dup (0)
-L83EF	label	byte	; speaker: word, the PIT divisor now programmed (0 = silent)
+spk_cur_divisor	label	byte	; speaker: word, the PIT divisor now programmed (0 = silent)
 		db	2 dup (0)
-L83F1	label	byte	; speaker: byte per program number, added to the note's offset in L8489 (a transposition, 2 per semitone)
+spk_prog_transp	label	byte	; speaker: byte per program number, added to the note's offset in spk_divisor_tab (a transposition, 2 per semitone)
 		db	000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h
 		db	000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h
 		db	000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h
@@ -130,15 +130,15 @@ L83F1	label	byte	; speaker: byte per program number, added to the note's offset 
 		db	000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,030h,000h,000h,000h
 		db	000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h
 		db	000h,000h
-L8473	label	byte	; speaker: program number of each MIDI channel (spk_ev_program)
+spk_chan_prog	label	byte	; speaker: program number of each MIDI channel (spk_ev_program)
 		db	16 dup (0)
-L8483	label	byte	; word: play count left (music_play's third argument; song_tick decrements it at each end of song)
+song_plays_left	label	byte	; word: play count left (music_play's third argument; song_tick decrements it at each end of song)
 		db	2 dup (0)
-L8485	label	byte	; far pointer to the start of the song (offset; segment in L8487), for the replay
+song_base_off	label	byte	; far pointer to the start of the song (offset; segment in song_base_seg), for the replay
 		db	2 dup (0)
-L8487	label	byte	; segment of L8485
+song_base_seg	label	byte	; segment of song_base_off
 		db	2 dup (0)
-L8489	label	byte	; speaker: PIT divisor words, read at L8489[2*note + 30h + transposition]: 38 words of 1, then a descending period table
+spk_divisor_tab	label	byte	; speaker: PIT divisor words, read at spk_divisor_tab[2*note + 30h + transposition]: 38 words of 1, then a descending period table
 		db	001h,000h,001h,000h,001h,000h,001h,000h,001h,000h,001h,000h,001h,000h,001h,000h
 		db	001h,000h,001h,000h,001h,000h,001h,000h,001h,000h,001h,000h,001h,000h,001h,000h
 		db	001h,000h,001h,000h,001h,000h,001h,000h,001h,000h,001h,000h,001h,000h,001h,000h
@@ -157,15 +157,15 @@ L8489	label	byte	; speaker: PIT divisor words, read at L8489[2*note + 30h + tran
 		db	039h,002h,019h,002h,0FBh,001h,0DFh,001h,0C4h,001h,0AAh,001h,092h,001h,07Ch,001h
 		db	066h,001h,052h,001h,03Fh,001h,02Dh,001h,01Ch,001h,00Ch,001h,0FDh,000h,0EFh,000h
 		db	0E2h,000h,0D5h,000h,0C9h,000h,0BEh,000h
-L85A1	label	byte	; word: number of tracks still playing (from MThd; 0 = song ended, also forced by an mpu_write timeout)
+song_tracks_live	label	byte	; word: number of tracks still playing (from MThd; 0 = song ended, also forced by an mpu_write timeout)
 		db	2 dup (0)
-L85A3	label	byte	; word: division, ticks per quarter note (from MThd)
+song_division	label	byte	; word: division, ticks per quarter note (from MThd)
 		db	0C0h,000h
-L85A5	label	byte	; tempo in microseconds per quarter note, low word (meta 51h)
+song_tempo_lo	label	byte	; tempo in microseconds per quarter note, low word (meta 51h)
 		db	040h,042h
-L85A7	label	byte	; tempo, high byte; the 11 bytes after it are not referenced
+song_tempo_hi	label	byte	; tempo, high byte; the 11 bytes after it are not referenced
 		db	00Fh,000h,000h,000h,000h,000h,000h,000h,000h,000h,0FFh,0FFh
-L85B3	label	byte	; word: the device: 0 PC speaker, 4 MPU-401, 1 AdLib
+music_dev_word	label	byte	; word: the device: 0 PC speaker, 4 MPU-401, 1 AdLib
 		db	2 dup (0)
 
 ; Silences the current device (all notes off). Keeps bx; the handlers keep or lose the rest
@@ -173,22 +173,22 @@ L85B3	label	byte	; word: the device: 0 PC speaker, 4 MPU-401, 1 AdLib
 		public	_music_silence
 _music_silence	proc	near
 		push	bx
-		mov	bx,word ptr cs:L85B3
+		mov	bx,word ptr cs:music_dev_word
 		cmp	bx,0
-		jne	short L85C5
+		jne	short msil_not_spk
 		call	_spk_notes_off
-		jmp	short L85D9
-L85C5:
+		jmp	short msil_done
+msil_not_spk:
 		cmp	bx,4
-		jne	short L85CF
+		jne	short msil_not_mpu
 		call	_mpu_notes_off
-		jmp	short L85D9
-L85CF:
+		jmp	short msil_done
+msil_not_mpu:
 		cmp	bx,1
-		jne	short L85D9
+		jne	short msil_done
 		call	_adlib_notes_off
-		jmp	short L85D9
-L85D9:
+		jmp	short msil_done
+msil_done:
 		pop	bx
 		retn
 _music_silence	endp
@@ -197,22 +197,22 @@ _music_silence	endp
 		public	_song_ev_escape
 _song_ev_escape	proc	near
 		push	ax
-		mov	ax,word ptr cs:L85B3
+		mov	ax,word ptr cs:music_dev_word
 		cmp	ax,0
-		jne	short L85EA
+		jne	short sesc_not_spk
 		call	_spk_ev_escape
-		jmp	short L85FE
-L85EA:
+		jmp	short sesc_done
+sesc_not_spk:
 		cmp	ax,4
-		jne	short L85F4
+		jne	short sesc_not_mpu
 		call	_mpu_ev_escape
-		jmp	short L85FE
-L85F4:
+		jmp	short sesc_done
+sesc_not_mpu:
 		cmp	ax,1
-		jne	short L85FE
+		jne	short sesc_done
 		call	_adlib_ev_escape
-		jmp	short L85FE
-L85FE:
+		jmp	short sesc_done
+sesc_done:
 		pop	ax
 		retn
 _song_ev_escape	endp
@@ -221,47 +221,47 @@ _song_ev_escape	endp
 		public	_song_ev_sysex
 _song_ev_sysex	proc	near
 		push	cx
-		mov	cx,word ptr cs:L85B3
+		mov	cx,word ptr cs:music_dev_word
 		cmp	cx,0
-		jne	short L8610
+		jne	short ssyx_not_spk
 		call	_spk_ev_sysex
-		jmp	short L8624
-L8610:
+		jmp	short ssyx_done
+ssyx_not_spk:
 		cmp	cx,4
-		jne	short L861A
+		jne	short ssyx_not_mpu
 		call	_mpu_ev_sysex
-		jmp	short L8624
-L861A:
+		jmp	short ssyx_done
+ssyx_not_mpu:
 		cmp	cx,1
-		jne	short L8624
+		jne	short ssyx_done
 		call	_adlib_ev_sysex
-		jmp	short L8624
-L8624:
+		jmp	short ssyx_done
+ssyx_done:
 		pop	cx
 		retn
 _song_ev_sysex	endp
 
 ; Channel voice event (status 80h-EFh) for the current device. In: al = status, ds:si -> data bytes,
-; bx = the track's entry in L81CC (for the channel prefix at +80h); out: si past the event. Keeps cx.
+; bx = the track's entry in song_track_tab (for the channel prefix at +80h); out: si past the event. Keeps cx.
 		public	_song_ev_channel
 _song_ev_channel	proc	near
 		push	cx
-		mov	cx,word ptr cs:L85B3
+		mov	cx,word ptr cs:music_dev_word
 		cmp	cx,0
-		jne	short L8636
+		jne	short sch_not_spk
 		call	_spk_ev_channel
-		jmp	short L864A
-L8636:
+		jmp	short sch_done
+sch_not_spk:
 		cmp	cx,4
-		jne	short L8640
+		jne	short sch_not_mpu
 		call	_mpu_ev_channel
-		jmp	short L864A
-L8640:
+		jmp	short sch_done
+sch_not_mpu:
 		cmp	cx,1
-		jne	short L864A
+		jne	short sch_done
 		call	_adlib_ev_channel
-		jmp	short L864A
-L864A:
+		jmp	short sch_done
+sch_done:
 		pop	cx
 		retn
 _song_ev_channel	endp
@@ -276,16 +276,16 @@ _song_tick	proc	near
 		push	dx
 		push	si
 		push	ds
-		mov	cx,word ptr cs:L85A1	; cx = tracks still playing
+		mov	cx,word ptr cs:song_tracks_live	; cx = tracks still playing
 		mov	ax,cx
 		cmp	cx,0
-		je	short L8660
-		jns	short L869C
+		je	short stick_song_end
+		jns	short stick_tracks
 ; the song has ended: one play less; replay it from the start or stop the timer channel
-L8660:
-		dec	word ptr cs:L8483
-		je	short L868C
-		lds	si,dword ptr cs:L8485	; ds:si = start of the song
+stick_song_end:
+		dec	word ptr cs:song_plays_left
+		je	short stick_stop_timer
+		lds	si,dword ptr cs:song_base_off	; ds:si = start of the song
 		pushf
 		cli
 		push	ax
@@ -307,10 +307,10 @@ L8660:
 		pop	bx
 		pop	ax
 		popf
-		mov	cx,word ptr cs:L85A1	; the new track count
-		jmp	short L869C
+		mov	cx,word ptr cs:song_tracks_live	; the new track count
+		jmp	short stick_tracks
 ; last play done: stop tick channel 0
-L868C:
+stick_stop_timer:
 		cli
 		push	ds
 		mov	ax,DGROUP
@@ -318,46 +318,46 @@ L868C:
 		mov	ax,0
 		call	_tick_chan_stop
 		pop	ds
-		jmp	short L86E2
+		jmp	short stick_exit
 ; for each live track (cx of them): 32-bit delta at +40h/+42h
-L869C:
-		mov	bx,offset L81CC
-L869F:
+stick_tracks:
+		mov	bx,offset song_track_tab
+stick_track_loop:
 		mov	ax,cs:[bx+40h]
 		mov	dx,cs:[bx+42h]
 		cmp	dx,-1	; FFFFh in the high word: track ended, skip it without counting
-		jne	short L86B2
+		jne	short stick_count_down
 		inc	bx
 		inc	bx
 		inc	bx
 		inc	bx
-		jmp	L869F
+		jmp	stick_track_loop
 ; delta - 1; when it reaches 0 play the track's events up to the next nonzero delta
-L86B2:
+stick_count_down:
 		dec	ax
 		cmp	ax,0
-		je	short L86C0
+		je	short stick_low_zero
 		cmp	ax,0FFFFh
-		jne	short L86D4
+		jne	short stick_store_delta
 		dec	dx	; borrow
-		jmp	short L86D4
-L86C0:
+		jmp	short stick_store_delta
+stick_low_zero:
 		cmp	dx,0
-		jne	short L86D4
+		jne	short stick_store_delta
 		lds	si,cs:[bx]	; ds:si = the track's next event
 		call	_song_track_step	; returns dx:ax = the next delta (FFFF:FFFF at end of track)
 		mov	cs:[bx],si
 		mov	si,ds
 		mov	cs:[bx+2],si
-L86D4:
+stick_store_delta:
 		mov	cs:[bx+40h],ax
 		mov	cs:[bx+42h],dx
 		inc	bx
 		inc	bx
 		inc	bx
 		inc	bx
-		loop	L869F
-L86E2:
+		loop	stick_track_loop
+stick_exit:
 		pop	ds
 		pop	si
 		pop	dx
@@ -377,11 +377,11 @@ _song_timer_start	proc	near
 		push	bx
 		push	cx
 		push	dx
-		mov	ax,word ptr cs:L85A3	; division
+		mov	ax,word ptr cs:song_division	; division
 		mov	cx,0F42h
 		mul	cx	; dx:ax = division * 3906
-		mov	cx,word ptr cs:L85A5
-		mov	bx,word ptr cs:L85A7
+		mov	cx,word ptr cs:song_tempo_lo
+		mov	bx,word ptr cs:song_tempo_hi
 		mov	cl,ch	; cx = tempo >> 8 (bits 8-23 of the 24-bit tempo)
 		mov	ch,bl
 		div	cx	; ax = ticks per second
@@ -423,100 +423,100 @@ _song_timer_restart	endp
 _mpu_send_run	proc	near
 		mov	ah,al
 		call	_mpu_write
-L8733:
+msend_loop:
 		lodsb
 		mov	ah,al
 		call	_mpu_write
-		loop	L8733
+		loop	msend_loop
 		retn
 _mpu_send_run	endp
 
 ; Plays one track's events until a nonzero delta time. In: ds:si -> the status byte of the next event,
-; bx = the track's entry in L81CC. Out: dx:ax = delta time to the next event, ds:si -> that event
+; bx = the track's entry in song_track_tab. Out: dx:ax = delta time to the next event, ds:si -> that event
 ; (normalised), or dx:ax = FFFF:FFFF at the end of the track. Keeps cx.
 		public	_song_track_step
 _song_track_step	proc	near
 		push	cx
-L873D:
+tstep_event:
 		lodsb	; the status byte
 ; a data byte here would be running status: not decoded, this byte and the next are dropped
 		test	al,80h
-		jne	short L8745
+		jne	short tstep_status
 		lodsb
-		jmp	short L8796
-L8745:
+		jmp	short tstep_next_delta
+tstep_status:
 		xor	ch,ch	; ch = 0 for the handlers' byte counts in cx
 		cmp	al,0F0h
-		jl	short L875B	; signed: 80h-EFh, a channel voice event
-		je	short L8756	; F0h: sysex
+		jl	short tstep_channel	; signed: 80h-EFh, a channel voice event
+		je	short tstep_sysex	; F0h: sysex
 		cmp	al,0F7h
-		jne	short L8760	; F7h: escape; any other status is read as a meta event (FFh is not checked)
+		jne	short tstep_meta	; F7h: escape; any other status is read as a meta event (FFh is not checked)
 		call	_song_ev_escape
-		jmp	short L8796
-L8756:
+		jmp	short tstep_next_delta
+tstep_sysex:
 		call	_song_ev_sysex
-		jmp	short L8796
-L875B:
+		jmp	short tstep_next_delta
+tstep_channel:
 		call	_song_ev_channel
-		jmp	short L8796
+		jmp	short tstep_next_delta
 ; meta event: al = type, ah = length (one byte)
-L8760:
+tstep_meta:
 		lodsw
-; 51h tempo: three bytes, high first, into L85A7 (high byte) and L85A5 (low word)
+; 51h tempo: three bytes, high first, into song_tempo_hi (high byte) and song_tempo_lo (low word)
 		cmp	al,51h
-		jne	short L8773
+		jne	short tstep_not_tempo
 		lodsb
-		mov	byte ptr cs:L85A7,al
+		mov	byte ptr cs:song_tempo_hi,al
 		lodsw
 		xchg	ah,al
-		mov	word ptr cs:L85A5,ax
-		jmp	short L8796
-L8773:
+		mov	word ptr cs:song_tempo_lo,ax
+		jmp	short tstep_next_delta
+tstep_not_tempo:
 ; 2Fh end of track: the delta becomes FFFF:FFFF and one track less is playing
 ;  (the lodsw reads two bytes past the event; si is not used again)
 		cmp	al,2Fh
-		jne	short L8784
+		jne	short tstep_not_eot
 		lodsw
 		mov	ax,0FFFFh
 		mov	dx,ax
-		dec	word ptr cs:L85A1
-		jmp	short L87A0
-L8784:
+		dec	word ptr cs:song_tracks_live
+		jmp	short tstep_exit
+tstep_not_eot:
 ; 20h channel prefix: kept per track at +80h, used for events whose status has channel 0
 		cmp	al,20h
-		jne	short L8790
+		jne	short tstep_meta_skip
 		lodsb
 		mov	cs:[bx+80h],al
-		jmp	short L8796
+		jmp	short tstep_next_delta
 ; any other meta event: skip its data
-L8790:
+tstep_meta_skip:
 		mov	cl,ah
 		add	si,cx
-		jmp	short L8796
+		jmp	short tstep_next_delta
 ; delta time of the next event: zero = play it now
-L8796:
+tstep_next_delta:
 		call	_midi_read_varlen
-		jne	short L879D
-		jmp	L873D
-L879D:
+		jne	short tstep_delta_wait
+		jmp	tstep_event
+tstep_delta_wait:
 		call	_song_ptr_norm
-L87A0:
+tstep_exit:
 		pop	cx
 		retn
 _song_track_step	endp
 
 ; Starts every track: reads its first delta time, plays its time-0 events, and stores the delta at
-; +40h and the pointer at +0 of its L81CC entry. Uses L85A1 tracks; ax, bx, cx, dx, si, ds lost.
+; +40h and the pointer at +0 of its song_track_tab entry. Uses song_tracks_live tracks; ax, bx, cx, dx, si, ds lost.
 		public	_song_tracks_prime
 _song_tracks_prime	proc	near
-		mov	cx,word ptr cs:L85A1
-		mov	bx,offset L81CC
-L87AA:
+		mov	cx,word ptr cs:song_tracks_live
+		mov	bx,offset song_track_tab
+prime_loop:
 		lds	si,cs:[bx]
 		call	_midi_read_varlen
-		jne	short L87B5
+		jne	short prime_store
 		call	_song_track_step
-L87B5:
+prime_store:
 		mov	cs:[bx+40h],ax
 		mov	cs:[bx+42h],dx
 		mov	cs:[bx],si
@@ -526,12 +526,12 @@ L87B5:
 		inc	bx
 		inc	bx
 		inc	bx
-		loop	L87AA
+		loop	prime_loop
 		retn
 _song_tracks_prime	endp
 
 ; The body of music_play (reached by jmp, so the arguments are music_play's): [bp+4] far pointer to
-; the MIDI file, [bp+8] far pointer to the AdLib patch bank (-> g_5580), [bp+0Ch] play count (-> L8483).
+; the MIDI file, [bp+8] far pointer to the AdLib patch bank (-> g_5580), [bp+0Ch] play count (-> song_plays_left).
 ; Parses the file and starts the timer. Returns ax = 1 if started, 0 if the file was refused.
 ; (A play count of 0 would be decremented to FFFFh by song_tick: 65536 plays.)
 		public	_song_start
@@ -543,21 +543,21 @@ _song_start	proc	near
 		push	si
 		push	di
 		mov	ax,[bp+0Ch]
-		mov	word ptr cs:L8483,ax	; play count
+		mov	word ptr cs:song_plays_left,ax	; play count
 		les	si,[bp+8]
 		mov	word ptr _g_5580,si
 		mov	si,es	; the patch bank
 		mov	word ptr _g_5582,si
 		lds	si,[bp+4]
-		mov	word ptr cs:L8485,si	; the song, kept for the replay
+		mov	word ptr cs:song_base_off,si	; the song, kept for the replay
 		mov	ax,ds
-		mov	word ptr cs:L8487,ax
+		mov	word ptr cs:song_base_seg,ax
 		call	_song_parse
 		and	ax,ax
-		je	short L8803
+		je	short sstart_exit
 		call	_song_timer_restart
 		mov	ax,1
-L8803:
+sstart_exit:
 		pop	di
 		pop	si
 		pop	ds
@@ -567,55 +567,55 @@ L8803:
 _song_start	endp
 
 ; Checks the MIDI file at ds:si and fills the track table. Out: ax = FFFFh if good (tracks primed,
-; L85A1 = track count, L85A3 = division), 0 if refused. bx, cx, dx, si, ds lost.
+; song_tracks_live = track count, song_division = division), 0 if refused. bx, cx, dx, si, ds lost.
 		public	_song_parse
 _song_parse	proc	near
 		cmp	word ptr [si],544Dh	; 'MT'
-		jne	L888E
+		jne	parse_refused
 		inc	si
 		inc	si
 		cmp	word ptr [si],6468h	; 'hd'
-		jne	L888E
+		jne	parse_refused
 		inc	si
 		inc	si
 		cmp	word ptr [si],0	; header length, big-endian 00000006: high word
-		jne	L888E
+		jne	parse_refused
 		inc	si
 		inc	si
 		cmp	word ptr [si],600h	; low word (6)
-		jne	short L888E
+		jne	short parse_refused
 		inc	si
 		inc	si
 		cmp	word ptr [si],200h	; format 2 refused (0 and 1 play)
-		je	short L888E
+		je	short parse_refused
 		inc	si
 		inc	si
 		lodsw
 		xchg	ah,al	; number of tracks, big-endian: 1-16
 		cmp	ax,0
-		je	short L888E
+		je	short parse_refused
 		cmp	ax,10h
-		jg	short L888E
-		mov	word ptr cs:L85A1,ax
+		jg	short parse_refused
+		mov	word ptr cs:song_tracks_live,ax
 		lodsw
 		xchg	ah,al	; division, big-endian; bit 15 (SMPTE) refused
 		test	ah,80h
-		jne	short L888E
-		mov	word ptr cs:L85A3,ax
-		mov	cx,word ptr cs:L85A1
-		mov	bx,offset L81CC
+		jne	short parse_refused
+		mov	word ptr cs:song_division,ax
+		mov	cx,word ptr cs:song_tracks_live
+		mov	bx,offset song_track_tab
 ; each track chunk: 'MTrk', a length below 64K; the pointer to its data goes into the table
-L885E:
+parse_track_loop:
 		call	_song_ptr_norm
 		lodsw
 		cmp	ax,544Dh	; 'MT'
-		jne	short L888E
+		jne	short parse_refused
 		lodsw
 		cmp	ax,6B72h	; 'rk'
-		jne	short L888E
+		jne	short parse_refused
 		lodsw
 		cmp	ax,0	; length, high word: must be 0
-		jne	short L888E
+		jne	short parse_refused
 		lodsw	; length, low word (big-endian)
 		mov	cs:[bx],si
 		inc	bx
@@ -625,14 +625,14 @@ L885E:
 		inc	bx
 		xchg	ah,al
 		add	si,ax
-		jb	short L888E	; a track that wraps the offset is refused
-		loop	L885E
+		jb	short parse_refused	; a track that wraps the offset is refused
+		loop	parse_track_loop
 		call	_song_tracks_prime
 		mov	ax,0FFFFh
-		jmp	short L8890
-L888E:
+		jmp	short parse_ret
+parse_refused:
 		xor	ax,ax
-L8890:
+parse_ret:
 		retn
 _song_parse	endp
 
@@ -644,20 +644,20 @@ _midi_read_varlen	proc	near
 		mov	dx,ax
 		lodsb
 		test	al,80h
-		je	short L88DE	; one byte
+		je	short varlen_set_zf	; one byte
 		mov	ah,al
 		lodsb
 		test	al,80h
-		jne	short L88AA	; two bytes: ax = (b1 & 7Fh) << 7 | b2
+		jne	short varlen_three	; two bytes: ax = (b1 & 7Fh) << 7 | b2
 		and	ax,7F7Fh
 		shl	al,1
 		shr	ax,1
-		jmp	short L88DE
-L88AA:
+		jmp	short varlen_set_zf
+varlen_three:
 		xchg	dx,ax
 		lodsb
 		test	al,80h
-		jne	short L88C6	; three bytes
+		jne	short varlen_four	; three bytes
 		xchg	dl,ah
 		xchg	dh,dl
 		and	dx,7F7Fh
@@ -667,9 +667,9 @@ L88AA:
 		rcr	ax,1
 		shr	dl,1
 		rcr	ax,1
-		jmp	short L88DE
+		jmp	short varlen_set_zf
 ; four bytes (bit 7 of the fourth is not tested)
-L88C6:
+varlen_four:
 		mov	ah,al
 		lodsb
 		xchg	dx,ax
@@ -683,7 +683,7 @@ L88C6:
 		shr	dl,1
 		rcr	ax,1
 ; ZF = (dx:ax == 0)
-L88DE:
+varlen_set_zf:
 		push	bx
 		mov	bx,ax
 		or	bx,dx
@@ -693,13 +693,13 @@ _midi_read_varlen	endp
 
 ; music_detect(): once only, probes the MPU-401 and the AdLib. Returns ax = cx = mask of the devices
 ; found (4 = MPU-401, 1 = AdLib), flags set from it; FFFFh on any later call. Leaves the device word
-; (L85B3, g_5586) at 1 whether or not an AdLib was found. DS = DGROUP on entry.
+; (music_dev_word, g_5586) at 1 whether or not an AdLib was found. DS = DGROUP on entry.
 		public	_music_detect
 _music_detect	proc	near
 		mov	cx,0FFFFh
 		mov	ax,word ptr _g_557A
 		and	ax,ax
-		jne	short L8919
+		jne	short mdet_ret
 		mov	ax,1
 		mov	word ptr _g_557A,ax	; detection done
 		xor	cx,cx
@@ -708,19 +708,19 @@ _music_detect	proc	near
 		call	_mpu_detect
 		pop	cx
 		mov	ax,4
-		je	short L8906	; ZF from mpu_detect: absent
+		je	short mdet_probe_adlib	; ZF from mpu_detect: absent
 		or	cx,ax
-L8906:
+mdet_probe_adlib:
 		push	cx
 		call	_adlib_detect
 		pop	cx
 		mov	ax,1
-		je	short L8912	; ZF from adlib_detect: absent
+		je	short mdet_set_device	; ZF from adlib_detect: absent
 		or	cx,ax
-L8912:
-		mov	word ptr cs:L85B3,ax	; ax = 1 here on both paths
+mdet_set_device:
+		mov	word ptr cs:music_dev_word,ax	; ax = 1 here on both paths
 		mov	word ptr _g_5586,ax
-L8919:
+mdet_ret:
 		mov	ax,cx
 		and	ax,ax
 		retn
@@ -733,12 +733,12 @@ _music_set_device	proc	near
 		mov	cx,0FFFFh
 		mov	ax,word ptr _g_557A
 		cmp	ax,1
-		jne	short L8957
+		jne	short mforce_ret
 		mov	ax,2
 		mov	word ptr _g_557A,ax
 _music_set_device	endp
 
-; music_force_device(mask): the lowest set bit of the mask becomes the device word (L85B3, g_5586);
+; music_force_device(mask): the lowest set bit of the mask becomes the device word (music_dev_word, g_5586);
 ; a mask of 0 chooses the PC speaker (0) and starts spk_tick on tick channel 1 at 100 Hz.
 ; Returns ax = cx = the device word, flags set from it. DS = DGROUP on entry.
 		public	_music_force_device
@@ -749,37 +749,37 @@ _music_force_device	proc	near
 		pop	bp
 		mov	cx,0
 ; cx = number of the lowest set bit
-L8939:
+mforce_bit_loop:
 		shr	ax,1
-		jb	short L8947
+		jb	short mforce_bit_found
 		inc	cx
 		cmp	cx,16
-		jne	L8939
+		jne	mforce_bit_loop
 		xor	ax,ax
-		jmp	short L895C
-L8947:
+		jmp	short mforce_speaker
+mforce_bit_found:
 		mov	ax,0
 		rcl	ax,1	; ax = 1 (the carry from the shr)
 		shl	ax,cl	; ax = 1 << cx
-L894E:
-		mov	word ptr cs:L85B3,ax
+mforce_store:
+		mov	word ptr cs:music_dev_word,ax
 		mov	word ptr _g_5586,ax
 		mov	cx,ax
-L8957:
+mforce_ret:
 		mov	ax,cx
 		and	ax,ax
 		retn
 ; mask 0: the PC speaker
-L895C:
+mforce_speaker:
 		mov	bx,1	; bx = tick channel 1
 		mov	ax,64h	; ax = 100 Hz
 		mov	dx,@code
 		mov	cx,offset _spk_tick	; dx:cx = far handler
 		call	_tick_chan_start
 		xor	ax,ax
-		mov	byte ptr cs:L83EE,al	; speaker gate off
-		mov	word ptr cs:L83EF,ax	; no divisor programmed
-		jmp	L894E
+		mov	byte ptr cs:spk_gate_on,al	; speaker gate off
+		mov	word ptr cs:spk_cur_divisor,ax	; no divisor programmed
+		jmp	mforce_store
 _music_force_device	endp
 
 ; music_play(song far ptr, patch bank far ptr, play count): stops the song playing, silences the
@@ -793,13 +793,13 @@ _music_play	proc	near
 		mov	ax,word ptr _g_5586
 		cmp	ax,8000h
 		mov	ax,0
-		je	short L8995
+		je	short mplay_no_music
 		mov	ax,0
 		call	_tick_chan_stop	; stop tick channel 0
 		pop	ds
 		call	_music_silence
 		jmp	_song_start
-L8995:
+mplay_no_music:
 		pop	ds
 		and	ax,ax
 		retn
@@ -809,12 +809,12 @@ _music_play	endp
 ; both are 0 (the song is over).
 		public	_music_playing
 _music_playing	proc	near
-		mov	ax,word ptr cs:L85A1
+		mov	ax,word ptr cs:song_tracks_live
 		and	ax,ax
-		jne	short L89A7
-		mov	ax,word ptr cs:L8483
+		jne	short mplaying_ret
+		mov	ax,word ptr cs:song_plays_left
 		and	ax,ax
-L89A7:
+mplaying_ret:
 		retn
 _music_playing	endp
 
@@ -846,41 +846,41 @@ _music_stop	proc	near
 		mov	ds,ax
 		mov	ax,word ptr _g_5584
 		and	ax,ax
-		je	short L89E0
+		je	short mstop_dead_ret
 		call	_song_timer_start
-L89E0:
+mstop_dead_ret:
 		pop	ds
 		retn
 _music_stop	endp
 
 ; Writes the byte ah to the MPU-401: waits for status port 331h bit 40h clear (ready for output,
 ; up to 65536 polls), then data port 330h. On timeout clears g_557C (MPU present) and the track
-; count L85A1, which ends the song. al lost, dx = 330h (331h on timeout); cx kept.
+; count song_tracks_live, which ends the song. al lost, dx = 330h (331h on timeout); cx kept.
 		public	_mpu_write
 _mpu_write	proc	near
 		push	cx
 		xor	cx,cx
 		mov	dx,331h
-L89E8:
+mpuw_wait:
 		in	al,dx
 		test	al,40h
-		loopne	L89E8
-		jne	short L89F5
+		loopne	mpuw_wait
+		jne	short mpuw_timeout
 		dec	dx
 		mov	al,ah
 		out	dx,al
-L89F3:
+mpuw_exit:
 		pop	cx
 		retn
 ; timeout: cx = 0 here
-L89F5:
+mpuw_timeout:
 		push	ds
 		mov	ax,DGROUP
 		mov	ds,ax
 		mov	word ptr _g_557C,cx
 		pop	ds
-		mov	word ptr cs:L85A1,cx
-		jmp	L89F3
+		mov	word ptr cs:song_tracks_live,cx
+		jmp	mpuw_exit
 _mpu_write	endp
 
 ; midi_drum_on(note, velocity): note on, MIDI channel 10 (status 99h), straight to the MPU-401
@@ -932,17 +932,17 @@ _song_ptr_norm	endp
 _spk_io_delay	proc	near
 		push	cx
 		mov	cx,4
-L8A3F:
-		loop	L8A3F
+spkdly_loop:
+		loop	spkdly_loop
 		pop	cx
 		retn
 ; Dead code, not reached (after the retn): ends the song (track count 0) and sends controllers 7Bh
 ; (all notes off), 79h (reset controllers) and 07h (volume), each with value 7Fh, on the 16 channels B0h-BFh.
 		push	cx
-		mov	word ptr cs:L85A1,0
+		mov	word ptr cs:song_tracks_live,0
 		mov	cx,10h
 		mov	bh,0B0h
-L8A50:
+spkdly_dead_chan:
 		mov	bl,7Bh
 		call	_mpu_send_ctrl_7f
 		mov	bl,79h
@@ -950,7 +950,7 @@ L8A50:
 		mov	bl,7
 		call	_mpu_send_ctrl_7f
 		inc	bh
-		loop	L8A50
+		loop	spkdly_dead_chan
 		pop	cx
 		retn
 _spk_io_delay	endp
@@ -978,46 +978,46 @@ _mpu_detect	proc	near
 		push	cx
 		push	dx
 		cmp	word ptr _g_557C,0
-		je	short L8AC6
+		je	short mpudet_exit
 		mov	cx,1388h
 		mov	dx,331h
-L8A86:
+mpudet_wait_cmd:
 		in	al,dx
 		test	al,40h
-		loopne	L8A86	; wait until the MPU-401 accepts a command
-		jne	short L8AC0
+		loopne	mpudet_wait_cmd	; wait until the MPU-401 accepts a command
+		jne	short mpudet_absent
 		mov	al,0FFh
 		out	dx,al	; command FFh: reset
 		mov	bx,3
-L8A93:
+mpudet_ack_try:
 		mov	cx,1388h
 		mov	dx,331h
-L8A99:
+mpudet_wait_data:
 		in	al,dx
 		test	al,80h
-		loopne	L8A99	; wait for a byte to read
-		jne	short L8ABD
+		loopne	mpudet_wait_data	; wait for a byte to read
+		jne	short mpudet_no_ack
 		mov	dx,330h
 		in	al,dx
 		cmp	al,0FEh	; FEh = acknowledge
-		jne	short L8ABD
+		jne	short mpudet_no_ack
 		mov	cx,1388h
 		mov	dx,331h
-L8AAE:
+mpudet_wait_uart:
 		in	al,dx
 		test	al,40h
-		loopne	L8AAE
-		jne	short L8AC0
+		loopne	mpudet_wait_uart
+		jne	short mpudet_absent
 		mov	dx,331h
 		mov	al,3Fh
 		out	dx,al	; command 3Fh: UART mode
-		jmp	short L8AC6
-L8ABD:
+		jmp	short mpudet_exit
+mpudet_no_ack:
 		dec	bx	; no acknowledge: wait again (the reset is not sent again)
-		jne	L8A93
-L8AC0:
+		jne	mpudet_ack_try
+mpudet_absent:
 		mov	word ptr _g_557C,0
-L8AC6:
+mpudet_exit:
 ; original bug: pushed ax, bx, cx, dx but pops dx, cx, bx, cx: cx is not restored, it returns the
 ; caller's ax (ax is reloaded below; music_detect saves its cx itself)
 		pop	dx
@@ -1038,9 +1038,9 @@ _mpu_notes_off	proc	near
 		push	bx
 		push	ax
 		mov	bx,9009h	; bh = 90h note on, bl = channel 9..1
-L8AD7:
+mpuoff_chan_loop:
 		mov	cx,7Fh
-L8ADA:
+mpuoff_note_loop:
 		mov	ah,bh
 		add	ah,bl
 		call	_mpu_write
@@ -1048,9 +1048,9 @@ L8ADA:
 		call	_mpu_write
 		xor	ah,ah
 		call	_mpu_write
-		loop	L8ADA
+		loop	mpuoff_note_loop
 		dec	bl
-		jne	L8AD7
+		jne	mpuoff_chan_loop
 		pop	ax
 		pop	bx
 		pop	cx
@@ -1093,16 +1093,16 @@ _mpu_ev_sysex	endp
 _mpu_ev_channel	proc	near
 		push	cx
 		test	al,0Fh
-		jne	short L8B17
+		jne	short mpuch_have_chan
 		or	al,cs:[bx+80h]
-L8B17:
+mpuch_have_chan:
 		mov	cx,2
 		mov	ah,al
 		and	ah,0F0h
 		cmp	ah,0C0h
-		jne	short L8B25
+		jne	short mpuch_send
 		dec	cx
-L8B25:
+mpuch_send:
 		call	_mpu_send_run
 		pop	cx
 		retn
@@ -1115,12 +1115,12 @@ _adlib_detect	proc	near
 		mov	ax,1
 		mov	word ptr _g_557E,ax
 		call	_adlib_probe
-		je	short L8B3A
+		je	short adet_absent
 		call	_adlib_reset
-		jmp	short L8B40
-L8B3A:
+		jmp	short adet_ret
+adet_absent:
 		mov	word ptr _g_557E,0
-L8B40:
+adet_ret:
 		mov	ax,word ptr _g_557E
 		and	ax,ax
 		retn
@@ -1228,8 +1228,8 @@ _adlib_load_patch	proc	near
 		pop	ax
 		mov	dh,[bx+di]
 		and	dh,dh
-		jne	L8D86	; percussion patch: the short form at L8D86
-L8BDE:
+		jne	apatch_perc	; percussion patch: the short form at apatch_perc
+apatch_melodic:
 ; C0+voice: feedback (patch[4]) << 1 | connection (patch[0Eh] bit 0, inverted)
 		mov	dl,al
 		add	dl,0C0h
@@ -1311,24 +1311,24 @@ L8BDE:
 		and	dh,0Fh
 		mov	ah,[bx+di+0Bh]
 		and	ah,ah
-		je	short L8C8E
+		je	short apatch_mod_no_trem
 		or	dh,80h
-L8C8E:
+apatch_mod_no_trem:
 		mov	ah,[bx+di+0Ch]
 		and	ah,ah
-		je	short L8C98
+		je	short apatch_mod_no_vib
 		or	dh,40h
-L8C98:
+apatch_mod_no_vib:
 		mov	ah,[bx+di+7]
 		and	ah,ah
-		je	short L8CA2
+		je	short apatch_mod_no_sus
 		or	dh,20h
-L8CA2:
+apatch_mod_no_sus:
 		mov	ah,[bx+di+0Dh]
 		and	ah,ah
-		je	short L8CAC
+		je	short apatch_mod_wr20
 		or	dh,10h
-L8CAC:
+apatch_mod_wr20:
 		push	ax
 		mov	ah,dl
 		mov	al,dh
@@ -1390,24 +1390,24 @@ L8CAC:
 		and	dh,0Fh
 		mov	ah,[bx+di+18h]
 		and	ah,ah
-		je	short L8D32
+		je	short apatch_car_no_trem
 		or	dh,80h
-L8D32:
+apatch_car_no_trem:
 		mov	ah,[bx+di+19h]
 		and	ah,ah
-		je	short L8D3C
+		je	short apatch_car_no_vib
 		or	dh,40h
-L8D3C:
+apatch_car_no_vib:
 		mov	ah,[bx+di+14h]
 		and	ah,ah
-		je	short L8D46
+		je	short apatch_car_no_sus
 		or	dh,20h
-L8D46:
+apatch_car_no_sus:
 		mov	ah,[bx+di+1Ah]
 		and	ah,ah
-		je	short L8D50
+		je	short apatch_car_wr23
 		or	dh,10h
-L8D50:
+apatch_car_wr23:
 		push	ax
 		mov	ah,dl
 		mov	al,dh
@@ -1432,14 +1432,14 @@ L8D50:
 		mov	al,dh
 		call	_adlib_write
 		pop	ax
-L8D81:
+apatch_exit:
 		pop	dx
 		pop	cx
 		pop	bx
 		pop	ax
 		retn
 ; percussion patch (patch[0] nonzero): only the modulator fields, to operator offset 1 (41h, 61h, 81h, 21h)
-L8D86:
+apatch_perc:
 		mov	al,1
 		mov	dl,al
 		add	dl,40h
@@ -1493,30 +1493,30 @@ L8D86:
 		and	dh,0Fh
 		mov	ah,[bx+di+0Bh]
 		and	ah,ah
-		je	short L8E05
+		je	short apatch_prc_no_trem
 		or	dh,80h
-L8E05:
+apatch_prc_no_trem:
 		mov	ah,[bx+di+0Ch]
 		and	ah,ah
-		je	short L8E0F
+		je	short apatch_prc_no_vib
 		or	dh,40h
-L8E0F:
+apatch_prc_no_vib:
 		mov	ah,[bx+di+7]
 		and	ah,ah
-		je	short L8E19
+		je	short apatch_prc_no_sus
 		or	dh,20h
-L8E19:
+apatch_prc_no_sus:
 		mov	ah,[bx+di+0Dh]
 		and	ah,ah
-		je	short L8E23
+		je	short apatch_prc_wr21
 		or	dh,10h
-L8E23:
+apatch_prc_wr21:
 		push	ax
 		mov	ah,dl
 		mov	al,dh
 		call	_adlib_write
 		pop	ax
-		jmp	L8D81
+		jmp	apatch_exit
 _adlib_load_patch	endp
 
 ; AdLib silence: adlib_note(voice, 0, 0, 0) - key off - for voices 1..9. Keeps ax; bx, di lost.
@@ -1526,7 +1526,7 @@ _adlib_load_patch	endp
 _adlib_notes_off	proc	near
 		push	ax
 		mov	bx,1
-L8E33:
+aoff_voice_loop:
 		push	bx
 		xor	ax,ax
 		push	ax
@@ -1539,7 +1539,7 @@ L8E33:
 		pop	bx
 		inc	bx
 		cmp	bx,9
-		jle	L8E33
+		jle	aoff_voice_loop
 		pop	ax
 		retn
 _adlib_notes_off	endp
@@ -1568,44 +1568,44 @@ _adlib_ev_sysex	endp
 
 ; Channel event on the AdLib. In: al = status (channel 0 replaced by the track's channel prefix),
 ; ds:si -> data, bx = track entry. Channels 0-8 only, channel = FM voice: Cx program change, 9x note on,
-; 8x note off (at L8EC7, in adlib_ev_note_on); everything else is skipped (1 data byte for Cx, else 2).
-; Keeps bx, cx. The two procs below return through its exit L8E8B.
+; 8x note off (at ach_note_off, in adlib_ev_note_on); everything else is skipped (1 data byte for Cx, else 2).
+; Keeps bx, cx. The two procs below return through its exit ach_exit.
 		public	_adlib_ev_channel
 _adlib_ev_channel	proc	near
 		push	bx
 		push	cx
 		test	al,0Fh
-		jne	short L8E63
+		jne	short ach_have_chan
 		or	al,cs:[bx+80h]
-L8E63:
+ach_have_chan:
 		mov	ah,al
 		and	ah,0Fh
 		cmp	ah,8
-		jle	short L8E6F	; channels 9-15: skip the event
-		jmp	short L8E83
-L8E6F:
+		jle	short ach_voice_ok	; channels 9-15: skip the event
+		jmp	short ach_skip_data
+ach_voice_ok:
 		mov	ah,al
 		and	ah,0F0h
 		cmp	ah,0C0h
-		je	short L8E8E
+		je	short ach_program
 		cmp	ah,90h
-		je	short L8E9E
+		je	short ach_note_on
 		cmp	ah,80h
-		je	short L8EC7
+		je	short ach_note_off
 ; skip the data bytes
-L8E83:
+ach_skip_data:
 		inc	si
 		and	al,0F0h
 		cmp	al,0C0h
-		je	short L8E8B
+		je	short ach_exit
 		inc	si
-L8E8B:
+ach_exit:
 		pop	cx
 		pop	bx
 		retn
-L8E8E:
+ach_program:
 		call	_adlib_ev_program
-		jmp	L8E8B
+		jmp	ach_exit
 _adlib_ev_channel	endp
 
 ; Cx on the AdLib: patch [si] of the bank on voice = channel (al low nibble). ax lost, si past the byte.
@@ -1618,9 +1618,9 @@ _adlib_ev_program	proc	near
 		inc	si
 		retn
 ; (the 9x branch of adlib_ev_channel)
-L8E9E:
+ach_note_on:
 		call	_adlib_ev_note_on
-		jmp	L8E8B
+		jmp	ach_exit
 _adlib_ev_program	endp
 
 ; 9x on the AdLib: adlib_note(voice = channel, note, velocity, key-on 20h or 0 if the velocity is 0).
@@ -1641,9 +1641,9 @@ _adlib_ev_note_on	proc	near
 		lodsb
 		push	ax	; velocity
 		and	ax,ax
-		je	short L8EB9
+		je	short anon_push_keyon
 		mov	ax,20h	; key-on bit of B0+voice
-L8EB9:
+anon_push_keyon:
 		push	ax
 		call	_adlib_note
 		add	sp,8
@@ -1656,7 +1656,7 @@ L8EB9:
 		retn
 ; the 8x branch of adlib_ev_channel: clears the key-on bit (20h) of B0+channel from its shadow value
 ;  and skips the two data bytes
-L8EC7:
+ach_note_off:
 		push	ax
 		and	al,0Fh
 		add	al,0B0h
@@ -1665,7 +1665,7 @@ L8EC7:
 		push	bx
 		mov	bx,@code
 		mov	ds,bx
-		mov	bx,offset L80CC
+		mov	bx,offset adlib_reg_shadow
 		add	bl,ah
 		adc	bh,0
 		mov	al,[bx]
@@ -1676,7 +1676,7 @@ L8EC7:
 		lodsb
 		lodsb
 		pop	ax
-		jmp	L8E8B
+		jmp	ach_exit
 _adlib_ev_note_on	endp
 
 ; OPL2 reset: total level FFh (silent) on the 18 operators (40-42, 48-4A, 50-52 and 43-45, 4B-4D, 53-55),
@@ -1776,18 +1776,18 @@ _adlib_reset	proc	near
 		pop	ax
 ; registers 01h-3Fh = 0
 		mov	ax,100h
-L8F91:
+areset_zero_lo:
 		call	_adlib_write
 		inc	ah
 		cmp	ah,40h
-		jne	L8F91
+		jne	areset_zero_lo
 ; registers 60h-F5h = 0
 		mov	ax,6000h
-L8F9E:
+areset_zero_hi:
 		call	_adlib_write
 		inc	ah
 		cmp	ah,0F6h
-		jne	L8F9E
+		jne	areset_zero_hi
 		mov	ax,406h
 		call	_adlib_write
 		mov	ax,0BD00h
@@ -1813,9 +1813,9 @@ _adlib_probe	proc	near
 		mov	ax,421h	; reg 04 = 21h: start timer 1
 		call	_adlib_write
 		mov	cx,0C7h	; a delay of 200 status reads
-L8FD8:
+aprobe_delay:
 		call	_adlib_status
-		loop	L8FD8
+		loop	aprobe_delay
 		call	_adlib_status	; second status
 		push	ax
 ; timers off again; present if the second status & E0h is C0h (timer 1 expired) and the first is 0
@@ -1829,11 +1829,11 @@ L8FD8:
 		and	al,0E0h
 		and	dl,0E0h
 		cmp	al,0C0h
-		jne	short L9001
+		jne	short aprobe_set_zf
 		cmp	dl,0
-		jne	short L9001
+		jne	short aprobe_set_zf
 		mov	ah,1
-L9001:
+aprobe_set_zf:
 		and	ah,ah
 		pop	dx
 		pop	cx
@@ -1841,7 +1841,7 @@ L9001:
 		retn
 _adlib_probe	endp
 
-; Writes value al to OPL2 register ah: keeps a copy in the shadow cs:L80CC[ah], register number to
+; Writes value al to OPL2 register ah: keeps a copy in the shadow cs:adlib_reg_shadow[ah], register number to
 ; port 388h, 6 status reads as delay, value to 389h, 35 reads as delay. Interrupts off meanwhile.
 ; All registers and flags kept.
 		public	_adlib_write
@@ -1854,7 +1854,7 @@ _adlib_write	proc	near
 		push	bx
 		mov	bx,@code
 		mov	ds,bx
-		mov	bx,offset L80CC
+		mov	bx,offset adlib_reg_shadow
 		add	bl,ah
 		adc	bh,0
 		mov	[bx],al	; the shadow copy
@@ -1955,7 +1955,7 @@ _adlib_note	proc	near
 		push	bx
 		mov	bx,@code
 		mov	ds,bx
-		mov	bx,offset L80CC
+		mov	bx,offset adlib_reg_shadow
 		add	bl,ah
 		adc	bh,0
 		mov	al,[bx]
@@ -2033,25 +2033,25 @@ _adlib_note	proc	near
 		retn
 _adlib_note	endp
 
-; PC speaker silence: clears the notes of channels 0-14 in L83CC and turns the speaker gate off
+; PC speaker silence: clears the notes of channels 0-14 in spk_chan_note and turns the speaker gate off
 ; (port 61h bits 0-1). al lost; bx, cx kept.
 		public	_spk_notes_off
 _spk_notes_off	proc	near
 		push	ax
 		push	bx
 		push	cx
-		mov	bx,offset L83CC
+		mov	bx,offset spk_chan_note
 		mov	cx,0Fh
 		xor	al,al
-L9120:
+spkoff_clear_loop:
 		mov	cs:[bx],al
 		inc	bx
-		loop	L9120
+		loop	spkoff_clear_loop
 		pop	cx
 		pop	bx
 		pop	ax
 		xor	al,al
-		mov	byte ptr cs:L83EE,al
+		mov	byte ptr cs:spk_gate_on,al
 		in	al,61h
 		and	al,0FCh
 		out	61h,al
@@ -2059,71 +2059,71 @@ L9120:
 _spk_notes_off	endp
 
 ; The PC speaker's timer tick: a far handler on tick channel 1 at 100 Hz (installed by music_force_device).
-; Each tick takes MIDI channel 1 or 2 in turn: its note in L83CC, transposed by its program (L8473 ->
-; L83F1), gives a divisor from L8489 for PIT channel 2; notes below 0Ah count as silence. ax, bx, cx lost.
+; Each tick takes MIDI channel 1 or 2 in turn: its note in spk_chan_note, transposed by its program (spk_chan_prog ->
+; spk_prog_transp), gives a divisor from spk_divisor_tab for PIT channel 2; notes below 0Ah count as silence. ax, bx, cx lost.
 		public	_spk_tick
 _spk_tick	proc	near
 		xor	cx,cx
-		mov	bx,offset L83CC	; (bx is reloaded below)
-		mov	ax,word ptr cs:L83EC
+		mov	bx,offset spk_chan_note	; (bx is reloaded below)
+		mov	ax,word ptr cs:spk_turn
 		inc	ax
 		cmp	ax,2
-		jb	short L9147
+		jb	short spkt_turn_store
 		xor	ax,ax
-L9147:
-		mov	word ptr cs:L83EC,ax
+spkt_turn_store:
+		mov	word ptr cs:spk_turn,ax
 		inc	ax	; ax = channel 1 or 2
-		mov	bx,offset L8473
+		mov	bx,offset spk_chan_prog
 		add	bx,ax
 		mov	cl,cs:[bx]
-		mov	bx,offset L83F1
+		mov	bx,offset spk_prog_transp
 		add	bl,cl
 		adc	bh,0
 		mov	cl,cs:[bx]	; cx = the program's transposition
 		xor	ch,ch
-		mov	bx,offset L83CC
+		mov	bx,offset spk_chan_note
 		add	bx,ax
 		mov	al,cs:[bx]	; al = the channel's note
 		cmp	al,0Ah
-		jae	short L916F
+		jae	short spkt_note_ok
 		xor	al,al
-L916F:
+spkt_note_ok:
 		xor	ah,ah
 		add	ax,ax
 		and	ax,ax
-		je	short L91A9	; no note: speaker off
+		je	short spkt_silence	; no note: speaker off
 		add	ax,30h
 		add	ax,cx
-		mov	bx,offset L8489
+		mov	bx,offset spk_divisor_tab
 		add	bx,ax
 		mov	ax,cs:[bx]	; ax = the PIT divisor
-		cmp	ax,word ptr cs:L83EF
-		je	short L9190	; already programmed
+		cmp	ax,word ptr cs:spk_cur_divisor
+		je	short spkt_divisor_set	; already programmed
 		push	ax
 		call	_spk_set_divisor
 		pop	ax
-L9190:
-		mov	word ptr cs:L83EF,ax
+spkt_divisor_set:
+		mov	word ptr cs:spk_cur_divisor,ax
 ; open the speaker gate if it is closed: port 61h bits 0 (PIT channel 2 gate) and 1 (speaker data)
-		mov	al,byte ptr cs:L83EE
+		mov	al,byte ptr cs:spk_gate_on
 		and	al,al
-		jne	short L91A8
+		jne	short spkt_ret
 		inc	al
-		mov	byte ptr cs:L83EE,al
+		mov	byte ptr cs:spk_gate_on,al
 		in	al,61h
 		or	al,3
-L91A6:
+spkt_gate_out:
 		out	61h,al
-L91A8:
+spkt_ret:
 		retf
 ; silence: gate off
-L91A9:
+spkt_silence:
 		xor	ax,ax
-		mov	byte ptr cs:L83EE,al
-		mov	word ptr cs:L83EF,ax
+		mov	byte ptr cs:spk_gate_on,al
+		mov	word ptr cs:spk_cur_divisor,ax
 		in	al,61h
 		and	al,0FCh
-		jmp	L91A6
+		jmp	spkt_gate_out
 _spk_tick	endp
 
 ; Programs PIT channel 2 with the divisor ax: control port 43h = B6h (channel 2, low then high byte,
@@ -2166,7 +2166,7 @@ _spk_ev_sysex	proc	near
 _spk_ev_sysex	endp
 
 ; Channel event on the speaker. In: al = status, ds:si -> data, bx = track entry. 9x stores the note
-; in L83CC[channel] (0 if the velocity is 0), 8x clears it, Cx goes to spk_ev_program (without the
+; in spk_chan_note[channel] (0 if the velocity is 0), 8x clears it, Cx goes to spk_ev_program (without the
 ; channel prefix), the rest is skipped as two data bytes. Keeps ax, bx.
 		public	_spk_ev_channel
 _spk_ev_channel	proc	near
@@ -2175,52 +2175,52 @@ _spk_ev_channel	proc	near
 		mov	ah,al
 		and	ah,0F0h
 		cmp	ah,0C0h
-		je	short L9227
+		je	short spkch_program
 		test	al,0Fh
-		jne	short L91F4
+		jne	short spkch_have_chan
 		or	al,cs:[bx+80h]	; channel 0: the track's channel prefix
-L91F4:
-		mov	bx,offset L83CC
+spkch_have_chan:
+		mov	bx,offset spk_chan_note
 		mov	ah,al
 		and	ah,0Fh
 		add	bl,ah
 		adc	bh,0
 		and	al,0F0h
 		cmp	al,90h
-		je	short L9219
+		je	short spkch_note_on
 		cmp	al,80h
-		je	short L9210
+		je	short spkch_note_off
 		lodsb
 		lodsb
-L920D:
+spkch_exit:
 		pop	bx
 		pop	ax
 		retn
 ; 8x note off
-L9210:
+spkch_note_off:
 		lodsb
 		lodsb
 		xor	al,al
-L9214:
+spkch_store_note:
 		mov	cs:[bx],al
-		jmp	L920D
+		jmp	spkch_exit
 ; 9x note on: al = velocity, ah = note
-L9219:
+spkch_note_on:
 		lodsb
 		mov	ah,al
 		lodsb
 		cmp	al,0
-		je	short L9225
+		je	short spkch_vel_zero
 		mov	al,ah
-		jmp	L9214
-L9225:
-		jmp	L9214
-L9227:
+		jmp	spkch_store_note
+spkch_vel_zero:
+		jmp	spkch_store_note
+spkch_program:
 		call	_spk_ev_program
-		jmp	L920D
+		jmp	spkch_exit
 _spk_ev_channel	endp
 
-; Cx on the speaker: stores the program number [si] in L8473[channel]; spk_tick uses it to transpose.
+; Cx on the speaker: stores the program number [si] in spk_chan_prog[channel]; spk_tick uses it to transpose.
 ; ax lost, bx kept, si past the byte.
 		public	_spk_ev_program
 _spk_ev_program	proc	near
@@ -2228,7 +2228,7 @@ _spk_ev_program	proc	near
 		mov	ah,al
 		mov	al,[si]
 		push	bx
-		mov	bx,offset L8473
+		mov	bx,offset spk_chan_prog
 		add	bl,ah
 		adc	bh,0
 		mov	cs:[bx],al
@@ -2238,7 +2238,7 @@ _spk_ev_program	proc	near
 _spk_ev_program	endp
 
 ; adlib_sfx(patch, note, velocity): loads the bank patch on FM voice 1 and plays the note on it through
-; adlib_ev_note_on, with the two data bytes put at cs:L9272. No caller in src/.
+; adlib_ev_note_on, with the two data bytes put at cs:sfx_note_buf. No caller in src/.
 		public	_adlib_sfx
 _adlib_sfx	proc	near
 		push	bp
@@ -2247,13 +2247,13 @@ _adlib_sfx	proc	near
 		push	si
 		mov	ax,@code
 		mov	ds,ax
-		mov	si,offset L9272
+		mov	si,offset sfx_note_buf
 		mov	bx,[bp+4]
 		mov	ah,1	; voice 1
 		call	_adlib_bank_patch
 		mov	ax,@code
 		mov	ds,ax
-		mov	si,offset L9272
+		mov	si,offset sfx_note_buf
 		mov	al,[bp+6]
 		mov	[si],al
 		mov	al,[bp+8]
@@ -2265,6 +2265,6 @@ _adlib_sfx	proc	near
 		pop	bp
 		retn
 _adlib_sfx	endp
-L9272	label	byte	; adlib_sfx's note and velocity bytes (10 bytes, 2 used)
+sfx_note_buf	label	byte	; adlib_sfx's note and velocity bytes (10 bytes, 2 used)
 		db	10 dup (0)
 		end
