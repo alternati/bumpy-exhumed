@@ -1,0 +1,59 @@
+# Findings across the sources of BUMPY.EXE
+
+Collected in an earlier pass from docs/MATCHING.md (the run is given) and the sources. Confidence: **confirmed** (a second
+witness: the data, a trace or a made-up input reached the path), **likely** (read in the code, consistent,
+not run), **possible**. "Latent" means the shipped game cannot reach it. For a port: reproduce only what
+can be reached; the rest is listed so that nobody "fixes" it by accident and changes behaviour.
+
+## Likely bugs of the original
+
+| where | what | confidence | effect; port |
+| --- | --- | --- | --- |
+| `DISKIO.C` file_open | after ten failed disk checks the try count is 11, the open is skipped and the drive-letter difference is returned as if it were a file handle | likely | only after ten wrong disks; a port should return an error |
+| `SPRITES.ASM` unflipped packed-sprite loop | the control byte goes to CL and the loop tests CH's bits: the image unpacks to zeros, drawn as a solid block | confirmed with a made-up packed sprite | latent: the game ships no packed sprite; do not reproduce |
+| `SPRITES.ASM` CGA and Tandy clip handlers | they read the four arguments as left, right, top, bottom; the one caller passes left, top, right, bottom (map/finding-run53-tandy-clip.md) | likely | latent: only EGA and VGA can be chosen |
+| `SPRITES.ASM` CGA list walker | ends in `retf` though called near: execution would leave the segment | likely | latent, as above |
+| `SPRITES.ASM` CGA and Tandy handlers | `offset _draw_base_off` used as the source; the sprite record read through DS where the EGA twin has `es:` | likely | latent |
+| `GFXMODE.ASM` rect_xshift_jt | five entries for six video modes: mode 5 (VGA256) would jump through the availability bytes | likely | latent: VGA256 cannot be chosen |
+| `GFXMODE.ASM` rect_queue_add | no check against the queue's 32 entries | confirmed unused: no caller, the queue is empty in every trace | latent |
+| `MUSIC.ASM` | running status not decoded, a tempo after tick 0, notes below 12, an empty sysex, channels above 8 are mishandled; a play count of 0 wraps to 65536; midi_drum_on writes to the MPU-401 whatever the device | confirmed latent for the song: BUMPY.MID has none of these (controls/midcheck.sh) | a port playing other songs must not copy them |
+
+## Recovered rules (see src/game/README.md for the tables)
+
+- The board is 8 by 6; tiles, walls and items are three grids; walls sit on the right edge of a cell.
+- The ball is always on a numbered path; the tile under it, the key and the wall or tile beside it choose
+  the next path through tables (`tilemove*`, `wallpath_*`, `tilefx`).
+- Walls change when met: counted passes (2, 3, 4 to 1), breaking walls (9, 0Ah, 0Bh to none), the match
+  walls 0Eh-11h cycling; when all match walls on the board are alike the gates (wall 5) open.
+- Every item scores 250; two bonus items 9,750 and 49,750 more; the exit opens when the counted items
+  are all taken.
+- Sound effects have two number spaces, one for the speaker and AdLib and one for the MT-32.
+
+## Engine findings
+
+- The drivers are written for six video modes and three sound devices; this game enables two modes (EGA,
+  VGA, sharing every handler). The CGA, Tandy, MCGA and VGA256 code looks carried over from a family of
+  programs and untested with this game's callers (inferred from the bugs above).
+- The blits do their logic operation by patching an opcode into the loop.
+- The timer runs at 500 Hz with tick channels; handlers run after the EOI through a trampoline.
+- Turbo C++ 1.01 places `_BSS` variables by a hash of their names, so the original's variable names fix
+  the memory layout: ours are fitted to give the same order (`make rename`).
+
+## Dead code and unused data (kept: the bytes are the original's)
+
+- SPRITES: three image converters, a mirror path, the CGA and Tandy handlers (unreachable by the menu).
+- MUSIC: adlib_sfx (no caller), song_timer_restart, music_force_device, adlib_bank_patch,
+  mpu_send_ctrl_7f; adlib_detect's tail that sets patches 1-6.
+- GFXMODE: the rectangle queue (no caller of rect_queue_add); a word set to 40h by the video menu and
+  never read. VSYNC: vsync_wait_mono is never called.
+- TIMER: an unlabelled far-pointer pair and the word 0951h (`PIT_DIV_500HZ`) open its data: no reader.
+- The game's variables: 37 are set once in game_startup and never read, 11 are never referenced (an earlier pass's
+  count; the fillers are named as such in GLOBALS.C and STARTUP.C); ball_out_b0 is set and never read.
+
+## Open questions
+
+- File boundaries: which are proved and which are ours is on each file's `Boundary:` line; GAMEDAT1,
+  GAMEDAT2 and ANIMSLOT as files are provisional.
+- Tiles 5, 6, 13h-15h, 17h, 18h, 1Eh, 21h and wall 12h have no name (no code compares them); path 11h and
+  bounce path 2Bh were not read.
+- No original file, function or variable name is known: every name is ours.
