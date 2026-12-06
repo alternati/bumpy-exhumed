@@ -15,7 +15,8 @@ the stack pointer are read: the near return address (2D96h) and the word above i
 return (0CECh:2D99h) and, for a retf, at that far address; the first break is taken away, and the tool
 reports where the game is held next.
 Prints `walker:` lines and ends with `walker: MODE n: returns to the caller` or `walker: MODE n: leaves the
-code` (status 0 either way; 1 if nothing could be read). Game state stays in --out (build/ only)."""
+code` (status 0 either way; 1 if nothing could be read). The start, up to the hold at the walker's entry,
+goes through play_pretty.started: a start that does not get there is tried again in a new session. Game state stays in --out (build/ only)."""
 import os, sys, struct, argparse
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
@@ -33,20 +34,31 @@ def main():
     a = ap.parse_args(); out = a.out.rstrip('/') + '/'; os.makedirs(out, exist_ok=True)
     say = lambda m: print('walker: ' + m, flush=True)
     vm = [int(l.split('\t')[1][3:], 16) for l in open(os.path.join(ROOT, 'symbols.tsv')) if l.split('\t')[0][1:] == N.VIDEO_MODE][0]
-    with P.Session(os.environ.get('BUMPY_DATA', '~/game/data'), os.path.join(ROOT, 'build/LINK/out/BUMPY.EXE'), out, as_name='BUMPY.EXE') as s:
+    fails = [0]
+
+    def start(s, log, password=None):
+        """To the hold at the walker's entry; a RuntimeError (never held there: A slowed emulator
+        outran the fixed waits) makes play_pretty.started try again in a new session"""
+        fails[0] += 1                                # a control's hook: BUMPY_START_FAIL=N fails the first N starts at once
+        if fails[0] <= int(os.environ.get('BUMPY_START_FAIL', '0')): raise RuntimeError('asked to fail (BUMPY_START_FAIL)')
         s.steps('w:10000')
         base = s.find(P.M[1:-1]) - 4 - frames.DS0_IMAGE; seg = base + SEG; brk = base + 0xAB90 + 0x34B
         s.step('b:%X' % brk); s.steps('k:F3', 'w:1500'); s.step('p:' + ds(vm) + ':%02X00' % a.mode); s.step('u:%X' % brk)
         s.steps('w:5000', 'k:F5', 'w:15000')
         off, end, op = WALK[a.mode]; last = seg + off; st = P.stack_area(s)
         if s.dump('en', '%X' % last, 1)[0] != 0xC4 or s.dump('op', '%X' % (seg + end), 1)[0] != op or s.dump('cl', '%X' % (seg + CALL), 2) != b'\xff\xd0':
-            say('the code is not where it was expected'); return 1
+            raise RuntimeError('the code is not where it was expected')
         say('mode %d (the mode byte reads %d); no break set: stopped at %s' % (a.mode, s.dump('vm', ds(vm), 1)[0], sorted(s.stopped_at(*st)) or 'nothing'))
         L = '%X' % last; s.step('b:' + L); s.steps('k:Space')
         for _ in range(40):
             s.step('w:300'); got = s.stopped_at(*st)
             if got: break
-        if got.get(L) != 'fresh': say('never held at the walker\'s entry (%r)' % (got,)); return 1
+        if got.get(L) != 'fresh': raise RuntimeError('never held at the walker\'s entry (%r)' % (got,))
+        return seg, off, end, op, last, st, L
+
+    st_ = P.started(os.path.join(ROOT, 'build/LINK/out/BUMPY.EXE'), out, say, start=start)
+    with st_ as s:
+        seg, off, end, op, last, st, L = st_.at
         d = s.dump('stk', '%X' % st[0], st[1])
         at = [i for i in range(len(d) - 3) if struct.unpack_from('<H', d, i + 2)[0] * 16 + struct.unpack_from('<H', d, i)[0] == last]
         # the pushed pair lies right under the stack pointer here (seen: IP, CS, then the live stack); the near

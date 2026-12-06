@@ -88,6 +88,9 @@ _text_char_w_far	proc	far
 _text_char_w_far	endp
 
 ; _text_widest_char_far: -> AL = the character with the largest advance, over first..last inclusive.
+; In the loop DH = the character tried, DL = the largest advance so far, CL = its character; of equal
+; advances the first character wins (jbe). The loop labels of the short text routines are named
+; (widest_next, widest_keep, putc_done, print_next, print_done, page_set_done, str_w_next, str_w_done).
 		public	_text_widest_char_far
 _text_widest_char_far	proc	far
 		push	di
@@ -105,19 +108,19 @@ _text_widest_char_far	proc	far
 		xor	dl,dl
 		mov	al,es:[di]
 		mov	cl,al
-L12F1:
+widest_next:
 		mov	dh,al
 		push	cs
 		call	near ptr _text_char_w_far
 		cmp	al,dl
-		jbe	short L12FF
+		jbe	short widest_keep
 		mov	dl,al
 		mov	cl,dh
-L12FF:
+widest_keep:
 		mov	al,dh
 		inc	al
 		cmp	al,es:[di+1]
-		jbe	L12F1
+		jbe	widest_next
 		pop	es
 		pop	ds
 		pop	bp
@@ -270,13 +273,13 @@ _text_putc_far	proc	far
 		mov	es,bx
 		mov	di,[di]
 		cmp	al,es:[di]
-		jb	short L13E6
+		jb	short putc_done
 		cmp	al,es:[di+1]
-		jae	short L13E6	; the last character itself is rejected
+		jae	short putc_done	; the last character itself is rejected
 		mov	bx,ds:_video_mode
 		shl	bx,1
 		call	word ptr [bx+_text_char_fns]
-L13E6:
+putc_done:
 		pop	es
 		pop	ds
 		pop	bp
@@ -296,15 +299,15 @@ _text_print_far	proc	far
 		cld
 		mov	ds,dx
 		mov	si,ax
-L13F6:
+print_next:
 		mov	al,[si]
 		cmp	al,0
-		je	short L1403
+		je	short print_done
 		push	cs
 		call	near ptr _text_putc_far
 		inc	si
-		jmp	L13F6
-L1403:
+		jmp	print_next
+print_done:
 		pop	es
 		pop	ds
 		pop	bp
@@ -314,6 +317,7 @@ L1403:
 _text_print_far	endp
 
 ; _text_page_set_far: BX = page (0 or 1; above 1: ignored) -> _text_page.
+; The test is signed (jg): a negative page number is stored as it is.
 		public	_text_page_set_far
 _text_page_set_far	proc	far
 		push	di
@@ -322,11 +326,11 @@ _text_page_set_far	proc	far
 		push	ds
 		push	es
 		cmp	bx,1
-		jg	short L141C
+		jg	short page_set_done
 		mov	ax,DGROUP
 		mov	ds,ax
 		mov	ds:_text_page,bx
-L141C:
+page_set_done:
 		pop	es
 		pop	ds
 		pop	bp
@@ -408,16 +412,16 @@ _text_str_w_far	proc	far
 		mov	ds,dx
 		mov	si,ax
 		xor	cx,cx
-L1477:
+str_w_next:
 		mov	al,[si]
 		cmp	al,0
-		je	short L1486
+		je	short str_w_done
 		push	cs
 		call	near ptr _text_char_w_far
 		add	cx,ax
 		inc	si
-		jmp	L1477
-L1486:
+		jmp	str_w_next
+str_w_done:
 		mov	ax,cx
 		pop	es
 		pop	ds

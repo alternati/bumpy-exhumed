@@ -42,3 +42,4 @@ VIDEO_MODE = 'video_mode'              # The mode the video menu chose, 0..5
 ASM_PAIR = 'joy_stick_bits'    # Assembly functions without a frame that the menus call every
 ASM_FAR = 'blit_page_to_page'  # pass; their hold points are of the kinds 'pair' and 'far-pair' (frames.hold_point)
 ASM_EXITS = 'music_stop'       # Three rets, so three hold points; called when the title ends
+MENU_RUN = 'menu_run'           # The main menu's loop, looked for on the call stack
