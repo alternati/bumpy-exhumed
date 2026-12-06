@@ -180,22 +180,27 @@ _DATA		ends
 ; _cga_rect_show (called near): copies a rectangle (x [bp+4..6], y [bp+8..10]) of the draw
 ; page to video memory at B800h, even and odd rows interleaved. cga_bank_fixup, cga_clip_rect_set and cga_list_draw below
 ; are the CGA sprite bank fixup, clip setup and list walker (reached through bank_fixup_jt..clip_rect_set_jt).
+; stack arguments of rect_show: the code takes the width from a_x1 - a_x0 and the rows from a_y1 - a_y0
+a_x0		=	4	; left x
+a_x1		=	6	; right x
+a_y0		=	8	; top y
+a_y1		=	0Ah	; bottom y
 _cga_rect_show	label	far
-		mov	cx,[bp+6]
+		mov	cx,[bp+a_x1]
 		shr	cx,1
 		shr	cx,1
 		add	cx,1
 		and	cx,-2
-		mov	di,[bp+4]
+		mov	di,[bp+a_x0]
 		shr	di,1
 		shr	di,1
 		and	di,-2
 		sub	cx,di
 		add	cx,1
 		shr	cx,1
-		mov	bx,[bp+8]
+		mov	bx,[bp+a_y0]
 		and	bx,-2
-		mov	dx,[bp+0Ah]
+		mov	dx,[bp+a_y1]
 		sub	dx,bx
 		shr	dx,1
 		mov	ax,SEG_COLOR_VIDEO
@@ -5008,20 +5013,25 @@ eblt_handler_patch:
 ; ---- Tandy (video mode 3): not live in this release (see the head of this file and GFXMODE's _mode_avail) ----
 ; tdy_rect_show: the Tandy (mode 3) rectangle copy; tdy_image_fixup converts planar words;
 ; tdy_bank_fixup/tdy_clip_rect_set/tdy_list_draw: the Tandy (mode 3) variants of cga_bank_fixup, cga_clip_rect_set, cga_list_draw and _ega_spr_list_draw.
+; stack arguments of rect_show: the code takes the width from a_x1 - a_x0 and the rows from a_y1 - a_y0
+a_x0		=	4	; left x
+a_x1		=	6	; right x
+a_y0		=	8	; top y
+a_y1		=	0Ah	; bottom y
 tdy_rect_show:
-		mov	cx,[bp+6]
+		mov	cx,[bp+a_x1]
 		shr	cx,1
 		add	cx,1
 		and	cx,-2
-		mov	di,[bp+4]
+		mov	di,[bp+a_x0]
 		shr	di,1
 		and	di,-2
 		sub	cx,di
 		add	cx,1
 		shr	cx,1
-		mov	bx,[bp+8]
+		mov	bx,[bp+a_y0]
 		and	bx,-4
-		mov	dx,[bp+0Ah]
+		mov	dx,[bp+a_y1]
 		sub	dx,bx
 		shr	dx,1
 		shr	dx,1
