@@ -115,7 +115,7 @@ _blt_pp_copy	proc	far
 		mov	cx,ds:_blt_w
 		mov	dh,cl
 		pop	ds
-pp_copy_row:
+pp_copy_row:	; one row: dl rows left, dh = the width in bytes
 		cmp	dl,0
 		je	short pp_copy_done
 		dec	dl
@@ -126,7 +126,7 @@ pp_copy_row:
 		add	si,PAGE_ROW_BYTES	; page row = 40 bytes
 		add	di,PAGE_ROW_BYTES
 		jmp	pp_copy_row
-pp_copy_done:
+pp_copy_done:	; all rows copied
 		retn
 _blt_pp_copy	endp
 
@@ -145,16 +145,16 @@ _blt_pp_masked	proc	far
 		pop	ds
 		jcxz	short pp_msk_none
 		jmp	short pp_msk_start
-pp_msk_none:
+pp_msk_none:	; a width of 0: nothing to do
 		jmp	pp_msk_done
-pp_msk_start:
+pp_msk_start:	; dx = the graphics controller index port
 		mov	dx,PORT_GC_INDEX
-pp_msk_row:
+pp_msk_row:	; one row: bl rows left, bh = the width in bytes
 		cmp	bl,0
 		je	short pp_msk_done
 		dec	bl
 		shr	cx,1
-pp_msk_word:
+pp_msk_word:	; one word: the colour-0 mask in bp, then the four planes one after the other
 		mov	ax,(8 shl 8) or GC_MODE	; index 5 = mode: read mode 1 (colour compare), write mode 0
 		out	dx,ax
 		mov	ax,[si]
@@ -206,9 +206,9 @@ pp_msk_word:
 		add	si,PAGE_ROW_BYTES	; page row = 40 bytes
 		add	di,PAGE_ROW_BYTES
 		jmp	pp_msk_row
-pp_msk_done:
+pp_msk_done:	; all rows done
 		retn
-blt_pp_op_special:
+blt_pp_op_special:	; draw op 2
 		retn	; 1156h: op 2 (nothing)
 _blt_pp_masked	endp
 
@@ -235,7 +235,7 @@ _blt_pp_or	endp
 		public	_blt_pp_xor
 _blt_pp_xor	proc	far
 		mov	byte ptr cs:pp_logic_patch+1,OPC_XOR		; patch opcode: xor
-pp_logic_start:
+pp_logic_start:	; the common code of ops 3, 4 and 5: the two index registers are set once, then al = the plane, ah = its bit
 		mov	dx,PORT_GC_INDEX
 		mov	al,GC_READ_MAP	; index 4 = read map select
 		out	dx,al
@@ -244,7 +244,7 @@ pp_logic_start:
 		out	dx,al
 		mov	al,0
 		mov	ah,1
-pp_logic_plane_loop:
+pp_logic_plane_loop:	; one plane: read map select = al, map mask = ah, then its rows
 		mov	dx,PORT_GC_DATA
 		out	dx,al
 		xchg	al,ah
@@ -257,7 +257,7 @@ pp_logic_plane_loop:
 		cmp	al,3
 		jg	short pp_logic_done
 		jmp	pp_logic_plane_loop
-pp_logic_plane:
+pp_logic_plane:	; the rows of one plane; ax, si and di are kept for the next plane
 		push	ax
 		push	si
 		push	di
@@ -272,14 +272,14 @@ pp_logic_plane:
 ; plane 0) as an address. GFXBLTPM's twin pops DS first and is sound. Read from the code, not run.
 		jcxz	short pp_logic_plane_done
 		pop	ds
-pp_logic_row:
+pp_logic_row:	; one row: dl rows left, dh = the width in bytes
 		cmp	dl,0
 		je	short pp_logic_plane_done
 		dec	dl
 		shr	cx,1
-pp_logic_word:
+pp_logic_word:	; one word of the source
 		mov	ax,[si]
-pp_logic_patch:
+pp_logic_patch:	; the instruction whose opcode byte the three entries set
 		and	es:[di],ax	; patched: and / or / xor
 		add	si,2
 		add	di,2
@@ -290,27 +290,27 @@ pp_logic_patch:
 		add	si,PAGE_ROW_BYTES
 		add	di,PAGE_ROW_BYTES
 		jmp	pp_logic_row
-pp_logic_plane_done:
+pp_logic_plane_done:	; back to the plane loop
 		pop	di
 		pop	si
 		pop	ax
 		retn
 pp_logic_done:	; end of ops 3, 4, 5
 		retn
-blt_pp_op_none:
+blt_pp_op_none:	; draw op 1
 		retn	; 11D5h: op 1 (nothing)
-blt_pp_mode_cga:
+blt_pp_mode_cga:	; video mode 0
 		retn	; 11D6h: mode 0 (CGA): nothing
 		retn
 		retn
 		retn
 		retn
 		retn
-blt_pp_mode_tandy:
+blt_pp_mode_tandy:	; video mode 3
 		retn	; 11DCh: mode 3 (Tandy): nothing
-blt_pp_mode_mcga:
+blt_pp_mode_mcga:	; video mode 4
 		retn	; 11DDh: mode 4 (MCGA): nothing
-blt_pp_mode_vga256:
+blt_pp_mode_vga256:	; video mode 5
 		retn	; 11DEh: mode 5 (VGA256): nothing
 ; Dead code: nothing reaches 11DFh-120Eh (no table entry, no call). The latch copy of _blt_pp_copy with
 ; rows of 80 bytes.
@@ -325,7 +325,7 @@ blt_pp_mode_vga256:
 		mov	cx,ds:_blt_w
 		mov	dh,cl
 		pop	ds
-pp_dead_copy_row:
+pp_dead_copy_row:	; dead: one row, 80 bytes to the next
 		cmp	dl,ch
 		je	short pp_dead_copy_done
 		dec	dl
@@ -336,7 +336,7 @@ pp_dead_copy_row:
 		add	si,80
 		add	di,80
 		jmp	pp_dead_copy_row
-pp_dead_copy_done:
+pp_dead_copy_done:	; dead: return
 		retn
 ; Dead code: nothing reaches 120Fh-126Ah. A byte copy per plane that skips source bytes equal to 0,
 ; rows of 80 bytes.
@@ -346,7 +346,7 @@ pp_dead_copy_done:
 		out	dx,al
 		mov	al,0
 		mov	ah,1
-pp_dead_skip_plane:
+pp_dead_skip_plane:	; dead: one plane: read map select = al, map mask = ah
 		mov	dx,PORT_GC_DATA
 		out	dx,al
 		xchg	al,ah
@@ -354,13 +354,13 @@ pp_dead_skip_plane:
 		out	dx,al
 		xchg	ah,al
 		jmp	short pp_dead_skip_rows
-pp_dead_skip_next_plane:
+pp_dead_skip_next_plane:	; dead: the next plane, up to plane 3
 		inc	al
 		shl	ah,1
 		cmp	al,3
 		jg	short pp_dead_skip_done
 		jmp	pp_dead_skip_plane
-pp_dead_skip_rows:
+pp_dead_skip_rows:	; dead: the rows of one plane
 		push	ax
 		push	si
 		push	di
@@ -371,16 +371,16 @@ pp_dead_skip_rows:
 		mov	cx,ds:_blt_w
 		mov	dh,cl
 		pop	ds
-pp_dead_skip_row:
+pp_dead_skip_row:	; dead: one row
 		cmp	dl,ch
 		je	short pp_dead_skip_rows_done
 		dec	dl
-pp_dead_skip_byte:
+pp_dead_skip_byte:	; dead: a source byte that is not 0 is stored
 		lodsb
 		cmp	al,ch
 		je	short pp_dead_skip_next_byte
 		mov	es:[di],al
-pp_dead_skip_next_byte:
+pp_dead_skip_next_byte:	; dead: the next byte
 		inc	di
 		loop	pp_dead_skip_byte
 		mov	cl,dh
@@ -389,12 +389,12 @@ pp_dead_skip_next_byte:
 		add	si,80
 		add	di,80
 		jmp	pp_dead_skip_row
-pp_dead_skip_rows_done:
+pp_dead_skip_rows_done:	; dead: the plane is done
 		pop	di
 		pop	si
 		pop	ax
 		jmp	pp_dead_skip_next_plane
-pp_dead_skip_done:
+pp_dead_skip_done:	; dead: return
 		retn
 		retn	; three unreferenced retn bytes
 		retn
@@ -426,7 +426,7 @@ _blit_page_to_page_far	proc	far
 		mov	si,ds:_video_mode
 		shl	si,1
 		call	word ptr [si+_blt_pp_mode_jt]
-page_to_page_done:
+page_to_page_done:	; restore and return far
 		pop	es
 		pop	ds
 		pop	bp
