@@ -416,6 +416,10 @@ L0228:
 		retn
 ; L0262: CGA sprite_list_draw (list pointer at [bp+4]). original's bug (latent: the menu only selects EGA/VGA):
 ; it ends in retf though _sprite_list_draw_far calls it near (the EGA twin L0E29 ends in retn).
+; Seen with _video_mode forced to 0 after the menu: the title picture shows (no sprite list), then
+; the first sprite_draw of menu_run never returns. The retf pops the near return IP and, as CS, the es
+; that _sprite_list_draw_far pushed, so execution leaves the code segment. Only the timer's counters
+; still change; no key is read. CGA is not just unoffered: it cannot pass the main menu.
 L0262:
 		les	bx,[bp+4]
 		or	bx,bx
