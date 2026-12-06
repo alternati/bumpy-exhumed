@@ -6106,6 +6106,10 @@ prep_next:
 prep_packed:
 		test	al,IMGF_PACKED
 		je	prep_plain_skip
+; Copy the 12-byte header to the work buffer (at _spr_work_ptr, in DGROUP) and point the object's image
+; just past the copy. The packed body: first one control byte for each 8-byte group (bx walks them;
+; there are (width/4) x height groups, counted in 8-bit arithmetic), then the data bytes (si). Byte k of
+; a group is present in the data if bit 7-k of its control byte is set; otherwise it is 0.
 unpack_packed:
 		push	si
 		push	di
@@ -6131,6 +6135,8 @@ unpack_packed:
 		mov	cx,ax
 		test	dh,SPRF_FLIP
 		je	unpack_noflip_group
+; A flipped object: bp = width; for each row di is moved to the row's last group and the groups are stored
+; from there leftwards (di goes back 16 after the 8 bytes of a group), each data byte through _flip_table.
 unpack_flip:
 		mov	cx,[bx+IMGH_WIDTH]
 		mov	bp,cx
@@ -6138,6 +6144,7 @@ unpack_flip:
 		sub	di,cx
 		sub	di,8
 		mov	cx,[bx+IMGH_HEIGHT]
+; one row: cx = width/4 groups
 unpack_flip_row:
 		push	cx
 		mov	cx,bp
@@ -6147,6 +6154,7 @@ unpack_flip_row:
 		mov	cx,bp
 		shr	cx,1
 		shr	cx,1
+; one group: cl = its control byte; bytes 1, 3, 5 and 7 are stored at once, 0, 2, 4 and 6 are held in ch, dl, dh and ah
 unpack_flip_group:
 		push	cx
 		mov	cl,[bx]
@@ -6161,7 +6169,7 @@ unpack_flip_group:
 		add	bx,ax
 		mov	al,es:[bx]
 		inc	si
-unpack_flip_b1:
+unpack_flip_b1:	; byte 0 of the group is done (taken if its control bit was set, else 0)
 		mov	ch,al
 		xor	al,al
 		test	cl,40h
@@ -6171,7 +6179,7 @@ unpack_flip_b1:
 		add	bx,ax
 		mov	al,es:[bx]
 		inc	si
-unpack_flip_b2:
+unpack_flip_b2:	; byte 1 of the group is done (taken if its control bit was set, else 0)
 		stosb
 		xor	al,al
 		test	cl,20h
@@ -6181,7 +6189,7 @@ unpack_flip_b2:
 		add	bx,ax
 		mov	al,es:[bx]
 		inc	si
-unpack_flip_b3:
+unpack_flip_b3:	; byte 2 of the group is done (taken if its control bit was set, else 0)
 		mov	dl,al
 		xor	al,al
 		test	cl,10h
@@ -6191,7 +6199,7 @@ unpack_flip_b3:
 		add	bx,ax
 		mov	al,es:[bx]
 		inc	si
-unpack_flip_b4:
+unpack_flip_b4:	; byte 3 of the group is done (taken if its control bit was set, else 0)
 		stosb
 		xor	al,al
 		test	cl,8
@@ -6201,7 +6209,7 @@ unpack_flip_b4:
 		add	bx,ax
 		mov	al,es:[bx]
 		inc	si
-unpack_flip_b5:
+unpack_flip_b5:	; byte 4 of the group is done (taken if its control bit was set, else 0)
 		mov	dh,al
 		xor	al,al
 		test	cl,4
@@ -6211,7 +6219,7 @@ unpack_flip_b5:
 		add	bx,ax
 		mov	al,es:[bx]
 		inc	si
-unpack_flip_b6:
+unpack_flip_b6:	; byte 5 of the group is done (taken if its control bit was set, else 0)
 		stosb
 		xor	al,al
 		test	cl,2
@@ -6221,7 +6229,7 @@ unpack_flip_b6:
 		add	bx,ax
 		mov	al,es:[bx]
 		inc	si
-unpack_flip_b7:
+unpack_flip_b7:	; byte 6 of the group is done (taken if its control bit was set, else 0)
 		mov	ah,al
 		xor	al,al
 		test	cl,1
@@ -6246,6 +6254,7 @@ unpack_flip_order:
 		mov	es:[di+IMGH_WIDTH],ax
 		xchg	ch,dl
 		xchg	dh,cl
+; the four held bytes follow the four stored on the way
 unpack_flip_store:
 		mov	al,ch
 		stosb
@@ -6262,12 +6271,14 @@ unpack_flip_store:
 		or	cx,cx
 		je	short unpack_flip_row_end
 		jmp	unpack_flip_group
+; next row
 unpack_flip_row_end:
 		pop	cx
 		dec	cx
 		or	cx,cx
 		je	short unpack_flip_end
 		jmp	unpack_flip_row
+; _spr_work_ptr = the end of what was written: the next packed image is unpacked after this one
 unpack_flip_end:
 		shl	bp,1
 		add	di,bp
@@ -6292,45 +6303,45 @@ unpack_noflip_group:
 		jae	short unpack_noflip_b1
 		mov	al,[si]
 		inc	si
-unpack_noflip_b1:
+unpack_noflip_b1:	; byte 0 of the group is done (taken if its control bit was set, else 0)
 		stosb
 		shl	cx,1
 		jae	short unpack_noflip_b2
 		mov	ah,[si]
 		inc	si
-unpack_noflip_b2:
+unpack_noflip_b2:	; byte 1 of the group is done (taken if its control bit was set, else 0)
 		xor	al,al
 		shl	cx,1
 		jae	short unpack_noflip_b3
 		mov	al,[si]
 		inc	si
-unpack_noflip_b3:
+unpack_noflip_b3:	; byte 2 of the group is done (taken if its control bit was set, else 0)
 		stosb
 		xor	ch,ch
 		shl	cx,1
 		jae	short unpack_noflip_b4
 		mov	ch,[si]
 		inc	si
-unpack_noflip_b4:
+unpack_noflip_b4:	; byte 3 of the group is done (taken if its control bit was set, else 0)
 		xor	al,al
 		shl	cx,1
 		jae	short unpack_noflip_b5
 		mov	al,[si]
 		inc	si
-unpack_noflip_b5:
+unpack_noflip_b5:	; byte 4 of the group is done (taken if its control bit was set, else 0)
 		stosb
 		xor	dl,dl
 		shl	cx,1
 		jae	short unpack_noflip_b6
 		mov	dl,[si]
 		inc	si
-unpack_noflip_b6:
+unpack_noflip_b6:	; byte 5 of the group is done (taken if its control bit was set, else 0)
 		xor	al,al
 		shl	cx,1
 		jae	short unpack_noflip_b7
 		mov	al,[si]
 		inc	si
-unpack_noflip_b7:
+unpack_noflip_b7:	; byte 6 of the group is done (taken if its control bit was set, else 0)
 		stosb
 		mov	al,ah
 		stosb
@@ -6351,6 +6362,7 @@ unpack_noflip_last:
 		pop	di
 		pop	si
 		jmp	prep_next
+; format bit 80h without bit 40h: nothing is done
 prep_plain_skip:
 		jmp	prep_next
 ; dead code: nothing reaches this (to _flip_table_init_far): a mirror path for unpacked images.
