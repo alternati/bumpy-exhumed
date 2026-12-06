@@ -73,6 +73,10 @@ headers_keep = ["bumpy.h", "hookgame.h", "rpgame.h"]   # The port's bindings (po
 # Frozen control sources and the verify messages controls/run.sh expects follow a rename too
 also = ["controls/verify/*", "controls/modboot.sh", "tools/tilesheet.py", "controls/jtscan.sh", "controls/run.sh", "controls/fitall-words.tsv", "controls/watch.sh", "controls/liftwatch.sh", "controls/steps.sh", "tools/names.py", "controls/trace.sh", "controls/bss.sh", "controls/run18.sh", "controls/rename-escape.txt", "controls/frames.sh", "controls/structrec.sh", "controls/seen.txt", "controls/ties.sh", "controls/lift.sh", "controls/pretty.sh", "controls/session.sh", "controls/world2.sh", "controls/alsocheck.sh", "tools/play_pretty.py", "tools/play_lift.py", "controls/packed.sh", "map/structs/*"]   # bss.sh's --fit-all list; The play controls' expected text
 
+[cparse]
+# portable.h (Exhume's runtime, not src/include) wraps parameter lists: OLDSTYLE((unsigned char))
+param_macros = ["OLDSTYLE"]
+
 [port]
 # The native port (docs/PORT.md; Exhume's docs/port.md). src/port holds BUMPY's bindings for Exhume's
 # runtime (portgame.h now; asmgame.h, the replacements for the assembly and the stubs later); the

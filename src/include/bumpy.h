@@ -22,7 +22,9 @@ struct s_obj { int16 spage; void *img; int16 sx, sy, w, h, dpage; void *dst; int
    video_mode: the order of the start-up menu's lines in GFXMODE.ASM (F1..F6 store 0..5) */
 enum video_mode_no { VIDEO_CGA, VIDEO_EGA, VIDEO_VGA, VIDEO_TANDY, VIDEO_MCGA, VIDEO_VGA256 };   /* an enum: Turbo C++ 1.01
    gives the same bytes as with #define (proved by the gate) */
-/* sound_dev: what SNDMENU.ASM stores for F5..F8 (music_set_device takes it as a device mask) */
+/* sound_dev: what SNDMENU.ASM stores for F5..F8 (music_set_device takes it as a device mask). It is a
+   uint16 (sys.h): SND_NONE is 0x8000, an unsigned constant under Turbo C; with an int16 the
+   host would compare it with 32768 and never see "no sound". */
 #define SND_NONE     0x8000     /* F5: no sound */
 #define SND_SPEAKER  0          /* F6: PC speaker */
 #define SND_ADLIB    1          /* F7 */

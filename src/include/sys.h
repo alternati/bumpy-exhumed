@@ -5,7 +5,7 @@
 struct s_obj;
 
 /* SNDMENU.ASM */
-extern int16 sound_dev;
+extern uint16 sound_dev;
 
 /* FARSTUBS.ASM */
 void font_set(void *);

@@ -2,6 +2,9 @@
 # file that defines it, and the files cannot move (byte-matching), so a subsystem is a set of files.
 default_header = "sys.h"
 allow_divergent = true
+# STARTUP.C declares video_mode_set OLDSTYLE((unsigned char)), DISKIO.C defines it with a prototype:
+# the original disagreed with itself (docs/PORT.md section 4), so the declaration stays in STARTUP.C
+exclude = ["video_mode_set"]
 [force]
 # assembly-defined; STARTUP passes object records, GAME several record kinds: void *
 sub_193B8 = "void sub_193B8(void *);"

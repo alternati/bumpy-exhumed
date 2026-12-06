@@ -5,7 +5,7 @@
 #include "stub.h"
 
 unsigned char joy0_def[0x10000] STUB_ALIGN;  /* char[] */
-unsigned char sound_dev[0x2] STUB_ALIGN;  /* int16 */
+unsigned char sound_dev[0x2] STUB_ALIGN;  /* uint16 */
 unsigned char tanim_slot1[0x1] STUB_ALIGN;  /* unsigned char */
 unsigned char tanim_slot2[0x1] STUB_ALIGN;  /* unsigned char */
 unsigned char tanim_slots[0x10000] STUB_ALIGN;  /* struct s_animslot *[] */
