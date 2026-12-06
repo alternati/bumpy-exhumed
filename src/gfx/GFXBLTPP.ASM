@@ -23,6 +23,11 @@
 ;   _blt_pp_and, _blt_pp_or, _blt_pp_xor, _blit_page_to_page_far.
 ; Needs: _dosmem_alloc_far, _farptr_norm_far, _key_test_retf, _kbd_flush_retf, _blit_desc_draw_far,
 ;   _video_mode, _blt_src_kind, _blt_dst_kind, _blt_w, _blt_h, _blt_setup, _blt_set_ptrs, _vga_regs_load.
+; named constants
+OPC_OR		equ	09h	; opcode byte of `or r/m16,r16`, stored into the patched instruction for draw op 3
+OPC_AND		equ	21h	; opcode byte of `and r/m16,r16`: draw op 4
+OPC_XOR		equ	31h	; opcode byte of `xor r/m16,r16`: draw op 5
+GC_MODE		equ	5	; graphics controller register index: mode (value 8: read mode 1, colour compare; write mode 0)
 ; named constants (each proved by the code that uses it)
 BLT_KIND_PAGE  	equ	1h	; _blt_src_kind/_blt_dst_kind value: a screen page (pointer from _screen_pages, page size)
 		include	BLTREQ.INC	; the blit request block (struct s_obj of the C): BLTREQ_* fields
@@ -100,7 +105,7 @@ _blt_pp_planar	endp
 _blt_pp_copy	proc	far
 		cld
 		mov	dx,PORT_SEQ_INDEX
-		mov	ax,0F02h	; sequencer index 2 = map mask, 0Fh: all four planes
+		mov	ax,(0Fh shl 8) or SEQ_MAP_MASK	; sequencer index 2 = map mask, 0Fh: all four planes
 		out	dx,ax
 		push	ds
 		mov	ax,DGROUP
@@ -149,7 +154,7 @@ pp_msk_row:
 		dec	bl
 		shr	cx,1
 pp_msk_word:
-		mov	ax,805h	; index 5 = mode: read mode 1 (colour compare), write mode 0
+		mov	ax,(8 shl 8) or GC_MODE	; index 5 = mode: read mode 1 (colour compare), write mode 0
 		out	dx,ax
 		mov	ax,[si]
 		mov	bp,ax	; BP = mask: 1 where the pixel is colour 0
@@ -158,34 +163,34 @@ pp_msk_word:
 		mov	ax,4	; read map select: plane 0
 		out	dx,ax
 		mov	dx,PORT_SEQ_INDEX
-		mov	ax,102h	; map mask: plane 0
+		mov	ax,(1 shl 8) or SEQ_MAP_MASK	; map mask: plane 0
 		out	dx,ax
 		mov	ax,es:[di]
 		and	ax,bp
 		or	ax,[si]
 		mov	es:[di],ax
-		mov	ax,202h	; map mask: plane 1
+		mov	ax,(2 shl 8) or SEQ_MAP_MASK	; map mask: plane 1
 		out	dx,ax
 		mov	dx,PORT_GC_INDEX
-		mov	ax,104h	; read map select: plane 1
+		mov	ax,(1 shl 8) or GC_READ_MAP	; read map select: plane 1
 		out	dx,ax
 		mov	ax,es:[di]
 		and	ax,bp
 		or	ax,[si]
 		mov	es:[di],ax
-		mov	ax,204h	; read map select: plane 2
+		mov	ax,(2 shl 8) or GC_READ_MAP	; read map select: plane 2
 		out	dx,ax
 		mov	dx,PORT_SEQ_INDEX
-		mov	ax,402h	; map mask: plane 2
+		mov	ax,(4 shl 8) or SEQ_MAP_MASK	; map mask: plane 2
 		out	dx,ax
 		mov	ax,es:[di]
 		and	ax,bp
 		or	ax,[si]
 		mov	es:[di],ax
-		mov	ax,802h	; map mask: plane 3
+		mov	ax,(8 shl 8) or SEQ_MAP_MASK	; map mask: plane 3
 		out	dx,ax
 		mov	dx,PORT_GC_INDEX
-		mov	ax,304h	; read map select: plane 3
+		mov	ax,(3 shl 8) or GC_READ_MAP	; read map select: plane 3
 		out	dx,ax
 		mov	ax,es:[di]
 		and	ax,bp
@@ -210,13 +215,13 @@ _blt_pp_masked	endp
 ; prefix at pp_logic_patch and joins pp_logic_start in _blt_pp_xor.
 		public	_blt_pp_and
 _blt_pp_and	proc	far
-		mov	byte ptr cs:pp_logic_patch+1,21h		; patch opcode: and
+		mov	byte ptr cs:pp_logic_patch+1,OPC_AND		; patch opcode: and
 		jmp	short pp_logic_start
 _blt_pp_and	endp
 
 		public	_blt_pp_or
 _blt_pp_or	proc	far
-		mov	byte ptr cs:pp_logic_patch+1,9		; patch opcode: or
+		mov	byte ptr cs:pp_logic_patch+1,OPC_OR		; patch opcode: or
 		jmp	short pp_logic_start
 _blt_pp_or	endp
 
@@ -228,7 +233,7 @@ _blt_pp_or	endp
 ; The proc also holds the retn bytes the tables point at and two unreferenced routines.
 		public	_blt_pp_xor
 _blt_pp_xor	proc	far
-		mov	byte ptr cs:pp_logic_patch+1,31h		; patch opcode: xor
+		mov	byte ptr cs:pp_logic_patch+1,OPC_XOR		; patch opcode: xor
 pp_logic_start:
 		mov	dx,PORT_GC_INDEX
 		mov	al,GC_READ_MAP	; index 4 = read map select
@@ -310,7 +315,7 @@ blt_pp_mode_vga256:
 ; rows of 80 bytes.
 		cld
 		mov	dx,PORT_SEQ_INDEX
-		mov	ax,0F02h
+		mov	ax,(0Fh shl 8) or SEQ_MAP_MASK
 		out	dx,ax
 		push	ds
 		mov	ax,DGROUP

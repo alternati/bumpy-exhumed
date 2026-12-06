@@ -24,6 +24,10 @@
 ; Needs: _dosmem_alloc_far, _farptr_norm_far, _key_test_retf, _kbd_flush_retf, _blit_desc_draw_far,
 ;   _video_mode, _blt_src_kind, _blt_dst_kind, _blt_dst_stride, _blt_w, _blt_h, _blt_setup, _blt_set_ptrs,
 ;   _fill_plane_pattern, _vga_regs_load.
+; named constants
+OPC_OR		equ	09h	; opcode byte of `or r/m16,r16`, stored into the patched instruction for draw op 3
+OPC_AND		equ	21h	; opcode byte of `and r/m16,r16`: draw op 4
+OPC_XOR		equ	31h	; opcode byte of `xor r/m16,r16`: draw op 5
 ; named constants (each proved by the code that uses it)
 BLT_KIND_PAGE   	equ	1h	; _blt_src_kind/_blt_dst_kind value: a screen page (pointer from _screen_pages, page size)
 BLT_KIND_NONE   	equ	2h	; _blt_src_kind value: no source (a fill); _blt_set_ptrs skips the source pointer
@@ -247,13 +251,13 @@ fill_clr_ret:	; end of op 2
 ; `and es:[di],ax` at fill_logic_patch (26h is the es: prefix, the byte after it becomes 21h, 09h or 31h),
 ; then the common plane loop fill_logic_start runs the row loop fill_logic_rows.
 rect_fill_op_and:
-		mov	byte ptr cs:fill_logic_patch+1,21h		; patch opcode: and
+		mov	byte ptr cs:fill_logic_patch+1,OPC_AND		; patch opcode: and
 		jmp	short fill_logic_start
 rect_fill_op_or:
-		mov	byte ptr cs:fill_logic_patch+1,9		; patch opcode: or
+		mov	byte ptr cs:fill_logic_patch+1,OPC_OR		; patch opcode: or
 		jmp	short fill_logic_start
 rect_fill_op_xor:
-		mov	byte ptr cs:fill_logic_patch+1,31h		; patch opcode: xor
+		mov	byte ptr cs:fill_logic_patch+1,OPC_XOR		; patch opcode: xor
 fill_logic_start:
 		mov	bx,101h
 fill_logic_plane:

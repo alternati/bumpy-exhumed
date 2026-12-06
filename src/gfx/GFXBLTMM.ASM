@@ -25,6 +25,10 @@
 ; Needs: _dosmem_alloc_far, _farptr_norm_far, _key_test_retf, _kbd_flush_retf, _blit_desc_draw_far,
 ;   _video_mode, _blt_src_kind, _blt_dst_kind, _blt_dst_h, _blt_src_h, _blt_dst_stride, _blt_src_stride,
 ;   _blt_w, _blt_h, _blt_setup, _blt_set_ptrs.
+; named constants
+OPC_OR		equ	09h	; opcode byte of `or r/m16,r16`, stored into the patched instruction for draw op 3
+OPC_AND		equ	21h	; opcode byte of `and r/m16,r16`: draw op 4
+OPC_XOR		equ	31h	; opcode byte of `xor r/m16,r16`: draw op 5
 ; named constants (each proved by the code that uses it)
 BLT_KIND_MEM	equ	0h	; _blt_src_kind/_blt_dst_kind value: an image in memory (far pointer and size from the request)
 		include	BLTREQ.INC	; the blit request block (struct s_obj of the C): BLTREQ_* fields
@@ -245,13 +249,13 @@ _blt_mm_masked	endp
 ; prefix at mm_logic_patch and joins mm_logic_start in _blt_mm_xor.
 		public	_blt_mm_and
 _blt_mm_and	proc	far
-		mov	byte ptr cs:mm_logic_patch+1,21h		; patch opcode: and
+		mov	byte ptr cs:mm_logic_patch+1,OPC_AND		; patch opcode: and
 		jmp	short mm_logic_start
 _blt_mm_and	endp
 
 		public	_blt_mm_or
 _blt_mm_or	proc	far
-		mov	byte ptr cs:mm_logic_patch+1,9		; patch opcode: or
+		mov	byte ptr cs:mm_logic_patch+1,OPC_OR		; patch opcode: or
 		jmp	short mm_logic_start
 _blt_mm_or	endp
 
@@ -261,7 +265,7 @@ _blt_mm_or	endp
 ; unreferenced routines (099Ah, 0A08h).
 		public	_blt_mm_xor
 _blt_mm_xor	proc	far
-		mov	byte ptr cs:mm_logic_patch+1,31h		; patch opcode: xor
+		mov	byte ptr cs:mm_logic_patch+1,OPC_XOR		; patch opcode: xor
 mm_logic_start:
 		xor	ax,ax
 mm_logic_plane_loop:

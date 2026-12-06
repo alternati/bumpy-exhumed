@@ -25,6 +25,12 @@
 ; Needs: _dosmem_alloc_far, _farptr_norm_far, _key_test_retf, _kbd_flush_retf, _blit_desc_draw_far,
 ;   _video_mode, _blt_src_kind, _blt_dst_kind, _blt_src_h, _blt_src_stride, _blt_w, _blt_h, _blt_setup,
 ;   _blt_set_ptrs, _vga_regs_load.
+; named constants
+OPC_OR		equ	09h	; opcode byte of `or r/m16,r16`, stored into the patched instruction for draw op 3
+OPC_AND		equ	21h	; opcode byte of `and r/m16,r16`: draw op 4
+OPC_XOR		equ	31h	; opcode byte of `xor r/m16,r16`: draw op 5
+OPC_NOP_NOP	equ	9090h	; two nop instructions, stored over the `not ax` of the masked loop
+OPC_NOT_AX	equ	0D0F7h	; the instruction `not ax` (F7 D0) as a word, stored back at mp_mask_patch
 ; named constants (each proved by the code that uses it)
 BLT_KIND_MEM   	equ	0h	; _blt_src_kind/_blt_dst_kind value: an image in memory (far pointer and size from the request)
 BLT_KIND_PAGE  	equ	1h	; _blt_src_kind/_blt_dst_kind value: a screen page (pointer from _screen_pages, page size)
@@ -169,7 +175,7 @@ _blt_mp_copy	endp
 ; _blt_mp_masked: op 6. Turns the patch word at mp_mask_patch into two nops, then the loop in _blt_mp_masked_inv.
 		public	_blt_mp_masked
 _blt_mp_masked	proc	far
-		mov	word ptr cs:mp_mask_patch,9090h	; patch: nop nop
+		mov	word ptr cs:mp_mask_patch,OPC_NOP_NOP	; patch: nop nop
 		jmp	short mp_mask_common
 _blt_mp_masked	endp
 
@@ -181,7 +187,7 @@ _blt_mp_masked	endp
 ; mask 8, 4, 2, 1) so that only the masked pixels change.
 		public	_blt_mp_masked_inv
 _blt_mp_masked_inv	proc	far
-		mov	word ptr cs:mp_mask_patch,0D0F7h	; patch: not ax
+		mov	word ptr cs:mp_mask_patch,OPC_NOT_AX	; patch: not ax
 mp_mask_common:
 		mov	dx,PORT_SEQ_INDEX
 		mov	ax,2	; map mask 0 for now
@@ -286,13 +292,13 @@ _blt_mp_masked_inv	endp
 ; prefix at mp_rop_patch and joins mp_rop_common in _blt_mp_xor.
 		public	_blt_mp_and
 _blt_mp_and	proc	far
-		mov	byte ptr cs:mp_rop_patch+1,21h		; patch opcode: and
+		mov	byte ptr cs:mp_rop_patch+1,OPC_AND		; patch opcode: and
 		jmp	short mp_rop_common
 _blt_mp_and	endp
 
 		public	_blt_mp_or
 _blt_mp_or	proc	far
-		mov	byte ptr cs:mp_rop_patch+1,9		; patch opcode: or
+		mov	byte ptr cs:mp_rop_patch+1,OPC_OR		; patch opcode: or
 		jmp	short mp_rop_common
 _blt_mp_or	endp
 
@@ -302,7 +308,7 @@ _blt_mp_or	endp
 ; The proc also holds the retn bytes the tables point at and two unreferenced routines.
 		public	_blt_mp_xor
 _blt_mp_xor	proc	far
-		mov	byte ptr cs:mp_rop_patch+1,31h		; patch opcode: xor
+		mov	byte ptr cs:mp_rop_patch+1,OPC_XOR		; patch opcode: xor
 mp_rop_common:
 		mov	dx,PORT_GC_INDEX
 		mov	al,GC_READ_MAP	; graphics controller index 4 = read map select

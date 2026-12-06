@@ -25,6 +25,11 @@
 ; Needs: _dosmem_alloc_far, _farptr_norm_far, _key_test_retf, _kbd_flush_retf, _blit_desc_draw_far,
 ;   _video_mode, _blt_src_kind, _blt_dst_kind, _blt_dst_h, _blt_dst_stride, _blt_w, _blt_h, _blt_setup,
 ;   _blt_set_ptrs, _vga_regs_load.
+; named constants
+OPC_OR		equ	09h	; opcode byte of `or r/m16,r16`, stored into the patched instruction for draw op 3
+OPC_AND		equ	21h	; opcode byte of `and r/m16,r16`: draw op 4
+OPC_XOR		equ	31h	; opcode byte of `xor r/m16,r16`: draw op 5
+GC_MODE		equ	5	; graphics controller register index: mode (value 8: read mode 1, colour compare; write mode 0)
 ; named constants (each proved by the code that uses it)
 BLT_KIND_MEM  	equ	0h	; _blt_src_kind/_blt_dst_kind value: an image in memory (far pointer and size from the request)
 BLT_KIND_PAGE 	equ	1h	; _blt_src_kind/_blt_dst_kind value: a screen page (pointer from _screen_pages, page size)
@@ -189,7 +194,7 @@ pm_msk_row:
 		mov	dx,PORT_GC_INDEX
 pm_msk_word:
 		push	di
-		mov	ax,805h	; index 5 = mode: read mode 1 (colour compare)
+		mov	ax,(8 shl 8) or GC_MODE	; index 5 = mode: read mode 1 (colour compare)
 		out	dx,ax
 		mov	bx,[si]	; BX = mask: 1 where the pixel is colour 0
 		mov	ax,5	; mode: read mode 0 again
@@ -201,21 +206,21 @@ pm_msk_word:
 		or	ax,[si]
 		mov	es:[di],ax
 		add	di,bp
-		mov	ax,104h	; plane 1
+		mov	ax,(1 shl 8) or GC_READ_MAP	; plane 1
 		out	dx,ax
 		mov	ax,es:[di]
 		and	ax,bx
 		or	ax,[si]
 		mov	es:[di],ax
 		add	di,bp
-		mov	ax,204h	; plane 2
+		mov	ax,(2 shl 8) or GC_READ_MAP	; plane 2
 		out	dx,ax
 		mov	ax,es:[di]
 		and	ax,bx
 		or	ax,[si]
 		mov	es:[di],ax
 		add	di,bp
-		mov	ax,304h	; plane 3
+		mov	ax,(3 shl 8) or GC_READ_MAP	; plane 3
 		out	dx,ax
 		mov	ax,es:[di]
 		and	ax,bx
@@ -243,13 +248,13 @@ _blt_pm_masked	endp
 ; prefix at pm_logic_patch and joins pm_logic_start in _blt_pm_xor.
 		public	_blt_pm_and
 _blt_pm_and	proc	far
-		mov	byte ptr cs:pm_logic_patch+1,21h		; patch opcode: and
+		mov	byte ptr cs:pm_logic_patch+1,OPC_AND		; patch opcode: and
 		jmp	short pm_logic_start
 _blt_pm_and	endp
 
 		public	_blt_pm_or
 _blt_pm_or	proc	far
-		mov	byte ptr cs:pm_logic_patch+1,9		; patch opcode: or
+		mov	byte ptr cs:pm_logic_patch+1,OPC_OR		; patch opcode: or
 		jmp	short pm_logic_start
 _blt_pm_or	endp
 
@@ -258,7 +263,7 @@ _blt_pm_or	endp
 ; The proc also holds the retn bytes the tables point at and two unreferenced routines.
 		public	_blt_pm_xor
 _blt_pm_xor	proc	far
-		mov	byte ptr cs:pm_logic_patch+1,31h		; patch opcode: xor
+		mov	byte ptr cs:pm_logic_patch+1,OPC_XOR		; patch opcode: xor
 pm_logic_start:
 		mov	dx,PORT_GC_INDEX
 		mov	al,GC_READ_MAP	; index 4 = read map select
