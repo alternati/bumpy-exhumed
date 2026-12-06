@@ -130,22 +130,22 @@ _blt_src_y		dw	00000h
 _blt_w		dw	00000h
 _blt_h		dw	00000h
 ; palette store per mode: 0, 3, 4 -> retn; 1 -> _palette_store_ega (0606h); 2 and 5 -> _palette_store_vga (0620h)
-_pal_store_jt		dw	00605h,00606h,00620h,0064Bh,0064Ch,00620h
+_pal_store_jt		dw	offset pal_store_cga,offset _palette_store_ega,offset _palette_store_vga,offset pal_store_tandy,offset pal_store_mcga,offset _palette_store_vga
 ; palette show per mode: 1 -> _palette_apply_ega (0662h), 2 -> _palette_apply_vga (0677h); 0, 3, 4, 5 -> retn
-_pal_show_jt		dw	00661h,00662h,00677h,006BDh,006BEh,006BFh
+_pal_show_jt		dw	offset pal_show_cga,offset _palette_apply_ega,offset _palette_apply_vga,offset pal_show_tandy,offset pal_show_mcga,offset pal_show_vga256
 ; Oddity of the original: an unnamed, unreferenced copy of the register words of _rect_fill_vga_regs
 ; (the same eight values as the fill and blit modules' *_vga_regs tables); no label, nothing reads it.
 		dw	00000h,00001h,00002h,00003h,00005h,00F07h,0FF08h,00002h
 ; mode set per mode: 0, 1, 2 -> 020Eh (BIOS mode 0Dh); 3, 4, 5 -> modeset_done (nothing)
-_mode_set_jt		dw	0020Eh,0020Eh,0020Eh,00215h,00215h,00215h
+_mode_set_jt		dw	offset mode_set_cga,offset mode_set_cga,offset mode_set_cga,offset modeset_done,offset modeset_done,offset modeset_done
 ; page init per mode: 0, 1, 2, 5 -> 0268h (pages in video memory); 3, 4 -> 0293h (pages allocated)
-_page_init_jt		dw	00268h,00268h,00268h,00293h,00293h,00268h
+_page_init_jt		dw	offset page_init_cga,offset page_init_cga,offset page_init_cga,offset page_init_tandy,offset page_init_tandy,offset page_init_cga
 ; page flip per mode: 0, 1, 2, 5 -> 0379h (_page_flip_crtc); 3, 4 -> pgflip_done (nothing)
-_page_flip_jt		dw	00379h,00379h,00379h,0037Eh,0037Eh,00379h
+_page_flip_jt		dw	offset page_flip_cga,offset page_flip_cga,offset page_flip_cga,offset pgflip_done,offset pgflip_done,offset page_flip_cga
 ; x scale for the rectangle queue: 0, 1, 2 -> 03D6h (scale 2); 3, 4 -> rqadd_scale_set with BX = mode * 2 left
 ; as the scale: the loops count its shifts, so 6 (mode 3) multiplies by 4 and 8 (mode 4) by 8.
 ; Five entries only: mode 5 would take the first two bytes of _mode_avail as its handler.
-_rect_xshift_jt		dw	003D6h,003D6h,003D6h,003DBh,003DBh
+_rect_xshift_jt		dw	offset rect_xshift_cga,offset rect_xshift_cga,offset rect_xshift_cga,offset rqadd_scale_set,offset rqadd_scale_set
 ; This table is why only EGA and VGA exist for a player. Nothing writes it (no hardware is
 ; asked); with it at 0 the CGA, Tandy, MCGA and VGA256 handlers of this segment and of SPRITES are dead.
 _mode_avail		db	0,1,1,0,0,0	; mode available flags, one per menu line
@@ -223,6 +223,7 @@ _gfx_mode_set_far	proc	far
 		mov	bx,ds:_video_mode
 		shl	bx,1
 		jmp	word ptr [bx+_mode_set_jt]
+mode_set_cga:
 		mov	ax,VID_MODE_EGA320	; 020Eh: modes 0, 1, 2
 		int	INT_VIDEO
 		jmp	short modeset_done
@@ -289,6 +290,7 @@ pginit_chk_max:
 		shl	bx,1
 		jmp	word ptr [bx+_page_init_jt]
 ; 0268h, modes 0, 1, 2, 5: page 0 = A000:0000, page 1 = A200:0000 (A400:0000 in mode 5)
+page_init_cga:
 		mov	word ptr [si+2],SEG_VIDEO
 		mov	word ptr [si],0
 		cmp	word ptr ds:_video_mode,VMODE_VGA256
@@ -302,6 +304,7 @@ pginit_page1_a200:
 		mov	word ptr [si+4],0
 		jmp	short pginit_done
 ; 0293h, modes 3, 4: CL - 1 pages are allocated with _dosmem_alloc_far (DX:AX = the block)
+page_init_tandy:
 		cmp	cl,1
 		jl	short pginit_done
 pginit_alloc_next:
@@ -436,6 +439,7 @@ _page_flip_far	proc	far
 		mov	bp,ds:_video_mode
 		shl	bp,1
 		jmp	word ptr ds:[bp+_page_flip_jt]
+page_flip_cga:
 		call	near ptr _page_flip_crtc	; 0379h: modes 0, 1, 2, 5
 		jmp	short pgflip_done
 pgflip_done:
@@ -490,6 +494,7 @@ rqadd_base_done:
 		mov	bx,ds:_video_mode
 		shl	bx,1
 		jmp	word ptr [bx+_rect_xshift_jt]
+rect_xshift_cga:
 		mov	bx,2	; 03D6h: modes 0, 1, 2
 		jmp	short rqadd_scale_set
 rqadd_scale_set:
@@ -815,6 +820,7 @@ fpat_repeat:
 		mov	ah,al
 		retn
 		retn
+pal_store_cga:
 		retn
 _fill_plane_pattern	endp
 
@@ -858,7 +864,9 @@ pstv_copy:
 		mov	cx,18h
 		rep	movsw
 		retn
+pal_store_tandy:
 		retn	; 064Bh: mode 3: nothing
+pal_store_mcga:
 		retn	; 064Ch: mode 4: nothing
 _palette_store_vga	endp
 
@@ -881,6 +889,7 @@ vregs_gc_next:
 _text_char_end_nop:
 		retn
 		retn
+pal_show_cga:
 		retn
 _vga_regs_load	endp
 
@@ -937,8 +946,11 @@ papv_high8_next:
 		add	si,3
 		loop	papv_high8_next
 		retn
+pal_show_tandy:
 		retn	; 06BDh: mode 3: nothing
+pal_show_mcga:
 		retn	; 06BEh: mode 4: nothing
+pal_show_vga256:
 		retn	; 06BFh: mode 5: nothing
 		retn
 _palette_apply_vga	endp

@@ -56,11 +56,11 @@ _DATA		segment word public 'DATA'
 		extrn	_blt_h:word
 ; draw ops (request +1Ch): 0 store (002Bh), 1 nothing (0178h, a retn), 2 clear the pattern's bits
 ; (00C6h), 3 or (011Dh), 4 and (0115h), 5 xor (0125h), 6 and-not then or (0072h)
-_rect_fill_op_jt		dw	0002Bh,00178h,000C6h,0011Dh,00115h,00125h,00072h
+_rect_fill_op_jt		dw	offset rect_fill_op_copy,offset rect_fill_op_none,offset rect_fill_op_special,offset rect_fill_op_or,offset rect_fill_op_and,offset rect_fill_op_xor,offset rect_fill_op_masked
 ; per video mode: 0, 3, 4 -> a bare retn (01AEh, 01AFh, 01B0h); 1, 2 -> 0000h = _rect_fill_planar.
 ; Oddity of the original: the mode 5 (VGA256) entry is 0000h too, i.e. the planar fill itself
 ; (left unfilled; the four blit mode tables send mode 5 to a retn).
-_rect_fill_mode_jt		dw	001AEh,00000h,00000h,001AFh,001B0h,00000h
+_rect_fill_mode_jt		dw	offset rect_fill_mode_cga,offset _rect_fill_planar,offset _rect_fill_planar,offset rect_fill_mode_tandy,offset rect_fill_mode_mcga,offset _rect_fill_planar
 ; seven index/value words for the graphics controller (3CEh), then one for the sequencer (3C4h),
 ; loaded by _vga_regs_load: set/reset 0, enable set/reset 0, colour compare 0, rotate/function 0
 ; (plain store), mode 0 (write mode 0, read mode 0), colour don't care 0Fh, bit mask FFh; map mask 0
@@ -102,6 +102,7 @@ _rect_fill_planar	proc	far
 		call	ax
 		retn
 ; op 0 (002Bh), store. Plane loop: BH = map mask bit (1, 2, 4, 8), BL counts with it (1..4, not used).
+rect_fill_op_copy:
 		mov	bx,101h
 fill_store_plane:
 		mov	dx,PORT_SEQ_INDEX	; sequencer
@@ -149,6 +150,7 @@ fill_store_ret:	; end of op 0
 ; pattern, which gives the same bits as op 3 (or). The row loop is inline (fill_set_rows-fill_set_rows_done).
 ; The read map select (3CEh index 4) is not set anywhere in this module: the read half of ops 2 to 6
 ; uses whichever plane was selected last, not the plane being written.
+rect_fill_op_masked:
 		mov	bx,101h
 fill_set_plane:
 		mov	dx,PORT_SEQ_INDEX
@@ -195,6 +197,7 @@ fill_set_rows_done:
 fill_set_ret:	; end of op 6
 		retn
 ; op 2 (00C6h): per plane, dst = dst and not pattern (clears the pattern's bits).
+rect_fill_op_special:
 		mov	bx,101h
 fill_clr_plane:
 		mov	dx,PORT_SEQ_INDEX
@@ -245,10 +248,13 @@ fill_clr_ret:	; end of op 2
 ; ops 4 (0115h, and), 3 (011Dh, or) and 5 (0125h, xor): each patches the opcode byte of the
 ; `and es:[di],ax` at fill_logic_patch (26h is the es: prefix, the byte after it becomes 21h, 09h or 31h),
 ; then the common plane loop fill_logic_start runs the row loop fill_logic_rows.
+rect_fill_op_and:
 		mov	byte ptr cs:fill_logic_patch+1,21h		; patch opcode: and
 		jmp	short fill_logic_start
+rect_fill_op_or:
 		mov	byte ptr cs:fill_logic_patch+1,9		; patch opcode: or
 		jmp	short fill_logic_start
+rect_fill_op_xor:
 		mov	byte ptr cs:fill_logic_patch+1,31h		; patch opcode: xor
 fill_logic_start:
 		mov	bx,101h
@@ -293,6 +299,7 @@ fill_logic_rows_done:
 		retn
 fill_logic_ret:	; end of ops 3, 4, 5
 		retn
+rect_fill_op_none:
 		retn	; 0178h: op 1 (nothing)
 _fill_plane_and	endp
 
@@ -325,8 +332,11 @@ _rect_fill_far	proc	far
 		pop	si
 		pop	di
 		ret
+rect_fill_mode_cga:
 		retn	; 01AEh: mode 0 (CGA): nothing
+rect_fill_mode_tandy:
 		retn	; 01AFh: mode 3 (Tandy): nothing
+rect_fill_mode_mcga:
 		retn	; 01B0h: mode 4 (MCGA): nothing
 _rect_fill_far	endp
 

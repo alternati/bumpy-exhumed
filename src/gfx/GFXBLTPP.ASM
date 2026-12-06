@@ -55,9 +55,9 @@ _DATA		segment word public 'DATA'
 		extrn	_blt_h:word
 ; draw ops (request +1Ch): 0 _blt_pp_copy (1087h), 1 nothing (11D5h, a retn), 2 nothing (1156h, the second
 ; retn after _blt_pp_masked), 3 _blt_pp_or, 4 _blt_pp_and, 5 _blt_pp_xor, 6 _blt_pp_masked (10B8h)
-_blt_pp_op_jt		dw	01087h,011D5h,01156h,0115Fh,01157h,01167h,010B8h
+_blt_pp_op_jt		dw	offset _blt_pp_copy,offset blt_pp_op_none,offset blt_pp_op_special,offset _blt_pp_or,offset _blt_pp_and,offset _blt_pp_xor,offset _blt_pp_masked
 ; per video mode: 1, 2 -> _blt_pp_planar (1060h); 0, 3, 4, 5 -> bare retn bytes (11D6h, 11DCh-11DEh)
-_blt_pp_mode_jt		dw	011D6h,01060h,01060h,011DCh,011DDh,011DEh
+_blt_pp_mode_jt		dw	offset blt_pp_mode_cga,offset _blt_pp_planar,offset _blt_pp_planar,offset blt_pp_mode_tandy,offset blt_pp_mode_mcga,offset blt_pp_mode_vga256
 ; seven index/value words for the graphics controller (3CEh), then one for the sequencer (3C4h), loaded
 ; by _vga_regs_load: set/reset 0, enable set/reset 0, colour compare 0, rotate/function 0, mode 01h (WRITE MODE 1: latch copy; the other
 ; three tables have mode 0),
@@ -203,6 +203,7 @@ pp_msk_word:
 		jmp	pp_msk_row
 pp_msk_done:
 		retn
+blt_pp_op_special:
 		retn	; 1156h: op 2 (nothing)
 _blt_pp_masked	endp
 
@@ -291,15 +292,20 @@ pp_logic_plane_done:
 		retn
 pp_logic_done:	; end of ops 3, 4, 5
 		retn
+blt_pp_op_none:
 		retn	; 11D5h: op 1 (nothing)
+blt_pp_mode_cga:
 		retn	; 11D6h: mode 0 (CGA): nothing
 		retn
 		retn
 		retn
 		retn
 		retn
+blt_pp_mode_tandy:
 		retn	; 11DCh: mode 3 (Tandy): nothing
+blt_pp_mode_mcga:
 		retn	; 11DDh: mode 4 (MCGA): nothing
+blt_pp_mode_vga256:
 		retn	; 11DEh: mode 5 (VGA256): nothing
 ; Dead code: nothing reaches 11DFh-120Eh (no table entry, no call). The latch copy of _blt_pp_copy with
 ; rows of 80 bytes.

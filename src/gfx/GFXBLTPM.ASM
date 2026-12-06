@@ -56,12 +56,12 @@ _DATA		segment word public 'DATA'
 		extrn	_blt_h:word
 ; Unreferenced table (no code uses _blt_pm_nop_jt): seven entries that all point at bare retn bytes
 ; (0F37h-0F3Bh, in the run of retn after pm_logic_done).
-_blt_pm_nop_jt		dw	0F37h,0F3Bh,0F39h,0F3Ah,0F3Ah,0F3Ah,0F38h
+_blt_pm_nop_jt		dw	offset blt_pm_nop_copy,offset blt_pm_nop_none,offset blt_pm_nop_special,offset blt_pm_nop_or,offset blt_pm_nop_or,offset blt_pm_nop_or,offset blt_pm_nop_masked
 ; draw ops (request +1Ch): 0 _blt_pm_copy (0DE0h), 1 nothing (0F35h, a retn), 2 nothing (0EC3h, the second
 ; retn after _blt_pm_masked), 3 _blt_pm_or, 4 _blt_pm_and, 5 _blt_pm_xor, 6 _blt_pm_masked (0E3Ch)
-_blt_pm_op_jt		dw	00DE0h,00F35h,00EC3h,00ECCh,00EC4h,00ED4h,00E3Ch
+_blt_pm_op_jt		dw	offset _blt_pm_copy,offset blt_pm_op_none,offset blt_pm_op_special,offset _blt_pm_or,offset _blt_pm_and,offset _blt_pm_xor,offset _blt_pm_masked
 ; per video mode: 1, 2 -> _blt_pm_planar (0DB0h); 0, 3, 4, 5 -> bare retn bytes (0F36h, 0F3Ch-0F3Eh)
-_blt_pm_mode_jt		dw	00F36h,00DB0h,00DB0h,00F3Ch,00F3Dh,00F3Eh
+_blt_pm_mode_jt		dw	offset blt_pm_mode_cga,offset _blt_pm_planar,offset _blt_pm_planar,offset blt_pm_mode_tandy,offset blt_pm_mode_mcga,offset blt_pm_mode_vga256
 ; seven index/value words for the graphics controller (3CEh), then one for the sequencer (3C4h), loaded
 ; by _vga_regs_load: set/reset 0, enable set/reset 0, colour compare 0, rotate/function 0, mode 0 (write mode 0, read mode 0),
 ; colour don't care 0Fh, bit mask FFh; map mask 0
@@ -235,6 +235,7 @@ pm_msk_word:
 		jmp	pm_msk_row
 pm_msk_done:
 		retn
+blt_pm_op_special:
 		retn	; 0EC3h: op 2 (nothing)
 _blt_pm_masked	endp
 
@@ -310,15 +311,25 @@ pm_logic_plane_done:
 		retn
 pm_logic_done:	; end of ops 3, 4, 5
 		retn
+blt_pm_op_none:
 		retn	; 0F35h: op 1 (nothing)
+blt_pm_mode_cga:
 		retn	; 0F36h: mode 0 (CGA): nothing
+blt_pm_nop_copy:
 		retn	; 0F37h-0F3Bh: only _blt_pm_nop_jt points here
+blt_pm_nop_masked:
 		retn
+blt_pm_nop_special:
 		retn
+blt_pm_nop_or:
 		retn
+blt_pm_nop_none:
 		retn
+blt_pm_mode_tandy:
 		retn	; 0F3Ch: mode 3 (Tandy): nothing
+blt_pm_mode_mcga:
 		retn	; 0F3Dh: mode 4 (MCGA): nothing
+blt_pm_mode_vga256:
 		retn	; 0F3Eh: mode 5 (VGA256): nothing
 ; Dead code: nothing reaches 0F3Fh-0FA9h (no table entry, no call). A copy that packs two source bytes
 ; into one destination byte (low nibble and high nibble), source rows of 80 bytes.

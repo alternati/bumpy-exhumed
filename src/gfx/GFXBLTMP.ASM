@@ -61,9 +61,9 @@ _DATA		segment word public 'DATA'
 		extrn	_blt_h:word
 ; draw ops (request +1Ch): 0 _blt_mp_copy (0AD0h), 1 nothing (0C7Fh, a retn), 2 _blt_mp_masked_inv (0B3Ch),
 ; 3 _blt_mp_or, 4 _blt_mp_and, 5 _blt_mp_xor, 6 _blt_mp_masked (0B33h)
-_blt_mp_op_jt		dw	00AD0h,00C7Fh,00B3Ch,00C05h,00BFDh,00C0Dh,00B33h
+_blt_mp_op_jt		dw	offset _blt_mp_copy,offset blt_mp_op_none,offset _blt_mp_masked_inv,offset _blt_mp_or,offset _blt_mp_and,offset _blt_mp_xor,offset _blt_mp_masked
 ; per video mode: 1, 2 -> _blt_mp_planar (0AA0h); 0, 3, 4, 5 -> bare retn bytes (0C80h, 0C86h-0C88h)
-_blt_mp_mode_jt		dw	00C80h,00AA0h,00AA0h,00C86h,00C87h,00C88h
+_blt_mp_mode_jt		dw	offset blt_mp_mode_cga,offset _blt_mp_planar,offset _blt_mp_planar,offset blt_mp_mode_tandy,offset blt_mp_mode_mcga,offset blt_mp_mode_vga256
 ; seven index/value words for the graphics controller (3CEh), then one for the sequencer (3C4h), loaded
 ; by _vga_regs_load: set/reset 0, enable set/reset 0, colour compare 0, rotate/function 0, mode 0 (write mode 0, read mode 0),
 ; colour don't care 0Fh, bit mask FFh; map mask 0
@@ -365,15 +365,20 @@ mp_rop_rows_ret:
 		retn
 mp_rop_ret:	; end of ops 3, 4, 5
 		retn
+blt_mp_op_none:
 		retn	; 0C7Fh: op 1 (nothing)
+blt_mp_mode_cga:
 		retn	; 0C80h: mode 0 (CGA): nothing
 		retn
 		retn
 		retn
 		retn
 		retn
+blt_mp_mode_tandy:
 		retn	; 0C86h: mode 3 (Tandy): nothing
+blt_mp_mode_mcga:
 		retn	; 0C87h: mode 4 (MCGA): nothing
+blt_mp_mode_vga256:
 		retn	; 0C88h: mode 5 (VGA256): nothing
 ; Dead code: nothing reaches 0C89h-0D00h (no table entry, no call). A copy that expands every source
 ; byte into two destination bytes (low nibble, then high nibble), destination rows of 80 bytes.

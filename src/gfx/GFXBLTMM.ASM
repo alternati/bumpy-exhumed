@@ -53,9 +53,9 @@ _DATA		segment word public 'DATA'
 		extrn	_blt_h:word
 ; draw ops (request +1Ch): 0 _blt_mm_copy (0823h), 1 nothing (0990h, a retn), 2 nothing (091Eh, the
 ; second retn after _blt_mm_masked), 3 _blt_mm_or, 4 _blt_mm_and, 5 _blt_mm_xor, 6 _blt_mm_masked
-_blt_mm_op_jt		dw	00823h,00990h,0091Eh,00927h,0091Fh,0092Fh,00892h
+_blt_mm_op_jt		dw	offset _blt_mm_copy,offset blt_mm_op_none,offset blt_mm_op_special,offset _blt_mm_or,offset _blt_mm_and,offset _blt_mm_xor,offset _blt_mm_masked
 ; per video mode: 1, 2 -> _blt_mm_planar (07F0h); 0, 3, 4, 5 -> bare retn bytes (0991h, 0997h-0999h)
-_blt_mm_mode_jt		dw	00991h,007F0h,007F0h,00997h,00998h,00999h
+_blt_mm_mode_jt		dw	offset blt_mm_mode_cga,offset _blt_mm_planar,offset _blt_mm_planar,offset blt_mm_mode_tandy,offset blt_mm_mode_mcga,offset blt_mm_mode_vga256
 _DATA		ends
 DGROUP		group	_DATA
 
@@ -237,6 +237,7 @@ mm_msk_word:
 		jmp	mm_msk_row
 mm_msk_done:
 		retn
+blt_mm_op_special:
 		retn	; 091Eh: op 2 (nothing)
 _blt_mm_masked	endp
 
@@ -314,15 +315,20 @@ mm_logic_plane_ret:
 		retn
 mm_logic_done:	; end of ops 3, 4, 5
 		retn
+blt_mm_op_none:
 		retn	; 0990h: op 1 (nothing)
+blt_mm_mode_cga:
 		retn	; 0991h: mode 0 (CGA): nothing
 		retn
 		retn
 		retn
 		retn
 		retn
+blt_mm_mode_tandy:
 		retn	; 0997h: mode 3 (Tandy): nothing
+blt_mm_mode_mcga:
 		retn	; 0998h: mode 4 (MCGA): nothing
+blt_mm_mode_vga256:
 		retn	; 0999h: mode 5 (VGA256): nothing
 ; Dead code: nothing reaches 099Ah-0A07h (no table entry, no call). A second copy of the plane-by-plane
 ; copy of _blt_mm_copy with the row loop inline.
