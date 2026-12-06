@@ -1,6 +1,7 @@
 ; /* target: MUSIC */
 ; /* opts: /ml */
 ; Boundary: PROVED by the bytes: the pad byte before it (80ABh) and the zeros after it (9272h-927Bh).
+; Neighbours: uses TIMER (2), GFXBLTMM (1), GFXBLTMP (1); used by GAME (5), SFX (3), BALLMOVE (1), GFXSETUP (1), HISCORE (1), STARTUP (1).
 ; Assembly in the original too (no compiler emits this code); this text is rebuilt from the bytes, the original text is lost.
 ; The music player, linked into the C code's _TEXT (0x80AC-0x927B), after two C wrappers
 ; (blit_mem_to_mem, blit_mem_to_page) that belong with the stubs of GFXSTUBS.

@@ -9,6 +9,7 @@
    File N of the original: compiled without -N (no stack checks), unlike the game's files, and with its
    own _DATA and three _BSS variables (my reading: a module written apart from the game's files). */
 /* Boundary: PROVED by the bytes: compiled without the stack check, unlike the code before it, and word-aligned after the pad byte at 711Fh. */
+/* Neighbours: uses nothing; used by STARTUP (5), GAME (4), HISCORE (4). */
 #include "bumpy.h"
 #include <dos.h>
 #include <dir.h>

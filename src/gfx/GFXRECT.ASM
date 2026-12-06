@@ -1,6 +1,7 @@
 ; /* target: GFXRECT */
 ; /* opts: /ml */
 ; Boundary: PROVED by the bytes: one of the seven modules of segment 0AB9h, paragraph pads between them and a _DATA block each, in link order.
+; Neighbours: uses GFXMODE (10); used by GFXSTUBS (1).
 ; Assembly in the original too (no compiler emits this code); this text is rebuilt from the bytes, the original text is lost.
 ; GFXRECT: rectangle fill into a screen page.
 ; _rect_fill_far is the far entry (called from C); it goes through _rect_fill_mode_jt to

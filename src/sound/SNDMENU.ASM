@@ -1,6 +1,7 @@
 ; /* target: SNDMENU */
 ; /* opts: /ml */
 ; Boundary: PROVED by the bytes: a far code segment of its own (paragraph 102Ch).
+; Neighbours: uses FARSTUBS (2); used by BALLMOVE (1), BOARDFX (1), FARSTUBS (1), GAME (1), MONSTER (1), PATHSTEP (1), SFX (1), STEPS (1).
 ; Assembly in the original too (no compiler emits this code); this text is rebuilt from the bytes, the original text is lost.
 ; Start-up video setup: the whole far code segment at paragraph 102Ch.
 ; Sets 80x25 text mode, prints a title and the menu lines whose flags are set,

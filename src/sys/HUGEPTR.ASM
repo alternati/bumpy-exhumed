@@ -1,6 +1,7 @@
 ; /* target: HUGEPTR */
 ; /* opts: /ml */
 ; Boundary: PROVED by the bytes: a far code segment of its own (paragraph 0CDAh).
+; Neighbours: uses nothing; used by PTRSTUBS (3), UNPACK (3), GFXBLTMM (1), GFXBLTMP (1), GFXBLTPM (1), GFXMODE (1).
 ; Assembly in the original too (no compiler emits this code); this text is rebuilt from the bytes, the original text is lost.
 ; Huge-pointer arithmetic for the C code: the whole far code segment at paragraph 0CDAh.
 ; A far pointer is ES:DI on entry and DX:AX on return, normalized (offset 0..15).

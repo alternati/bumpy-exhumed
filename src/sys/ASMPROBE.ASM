@@ -1,6 +1,7 @@
 ; /* target: ASMPROBE */
 ; /* opts: /ml */
 ; Boundary: NOT a file of the original: the last routine of UNPACK's segment on its own, the fingerprint proof of TASM 2.0.
+; Neighbours: uses nothing; used by nothing.
 ; Assembly in the original too (no compiler emits this code); this text is rebuilt from the bytes, the original text is lost.
 ; Fingerprint probe for the assembler: the last routine of the code segment at paragraph 0C28h.
 ; JUMPS is proven: without it the first forward jcc loses its three padding nops.

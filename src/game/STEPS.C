@@ -10,6 +10,7 @@
    initialiser at its end before the strings. Where its code began, between ball_set_path (4263h) and
    password_input (5C87h), no byte tells: the modules BALLMOVE.C to HISCORE.C lie in that range. */
 /* Boundary: partly PROVED: password_input (5C87h) is the original's second file (its local initialiser lies in that file's data); where that file began (4263h-5C87h) is not known, and the end at step_kill_sound is CHOSEN by us. */
+/* Neighbours: uses GLOBALS (10), STARTUP (2), BLITSTUB (1), BOARDFX (1), GAME (1), GFXSTUBS (1), JOYKEY (1), SFX (1), SNDMENU (1); used by GAME (12), BALLMOVE (3), HISCORE (2), MONSTER (1), PATHSTEP (1). */
 #include "bumpy.h"
 #include "anim.h"
 #include "blit.h"

@@ -4,6 +4,7 @@
    Code only: its variables and tables are defined in GAME.C and STEPS.C (one _BSS block, two _DATA blocks,
    as in the original), and reached through game.h. Split from STEPS.C: see docs/MATCHING.md. */
 /* Boundary: CHOSEN by us, by subject: code of the original's second C file (the one of password_input), which ran to 711Fh. */
+/* Neighbours: uses GLOBALS (23), GAMEDAT1 (5), ANIMSLOT (2), GAME (1), GAMEDAT2 (1), SFX (1), SNDMENU (1), STARTUP (1); used by PATHSTEP (9), GAME (4), BALLMOVE (2), STEPS (1). */
 #include "bumpy.h"
 #include "anim.h"
 #include "blit.h"

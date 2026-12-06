@@ -1,6 +1,7 @@
 ; /* target: GFXMODE */
 ; /* opts: /ml */
 ; Boundary: PROVED by the bytes: one of the seven modules of segment 0AB9h, paragraph pads between them and a _DATA block each, in link order.
+; Neighbours: uses GFXSTUBS (2), DOSMEM (1), HUGEPTR (1); used by GFXBLTMM (11), GFXBLTMP (10), GFXBLTPM (10), GFXRECT (10), GFXSTUBS (10), GFXBLTPP (8), GFXTEXT (4), SPRITES (2), GAME (1), HISCORE (1), STARTUP (1), VSYNC (1).
 ; Assembly in the original too (no compiler emits this code); this text is rebuilt from the bytes, the original text is lost.
 ; GFXMODE: video mode routines and the shared blit helpers.
 ; Far entries (called from C): _video_menu_far (the start-up menu, sets _video_mode),

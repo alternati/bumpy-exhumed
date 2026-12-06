@@ -4,6 +4,7 @@
    Code only: its variables and tables are defined in GAME.C (one _BSS block and one _DATA block,
    as in the original), and reached through game.h. Split from GAME.C: see docs/MATCHING.md. */
 /* Boundary: CHOSEN by us, by subject. The bytes prove two C files in 0BF9h-711Fh and that the first ends somewhere in 4263h-5C87h. */
+/* Neighbours: uses GLOBALS (27), GAME (11), GAMEDAT1 (5), STARTUP (3), STEPS (3), BLITSTUB (2), BOARDFX (2), JOYKEY (2), FARSTUBS (1), MUSIC (1), SFX (1), SNDMENU (1); used by GAME (17), PATHSTEP (1). */
 #include "bumpy.h"
 #include "anim.h"
 #include "blit.h"

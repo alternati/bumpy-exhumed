@@ -7,6 +7,7 @@
    Offers: its tables (anim.h, game.h). Needs: nothing. No code: linked for its _DATA alone, after the
    last C code module, where the original's data order puts it (provisional as a file: see map/units.tsv). */
 /* Boundary: NOT PROVED (provisional): the data is in link order, but that it was a file of its own, and where it ends, is our choice. */
+/* Neighbours: uses nothing; used by PATHSTEP (16), BALLMOVE (5), BOARDFX (5), GAME (4), SFX (1). */
 #include "bumpy.h"
 
 

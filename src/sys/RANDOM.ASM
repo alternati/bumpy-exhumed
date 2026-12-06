@@ -1,6 +1,7 @@
 ; /* target: RANDOM */
 ; /* opts: /ml */
 ; Boundary: PROVED by the bytes: a far code segment of its own (paragraph 0CE5h).
+; Neighbours: uses nothing; used by PTRSTUBS (2).
 ; Assembly in the original too (no compiler emits this code); this text is rebuilt from the bytes, the original text is lost.
 ; Pseudo-random number generator: the whole far code segment at paragraph 0CE5h.
 ; The state is three DGROUP words; both routines save DI, SI, BP, DS and ES.

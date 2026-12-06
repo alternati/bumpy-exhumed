@@ -1,6 +1,7 @@
 ; /* target: VSYNC */
 ; /* opts: /ml */
 ; Boundary: PROVED by the bytes: a far code segment of its own (paragraph 1036h).
+; Neighbours: uses GFXMODE (1); used by FARSTUBS (1).
 ; Assembly in the original too (no compiler emits this code); this text is rebuilt from the bytes, the original text is lost.
 ; Wait for a vertical retrace: the whole far code segment at paragraph 1036h.
 ; _vsync_wait_far dispatches through a near table in DGROUP (one entry per video

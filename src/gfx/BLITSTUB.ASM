@@ -1,6 +1,7 @@
 ; /* target: BLITSTUB */
 ; /* opts: /ml */
 ; Boundary: start PROVED (the pad byte at 93B7h); its end before _snd_io_delay is CHOSEN by us.
+; Neighbours: uses SPRITES (9), GFXBLTPM (1), GFXBLTPP (1); used by STARTUP (5), GAME (4), BALLMOVE (2), HISCORE (2), GFXSETUP (1), STEPS (1).
 ; Assembly in the original too (no compiler emits this code); this text is rebuilt from the bytes, the original text is lost.
 ; BLITSTUB.ASM: C-callable near stubs, in _TEXT, for the far entries of the page blits (GFXBLTPM,
 ; GFXBLTPP) and of SPRITES.ASM (segment 0CECh).

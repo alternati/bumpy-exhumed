@@ -1,6 +1,7 @@
 ; /* target: SPRITES */
 ; /* opts: /ml */
 ; Boundary: PROVED by the bytes: a far code segment of its own (paragraph 0CECh).
+; Neighbours: uses GFXMODE (2); used by BLITSTUB (9), GFXTEXT (1).
 ; Assembly in the original too (no compiler emits this code); this text is rebuilt from the bytes, the original text is lost.
 ; Sprite and blit drivers (CGA, EGA/VGA, Tandy): the whole far code segment at paragraph 0CECh.
 ; Far entries, called by SPEAKER's C wrappers: _sprite_bank_fixup_far, _blit_desc_draw_far,

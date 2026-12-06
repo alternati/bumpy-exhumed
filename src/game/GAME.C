@@ -18,6 +18,7 @@
    them; and the tables' strings (the file names) lie in that same pool, so the tables belong to this
    object too. Everything after copy_protect owns no data and was split off. */
 /* Boundary: start PROVED (its own _DATA block; the local initialisers bind level_setup..copy_protect into one object); its end at ball_set_path is CHOSEN by us. */
+/* Neighbours: uses GLOBALS (107), STARTUP (26), BALLMOVE (17), GAMEDAT2 (15), MONSTER (15), STEPS (12), ANIMSLOT (9), GFXSTUBS (5), MUSIC (5), BLITSTUB (4), BOARDFX (4), DISKIO (4), GAMEDAT1 (4), FARSTUBS (2), GFXSETUP (2), JOYKEY (2), PATHSTEP (2), PTRSTUBS (2), SFX (2), GFXMODE (1), HISCORE (1), SNDMENU (1), SPEAKER (1), TIMER (1); used by GFXSETUP (14), BALLMOVE (11), MONSTER (10), HISCORE (5), STARTUP (3), BOARDFX (1), STEPS (1). */
 #include "bumpy.h"
 #include "anim.h"
 #include "blit.h"

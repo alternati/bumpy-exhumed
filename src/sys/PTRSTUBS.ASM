@@ -1,6 +1,7 @@
 ; /* target: PTRSTUBS */
 ; /* opts: /ml */
 ; Boundary: start CHOSEN by us (split from MOUSE); end PROVED (the pad byte at 93B7h).
+; Neighbours: uses HUGEPTR (3), RANDOM (2); used by GAME (2), MONSTER (1).
 ; Assembly in the original too (no compiler emits this code); this text is rebuilt from the bytes, the original text is lost.
 ; PTRSTUBS.ASM: C-callable near stubs, in _TEXT, for the huge-pointer routines of HUGEPTR.ASM (segment
 ; 0CDAh) and the random numbers of RANDOM.ASM (segment 0CE5h).

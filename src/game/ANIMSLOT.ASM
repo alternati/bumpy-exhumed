@@ -1,6 +1,7 @@
 ; /* target: ANIMSLOT */
 ; /* opts: /ml */
 ; Boundary: partly PROVED: an assembly module with an empty word-aligned _TEXT stood here (the pad byte at 711Fh); that it held exactly this data is our choice (see below).
+; Neighbours: uses nothing; used by GAME (9), BOARDFX (2), STARTUP (1).
 ; Animation slot records (12 bytes each) and the two far-pointer tables over them that GAME
 ; and STEPS walk (struct s_animslot in their C: state, cell, script, frame, pad, dy, spr).
 ;

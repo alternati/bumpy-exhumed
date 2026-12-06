@@ -1,6 +1,7 @@
 ; /* target: GFXBLTPM */
 ; /* opts: /ml */
 ; Boundary: PROVED by the bytes: one of the seven modules of segment 0AB9h, paragraph pads between them and a _DATA block each, in link order.
+; Neighbours: uses GFXMODE (10), HUGEPTR (1); used by BLITSTUB (1).
 ; Assembly in the original too (no compiler emits this code); this text is rebuilt from the bytes, the original text is lost.
 ; GFXBLTPM: blit page -> memory (a rectangle of a screen page into a planar image in memory).
 ; _blit_page_to_mem_far is the far entry; _blt_pm_mode_jt sends video modes 1 and 2 (EGA, VGA) to
