@@ -116,7 +116,7 @@ _blt_pm_copy	proc	far
 		mov	al,GC_READ_MAP
 		out	dx,al
 		mov	al,0
-pm_copy_plane_loop:
+pm_copy_plane_loop:	; one plane: the read map data port takes al, the plane to read (0..3)
 		mov	dx,PORT_GC_DATA	; 3CFh: read plane AL
 		out	dx,al
 		call	near ptr _blt_pm_copy_plane
@@ -150,7 +150,7 @@ _blt_pm_copy_plane	proc	far
 		mov	cx,ds:_blt_w
 		mov	dh,cl
 		pop	ds
-pm_copy_row:
+pm_copy_row:	; one row of words: dl rows left
 		cmp	dl,0
 		je	short pm_copy_plane_done
 		dec	dl
@@ -162,7 +162,7 @@ pm_copy_row:
 		add	si,PAGE_ROW_BYTES
 		add	di,bx
 		jmp	pm_copy_row
-pm_copy_plane_done:
+pm_copy_plane_done:	; restore si and di
 		pop	di
 		pop	si
 		retn
@@ -185,7 +185,7 @@ _blt_pm_masked	proc	far
 		mov	dh,cl
 		pop	ds
 		jcxz	short pm_msk_done
-pm_msk_row:
+pm_msk_row:	; one row: dl rows left; bx is kept over the words
 		cmp	dl,0
 		je	short pm_msk_done
 		dec	dl
@@ -193,7 +193,7 @@ pm_msk_row:
 		push	bx
 		push	dx
 		mov	dx,PORT_GC_INDEX
-pm_msk_word:
+pm_msk_word:	; one word: the colour-0 mask by read mode 1, then the planes
 		push	di
 		mov	ax,(8 shl 8) or GC_MODE	; index 5 = mode: read mode 1 (colour compare)
 		out	dx,ax
@@ -239,9 +239,9 @@ pm_msk_word:
 		add	si,PAGE_ROW_BYTES	; page row = 40 bytes
 		add	di,bx
 		jmp	pm_msk_row
-pm_msk_done:
+pm_msk_done:	; all rows done
 		retn
-blt_pm_op_special:
+blt_pm_op_special:	; draw op 2
 		retn	; 0EC3h: op 2 (nothing)
 _blt_pm_masked	endp
 
@@ -265,12 +265,12 @@ _blt_pm_or	endp
 		public	_blt_pm_xor
 _blt_pm_xor	proc	far
 		mov	byte ptr cs:pm_logic_patch+1,OPC_XOR		; patch opcode: xor
-pm_logic_start:
+pm_logic_start:	; the common code of ops 3, 4 and 5: the read map select index register is set once; al = the plane, from 0
 		mov	dx,PORT_GC_INDEX
 		mov	al,GC_READ_MAP	; index 4 = read map select
 		out	dx,al
 		mov	al,0
-pm_logic_plane_loop:
+pm_logic_plane_loop:	; one plane: read map select = al, then its rows
 		mov	dx,PORT_GC_DATA
 		out	dx,al
 		call	pm_logic_plane
@@ -279,7 +279,7 @@ pm_logic_plane_loop:
 		jg	short pm_logic_done
 		add	di,bp
 		jmp	pm_logic_plane_loop
-pm_logic_plane:
+pm_logic_plane:	; the rows of one plane; ax, si and di are kept
 		push	ax
 		push	si
 		push	di
@@ -292,14 +292,14 @@ pm_logic_plane:
 		mov	dh,cl
 		pop	ds
 		jcxz	short pm_logic_plane_done
-pm_logic_row:
+pm_logic_row:	; one row: dl rows left
 		cmp	dl,0
 		je	short pm_logic_plane_done
 		dec	dl
 		shr	cx,1
-pm_logic_word:
+pm_logic_word:	; one word of the source
 		mov	ax,[si]
-pm_logic_patch:
+pm_logic_patch:	; the instruction whose opcode byte the three entries set
 		and	es:[di],ax	; patched: and / or / xor
 		add	si,2
 		add	di,2
@@ -310,32 +310,32 @@ pm_logic_patch:
 		add	si,PAGE_ROW_BYTES	; page row = 40 bytes
 		add	di,bx
 		jmp	pm_logic_row
-pm_logic_plane_done:
+pm_logic_plane_done:	; restore; back to the plane loop
 		pop	di
 		pop	si
 		pop	ax
 		retn
 pm_logic_done:	; end of ops 3, 4, 5
 		retn
-blt_pm_op_none:
+blt_pm_op_none:	; draw op 1
 		retn	; 0F35h: op 1 (nothing)
-blt_pm_mode_cga:
+blt_pm_mode_cga:	; video mode 0
 		retn	; 0F36h: mode 0 (CGA): nothing
-blt_pm_nop_copy:
+blt_pm_nop_copy:	; a bare retn
 		retn	; 0F37h-0F3Bh: only _blt_pm_nop_jt points here
-blt_pm_nop_masked:
+blt_pm_nop_masked:	; a bare retn
 		retn
-blt_pm_nop_special:
+blt_pm_nop_special:	; a bare retn
 		retn
-blt_pm_nop_or:
+blt_pm_nop_or:	; a bare retn
 		retn
-blt_pm_nop_none:
+blt_pm_nop_none:	; a bare retn
 		retn
-blt_pm_mode_tandy:
+blt_pm_mode_tandy:	; video mode 3
 		retn	; 0F3Ch: mode 3 (Tandy): nothing
-blt_pm_mode_mcga:
+blt_pm_mode_mcga:	; video mode 4
 		retn	; 0F3Dh: mode 4 (MCGA): nothing
-blt_pm_mode_vga256:
+blt_pm_mode_vga256:	; video mode 5
 		retn	; 0F3Eh: mode 5 (VGA256): nothing
 ; Dead code: nothing reaches 0F3Fh-0FA9h (no table entry, no call). A copy that packs two source bytes
 ; into one destination byte (low nibble and high nibble), source rows of 80 bytes.
@@ -344,11 +344,11 @@ blt_pm_mode_vga256:
 		mov	al,GC_READ_MAP
 		out	dx,al
 		mov	al,0
-pm_dead_pack_plane:
+pm_dead_pack_plane:	; dead: one plane: the read map data port takes al
 		mov	dx,PORT_GC_DATA
 		out	dx,al
 		jmp	short pm_dead_pack_rows
-pm_dead_pack_next_plane:
+pm_dead_pack_next_plane:	; dead: the next plane, up to 3; the destination goes one plane on
 		inc	al
 		cmp	al,3
 		jg	short pm_dead_pack_done
@@ -363,7 +363,7 @@ pm_dead_pack_next_plane:
 		pop	bx
 		pop	ax
 		jmp	pm_dead_pack_plane
-pm_dead_pack_rows:
+pm_dead_pack_rows:	; dead: the rows of one plane
 		push	ax
 		push	si
 		push	di
@@ -376,11 +376,11 @@ pm_dead_pack_rows:
 		mov	cx,ds:_blt_w
 		mov	dh,cl
 		pop	ds
-pm_dead_pack_row:
+pm_dead_pack_row:	; dead: one row
 		cmp	dl,ch
 		je	short pm_dead_pack_rows_done
 		dec	dl
-pm_dead_pack_byte:
+pm_dead_pack_byte:	; dead: two source bytes into one destination byte
 		lodsw
 		shl	ah,1
 		shl	ah,1
@@ -396,13 +396,13 @@ pm_dead_pack_byte:
 		add	si,80
 		add	di,bp
 		jmp	pm_dead_pack_row
-pm_dead_pack_rows_done:
+pm_dead_pack_rows_done:	; dead: restore; the next plane
 		pop	bp
 		pop	di
 		pop	si
 		pop	ax
 		jmp	pm_dead_pack_next_plane
-pm_dead_pack_done:
+pm_dead_pack_done:	; dead: return
 		retn
 ; Dead code: nothing reaches 0FAAh-1024h. A byte-wise masked blit through a mask made of the source
 ; byte's non-zero nibbles, source rows of 80 bytes.
@@ -411,11 +411,11 @@ pm_dead_pack_done:
 		mov	al,GC_READ_MAP
 		out	dx,al
 		mov	al,0
-pm_dead_msk_plane:
+pm_dead_msk_plane:	; dead: one plane: the read map data port takes al
 		mov	dx,PORT_GC_DATA
 		out	dx,al
 		jmp	short pm_dead_msk_rows
-pm_dead_msk_next_plane:
+pm_dead_msk_next_plane:	; dead: the next plane, up to 3; the destination goes one plane on
 		inc	al
 		cmp	al,3
 		jg	short pm_dead_msk_done
@@ -430,7 +430,7 @@ pm_dead_msk_next_plane:
 		pop	bx
 		pop	ax
 		jmp	pm_dead_msk_plane
-pm_dead_msk_rows:
+pm_dead_msk_rows:	; dead: the rows of one plane
 		push	ax
 		push	si
 		push	di
@@ -443,21 +443,21 @@ pm_dead_msk_rows:
 		mov	cx,ds:_blt_w
 		mov	dh,cl
 		pop	ds
-pm_dead_msk_row:
+pm_dead_msk_row:	; dead: one row
 		cmp	dl,ch
 		je	short pm_dead_msk_rows_done
 		dec	dl
-pm_dead_msk_byte:
+pm_dead_msk_byte:	; dead: one source byte; ah becomes its mask: a low nibble that is not 0 gives 0Fh
 		lodsb
 		mov	ah,al
 		test	ah,0Fh
 		je	short pm_dead_msk_low_done
 		or	ah,0Fh
-pm_dead_msk_low_done:
+pm_dead_msk_low_done:	; dead: a high nibble that is not 0 gives F0h
 		test	ah,0F0h
 		je	short pm_dead_msk_high_done
 		or	ah,0F0h
-pm_dead_msk_high_done:
+pm_dead_msk_high_done:	; dead: clear the covered bits of the destination and or the byte in
 		not	ah
 		and	es:[di],ah
 		or	es:[di],al
@@ -470,13 +470,13 @@ pm_dead_msk_high_done:
 		add	si,80
 		add	di,bp
 		jmp	pm_dead_msk_row
-pm_dead_msk_rows_done:
+pm_dead_msk_rows_done:	; dead: restore; the next plane
 		pop	bp
 		pop	di
 		pop	si
 		pop	ax
 		jmp	pm_dead_msk_next_plane
-pm_dead_msk_done:
+pm_dead_msk_done:	; dead: return
 		retn
 		retn	; three unreferenced retn bytes
 		retn
@@ -505,7 +505,7 @@ _blit_page_to_mem_far	proc	far
 		mov	bx,ds:_video_mode
 		shl	bx,1
 		call	word ptr [bx+_blt_pm_mode_jt]
-page_to_mem_done:
+page_to_mem_done:	; restore and return far
 		pop	es
 		pop	ds
 		pop	bp
