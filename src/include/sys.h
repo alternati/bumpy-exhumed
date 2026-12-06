@@ -26,14 +26,16 @@ void palette_store(void *, int);
 void palette_table_set(char *);
 void rect_fill(struct s_obj *);
 void screen_pages_init(char);
-void timer_chan_stop(int);
-void timer_install(void);
-void timer_remove(void);
 void unpack_chunks(void *, long, long);
 void video_menu(void);
 
 /* PTRSTUBS.ASM */
 void rnd_seed(int);
 int rnd_word(void);
+
+/* TIMER.ASM */
+void timer_chan_stop(int);
+void timer_install(void);
+void timer_remove(void);
 
 #endif
