@@ -299,7 +299,7 @@ void mon_check_catch(void)
             monster_caught_flag = 0;
         else {
             monster_caught_flag = 1;
-            sfx_play(sound_dev != 4 ? 3 : 0x0D);
+            sfx_play(sound_dev != SND_MT32 ? 3 : 0x0D);
         }
     }
 }

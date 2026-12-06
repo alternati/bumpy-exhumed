@@ -72,7 +72,7 @@ void hiscore_show(void)
     n = file_read(fd, the_io_ptr, gamefiles[3].size, 0);
     file_close(fd);
     unpack_chunks(the_io_ptr, n, 0x7D63L);
-    if (video_mode == 1) {
+    if (video_mode == VIDEO_EGA) {
         g_palette_of_pic = (struct s_pal *)the_io_ptr;
         for (i = 0; i < 16; i++)
             g_palette_of_pic->map[i] = ega_map_score[i];
@@ -162,8 +162,8 @@ void hiscore_name_enter(unsigned char row)
        left and right store it and move over the eight places; with no key the letter blinks. Unlike
        password_input, blink is never set before it is counted: the first phase of the blink depends on
        what the stack held. */
-    while (((key = joy_test(0)) & 0x10) != 0x10) {
-        if ((key & 1) && ch > 0x1AC) {
+    while (((key = joy_test(0)) & JOY_FIRE) != JOY_FIRE) {
+        if ((key & JOY_UP) && ch > 0x1AC) {
             ch--;
             if (ch == 0x1D0)
                 ch = 0x1A3;
@@ -173,7 +173,7 @@ void hiscore_name_enter(unsigned char row)
                 ch = '[';
             ch = ch + 0x175;
             letter_entry_draw((row << 4) + 0x41, pos, ch, 1);
-        } else if ((key & 2) && ch < 0x1D0) {
+        } else if ((key & JOY_DOWN) && ch < 0x1D0) {
             ch++;
             if (ch == 0x1D0)
                 ch = 0x1A3;
@@ -183,7 +183,7 @@ void hiscore_name_enter(unsigned char row)
                 ch = '[';
             ch = ch + 0x175;
             letter_entry_draw((row << 4) + 0x41, pos, ch, 1);
-        } else if ((key & 4) && pos != 0) {
+        } else if ((key & JOY_LEFT) && pos != 0) {
             if (ch == 0x1D0)
                 ch = 0x1A3;
             ch = ch - 0x175;
@@ -195,7 +195,7 @@ void hiscore_name_enter(unsigned char row)
             ch = ch + 0x175;
             sprite_draw(b_glyph);
             letter_entry_draw((row << 4) + 0x41, pos, ch, 0);
-        } else if ((key & 8) && pos < 7) {
+        } else if ((key & JOY_RIGHT) && pos < 7) {
             if (ch == 0x1D0)
                 ch = 0x1A3;
             ch = ch - 0x175;

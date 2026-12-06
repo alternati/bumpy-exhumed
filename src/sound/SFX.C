@@ -63,7 +63,7 @@ void sound_dev_setup(void)
 {
     register int m;
 
-    if (sound_dev != 0x8000) {
+    if (sound_dev != SND_NONE) {
         m = music_detect();
         sound_dev = sound_dev & m;
         music_set_device(sound_dev);
@@ -73,7 +73,7 @@ void sound_dev_setup(void)
 /* Plays sound effect a unless sound is off. */
 void sfx_play(unsigned char effect)
 {
-    if (sound_dev != 0x8000)
+    if (sound_dev != SND_NONE)
         sfx_out(effect);
 }
 
@@ -84,7 +84,7 @@ void sfx_out(unsigned char effect)
        a sweep: snd_tone_sweep and snd_noise_sweep take a tick channel (always 2) and the sweep's numbers
        (not all identified: see SPEAKER.ASM). Effects named elsewhere in the code: 3 the death, 8 a hop,
        0Bh all items taken, 0Eh an item. */
-    if (sound_dev == 4)
+    if (sound_dev == SND_MT32)
         midi_drum_on(drums[effect].note, drums[effect].vel);
     else
         switch (effect) {

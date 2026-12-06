@@ -1043,8 +1043,8 @@ unsigned char password_input(unsigned char row, unsigned char col)
     /* Until fire. Up and down step the letter through sprites 1ACh to 1D0h; sprite 1D0h (the place of [)
        stands for a full stop, which is what is stored. Left and right store the letter and move the cursor
        over the six places. With no key the letter blinks, 8 frames off and 8 on. */
-    while (((key = joy_test(0)) & 0x10) != 0x10) {
-        if ((key & 1) && ch > 0x1AC) {
+    while (((key = joy_test(0)) & JOY_FIRE) != JOY_FIRE) {
+        if ((key & JOY_UP) && ch > 0x1AC) {
             ch--;
             if (ch == 0x1D0)
                 ch = 0x1A3;
@@ -1054,7 +1054,7 @@ unsigned char password_input(unsigned char row, unsigned char col)
                 ch = '[';
             ch = ch + 0x175;
             letter_entry_draw(row << 4, col, ch, 1);
-        } else if ((key & 2) && ch < 0x1D0) {
+        } else if ((key & JOY_DOWN) && ch < 0x1D0) {
             ch++;
             if (ch == 0x1D0)
                 ch = 0x1A3;
@@ -1064,7 +1064,7 @@ unsigned char password_input(unsigned char row, unsigned char col)
                 ch = '[';
             ch = ch + 0x175;
             letter_entry_draw(row << 4, col, ch, 1);
-        } else if ((key & 4) && pos != 0) {
+        } else if ((key & JOY_LEFT) && pos != 0) {
             if (ch == 0x1D0)
                 ch = 0x1A3;
             ch = ch - 0x175;
@@ -1077,7 +1077,7 @@ unsigned char password_input(unsigned char row, unsigned char col)
             ch = ch + 0x175;
             sprite_draw(b_glyph);
             letter_entry_draw(row << 4, col, ch, 0);
-        } else if ((key & 8) && pos < 5) {
+        } else if ((key & JOY_RIGHT) && pos < 5) {
             if (ch == 0x1D0)
                 ch = 0x1A3;
             ch = ch - 0x175;
@@ -1211,7 +1211,7 @@ void wall_open_step(void)
         cur_open_wait_no = 0x0A;
         b_wanim_square = *the_wall_open;
         wallanim_start(0x18);
-        sfx_play(sound_dev != 4 ? 0x11 : 0x0E);
+        sfx_play(sound_dev != SND_MT32 ? 0x11 : 0x0E);
         the_wall_open++;
     } else
         cur_open_wait_no--;

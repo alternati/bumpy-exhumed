@@ -493,7 +493,7 @@ void pal_set(unsigned *pal)
     struct s_pal *p = &pals;
     unsigned char j, i, r, g, b;
 
-    if (video_mode == 1) {
+    if (video_mode == VIDEO_EGA) {
         g_palette_of_pic = &pals;
         for (i = 0; i < 16; i++)
             g_palette_of_pic->map[i] = ega_map_game[i];

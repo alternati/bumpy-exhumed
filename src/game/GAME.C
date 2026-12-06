@@ -529,7 +529,7 @@ restart:    /* goto kept: the original jumps back here from inside the loop belo
             mon_think();
             mon_check_catch();
             exit_blink_tick();
-            if (key_down(0x19))
+            if (key_down(SCAN_P))
                 game_pause();
         }
         /* The level is over. Out of lives: game over, then the high scores (the outer loop ends, and the
@@ -568,7 +568,7 @@ void password_show(void)
     fd = file_open(3, 4);
     file_read(fd, the_io_ptr, (long)PIC_HDR, 0);
     file_close(fd);
-    if (video_mode == 1) {
+    if (video_mode == VIDEO_EGA) {
         g_palette_of_pic = (struct s_pal *)the_io_ptr;
         for (i = 0; i < 16; i++)
             g_palette_of_pic->map[i] = ega_map_score[i];
@@ -600,7 +600,7 @@ void password_show(void)
         sprite_draw(b_glyph);
         col++;
     }
-    while (!(joy_test(0) & 0x10))
+    while (!(joy_test(0) & JOY_FIRE))
         ;
     draw_page_set(1);
     file_table_set(levelfiles);
@@ -623,7 +623,7 @@ void password_enter(void)
     fd = file_open(3, 4);
     file_read(fd, the_io_ptr, (long)PIC_HDR, 0);
     file_close(fd);
-    if (video_mode == 1) {
+    if (video_mode == VIDEO_EGA) {
         g_palette_of_pic = (struct s_pal *)the_io_ptr;
         for (i = 0; i < 16; i++)
             g_palette_of_pic->map[i] = ega_map_score[i];
@@ -696,7 +696,7 @@ void gameover_show(void)
     fd = file_open(3, 4);
     file_read(fd, the_io_ptr, (long)PIC_HDR, 0);
     file_close(fd);
-    if (video_mode == 1) {
+    if (video_mode == VIDEO_EGA) {
         g_palette_of_pic = (struct s_pal *)the_io_ptr;
         for (i = 0; i < 16; i++)
             g_palette_of_pic->map[i] = ega_map_score[i];
@@ -1081,19 +1081,19 @@ void mon_draw(void)
 /* F1-F5 speed, Esc lose a life, F10 quit; then caught/path step/path end. */
 void game_keys(void)
 {
-    if (key_down(0x3B))
+    if (key_down(SCAN_F1))
         s_slow_bits = 0;
-    else if (key_down(0x3C))
+    else if (key_down(SCAN_F2))
         s_slow_bits = 0x88;
-    else if (key_down(0x3D))
+    else if (key_down(SCAN_F3))
         s_slow_bits = 0xAA;
-    else if (key_down(0x3E))
+    else if (key_down(SCAN_F4))
         s_slow_bits = 0xEE;
-    else if (key_down(0x3F))
+    else if (key_down(SCAN_F5))
         s_slow_bits = 0xFF;
-    else if (key_down(1))
+    else if (key_down(SCAN_ESC))
         life_lose();
-    else if (key_down(0x44)) {
+    else if (key_down(SCAN_F10)) {
         gameend = 1;
         balldead = g_finished_board = 0;
     }
@@ -1145,7 +1145,7 @@ void ball_exit_end(void)
 void ball_wall_l_end(void)
 {
     if (the_wall == 8) {
-        sfx_play(sound_dev != 4 ? 0x0F : 0x2B);
+        sfx_play(sound_dev != SND_MT32 ? 0x0F : 0x2B);
         ball_fly_r_end();
     } else
         g_path = 0x24;
@@ -1155,7 +1155,7 @@ void ball_wall_l_end(void)
 void ball_wall_r_end(void)
 {
     if (the_wall == 8) {
-        sfx_play(sound_dev != 4 ? 0x0F : 0x2B);
+        sfx_play(sound_dev != SND_MT32 ? 0x0F : 0x2B);
         ball_fly_l_end();
     } else
         g_path = 0x23;
@@ -1171,7 +1171,7 @@ void ball_stuck_r_wait(void)
     ticks = 5;
     sprites = stuck_r_sprites;
     ball_anim_tick(nframes, ticks, sprites);
-    if (cmd & 2)
+    if (cmd & JOY_DOWN)
         ball_unstick_l();
 }
 
@@ -1197,7 +1197,7 @@ void ball_stuck_l_wait(void)
     ticks = 5;
     sprites = stuck_l_sprites;
     ball_anim_tick(nframes, ticks, sprites);
-    if (cmd & 2)
+    if (cmd & JOY_DOWN)
         ball_unstick_r();
 }
 
@@ -1218,7 +1218,7 @@ void ball_unstick_r(void)
 void ball_longhop_left(void)
 {
     the_wall = 0;
-    sfx_play(sound_dev != 4 ? 2 : 0x26);
+    sfx_play(sound_dev != SND_MT32 ? 2 : 0x26);
     if (!column_of_ball) {
         the_wall = 0x1F;
         ball_set_path(0x38);
@@ -1251,7 +1251,7 @@ void ball_longhop_left(void)
 void ball_longhop_right(void)
 {
     the_wall = 0;
-    sfx_play(sound_dev != 4 ? 2 : 0x26);
+    sfx_play(sound_dev != SND_MT32 ? 2 : 0x26);
     if (column_of_ball == 7) {
         the_wall = 0x1F;
         ball_set_path(0x39);
@@ -1286,8 +1286,8 @@ void ball_fly_l_end(void)
     unsigned char wpath;
 
     the_wall = 0;
-    if (cmd & 0x12) {
-        sfx_play(sound_dev != 4 ? 0x15 : 0x2A);
+    if (cmd & (JOY_DOWN | JOY_FIRE)) {
+        sfx_play(sound_dev != SND_MT32 ? 0x15 : 0x2A);
         ball_set_path(0x32);
     } else if (!column_of_ball) {
         the_wall = 0x1F;
@@ -1315,8 +1315,8 @@ void ball_fly_r_end(void)
 {
     unsigned char wpath;
 
-    if (cmd & 0x12) {
-        sfx_play(sound_dev != 4 ? 0x15 : 0x2A);
+    if (cmd & (JOY_DOWN | JOY_FIRE)) {
+        sfx_play(sound_dev != SND_MT32 ? 0x15 : 0x2A);
         ball_set_path(0x33);
     } else if (column_of_ball == 7) {
         the_wall = 0x1F;
@@ -1416,15 +1416,15 @@ void ball_path_handler(void)
 /* Paths 3/0Fh end: left/right hops, up under tile 0Eh, down bounce. */
 void ball_rise_end(void)
 {
-    if (cmd & 4)
+    if (cmd & JOY_LEFT)
         ball_hop_left();
-    else if (cmd & 8)
+    else if (cmd & JOY_RIGHT)
         ball_hop_right();
     else if (cell_ix >= 8 && level_now->tile[cell_ix - 8] == 0x0E)
         ball_go_up();
-    else if (cmd & 2) {
+    else if (cmd & JOY_DOWN) {
         ball_bounce();
-        if (sound_dev != 4)
+        if (sound_dev != SND_MT32)
             sfx_play(0x14);
         else
             sfx_play(0x2A);
@@ -1442,9 +1442,9 @@ void ball_rest_wait(void)
     ticks = 4;
     sprites = rest_sprites;
     ball_anim_tick(nframes, ticks, sprites);
-    if (cmd & 4)
+    if (cmd & JOY_LEFT)
         ball_hop_left();
-    else if (cmd & 8)
+    else if (cmd & JOY_RIGHT)
         ball_hop_right();
 }
 
@@ -1466,7 +1466,7 @@ void ball_hang_wait(void)
     ticks = 6;
     sprites = hang_sprites;
     ball_anim_tick(nframes, ticks, sprites);
-    if (cmd & 2) {
+    if (cmd & JOY_DOWN) {
         ball_set_path(0x0C);
         ball_path_handler();
     }
@@ -1484,11 +1484,11 @@ void ball_unhang_end(void)
 /* Left/right hop, down climb, else up. */
 void ball_on_keys(void)
 {
-    if (cmd & 4)
+    if (cmd & JOY_LEFT)
         ball_hop_left();
-    else if (cmd & 8)
+    else if (cmd & JOY_RIGHT)
         ball_hop_right();
-    else if (cmd & 2)
+    else if (cmd & JOY_DOWN)
         ball_stay_down();
     else
         ball_go_up();
@@ -1504,7 +1504,7 @@ void ball_stay_down(void)
     else if (g_tileu == 0x1F)
         ball_burst_end();
     step_keys_no_down();
-    sfx_play(sound_dev != 4 ? 0x14 : 9);
+    sfx_play(sound_dev != SND_MT32 ? 0x14 : 9);
     s_cnt_down++;
     if (s_cnt_down == 9) {
         g_tanim_cell_ix = cell_ix - 8;
@@ -1530,7 +1530,7 @@ void ball_teleport(void)
             ball_place();
             the_by_cur = the_by_cur + 0x0D;
             tileanim_start(0x27);
-            sfx_play(sound_dev != 4 ? 3 : 0x28);
+            sfx_play(sound_dev != SND_MT32 ? 3 : 0x28);
             ball_set_path(0x0F);
             ball_path_handler();
             done = 1;
@@ -1642,7 +1642,7 @@ void ball_up_path(void)
     unsigned char above, bounce, tanim, snd;
 
     if (done_path_no != 3 && done_path_no != 0x0D && done_path_no != 0x10) {
-        snd = sound_dev != 4 ? upsnd_spk[enter_tile0] : upsnd_midi[enter_tile0];
+        snd = sound_dev != SND_MT32 ? upsnd_spk[enter_tile0] : upsnd_midi[enter_tile0];
         if (snd)
             sfx_play(snd);
     }
@@ -1654,7 +1654,7 @@ void ball_up_path(void)
         tanim = tilefx[above].anim;
         ball_set_path(bounce);
         if (g_path == 0x0A)
-            sfx_play(sound_dev != 4 ? 0x14 : 9);
+            sfx_play(sound_dev != SND_MT32 ? 0x14 : 9);
         if (tanim)
             tileanim_start(tanim);
     }
@@ -1679,7 +1679,7 @@ void ball_land(void)
             ball_fall_off();
     } else {
         if (g_tileu == 0x20)
-            sfx_play(sound_dev != 4 ? 3 : 0x28);
+            sfx_play(sound_dev != SND_MT32 ? 3 : 0x28);
         if (g_tileu == 0x16)
             ball_lift_start();
         else if (g_tileu == 3)
@@ -1692,9 +1692,9 @@ void ball_land(void)
 /* Left/right/tile 0Ah/0Fh or no key. */
 void ball_land_keys(void)
 {
-    if (cmd & 4)
+    if (cmd & JOY_LEFT)
         ball_tile_move_l();
-    else if (cmd & 8)
+    else if (cmd & JOY_RIGHT)
         ball_tile_move_r();
     else if (g_tileu == 0x0A)
         ball_end_tile0a();
@@ -1711,10 +1711,10 @@ void ball_land_nokey(void)
         ball_tile_move();
     else if (level_now->tile[g_tanim_cell_ix = cell_ix - 8] != 0x0E)
         ball_tile_move();
-    else if (cmd & 2)
+    else if (cmd & JOY_DOWN)
         ball_stay_down();
     else {
-        sfx_play(sound_dev != 4 ? 0x14 : 9);
+        sfx_play(sound_dev != SND_MT32 ? 0x14 : 9);
         tileanim_start(0x24);
         ball_set_path(0x0A);
     }
@@ -1886,7 +1886,7 @@ void title_show(void)
     n = file_read(fd, iobuf, gamefiles[2].size, 0);
     file_close(fd);
     unpack_chunks(iobuf, n, 0x7D63L);
-    if (video_mode == 1) {
+    if (video_mode == VIDEO_EGA) {
         g_palette_of_pic = (struct s_pal *)iobuf;
         for (i = 0; i < 16; i++)
             g_palette_of_pic->map[i] = ega_map_title[i];
@@ -1924,12 +1924,12 @@ void title_music(void)
     fd = file_open(5, 4);
     file_read(fd, game_sheet, gamefiles[5].size, 0);
     file_close(fd);
-    if (sound_dev != 0x8000) {
+    if (sound_dev != SND_NONE) {
         while (!done) {
             music_play(game_sheet, iobuf, 1);
             while (music_playing() && !done) {
                 title_wait_seed = title_wait_seed + 7;
-                if (joy_test(0) & 0x10)
+                if (joy_test(0) & JOY_FIRE)
                     done = 1;
             }
         }
@@ -2098,7 +2098,7 @@ unsigned char menu_run(void)
     n = file_read(fd, iobuf, gamefiles[18].size, 0);
     file_close(fd);
     unpack_chunks(iobuf, n, 0x7D63L);
-    if (video_mode == 1) {
+    if (video_mode == VIDEO_EGA) {
         g_palette_of_pic = (struct s_pal *)iobuf;
         for (i = 0; i < 16; i++)
             g_palette_of_pic->map[i] = ega_map_menu[i];
@@ -2145,11 +2145,11 @@ unsigned char menu_run(void)
         /* Up and down move the arrow over lines 0 to 3. Fire: lines 0 (play), 1 (high scores) and 3
            (password) end the menu with their number; line 2 steps the speed option 0, 1, 2. */
         input_poll();
-        if ((cmd & 1) && sel != 0)
+        if ((cmd & JOY_UP) && sel != 0)
             sel--;
-        else if ((cmd & 2) && sel < 3)
+        else if ((cmd & JOY_DOWN) && sel < 3)
             sel++;
-        else if (cmd & 0x10) {
+        else if (cmd & JOY_FIRE) {
             switch (sel) {
             case 0:
             case 1:
@@ -2200,7 +2200,7 @@ void map_run(void)
     n = file_read(fd, iobuf, gamefiles[world_id + 7].size, 0);
     file_close(fd);
     unpack_chunks(iobuf, n, 0x7D63L);
-    if (video_mode == 1) {
+    if (video_mode == VIDEO_EGA) {
         g_palette_of_pic = (struct s_pal *)iobuf;
         pal = ega_map_world_tab[world_id - 1];
         for (i = 0; i < 16; i++)
@@ -2244,17 +2244,17 @@ void map_run(void)
        (map_enter_level says whether it may); Esc (scan code 1) ends the game. */
     while (!done) {
         input_poll();
-        if (cmd & 1)
+        if (cmd & JOY_UP)
             map_go_up();
-        else if (cmd & 2)
+        else if (cmd & JOY_DOWN)
             map_go_down();
-        else if (cmd & 4)
+        else if (cmd & JOY_LEFT)
             map_go_left();
-        else if (cmd & 8)
+        else if (cmd & JOY_RIGHT)
             map_go_right();
-        else if (cmd & 0x10)
+        else if (cmd & JOY_FIRE)
             done = map_enter_level();
-        else if (key_down(1))
+        else if (key_down(SCAN_ESC))
             done = gameend = 0xFF;
         cmd = 0;
     }
@@ -2391,7 +2391,7 @@ unsigned char map_enter_level(void)
     map_entry_set();
     p = map_spot;
     if (!*p) {
-        sfx_play(sound_dev != 4 ? 3 : 0x28);
+        sfx_play(sound_dev != SND_MT32 ? 3 : 0x28);
         s_slow_bits = 0xAA;
         map_ypos_cur = the_by_cur;
         map_xpos_cur = the_bx_cur;
@@ -2484,7 +2484,7 @@ void game_won_show(void)
     n = file_read(fd, iobuf, gamefiles[17].size, 0);
     file_close(fd);
     unpack_chunks(iobuf, n, 0x7D63L);
-    if (video_mode == 1) {
+    if (video_mode == VIDEO_EGA) {
         g_palette_of_pic = (struct s_pal *)iobuf;
         for (i = 0; i < 16; i++)
             g_palette_of_pic->map[i] = ega_map_ending[i];
@@ -2530,7 +2530,7 @@ void copy_protect(void)
     fd = file_open(1, 4);
     file_read(fd, decbuf60, (long)PIC_HDR, 0);   /* only the first 0x63 bytes, as a palette scratch */
     file_close(fd);
-    if (video_mode == 1) {
+    if (video_mode == VIDEO_EGA) {
         g_palette_of_pic = (struct s_pal *)decbuf60;
         for (i = 0; i < 16; i++)
             g_palette_of_pic->map[i] = ega_map_worlds[0][i];
@@ -2559,12 +2559,12 @@ void copy_protect(void)
         while (!done) {
             cmd = 0;
             input_poll();
-            if (cmd & 0x10)
+            if (cmd & JOY_FIRE)
                 done = 1;
-            else if ((cmd & 4) && val != 0) {
+            else if ((cmd & JOY_LEFT) && val != 0) {
                 val--;
                 text_at("    ", 0x98, 0x96);
-            } else if ((cmd & 8) && val < 0x63) {
+            } else if ((cmd & JOY_RIGHT) && val < 0x63) {
                 val++;
                 text_at("    ", 0x98, 0x96);
             }

@@ -80,7 +80,7 @@ void ball_set_path(unsigned char path)
 /* Sound, path 2Dh. */
 void ball_fall_off(void)
 {
-    sfx_play(sound_dev != 4 ? 3 : 0x0D);
+    sfx_play(sound_dev != SND_MT32 ? 3 : 0x0D);
     ball_set_path(0x2D);
     ball_path_handler();
 }
@@ -95,9 +95,9 @@ void ball_lift_start(void)
 /* Left/right hop or idle. */
 void ball_lift_fire(void)
 {
-    if (cmd & 4)
+    if (cmd & JOY_LEFT)
         ball_hop_left();
-    else if (cmd & 8)
+    else if (cmd & JOY_RIGHT)
         ball_hop_right();
     else
         ball_lift_idle();
@@ -106,7 +106,7 @@ void ball_lift_fire(void)
 /* Path 1Ch: fire -> hold, else directions. */
 void ball_lift_wait(void)
 {
-    if (cmd & 0x10)
+    if (cmd & JOY_FIRE)
         ball_lift_fire();
     else
         ball_lift_keys();
@@ -127,7 +127,7 @@ void ball_lift_idle(void)
 /* Tries up, down, left, right. */
 void ball_lift_keys(void)
 {
-    if (cmd & 1)
+    if (cmd & JOY_UP)
         ball_lift_up();
     else
         ball_lift_try_dn();
@@ -136,7 +136,7 @@ void ball_lift_keys(void)
 /* Tries down. */
 void ball_lift_try_dn(void)
 {
-    if (cmd & 2)
+    if (cmd & JOY_DOWN)
         ball_lift_down();
     else
         ball_lift_try_l();
@@ -145,7 +145,7 @@ void ball_lift_try_dn(void)
 /* Tries left. */
 void ball_lift_try_l(void)
 {
-    if (cmd & 4)
+    if (cmd & JOY_LEFT)
         ball_lift_left();
     else
         ball_lift_try_r();
@@ -154,7 +154,7 @@ void ball_lift_try_l(void)
 /* Tries right. */
 void ball_lift_try_r(void)
 {
-    if (cmd & 8)
+    if (cmd & JOY_RIGHT)
         ball_lift_right();
     else
         ball_lift_stop();
@@ -174,7 +174,7 @@ void ball_lift_stop(void)
 /* Paths 1Dh-20h end. */
 void ball_lift_move_end(void)
 {
-    if (cmd & 0x10)
+    if (cmd & JOY_FIRE)
         ball_lift_stop();
     else
         ball_lift_keys();
@@ -376,9 +376,9 @@ void ball_bounce(void)
 /* Left/right, else tile0a_next_move[g_path]. */
 void ball_end_tile0a(void)
 {
-    if (cmd & 4)
+    if (cmd & JOY_LEFT)
         ball_hop_left();
-    else if (cmd & 8)
+    else if (cmd & JOY_RIGHT)
         ball_hop_right();
     else
         ball_do_move(tile0a_next_move[g_path]);
@@ -387,7 +387,7 @@ void ball_end_tile0a(void)
 /* Sound, anim 27h, path 0Eh. */
 void ball_enter_teleport(void)
 {
-    sfx_play(sound_dev != 4 ? 3 : 0x28);
+    sfx_play(sound_dev != SND_MT32 ? 3 : 0x28);
     g_tanim_cell_ix = cell_ix;
     tileanim_start(0x27);
     ball_set_path(0x0E);
@@ -471,14 +471,14 @@ void game_pause(void)
     lives_draw();
     draw_page_set(1);
     text_page_set(1);
-    while (key_down(0x19))
+    while (key_down(SCAN_P))
         ;
-    while (!key_down(0x19) && !joy_test(0)) {
-        if (key_down(0x1D) && key_down(0x21))
+    while (!key_down(SCAN_P) && !joy_test(0)) {
+        if (key_down(SCAN_CTRL) && key_down(SCAN_F))
             for (i = 1; s_map_table[i * 9] != 0xFF; i++)
                 s_map_table[i * 9] = 1;
     }
-    while (key_down(0x19) || joy_test(0))
+    while (key_down(SCAN_P) || joy_test(0))
         ;
     blt_work->img = screen_save_pos;
     blt_work->sx = 0;

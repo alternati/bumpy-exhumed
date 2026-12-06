@@ -61,7 +61,7 @@ extern unsigned char wasel_09[32];
 /* Path step: plays the death sound (3 / MIDI 0x0D); paths 0x10, 0x2C. */
 void step_kill_sound(void)
 {
-    sfx_play(sound_dev != 4 ? 3 : 0x0D);
+    sfx_play(sound_dev != SND_MT32 ? 3 : 0x0D);
 }
 
 /* Path step: if the wall left of the ball is 0x0C, path 0x2E and the death sound. */
@@ -71,7 +71,7 @@ void step_wall_left_kill(void)
         cur_path_step_ch = 0;
         dying_cnt = 1;
         ball_set_path(0x2E);
-        sfx_play(sound_dev != 4 ? 3 : 0x0D);
+        sfx_play(sound_dev != SND_MT32 ? 3 : 0x0D);
     }
 }
 
@@ -82,7 +82,7 @@ void step_wall_right_kill(void)
         cur_path_step_ch = 0;
         dying_cnt = 1;
         ball_set_path(0x2E);
-        sfx_play(sound_dev != 4 ? 3 : 0x0D);
+        sfx_play(sound_dev != SND_MT32 ? 3 : 0x0D);
     }
 }
 
@@ -92,7 +92,7 @@ void ball_hop_sound(void)
     unsigned char c;
 
     if (done_path_no != 3 && done_path_no != 0x0F) {
-        c = sound_dev != 4 ? hopsnd_spk[g_tileu] : hopsnd_midi[g_tileu];
+        c = sound_dev != SND_MT32 ? hopsnd_spk[g_tileu] : hopsnd_midi[g_tileu];
         if (c)
             sfx_play(c);
     }
@@ -103,7 +103,7 @@ void step_wall_hit(void)
 {
     unsigned char c;
 
-    c = sound_dev != 4 ? wallsnd_spk[the_wall] : wallsnd_midi[the_wall];
+    c = sound_dev != SND_MT32 ? wallsnd_spk[the_wall] : wallsnd_midi[the_wall];
     if (c)
         sfx_play(c);
     if (the_wall >= 0x0E && the_wall < 0x12)
@@ -113,7 +113,7 @@ void step_wall_hit(void)
 /* Path step: plays sound 0x0B (MIDI 0x2C), the all-items sound. */
 void step_sound_b(void)
 {
-    sfx_play(sound_dev != 4 ? 0x0B : 0x2C);
+    sfx_play(sound_dev != SND_MT32 ? 0x0B : 0x2C);
 }
 
 /* Path step: sound of the tile above (abovesnd by g_above), then step_jump_key. */
@@ -121,7 +121,7 @@ void step_above_sound(void)
 {
     unsigned char c;
 
-    c = sound_dev != 4 ? abovesnd_spk[g_above] : abovesnd_midi[g_above];
+    c = sound_dev != SND_MT32 ? abovesnd_spk[g_above] : abovesnd_midi[g_above];
     if (c)
         sfx_play(c);
     step_jump_key();
@@ -130,7 +130,7 @@ void step_above_sound(void)
 /* Path step: plays sound 0x0E (MIDI 0x21), the item sound; paths 0x21, 0x22. */
 void step_sound_e(void)
 {
-    sfx_play(sound_dev != 4 ? 0x0E : 0x21);
+    sfx_play(sound_dev != SND_MT32 ? 0x0E : 0x21);
 }
 
 /* Path step: drops the fire key, ball cell one row up. */
@@ -168,15 +168,15 @@ void step_move_right(void)
 /* Path step: on fire or up, starts the tile's jump anim (tasel_jump by g_tileu) via tileanim_jump. */
 void step_jump_key(void)
 {
-    if (!enter_cur && ((cmd & 0x10) || (cmd & 1)))
+    if (!enter_cur && ((cmd & JOY_FIRE) || (cmd & JOY_UP)))
         tileanim_jump(tasel_jump[enter_tile0 = g_tileu]);
 }
 
 /* Path step: on down over tile 2, a sound and tile anim 0x34 (cur_drop_anim_no). */
 void step_down_key(void)
 {
-    if (!jump_fx_val && g_tileu == 2 && (cmd & 2)) {
-        sfx_play(sound_dev != 4 ? 4 : 9);
+    if (!jump_fx_val && g_tileu == 2 && (cmd & JOY_DOWN)) {
+        sfx_play(sound_dev != SND_MT32 ? 4 : 9);
         g_tanim_cell_ix = cell_ix;
         cur_drop_anim_no = 0x34;
         tileanim_start(0x34);
@@ -220,7 +220,7 @@ void step_bounce(void)
 {
     unsigned char c;
 
-    c = sound_dev != 4 ? bouncesnd_spk[g_tileu] : bouncesnd_midi[g_tileu];
+    c = sound_dev != SND_MT32 ? bouncesnd_spk[g_tileu] : bouncesnd_midi[g_tileu];
     if (c)
         sfx_play(c);
     tileanim_at_ball_nz(tasel_bounce[g_tileu]);
@@ -261,7 +261,7 @@ void step_empty(void)
 /* Path step 0 of paths 8, 0x14: sound 8, tile anim 0x18, wall anim wasel_08 if not at column 0. */
 void step_hop_left_8(void)
 {
-    sfx_play(sound_dev != 4 ? 8 : 0x2F);
+    sfx_play(sound_dev != SND_MT32 ? 8 : 0x2F);
     tileanim_at_ball(0x18);
     if (column_of_ball)
         wallanim_start(wasel_08[the_wall]);
@@ -270,7 +270,7 @@ void step_hop_left_8(void)
 /* Path step 0 of paths 9, 0x15: sound 8, tile anim 0x19, wall anim wasel_09 if not at column 7. */
 void step_hop_right_9(void)
 {
-    sfx_play(sound_dev != 4 ? 8 : 0x2F);
+    sfx_play(sound_dev != SND_MT32 ? 8 : 0x2F);
     tileanim_at_ball(0x19);
     if (column_of_ball != 7)
         wallanim_start(wasel_09[the_wall]);
