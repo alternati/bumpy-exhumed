@@ -6,7 +6,7 @@
 ; _blt_mm_op_jt: 0 copy, 1 nothing, 2 special (nothing here), 3 or, 4 and, 5 xor, 6 masked
 ; (colour 0 transparent). A memory image is four planes one after the other, each stride x
 ; height bytes; no video register is touched in this module.
-; The patched opcode: ops 3, 4, 5 store 09h, 21h or 31h into the `es: and/or/xor [di],ax` at L0972.
+; The patched opcode: ops 3, 4, 5 store 09h, 21h or 31h into the `es: and/or/xor [di],ax` at mm_logic_patch.
 ;
 ; One of the seven modules of the graphics driver segment at paragraph 0AB9h (S0AB9, S0AB9B-G;
 ; each adds to S0AB9_TEXT, para public: the zero pads between them are TLINK's). Hand-written
@@ -86,11 +86,11 @@ _blt_mm_planar	endp
 _blt_mm_copy	proc	far
 		cld
 		xor	ax,ax
-L0826:
+mm_copy_plane_loop:
 		call	near ptr _blt_mm_copy_plane
 		inc	ah
 		cmp	ah,3
-		jg	short L0891	; four planes done
+		jg	short mm_copy_done	; four planes done
 		add	si,bp
 		add	di,bx
 		push	ax
@@ -112,7 +112,7 @@ L0826:
 		pop	dx
 		pop	bx
 		pop	ax
-		jmp	L0826
+		jmp	mm_copy_plane_loop
 _blt_mm_copy	endp
 
 ; _blt_mm_copy_plane: one plane of op 0. _blt_h rows of _blt_w/2 words from DS:SI to ES:DI; SI, DI, BX,
@@ -132,9 +132,9 @@ _blt_mm_copy_plane	proc	far
 		mov	cx,ds:_blt_w
 		mov	dh,cl	; DH = width in bytes, DL = rows left
 		pop	ds
-L0875:
+mm_cpl_row:
 		cmp	dl,0
-		je	short L088C
+		je	short mm_cpl_done
 		dec	dl
 		shr	cx,1
 		rep	movsw
@@ -143,14 +143,14 @@ L0875:
 		sub	di,cx
 		add	si,bx
 		add	di,bp
-		jmp	L0875
-L088C:
+		jmp	mm_cpl_row
+mm_cpl_done:
 		pop	di
 		pop	si
 		pop	bp
 		pop	bx
 		retn
-L0891:	; end of _blt_mm_copy
+mm_copy_done:	; end of _blt_mm_copy
 		retn
 _blt_mm_copy_plane	endp
 
@@ -171,15 +171,15 @@ _blt_mm_masked	proc	far
 		mov	cx,ds:_blt_w
 		mov	dh,cl
 		pop	ds
-		jcxz	short L091D
-L08AF:
+		jcxz	short mm_msk_done
+mm_msk_row:
 		cmp	dl,0
-		je	short L091D
+		je	short mm_msk_done
 		dec	dl
 		shr	cx,1
 		push	ax
 		push	dx
-L08BA:
+mm_msk_word:
 		mov	dx,[si]	; DX = plane 0 word
 		add	si,bp
 		add	di,bx
@@ -215,7 +215,7 @@ L08BA:
 		mov	es:[di],ax
 		add	si,2
 		add	di,2
-		loop	L08BA
+		loop	mm_msk_word
 		pop	dx
 		pop	ax
 		mov	cl,dh
@@ -223,44 +223,44 @@ L08BA:
 		sub	di,cx
 		add	si,ax
 		add	di,word ptr cs:L0A9C
-		jmp	L08AF
-L091D:
+		jmp	mm_msk_row
+mm_msk_done:
 		retn
 		retn	; 091Eh: op 2 (nothing)
 _blt_mm_masked	endp
 
 ; _blt_mm_and (op 4), _blt_mm_or (op 3), _blt_mm_xor (op 5): each patches the opcode byte after the es:
-; prefix at L0972 and joins L0935 in _blt_mm_xor.
+; prefix at mm_logic_patch and joins mm_logic_start in _blt_mm_xor.
 		public	_blt_mm_and
 _blt_mm_and	proc	far
-		mov	byte ptr cs:L0972+1,21h		; patch opcode: and
-		jmp	short L0935
+		mov	byte ptr cs:mm_logic_patch+1,21h		; patch opcode: and
+		jmp	short mm_logic_start
 _blt_mm_and	endp
 
 		public	_blt_mm_or
 _blt_mm_or	proc	far
-		mov	byte ptr cs:L0972+1,9		; patch opcode: or
-		jmp	short L0935
+		mov	byte ptr cs:mm_logic_patch+1,9		; patch opcode: or
+		jmp	short mm_logic_start
 _blt_mm_or	endp
 
-; _blt_mm_xor: op 5, and the common code of ops 3, 4, 5: plane loop L0935 (AH = plane 0..3, SI += BP,
-; DI += BX per plane, no normalisation) and the per-plane row loop L0947 (dst = dst <op> src).
+; _blt_mm_xor: op 5, and the common code of ops 3, 4, 5: plane loop mm_logic_start (AH = plane 0..3, SI += BP,
+; DI += BX per plane, no normalisation) and the per-plane row loop mm_logic_plane (dst = dst <op> src).
 ; The proc also holds, as the generator left them, the retn bytes the tables point at and two
 ; unreferenced routines (099Ah, 0A08h).
 		public	_blt_mm_xor
 _blt_mm_xor	proc	far
-		mov	byte ptr cs:L0972+1,31h		; patch opcode: xor
-L0935:
+		mov	byte ptr cs:mm_logic_patch+1,31h		; patch opcode: xor
+mm_logic_start:
 		xor	ax,ax
-L0937:
-		call	L0947
+mm_logic_plane_loop:
+		call	mm_logic_plane
 		inc	ah
 		cmp	ah,3
-		jg	short L098F
+		jg	short mm_logic_done
 		add	si,bp
 		add	di,bx
-		jmp	L0937
-L0947:
+		jmp	mm_logic_plane_loop
+mm_logic_plane:
 		push	ax
 		push	bx
 		push	bp
@@ -275,33 +275,33 @@ L0947:
 		mov	cx,ds:_blt_w
 		mov	dh,cl
 		pop	ds
-		jcxz	short L0989
-L0967:
+		jcxz	short mm_logic_plane_ret
+mm_logic_row:
 		cmp	dl,0
-		je	short L0989
+		je	short mm_logic_plane_ret
 		dec	dl
 		shr	cx,1
-L0970:
+mm_logic_word:
 		mov	ax,[si]
-L0972:
+mm_logic_patch:
 		and	es:[di],ax	; patched: and / or / xor
 		add	si,2
 		add	di,2
-		loop	L0970
+		loop	mm_logic_word
 		mov	cl,dh
 		sub	si,cx
 		sub	di,cx
 		add	si,bx
 		add	di,bp
-		jmp	L0967
-L0989:
+		jmp	mm_logic_row
+mm_logic_plane_ret:
 		pop	di
 		pop	si
 		pop	bp
 		pop	bx
 		pop	ax
 		retn
-L098F:	; end of ops 3, 4, 5
+mm_logic_done:	; end of ops 3, 4, 5
 		retn
 		retn	; 0990h: op 1 (nothing)
 		retn	; 0991h: mode 0 (CGA): nothing
@@ -317,12 +317,12 @@ L098F:	; end of ops 3, 4, 5
 ; copy of _blt_mm_copy with the row loop inline.
 		cld
 		xor	ax,ax
-L099D:
-		jmp	short L09CE
-L099F:
+mm_dcopy_plane_loop:
+		jmp	short mm_dcopy_plane
+mm_dcopy_next_plane:
 		inc	ah
 		cmp	ah,3
-		jg	short L0A07
+		jg	short mm_dcopy_done
 		add	si,bp
 		add	di,bx
 		push	ax
@@ -344,8 +344,8 @@ L099F:
 		pop	dx
 		pop	bx
 		pop	ax
-		jmp	L099D
-L09CE:
+		jmp	mm_dcopy_plane_loop
+mm_dcopy_plane:
 		push	bx
 		push	bp
 		push	si
@@ -359,9 +359,9 @@ L09CE:
 		mov	cx,ds:_blt_w
 		mov	dh,cl
 		pop	ds
-L09EB:
+mm_dcopy_row:
 		cmp	dl,ch
-		je	short L0A01
+		je	short mm_dcopy_plane_end
 		dec	dl
 		shr	cx,1
 		rep	movsw
@@ -370,30 +370,30 @@ L09EB:
 		sub	di,cx
 		add	si,bx
 		add	di,bp
-		jmp	L09EB
-L0A01:
+		jmp	mm_dcopy_row
+mm_dcopy_plane_end:
 		pop	di
 		pop	si
 		pop	bp
 		pop	bx
-		jmp	L099F
-L0A07:
+		jmp	mm_dcopy_next_plane
+mm_dcopy_done:
 		retn
 ; Dead code: nothing reaches 0A08h-0A6Fh. A byte-wise masked blit, four passes: each source byte is
 ; stored through a mask made of its two nibbles (a non-zero nibble covers its four bits), i.e. for
 ; images of two 4-bit pixels per byte (probably meant for the Tandy or MCGA tables).
 		cld
 		xor	ax,ax
-L0A0B:
-		jmp	short L0A1A
-L0A0D:
+mm_nib_plane_loop:
+		jmp	short mm_nib_plane
+mm_nib_next_plane:
 		inc	ah
 		cmp	ah,3
-		jg	short L0A6F
+		jg	short mm_nib_done
 		add	si,bp
 		add	di,bx
-		jmp	L0A0B
-L0A1A:
+		jmp	mm_nib_plane_loop
+mm_nib_plane:
 		push	ax
 		push	bx
 		push	bp
@@ -408,40 +408,40 @@ L0A1A:
 		mov	cx,ds:_blt_w
 		mov	dh,cl
 		pop	ds
-L0A38:
+mm_nib_row:
 		cmp	dl,ch
-		je	short L0A68
+		je	short mm_nib_plane_end
 		dec	dl
-L0A3E:
+mm_nib_byte:
 		lodsb
 		mov	ah,al
 		test	ah,0Fh
-		je	short L0A49
+		je	short mm_nib_test_hi
 		or	ah,0Fh
-L0A49:
+mm_nib_test_hi:
 		test	ah,0F0h
-		je	short L0A51
+		je	short mm_nib_store
 		or	ah,0F0h
-L0A51:
+mm_nib_store:
 		not	ah	; AH = bits to clear: the non-empty nibbles
 		and	es:[di],ah
 		or	es:[di],al
 		inc	di
-		loop	L0A3E
+		loop	mm_nib_byte
 		mov	cl,dh
 		sub	si,cx
 		sub	di,cx
 		add	si,bx
 		add	di,bp
-		jmp	L0A38
-L0A68:
+		jmp	mm_nib_row
+mm_nib_plane_end:
 		pop	di
 		pop	si
 		pop	bp
 		pop	bx
 		pop	ax
-		jmp	L0A0D
-L0A6F:
+		jmp	mm_nib_next_plane
+mm_nib_done:
 		retn
 		retn	; three unreferenced retn bytes
 		retn

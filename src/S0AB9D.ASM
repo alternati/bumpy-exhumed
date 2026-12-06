@@ -6,7 +6,7 @@
 ; 1 nothing, 2 special (_blt_mp_masked_inv), 3 or, 4 and, 5 xor, 6 masked (colour 0 transparent).
 ; The source is four planes one after the other (stride x height bytes each); the page is written
 ; through the sequencer map mask (3C4h index 2) with 40 bytes per row.
-; Patched code: 9090h (nop nop) or 0D0F7h (not ax) at L0B81; 21h/09h/31h (and/or/xor) at L0C62+1.
+; Patched code: 9090h (nop nop) or 0D0F7h (not ax) at mp_mask_patch; 21h/09h/31h (and/or/xor) at mp_rop_patch+1.
 ;
 ; One of the seven modules of the graphics driver segment at paragraph 0AB9h (S0AB9, S0AB9B-G;
 ; each adds to S0AB9_TEXT, para public: the zero pads between them are TLINK's). Hand-written
@@ -91,14 +91,14 @@ _blt_mp_copy	proc	far
 		mov	al,2
 		out	dx,al
 		mov	al,1
-L0AD9:
+mp_copy_set_plane:
 		mov	dx,3C5h	; 3C5h: write the plane in AL only
 		out	dx,al
-		jmp	short L0B00
-L0ADF:
+		jmp	short mp_copy_rows
+mp_copy_next_plane:
 		shl	al,1
 		cmp	al,8
-		jg	short L0B32	; AL = 10h: four planes done
+		jg	short mp_copy_ret	; AL = 10h: four planes done
 		add	si,bp
 		push	ax
 		push	bx
@@ -114,8 +114,8 @@ L0ADF:
 		pop	di
 		pop	bx
 		pop	ax
-		jmp	L0AD9
-L0B00:
+		jmp	mp_copy_set_plane
+mp_copy_rows:
 		push	si
 		push	di
 		push	ds
@@ -126,9 +126,9 @@ L0B00:
 		mov	cx,ds:_blt_w
 		mov	dh,cl
 		pop	ds
-L0B17:
+mp_copy_row:
 		cmp	dl,ch
-		je	short L0B2E
+		je	short mp_copy_plane_done
 		dec	dl
 		shr	cx,1
 		rep	movsw
@@ -137,32 +137,32 @@ L0B17:
 		sub	di,cx
 		add	si,bx
 		add	di,40	; page row = 40 bytes
-		jmp	L0B17
-L0B2E:
+		jmp	mp_copy_row
+mp_copy_plane_done:
 		pop	di
 		pop	si
-		jmp	L0ADF
-L0B32:
+		jmp	mp_copy_next_plane
+mp_copy_ret:
 		retn
 _blt_mp_copy	endp
 
-; _blt_mp_masked: op 6. Turns the patch word at L0B81 into two nops, then the loop in _blt_mp_masked_inv.
+; _blt_mp_masked: op 6. Turns the patch word at mp_mask_patch into two nops, then the loop in _blt_mp_masked_inv.
 		public	_blt_mp_masked
 _blt_mp_masked	proc	far
-		mov	word ptr cs:L0B81,9090h	; patch: nop nop
-		jmp	short L0B43
+		mov	word ptr cs:mp_mask_patch,9090h	; patch: nop nop
+		jmp	short mp_mask_common
 _blt_mp_masked	endp
 
 ; _blt_mp_masked_inv: op 2 of memory -> page only (the other three blits have a retn for op 2): the
-; masked loop with `not ax` patched in at L0B81, so only the source's colour-0 pixels are written.
-; The loop (L0B43), for each source word: AX = the four planes or'ed (1 = pixel not colour 0), kept
+; masked loop with `not ax` patched in at mp_mask_patch, so only the source's colour-0 pixels are written.
+; The loop (mp_mask_common), for each source word: AX = the four planes or'ed (1 = pixel not colour 0), kept
 ; or inverted by the patched word; then per byte the mask goes to the bit mask register (3CEh index
 ; 8), a read of the page byte fills the latches, and planes 3, 2, 1, 0 are written in turn (map
 ; mask 8, 4, 2, 1) so that only the masked pixels change.
 		public	_blt_mp_masked_inv
 _blt_mp_masked_inv	proc	far
-		mov	word ptr cs:L0B81,0D0F7h	; patch: not ax
-L0B43:
+		mov	word ptr cs:mp_mask_patch,0D0F7h	; patch: not ax
+mp_mask_common:
 		mov	dx,3C4h
 		mov	ax,2	; map mask 0 for now
 		out	dx,ax
@@ -174,18 +174,18 @@ L0B43:
 		mov	cx,ds:_blt_w
 		mov	dh,cl
 		pop	ds
-		jcxz	short L0B63
-		jmp	short L0B66
-L0B63:
-		jmp	L0BFC
-L0B66:
+		jcxz	short mp_mask_no_w
+		jmp	short mp_mask_row_test
+mp_mask_no_w:
+		jmp	mp_mask_ret
+mp_mask_row_test:
 		cmp	dl,ch
-		je	L0BFC
-L0B6D:
+		je	mp_mask_ret
+mp_mask_row:
 		dec	dl
 		shr	cx,1
 		push	dx
-L0B72:
+mp_mask_word:
 		mov	ax,[si]
 		add	si,bp
 		or	ax,[si]
@@ -194,7 +194,7 @@ L0B72:
 		add	si,bp
 		or	ax,[si]
 		push	si
-L0B81:	; patched: nop nop (op 6) or not ax (op 2)
+mp_mask_patch:	; patched: nop nop (op 6) or not ax (op 2)
 		nop
 		nop
 		mov	ch,ah	; CH = mask of the second byte
@@ -249,7 +249,7 @@ L0B81:	; patched: nop nop (op 6) or not ax (op 2)
 		sub	si,bp
 		movsb
 		dec	cl
-		jne	L0B72
+		jne	mp_mask_word
 		pop	dx
 		xor	ch,ch
 		mov	cl,dh
@@ -257,33 +257,33 @@ L0B81:	; patched: nop nop (op 6) or not ax (op 2)
 		sub	di,cx
 		add	si,bx
 		add	di,40	; page row = 40 bytes
-		jmp	L0B66
-L0BFC:
+		jmp	mp_mask_row_test
+mp_mask_ret:
 		retn
 _blt_mp_masked_inv	endp
 
 ; _blt_mp_and (op 4), _blt_mp_or (op 3), _blt_mp_xor (op 5): each patches the opcode byte after the es:
-; prefix at L0C62 and joins L0C13 in _blt_mp_xor.
+; prefix at mp_rop_patch and joins mp_rop_common in _blt_mp_xor.
 		public	_blt_mp_and
 _blt_mp_and	proc	far
-		mov	byte ptr cs:L0C62+1,21h		; patch opcode: and
-		jmp	short L0C13
+		mov	byte ptr cs:mp_rop_patch+1,21h		; patch opcode: and
+		jmp	short mp_rop_common
 _blt_mp_and	endp
 
 		public	_blt_mp_or
 _blt_mp_or	proc	far
-		mov	byte ptr cs:L0C62+1,9		; patch opcode: or
-		jmp	short L0C13
+		mov	byte ptr cs:mp_rop_patch+1,9		; patch opcode: or
+		jmp	short mp_rop_common
 _blt_mp_or	endp
 
-; _blt_mp_xor: op 5 and the common code of ops 3, 4, 5. Plane loop L0C23: AL = plane number to the read
+; _blt_mp_xor: op 5 and the common code of ops 3, 4, 5. Plane loop mp_rop_plane: AL = plane number to the read
 ; map select (3CEh index 4, data at 3CFh), AH = its bit to the map mask (3C4h index 2, data at 3C5h),
-; so the memory operand reads and writes the same plane; row loop L0C3E: dst = dst <op> src.
+; so the memory operand reads and writes the same plane; row loop mp_rop_rows: dst = dst <op> src.
 ; The proc also holds the retn bytes the tables point at and two unreferenced routines.
 		public	_blt_mp_xor
 _blt_mp_xor	proc	far
-		mov	byte ptr cs:L0C62+1,31h		; patch opcode: xor
-L0C13:
+		mov	byte ptr cs:mp_rop_patch+1,31h		; patch opcode: xor
+mp_rop_common:
 		mov	dx,3CEh
 		mov	al,4	; graphics controller index 4 = read map select
 		out	dx,al
@@ -292,21 +292,21 @@ L0C13:
 		out	dx,al
 		mov	al,0
 		mov	ah,1
-L0C23:
+mp_rop_plane:
 		mov	dx,3CFh
 		out	dx,al
 		xchg	al,ah
 		mov	dx,3C5h
 		out	dx,al
 		xchg	ah,al
-		call	L0C3E
+		call	mp_rop_rows
 		inc	al
 		shl	ah,1
 		cmp	al,3
-		jg	short L0C7E
+		jg	short mp_rop_ret
 		add	si,bp
-		jmp	L0C23
-L0C3E:
+		jmp	mp_rop_plane
+mp_rop_rows:
 		push	ax
 		push	si
 		push	di
@@ -318,31 +318,31 @@ L0C3E:
 		mov	cx,ds:_blt_w
 		mov	dh,cl
 		pop	ds
-		jcxz	short L0C7A
-L0C58:
+		jcxz	short mp_rop_rows_ret
+mp_rop_row:
 		cmp	dl,ch
-		je	short L0C7A
+		je	short mp_rop_rows_ret
 		dec	dl
 		shr	cx,1
-L0C60:
+mp_rop_word:
 		mov	ax,[si]
-L0C62:
+mp_rop_patch:
 		and	es:[di],ax	; patched: and / or / xor
 		add	si,2
 		add	di,2
-		loop	L0C60
+		loop	mp_rop_word
 		mov	cl,dh
 		sub	si,cx
 		sub	di,cx
 		add	si,bx
 		add	di,40	; page row = 40 bytes
-		jmp	L0C58
-L0C7A:
+		jmp	mp_rop_row
+mp_rop_rows_ret:
 		pop	di
 		pop	si
 		pop	ax
 		retn
-L0C7E:	; end of ops 3, 4, 5
+mp_rop_ret:	; end of ops 3, 4, 5
 		retn
 		retn	; 0C7Fh: op 1 (nothing)
 		retn	; 0C80h: mode 0 (CGA): nothing
@@ -361,14 +361,14 @@ L0C7E:	; end of ops 3, 4, 5
 		mov	al,2
 		out	dx,al
 		mov	al,1
-L0C92:
+mp_nib_set_plane:
 		mov	dx,3C5h
 		out	dx,al
-		jmp	short L0CB9
-L0C98:
+		jmp	short mp_nib_rows
+mp_nib_next_plane:
 		shl	al,1
 		cmp	al,8
-		jg	short L0D00
+		jg	short mp_nib_ret
 		add	si,bp
 		push	ax
 		push	bx
@@ -384,8 +384,8 @@ L0C98:
 		pop	di
 		pop	bx
 		pop	ax
-		jmp	L0C92
-L0CB9:
+		jmp	mp_nib_set_plane
+mp_nib_rows:
 		push	ax
 		push	si
 		push	di
@@ -398,11 +398,11 @@ L0CB9:
 		mov	cx,ds:_blt_w
 		mov	dh,cl
 		pop	ds
-L0CD2:
+mp_nib_row:
 		cmp	dl,ch
-		je	short L0CFA
+		je	short mp_nib_plane_done
 		dec	dl
-L0CD8:
+mp_nib_byte:
 		lodsb
 		mov	ah,al
 		and	al,0Fh
@@ -412,21 +412,21 @@ L0CD8:
 		shr	ah,1
 		add	ax,0
 		stosw
-		loop	L0CD8
+		loop	mp_nib_byte
 		mov	cl,dh
 		sub	si,cx
 		sub	di,cx
 		sub	di,cx
 		add	si,bp
 		add	di,80
-		jmp	L0CD2
-L0CFA:
+		jmp	mp_nib_row
+mp_nib_plane_done:
 		pop	bp
 		pop	di
 		pop	si
 		pop	ax
-		jmp	L0C98
-L0D00:
+		jmp	mp_nib_next_plane
+mp_nib_ret:
 		retn
 ; Dead code: nothing reaches 0D01h-0D73h. The same nibble expansion, skipping nibbles that are 0
 ; (transparent).
@@ -435,17 +435,17 @@ L0D00:
 		mov	al,2
 		out	dx,al
 		mov	al,1
-L0D0A:
+mp_nibt_set_plane:
 		mov	dx,3C5h
 		out	dx,al
-		jmp	short L0D1A
-L0D10:
+		jmp	short mp_nibt_rows
+mp_nibt_next_plane:
 		shl	al,1
 		cmp	al,8
-		jg	short L0D73
+		jg	short mp_nibt_ret
 		add	si,bp
-		jmp	L0D0A
-L0D1A:
+		jmp	mp_nibt_set_plane
+mp_nibt_rows:
 		push	ax
 		push	si
 		push	di
@@ -458,11 +458,11 @@ L0D1A:
 		mov	cx,ds:_blt_w
 		mov	dh,cl
 		pop	ds
-L0D33:
+mp_nibt_row:
 		cmp	dl,ch
-		je	short L0D6D
+		je	short mp_nibt_plane_done
 		dec	dl
-L0D39:
+mp_nibt_byte:
 		lodsb
 		mov	ah,al
 		and	al,0Fh
@@ -472,29 +472,29 @@ L0D39:
 		shr	ah,1
 		add	ax,0
 		cmp	al,0
-		je	short L0D50
+		je	short mp_nibt_hi
 		mov	es:[di],al
-L0D50:
+mp_nibt_hi:
 		cmp	ah,0
-		je	short L0D59
+		je	short mp_nibt_advance
 		mov	es:[di+1],ah
-L0D59:
+mp_nibt_advance:
 		add	di,2
-		loop	L0D39
+		loop	mp_nibt_byte
 		mov	cl,dh
 		sub	si,cx
 		sub	di,cx
 		sub	di,cx
 		add	si,bp
 		add	di,80
-		jmp	L0D33
-L0D6D:
+		jmp	mp_nibt_row
+mp_nibt_plane_done:
 		pop	bp
 		pop	di
 		pop	si
 		pop	ax
-		jmp	L0D10
-L0D73:
+		jmp	mp_nibt_next_plane
+mp_nibt_ret:
 		retn
 		retn	; three unreferenced retn bytes
 		retn
@@ -517,13 +517,13 @@ _blit_mem_to_page_far	proc	far
 		mov	di,ax
 		mov	bp,es:[di+0Eh]
 		cmp	bp,1
-		jg	short L0DA2
+		jg	short mem_to_page_done
 		mov	byte ptr ds:_blt_src_kind,0
 		mov	byte ptr ds:_blt_dst_kind,1
 		mov	bx,ds:_video_mode
 		shl	bx,1
 		call	word ptr [bx+_blt_mp_mode_jt]
-L0DA2:
+mem_to_page_done:
 		pop	es
 		pop	ds
 		pop	bp

@@ -70,13 +70,13 @@ _pal_show_jt		dw	00661h,00662h,00677h,006BDh,006BEh,006BFh
 ; Oddity of the original: an unnamed, unreferenced copy of the register words of _rect_fill_vga_regs
 ; (the same eight values as the fill and blit modules' *_vga_regs tables); no label, nothing reads it.
 		dw	00000h,00001h,00002h,00003h,00005h,00F07h,0FF08h,00002h
-; mode set per mode: 0, 1, 2 -> 020Eh (BIOS mode 0Dh); 3, 4, 5 -> L0215 (nothing)
+; mode set per mode: 0, 1, 2 -> 020Eh (BIOS mode 0Dh); 3, 4, 5 -> modeset_done (nothing)
 _mode_set_jt		dw	0020Eh,0020Eh,0020Eh,00215h,00215h,00215h
 ; page init per mode: 0, 1, 2, 5 -> 0268h (pages in video memory); 3, 4 -> 0293h (pages allocated)
 _page_init_jt		dw	00268h,00268h,00268h,00293h,00293h,00268h
-; page flip per mode: 0, 1, 2, 5 -> 0379h (_page_flip_crtc); 3, 4 -> L037E (nothing)
+; page flip per mode: 0, 1, 2, 5 -> 0379h (_page_flip_crtc); 3, 4 -> pgflip_done (nothing)
 _page_flip_jt		dw	00379h,00379h,00379h,0037Eh,0037Eh,00379h
-; x scale for the rectangle queue: 0, 1, 2 -> 03D6h (scale 2); 3, 4 -> L03DB (scale = mode * 2, left in BX).
+; x scale for the rectangle queue: 0, 1, 2 -> 03D6h (scale 2); 3, 4 -> rqadd_scale_set (scale = mode * 2, left in BX).
 ; Five entries only: mode 5 would take the first two bytes of _mode_avail as its handler.
 _rect_xshift_jt		dw	003D6h,003D6h,003D6h,003DBh,003DBh
 ; This table is why only EGA and VGA exist for a player. Nothing writes it (no hardware is
@@ -104,14 +104,14 @@ _rect_queue_clear_far	proc	far
 		push	ds
 		push	es
 		cmp	bx,0
-		je	short L01DB
+		je	short rqclr_done
 		cmp	bx,1
-		jg	short L01DB
+		jg	short rqclr_done
 		mov	ax,DGROUP
 		mov	ds,ax
 		dec	bx
 		mov	byte ptr [bx+_rect_queue_cnt],0
-L01DB:
+rqclr_done:
 		pop	es
 		pop	ds
 		pop	bp
@@ -158,8 +158,8 @@ _gfx_mode_set_far	proc	far
 		jmp	word ptr [bx+_mode_set_jt]
 		mov	ax,0Dh	; 020Eh: modes 0, 1, 2
 		int	10h
-		jmp	short L0215
-L0215:
+		jmp	short modeset_done
+modeset_done:
 		pop	es
 		pop	ds
 		pop	bp
@@ -199,11 +199,11 @@ _screen_pages_init_far	proc	far
 		push	ds
 		push	es
 		cmp	cl,0
-		jne	short L023E
-		jmp	short L02AB
-L023E:
+		jne	short pginit_chk_max
+		jmp	short pginit_done
+pginit_chk_max:
 		cmp	cl,2
-		jg	short L02AB
+		jg	short pginit_done
 		mov	ax,DGROUP
 		mov	ds,ax
 		mov	es,ax
@@ -224,19 +224,19 @@ L023E:
 		mov	word ptr [si+2],0A000h
 		mov	word ptr [si],0
 		cmp	word ptr ds:_video_mode,5
-		jne	short L0287
+		jne	short pginit_page1_a200
 		mov	word ptr [si+6],0A400h
 		mov	word ptr [si+4],0
-		call	L05CE	; a retn in _palette_entry_ofs's proc: nothing
-		jmp	short L02AB
-L0287:
+		call	palofs_mode5_nop	; a retn in _palette_entry_ofs's proc: nothing
+		jmp	short pginit_done
+pginit_page1_a200:
 		mov	word ptr [si+6],0A200h
 		mov	word ptr [si+4],0
-		jmp	short L02AB
+		jmp	short pginit_done
 ; 0293h, modes 3, 4: CL - 1 pages are allocated with _dosmem_alloc_far (DX:AX = the block)
 		cmp	cl,1
-		jl	short L02AB
-L0298:
+		jl	short pginit_done
+pginit_alloc_next:
 		push	ax
 		push	dx
 		call	far ptr _dosmem_alloc_far
@@ -245,8 +245,8 @@ L0298:
 		add	si,4
 		pop	dx
 		pop	ax
-		loop	L0298
-L02AB:
+		loop	pginit_alloc_next
+pginit_done:
 		pop	es
 		pop	ds
 		pop	bp
@@ -304,9 +304,9 @@ _video_menu_far	proc	far
 		mov	bh,0
 		mov	cx,6
 		mov	dx,0A21h
-L02FD:
+menu_line_loop:
 		cmp	byte ptr [di],1
-		jne	short L0310
+		jne	short menu_line_next
 		mov	ah,2
 		int	10h
 		push	dx
@@ -315,29 +315,29 @@ L02FD:
 		int	21h
 		pop	dx
 		inc	dh
-L0310:
+menu_line_next:
 		add	si,15	; next 15-byte line
 		inc	di
-		loop	L02FD
-L0316:
+		loop	menu_line_loop
+menu_key_wait:
 		mov	al,3Ch	; scan code of F2
 		call	far ptr _key_test_retf
-		jne	short L032A
+		jne	short menu_pick_ega
 		mov	al,3Dh	; scan code of F3
 		call	far ptr _key_test_retf
-		jne	short L0338
-		jmp	L0316
-L032A:
+		jne	short menu_pick_vga
+		jmp	menu_key_wait
+menu_pick_ega:
 		mov	word ptr ds:_video_mode,1
 		mov	word ptr ds:_g_530E,40h	; never read (see _g_530E)
-		jmp	short L034B
-L0338:
+		jmp	short menu_done
+menu_pick_vga:
 		mov	word ptr ds:_video_mode,2
 		mov	word ptr ds:_g_530E,40h
-		jmp	short L034B
+		jmp	short menu_done
 ; dead code: nothing reaches this call (both branches above jump over it)
 		call	far ptr _kbd_flush_retf
-L034B:
+menu_done:
 		pop	es
 		pop	ds
 		pop	bp
@@ -357,9 +357,9 @@ _page_flip_far	proc	far
 		push	ds
 		push	es
 		cmp	bx,0
-		je	short L037E
+		je	short pgflip_done
 		cmp	bx,1
-		jg	short L037E
+		jg	short pgflip_done
 		mov	ax,DGROUP
 		mov	ds,ax
 		xor	cx,cx
@@ -369,8 +369,8 @@ _page_flip_far	proc	far
 		shl	bp,1
 		jmp	word ptr ds:[bp+_page_flip_jt]
 		call	near ptr _page_flip_crtc	; 0379h: modes 0, 1, 2, 5
-		jmp	short L037E
-L037E:
+		jmp	short pgflip_done
+pgflip_done:
 		pop	es
 		pop	ds
 		pop	bp
@@ -396,20 +396,20 @@ _rect_queue_add_far	proc	far
 		mov	si,offset DGROUP:_rect_queue
 		mov	bx,es:[di]
 		cmp	bx,0
-		je	L0421
-L03A0:
+		je	rqadd_done
+rqadd_page_max:
 		cmp	bx,1
-		jg	L0421
+		jg	rqadd_done
 		dec	bx
 		mov	ax,bx
 		mov	dx,100h	; AX = (page - 1) * 256: the page's part of the queue (always 0)
 		push	dx
-L03AF:
+rqadd_base_shl:
 		shr	dx,1
-		je	short L03B7
+		je	short rqadd_base_done
 		shl	ax,1
-		jmp	L03AF
-L03B7:
+		jmp	rqadd_base_shl
+rqadd_base_done:
 		pop	dx
 		add	si,ax
 		xor	ax,ax
@@ -423,51 +423,51 @@ L03B7:
 		shl	bx,1
 		jmp	word ptr [bx+_rect_xshift_jt]
 		mov	bx,2	; 03D6h: modes 0, 1, 2
-		jmp	short L03DB
-L03DB:
+		jmp	short rqadd_scale_set
+rqadd_scale_set:
 ; the loops of this kind multiply AX by the power of two in BX (or CX): one shl per shr until it is 0
 		mov	ax,es:[di+2]	; x
 		push	bx
-L03E0:
+rqadd_x_shl:
 		shr	bx,1
-		je	short L03E8
+		je	short rqadd_x_done
 		shl	ax,1
-		jmp	L03E0
-L03E8:
+		jmp	rqadd_x_shl
+rqadd_x_done:
 		pop	bx
 		mov	[si],ax
 		mov	ax,es:[di+6]	; w
 		push	bx
-L03F0:
+rqadd_w_shl:
 		shr	bx,1
-		je	short L03F8
+		je	short rqadd_w_done
 		shl	ax,1
-		jmp	L03F0
-L03F8:
+		jmp	rqadd_w_shl
+rqadd_w_done:
 		pop	bx
 		mov	[si+4],ax
 		mov	bx,8
 		mov	ax,es:[di+4]	; y
 		push	bx
-L0404:
+rqadd_y_shl:
 		shr	bx,1
-		je	short L040C
+		je	short rqadd_y_done
 		shl	ax,1
-		jmp	L0404
-L040C:
+		jmp	rqadd_y_shl
+rqadd_y_done:
 		pop	bx
 		mov	[si+2],ax
 		mov	ax,es:[di+8]	; h
 		push	bx
-L0415:
+rqadd_h_shl:
 		shr	bx,1
-		je	short L041D
+		je	short rqadd_h_done
 		shl	ax,1
-		jmp	L0415
-L041D:
+		jmp	rqadd_h_shl
+rqadd_h_done:
 		pop	bx
 		mov	[si+6],ax
-L0421:
+rqadd_done:
 		pop	es
 		pop	ds
 		pop	bp
@@ -488,134 +488,134 @@ _rect_queue_add_far	endp
 _blt_setup	proc	far
 		mov	ax,es:[di+6]	; source x
 		push	cx
-L042C:
+bset_sx_shl:
 		shr	cx,1
-		je	short L0434
+		je	short bset_sx_scaled
 		shl	ax,1
-		jmp	L042C
-L0434:
+		jmp	bset_sx_shl
+bset_sx_scaled:
 		pop	cx
 		test	word ptr es:[di+1Ch],200h	; flag 200h: source x + 1 byte
-		je	short L0444
+		je	short bset_sx_store
 		inc	ax
 		and	word ptr es:[di+1Ch],0FDFFh
-L0444:
+bset_sx_store:
 		mov	ds:_blt_src_x,ax
 		mov	ax,14h	; a page is 20 words wide
 		cmp	byte ptr ds:_blt_src_kind,1
-		je	short L0455
+		je	short bset_sstride_scale
 		mov	ax,es:[di+0Ah]	; source width
-L0455:
+bset_sstride_scale:
 		push	cx
-L0456:
+bset_sstride_shl:
 		shr	cx,1
-		je	short L045E
+		je	short bset_sstride_store
 		shl	ax,1
-		jmp	L0456
-L045E:
+		jmp	bset_sstride_shl
+bset_sstride_store:
 		pop	cx
 		mov	ds:_blt_src_stride,ax
 		mov	ax,es:[di+14h]	; destination x
 		push	cx
-L0467:
+bset_dx_shl:
 		shr	cx,1
-		je	short L046F
+		je	short bset_dx_scaled
 		shl	ax,1
-		jmp	L0467
-L046F:
+		jmp	bset_dx_shl
+bset_dx_scaled:
 		pop	cx
 		test	word ptr es:[di+1Ch],400h	; flag 400h: destination x + 1 byte
-		je	short L047F
+		je	short bset_dx_store
 		inc	ax
 		and	word ptr es:[di+1Ch],0FBFFh
-L047F:
+bset_dx_store:
 		mov	ds:_blt_dst_x,ax
 		mov	ax,14h
 		cmp	byte ptr ds:_blt_dst_kind,1
-		je	short L0490
+		je	short bset_dstride_scale
 		mov	ax,es:[di+18h]	; destination width
-L0490:
+bset_dstride_scale:
 		push	cx
-L0491:
+bset_dstride_shl:
 		shr	cx,1
-		je	short L0499
+		je	short bset_dstride_store
 		shl	ax,1
-		jmp	L0491
-L0499:
+		jmp	bset_dstride_shl
+bset_dstride_store:
 		pop	cx
 		mov	ds:_blt_dst_stride,ax
 		mov	ax,es:[di+1Eh]	; rectangle width
 		push	cx
-L04A2:
+bset_w_shl:
 		shr	cx,1
-		je	short L04AA
+		je	short bset_w_store
 		shl	ax,1
-		jmp	L04A2
-L04AA:
+		jmp	bset_w_shl
+bset_w_store:
 		pop	cx
 		mov	ds:_blt_w,ax
 		mov	cx,8	; y scale: 8 lines
 		mov	ax,es:[di+8]
 		push	cx
-L04B6:
+bset_sy_shl:
 		shr	cx,1
-		je	short L04BE
+		je	short bset_sy_scaled
 		shl	ax,1
-		jmp	L04B6
-L04BE:
+		jmp	bset_sy_shl
+bset_sy_scaled:
 		pop	cx
 		test	word ptr es:[di+1Ch],100h	; flag 100h: source y + [+26h] lines
-		je	short L04D1
+		je	short bset_sy_store
 		add	ax,es:[di+26h]
 		and	word ptr es:[di+1Ch],0FEh	; clears the whole high byte and bit 0
-L04D1:
+bset_sy_store:
 		mov	ds:_blt_src_y,ax
 		mov	ax,19h	; a page is 25 rows high
 		cmp	byte ptr ds:_blt_src_kind,1
-		je	short L04E2
+		je	short bset_sh_scale
 		mov	ax,es:[di+0Ch]	; source height
-L04E2:
+bset_sh_scale:
 		push	cx
-L04E3:
+bset_sh_shl:
 		shr	cx,1
-		je	short L04EB
+		je	short bset_sh_store
 		shl	ax,1
-		jmp	L04E3
-L04EB:
+		jmp	bset_sh_shl
+bset_sh_store:
 		pop	cx
 		mov	ds:_blt_src_h,ax
 		mov	ax,es:[di+16h]	; destination y
 		push	cx
-L04F4:
+bset_dy_shl:
 		shr	cx,1
-		je	short L04FC
+		je	short bset_dy_store
 		shl	ax,1
-		jmp	L04F4
-L04FC:
+		jmp	bset_dy_shl
+bset_dy_store:
 		pop	cx
 		mov	ds:_blt_dst_y,ax
 		mov	ax,19h
 		cmp	byte ptr ds:_blt_dst_kind,1
-		je	short L050E
+		je	short bset_dh_scale
 		mov	ax,es:[di+1Ah]	; destination height
-L050E:
+bset_dh_scale:
 		push	cx
-L050F:
+bset_dh_shl:
 		shr	cx,1
-		je	short L0517
+		je	short bset_dh_store
 		shl	ax,1
-		jmp	L050F
-L0517:
+		jmp	bset_dh_shl
+bset_dh_store:
 		pop	cx
 		mov	ds:_blt_dst_h,ax
 		mov	ax,es:[di+20h]	; rectangle height
 		push	cx
-L0520:
+bset_h_shl:
 		shr	cx,1
-		je	short L0528
+		je	short bset_h_store
 		shl	ax,1
-		jmp	L0520
-L0528:
+		jmp	bset_h_shl
+bset_h_store:
 		pop	cx
 		mov	ds:_blt_h,ax
 		retn
@@ -633,21 +633,21 @@ _blt_set_ptrs	proc	far
 		push	bp
 		mov	bx,di
 		cmp	byte ptr ds:_blt_src_kind,2
-		je	short L0576
+		je	short bptr_dst
 		mov	ax,ds:_blt_src_y
 		mul	word ptr ds:_blt_src_stride
 		add	ax,ds:_blt_src_x
 		mov	si,ax
 		cmp	byte ptr ds:_blt_src_kind,1
-		jne	short L055D
+		jne	short bptr_src_mem
 		mov	bp,es:[bx]	; source page number -> _screen_pages entry
 		shl	bp,1
 		shl	bp,1
 		lds	ax,dword ptr ds:[bp+_screen_pages]
-		jmp	short L0561
-L055D:
+		jmp	short bptr_src_norm
+bptr_src_mem:
 		lds	ax,es:[bx+2]	; source far pointer
-L0561:
+bptr_src_norm:
 		add	si,ax
 		push	es
 		mov	ax,ds
@@ -659,7 +659,7 @@ L0561:
 		mov	ds,dx
 		mov	si,ax
 		pop	es
-L0576:
+bptr_dst:
 		push	ds
 		mov	ax,DGROUP
 		mov	ds,ax
@@ -668,21 +668,21 @@ L0576:
 		add	ax,ds:_blt_dst_x
 		mov	di,ax
 		cmp	byte ptr ds:_blt_dst_kind,1
-		jne	short L05A0
+		jne	short bptr_dst_mem
 		mov	bp,es:[bx+0Eh]	; destination page number
 		shl	bp,1
 		shl	bp,1
 		les	ax,dword ptr ds:[bp+_screen_pages]
 		pop	ds
-		jmp	short L05B0
-L05A0:
+		jmp	short bptr_done
+bptr_dst_mem:
 		les	ax,es:[bx+10h]	; destination far pointer
 		pop	ds
 		add	di,ax
 		call	far ptr _farptr_norm_far
 		mov	es,dx
 		mov	di,ax
-L05B0:
+bptr_done:
 		pop	bp
 		pop	dx
 		pop	cx
@@ -691,7 +691,7 @@ L05B0:
 		retn
 _blt_set_ptrs	endp
 
-; _palette_entry_ofs: AX = BX * 99, the offset of palette record BX (DX destroyed). The retn at L05CE is
+; _palette_entry_ofs: AX = BX * 99, the offset of palette record BX (DX destroyed). The retn at palofs_mode5_nop is
 ; what _screen_pages_init_far calls in mode 5.
 		public	_palette_entry_ofs
 _palette_entry_ofs	proc	far
@@ -708,7 +708,7 @@ _palette_entry_ofs	proc	far
 		sub	ax,bx
 		retn
 		retn
-L05CE:
+palofs_mode5_nop:
 		retn
 _palette_entry_ofs	endp
 
@@ -720,24 +720,24 @@ _fill_plane_pattern	proc	far
 		xor	ax,ax
 		mov	dl,[si+22h]
 		test	dl,bh
-		je	short L05DA
+		je	short fpat_col1
 		mov	al,1
-L05DA:
+fpat_col1:
 		mov	dl,[si+23h]
 		test	dl,bh
-		je	short L05E3
+		je	short fpat_col2
 		or	al,2
-L05E3:
+fpat_col2:
 		mov	dl,[si+24h]
 		test	dl,bh
-		je	short L05EC
+		je	short fpat_col3
 		or	al,4
-L05EC:
+fpat_col3:
 		mov	dl,[si+25h]
 		test	dl,bh
-		je	short L05F5
+		je	short fpat_repeat
 		or	al,8
-L05F5:
+fpat_repeat:
 		mov	dl,al
 		shl	dl,1
 		shl	dl,1
@@ -783,9 +783,9 @@ _palette_store_vga	proc	far
 		mov	ax,DGROUP
 		mov	ds,ax
 		cmp	word ptr ds:_video_mode,5
-		jne	short L0644
+		jne	short pstv_copy
 		add	di,48
-L0644:
+pstv_copy:
 		pop	ds
 		mov	cx,18h
 		rep	movsw
@@ -801,10 +801,10 @@ _palette_store_vga	endp
 _vga_regs_load	proc	far
 		mov	dx,3CEh
 		mov	cx,7
-L0653:
+vregs_gc_next:
 		lodsw
 		out	dx,ax
-		loop	L0653
+		loop	vregs_gc_next
 		mov	dx,3C4h
 		mov	ax,[si]
 		out	dx,ax
@@ -845,7 +845,7 @@ _palette_apply_vga	proc	far
 		out	dx,al
 		inc	dx
 		mov	cx,8
-L068E:
+papv_low8_next:
 		mov	al,es:[si]
 		out	dx,al
 		mov	al,es:[si+1]
@@ -853,13 +853,13 @@ L068E:
 		mov	al,es:[si+2]
 		out	dx,al
 		add	si,3
-		loop	L068E
+		loop	papv_low8_next
 		dec	dx
 		mov	al,10h	; DAC write index 10h
 		out	dx,al
 		inc	dx
 		mov	cx,8
-L06A9:
+papv_high8_next:
 		mov	al,es:[si]
 		out	dx,al
 		mov	al,es:[si+1]
@@ -867,7 +867,7 @@ L06A9:
 		mov	al,es:[si+2]
 		out	dx,al
 		add	si,3
-		loop	L06A9
+		loop	papv_high8_next
 		retn
 		retn	; 06BDh: mode 3: nothing
 		retn	; 06BEh: mode 4: nothing
