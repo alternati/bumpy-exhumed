@@ -61,13 +61,13 @@ extern unsigned char wasel_09[32];
 #pragma option -a  /* as in the second half of GAME.C, where this code was */
 
 /* Starts ball path a (ballpaths). */
-void ball_set_path(unsigned char a)
+void ball_set_path(unsigned char path)
 {
     struct s_path *q;
 
     cmd = 0;
     if (!cur_land_rest_cnt) {
-        g_path = a;
+        g_path = path;
         if (g_path != 5 && g_path != 0x0B && g_path != 0x1C) {
             the_aframe_no = 0;
             q = ballpaths[g_path];
@@ -250,9 +250,9 @@ void ball_lift_hop_r(void)
 }
 
 /* Set path a, anim 30h. */
-void ball_lift_go(unsigned char a)
+void ball_lift_go(unsigned char path)
 {
-    ball_set_path(a);
+    ball_set_path(path);
     if (g_tileu) {
         g_tanim_cell_ix = cell_ix;
         tileanim_at_ball(0x30);
@@ -311,9 +311,9 @@ void ball_tile_move_r(void)
 }
 
 /* Move code -> bounce/hop/up/longhop/path. */
-void ball_do_move(unsigned char a)
+void ball_do_move(unsigned char move)
 {
-    switch (a) {
+    switch (move) {
     case 0:
         ball_bounce();
         break;
@@ -339,14 +339,14 @@ void ball_do_move(unsigned char a)
         ball_longhop_right();
         break;
     default:
-        ball_path_go(a);
+        ball_path_go(move);
     }
 }
 
 /* Set path and run its handler. */
-void ball_path_go(unsigned char a)
+void ball_path_go(unsigned char path)
 {
-    ball_set_path(a);
+    ball_set_path(path);
     ball_path_handler();
 }
 

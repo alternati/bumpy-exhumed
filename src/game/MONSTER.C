@@ -82,11 +82,11 @@ void mon_calc_rect(void)
 }
 
 /* Starts monster path a. */
-void mon_set_path(unsigned char a)
+void mon_set_path(unsigned char path)
 {
     struct s_path *q;
 
-    q = monpaths[g_monpath_cur = a];
+    q = monpaths[g_monpath_cur = path];
     b_mon_steps_left0 = q->n;
     mflip = q->flip;
     g_mon_script_ptr = q->steps;

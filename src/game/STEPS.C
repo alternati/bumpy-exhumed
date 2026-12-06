@@ -1109,14 +1109,14 @@ unsigned char password_input(unsigned char row, unsigned char col)
 }
 
 /* Clears the entry cell, draws a letter sprite there, waits 8 frames; password_input, hiscore_name_enter. */
-void letter_entry_draw(unsigned char a, unsigned char b, int c, unsigned char d)
+void letter_entry_draw(unsigned char y, unsigned char x, int sprite, unsigned char draw)
 {
-    blt_work->x = b;
+    blt_work->x = x;
     rect_fill(blt_work);
-    txt_sprite->spr = c;
-    txt_sprite->x = b << 4;
-    txt_sprite->y = a;
-    if (d)
+    txt_sprite->spr = sprite;
+    txt_sprite->x = x << 4;
+    txt_sprite->y = y;
+    if (draw)
         sprite_draw(b_glyph);
     frames_wait(8);
 }

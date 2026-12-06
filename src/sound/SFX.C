@@ -72,19 +72,19 @@ void sound_dev_setup(void)
 }
 
 /* Plays sound effect a unless sound is off. */
-void sfx_play(unsigned char a)
+void sfx_play(unsigned char effect)
 {
     if (sound_dev != 0x8000)
-        sfx_out(a);
+        sfx_out(effect);
 }
 
 /* Sound effect a: a MIDI drum note (sound_dev == 4) or a PC-speaker sweep. */
-void sfx_out(unsigned char a)
+void sfx_out(unsigned char effect)
 {
     if (sound_dev == 4)
-        midi_drum_on(drums[a].note, drums[a].vel);
+        midi_drum_on(drums[effect].note, drums[effect].vel);
     else
-        switch (a) {
+        switch (effect) {
         case 1:
             snd_tone_sweep(2, 30, 1000, 1, 10, 450, 1, 1);
             break;

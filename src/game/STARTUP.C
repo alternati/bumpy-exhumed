@@ -530,7 +530,7 @@ void font_arrow_load(void)
 /* Draw the tile(s) of background cell (b, c) from the D1.PAV tile sheet: a is curlvl10->bg[b][c / 2][0];
    at most 240 it is the tile number + 1 of the one layer, above 240 layers 1 .. 250 - a are drawn.
    Tile n is at column n % 20, row pair n / 20 of the 20 x 24-cell sheet. */
-void bgcell_draw(unsigned char a, int b, int c, int d)
+void bgcell_draw(unsigned char tile, int x, int y, int page)
 {
     unsigned char end, k;
     int row, col;
@@ -538,36 +538,36 @@ void bgcell_draw(unsigned char a, int b, int c, int d)
     blt_work->img = (char *)ptr_tiles + PAV_HDR;
     blt_work->w = 20;
     blt_work->h = 24;
-    blt_work->dpage = d;
+    blt_work->dpage = page;
     blt_work->mode = BLT_MASK;
     blt_work->cw = 1;
-    if (c == 24)
+    if (y == 24)
         blt_work->ch = 1;
     else
         blt_work->ch = 2;
-    if (a > 240) {
+    if (tile > 240) {
         k = 1;
-        end = 251 - a;
+        end = 251 - tile;
     } else {
         k = 0;
         end = 1;
     }
     for (; k < end; k++) {
-        a = curlvl10->bg[b][c >> 1][k] - 1;
-        row = a / 20 * 2;
-        col = a - row * 10;
+        tile = curlvl10->bg[x][y >> 1][k] - 1;
+        row = tile / 20 * 2;
+        col = tile - row * 10;
         blt_work->sx = col;
         blt_work->sy = row;
-        blt_work->x = b;
-        blt_work->y = c;
+        blt_work->x = x;
+        blt_work->y = y;
         blit_mem_to_page(blt_work);
     }
 }
 
 /* Blit through blt_work at (x, y), f0E = d (rect_fill). */
-void bgcell_clear(int x, int y, int d)
+void bgcell_clear(int x, int y, int page)
 {
-    blt_work->dpage = d;
+    blt_work->dpage = page;
     blt_work->x = x;
     blt_work->y = y;
     blt_work->mode = BLT_COPY;

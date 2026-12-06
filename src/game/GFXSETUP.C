@@ -60,13 +60,13 @@ extern unsigned char wasel_09[32];
 
 #pragma option -a  /* as in the second half of GAME.C, where this code was */
 
-/* Copies page a to b. */
-void page_copy(int a, int b)
+/* Copies the whole of page src_page to page dst_page. */
+void page_copy(int src_page, int dst_page)
 {
-    blt_work->spage = a;
+    blt_work->spage = src_page;
     blt_work->sx = 0;
     blt_work->sy = 0;
-    blt_work->dpage = b;
+    blt_work->dpage = dst_page;
     blt_work->x = 0;
     blt_work->y = 0;
     blt_work->mode = BLT_COPY;

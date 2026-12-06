@@ -59,46 +59,46 @@ extern unsigned char wasel_09[32];
 
 
 /* Tile anim a at the ball's cell, marking the jump (jump_fx_val: ball_path_end then goes up). */
-void tileanim_jump(unsigned char a)
+void tileanim_jump(unsigned char anim)
 {
     g_tanim_cell_ix = cell_ix;
-    if (a) {
-        jump_fx_val = a;
-        tileanim_start(a);
+    if (anim) {
+        jump_fx_val = anim;
+        tileanim_start(anim);
     }
 }
 
 /* Tile anim a at the ball's cell if a != 0. */
-void tileanim_at_ball_nz(unsigned char a)
+void tileanim_at_ball_nz(unsigned char anim)
 {
     g_tanim_cell_ix = cell_ix;
-    if (a)
-        tileanim_start(a);
+    if (anim)
+        tileanim_start(anim);
 }
 
 /* Starts tile anim a on cell g_tanim_cell_ix in a free (or the cell's) slot of tanim_slots, sets the new tile. */
-void tileanim_start(unsigned char a)
+void tileanim_start(unsigned char anim)
 {
     struct s_anim *q;
     struct s_animslot *p;
     register unsigned char i;
 
-    q = tileanims[a];
+    q = tileanims[anim];
     i = 0;
 again:    /* goto kept: copies the original's jumps (the parameter is reused as a loop variable in crossing loops); no structured form tried matched */
     p = tanim_slots[i];
-    a = p->state;
+    anim = p->state;
     i++;
-    if (!a)
+    if (!anim)
         goto again;
-    if (a == 0xFF) {
+    if (anim == 0xFF) {
         i = 0;
         do {
             p = tanim_slots[i];
-            a = p->state;
+            anim = p->state;
             i++;
-        } while (a != 0 && a != 0xFF);
-        if (!a)
+        } while (anim != 0 && anim != 0xFF);
+        if (!anim)
             goto assign;
         return;
     } else if (p->cell != g_tanim_cell_ix)
@@ -111,34 +111,34 @@ assign:    /* goto target kept, see again: above */
 }
 
 /* Starts wall anim a with its sound on wall b_wanim_square in a slot of wanim_slots, sets the new wall. */
-void wallanim_start(unsigned char a)
+void wallanim_start(unsigned char anim)
 {
     struct s_anim *q;
     struct s_animslot *p;
     unsigned char i, c;
 
-    if ((b_wall_slot_no = a) != 0) {
-        c = sound_dev != 4 ? wanimsnd_spk[a] : wanimsnd_midi[a];
+    if ((b_wall_slot_no = anim) != 0) {
+        c = sound_dev != 4 ? wanimsnd_spk[anim] : wanimsnd_midi[anim];
         if (c)
             sfx_play(c);
-        q = wallanims[a];
+        q = wallanims[anim];
         i = 0;
 again:    /* goto kept: as in tileanim_start */
         p = (struct s_animslot *)wanim_slots[i];
-        a = p->state;
+        anim = p->state;
         i++;
-        if (!a)
+        if (!anim)
             goto again;
-        if (a == 0xFF) {
+        if (anim == 0xFF) {
             i = 0;
             do {
                 p = (struct s_animslot *)wanim_slots[i];
-                a = p->state;
+                anim = p->state;
                 i++;
-            } while (a != 0 && a != 0xFF);
-            if (!a)
+            } while (anim != 0 && anim != 0xFF);
+            if (!anim)
                 goto assign;
-            if (a == 0xFF)
+            if (anim == 0xFF)
                 return;
             return;
         } else if (p->cell != b_wanim_square)
@@ -226,10 +226,10 @@ void tileanim_ball_sel(unsigned char *p)
 }
 
 /* Tile anim a at the ball's cell. */
-void tileanim_at_ball(unsigned char a)
+void tileanim_at_ball(unsigned char anim)
 {
     g_tanim_cell_ix = cell_ix;
-    tileanim_start(a);
+    tileanim_start(anim);
 }
 
 /* Ball one column left, then ball_tile_enter; no caller. */
