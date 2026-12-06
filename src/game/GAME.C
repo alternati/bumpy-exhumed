@@ -1292,11 +1292,11 @@ void ball_fly_l_end(void)
         ball_set_path(0x32);
     } else if (!column_of_ball) {
         the_wall = 0x1F;
-        ball_set_path(0x27);
+        ball_set_path(PATH_FLY_L_EDGE);
     } else {
         cell_get_wall(b_wanim_square = cell_ix - 1);
         wpath = wallpath_25[the_wall];
-        if (wpath != 0x25)
+        if (wpath != PATH_FLY_L)
             ball_set_path(wpath);
         else
             ball_left_25();
@@ -1308,7 +1308,7 @@ void ball_fly_l_end(void)
 void ball_left_25(void)
 {
     cell_get_tile(cell_ix - 1);
-    ball_set_path(m_tile == TILE_BLOCK ? 0x29 : 0x25);
+    ball_set_path(m_tile == TILE_BLOCK ? PATH_FLY_L_BLOCK : PATH_FLY_L);
 }
 
 /* Path 26h end: down/fire (cmd & 0x12; was up/fire) -> 33h, else right with wall check. */
@@ -1321,11 +1321,11 @@ void ball_fly_r_end(void)
         ball_set_path(0x33);
     } else if (column_of_ball == BOARD_LAST_COL) {
         the_wall = 0x1F;
-        ball_set_path(0x28);
+        ball_set_path(PATH_FLY_R_EDGE);
     } else {
         cell_get_wall(b_wanim_square = cell_ix);
         wpath = wallpath_26[the_wall];
-        if (wpath != 0x26)
+        if (wpath != PATH_FLY_R)
             ball_set_path(wpath);
         else
             ball_right_26();
@@ -1337,7 +1337,7 @@ void ball_fly_r_end(void)
 void ball_right_26(void)
 {
     cell_get_tile(cell_ix + 1);
-    ball_set_path(m_tile == TILE_BLOCK ? 0x2A : 0x26);
+    ball_set_path(m_tile == TILE_BLOCK ? PATH_FLY_R_BLOCK : PATH_FLY_R);
 }
 
 /* Caught by the monster: dying_cnt=1, path 2Eh. */
@@ -1548,14 +1548,14 @@ void ball_hop_left(void)
     ball_hop_sound();
     if (!column_of_ball) {
         the_wall = 0x1F;
-        ball_set_path(0x12);
+        ball_set_path(PATH_HOP_L_EDGE);
     } else {
         cell_get_wall(b_wanim_square = cell_ix - 1);
-        if ((wpath = wallpath_01[the_wall]) != 1)
+        if ((wpath = wallpath_01[the_wall]) != PATH_HOP_L)
             ball_set_path(wpath);
         else {
             cell_get_tile(b_wanim_square);
-            ball_set_path(m_tile == TILE_BLOCK ? 0x16 : 1);
+            ball_set_path(m_tile == TILE_BLOCK ? PATH_HOP_L_BLOCK : PATH_HOP_L);
         }
     }
     ball_path_handler();
@@ -1570,14 +1570,14 @@ void ball_hop_right(void)
     ball_hop_sound();
     if (column_of_ball == BOARD_LAST_COL) {
         the_wall = 0x1F;
-        ball_set_path(0x13);
+        ball_set_path(PATH_HOP_R_EDGE);
     } else {
         cell_get_wall(b_wanim_square = cell_ix);
-        if ((wpath = wallpath_02[the_wall]) != 2)
+        if ((wpath = wallpath_02[the_wall]) != PATH_HOP_R)
             ball_set_path(wpath);
         else {
             cell_get_tile(cell_ix + 1);
-            ball_set_path(m_tile == TILE_BLOCK ? 0x17 : 2);
+            ball_set_path(m_tile == TILE_BLOCK ? PATH_HOP_R_BLOCK : PATH_HOP_R);
         }
     }
     ball_path_handler();
@@ -1648,7 +1648,7 @@ void ball_up_path(void)
             sfx_play(snd);
     }
     if (cell_ix < BOARD_COLS)
-        ball_set_path(6);
+        ball_set_path(PATH_RISE_TOP);
     else {
         g_above = above = level_now->tile[g_tanim_cell_ix = cell_ix - BOARD_COLS];
         bounce = tilefx[above].bounce;
@@ -1664,7 +1664,7 @@ void ball_up_path(void)
 /* Path 4. */
 void ball_fall(void)
 {
-    ball_set_path(4);
+    ball_set_path(PATH_FALL);
     ball_path_handler();
 }
 
