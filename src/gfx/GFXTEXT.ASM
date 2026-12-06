@@ -71,9 +71,9 @@ _text_page		dw	00000h	; screen page to draw into (0 or 1)
 _text_x		dw	0000Ah
 _text_y		dw	0000Ah
 ; colour set per mode: 1, 2, 5 -> _text_colors_planar (14EFh); 0, 3, 4 -> retn (14EEh, 152Fh, 152Eh)
-_text_color_fns		dw	014EEh,014EFh,014EFh,0152Fh,0152Eh,014EFh
+_text_color_fns		dw	offset text_color_cga,offset _text_colors_planar,offset _text_colors_planar,offset text_color_tandy,offset text_color_mcga,offset _text_colors_planar
 ; character draw per mode: 1, 2, 5 -> _text_char_planar (1607h); 0, 3, 4 -> retn (1606h, 16E2h, 16E1h)
-_text_char_fns		dw	01606h,01607h,01607h,016E2h,016E1h,01607h
+_text_char_fns		dw	offset text_char_cga,offset _text_char_planar,offset _text_char_planar,offset text_char_tandy,offset text_char_mcga,offset _text_char_planar
 _page_blit_req		dw	12 dup (0)	; the descriptor _text_glyph_blit hands to _blit_desc_draw_far
 _DATA		ends
 DGROUP		group	_DATA
@@ -500,6 +500,7 @@ _font_glyph_ptr	proc	far
 		add	ax,di
 		mov	si,ax
 		retn
+text_color_cga:
 		retn
 _font_glyph_ptr	endp
 
@@ -540,7 +541,9 @@ planes_bit3:
 		mov	byte ptr [si+3],0FFh
 planes_done:
 		retn
+text_color_mcga:
 		retn	; 152Eh: mode 4: nothing
+text_color_tandy:
 		retn	; 152Fh: mode 3: nothing
 _text_color_to_planes	endp
 
@@ -692,6 +695,7 @@ edge_done:
 		pop	bx
 		pop	ax
 		retn
+text_char_cga:
 		retn
 _text_glyph_edge_mask	endp
 
@@ -806,7 +810,9 @@ char_clip:
 char_done:
 		call	_text_char_end_nop	; a retn in GFXMODE (no effect)
 		retn
+text_char_mcga:
 		retn	; 16E1h: mode 4: nothing
+text_char_tandy:
 		retn	; 16E2h: mode 3: nothing
 _text_char_planar	endp
 
