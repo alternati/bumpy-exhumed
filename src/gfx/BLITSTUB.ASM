@@ -33,11 +33,13 @@
 ; those that only set up bp leave the C arguments for the far routine to read at [bp+4].
 ; blit_page_to_mem(far ptr): dx:ax = the pointer, calls _blit_page_to_mem_far.
 		public	_blit_page_to_mem
+; stack arguments of _blit_page_to_mem
+a_req	=	4	; far pointer to the blit request block
 _blit_page_to_mem	proc	near
 		push	bp
 		mov	bp,sp
-		mov	dx,[bp+6]
-		mov	ax,[bp+4]
+		mov	dx,[bp+a_req+2]
+		mov	ax,[bp+a_req]
 		pop	bp
 		call	_blit_page_to_mem_far
 		ret
@@ -45,11 +47,13 @@ _blit_page_to_mem	endp
 
 ; blit_page_to_page(far ptr): dx:ax = the pointer, calls _blit_page_to_page_far.
 		public	_blit_page_to_page
+; stack arguments of _blit_page_to_page
+a_req	=	4	; far pointer to the blit request block
 _blit_page_to_page	proc	near
 		push	bp
 		mov	bp,sp
-		mov	dx,[bp+6]
-		mov	ax,[bp+4]
+		mov	dx,[bp+a_req+2]
+		mov	ax,[bp+a_req]
 		pop	bp
 		call	_blit_page_to_page_far
 		ret
@@ -67,11 +71,13 @@ _sprite_bank_fixup	endp
 
 ; blit_desc_draw(far ptr desc): SPRITES's _blit_desc_draw_far with dx:ax = the blit descriptor.
 		public	_blit_desc_draw
+; stack arguments of _blit_desc_draw
+a_desc	=	4	; far pointer to the blit descriptor
 _blit_desc_draw	proc	near
 		push	bp
 		mov	bp,sp
-		mov	dx,[bp+6]
-		mov	ax,[bp+4]
+		mov	dx,[bp+a_desc+2]
+		mov	ax,[bp+a_desc]
 		pop	bp
 		call	_blit_desc_draw_far
 		ret

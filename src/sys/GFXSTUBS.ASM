@@ -31,11 +31,13 @@
 ; Stubs: C arguments into registers, then the far routine of segment 0AB9h (0C28h for _unpack_chunks).
 ; rect_fill(two words): dx:ax = the argument, calls _rect_fill_far.
 		public	_rect_fill
+; stack arguments of _rect_fill
+a_req	=	4	; far pointer to the blit request block
 _rect_fill	proc	near
 		push	bp
 		mov	bp,sp
-		mov	dx,[bp+6]
-		mov	ax,[bp+4]
+		mov	dx,[bp+a_req+2]
+		mov	ax,[bp+a_req]
 		pop	bp
 		call	far ptr _rect_fill_far
 		ret
@@ -71,10 +73,12 @@ _gfx_nop	endp
 
 ; rect_queue_clear(n): bx = the argument, calls _rect_queue_clear_far.
 		public	_rect_queue_clear
+; stack arguments of _rect_queue_clear
+a_n	=	4
 _rect_queue_clear	proc	near
 		push	bp
 		mov	bp,sp
-		mov	bx,[bp+4]
+		mov	bx,[bp+a_n]
 		pop	bp
 		call	far ptr _rect_queue_clear_far
 		ret
@@ -82,12 +86,15 @@ _rect_queue_clear	endp
 
 ; palette_store(two words, n): dx:ax and bx, calls _palette_store_far. The second ret is never reached.
 		public	_palette_store
+; stack arguments of _palette_store
+a_pal	=	4	; far pointer argument
+a_n	=	8
 _palette_store	proc	near
 		push	bp
 		mov	bp,sp
-		mov	dx,[bp+6]
-		mov	ax,[bp+4]
-		mov	bx,[bp+8]
+		mov	dx,[bp+a_pal+2]
+		mov	ax,[bp+a_pal]
+		mov	bx,[bp+a_n]
 		pop	bp
 		call	far ptr _palette_store_far
 		ret
@@ -103,11 +110,13 @@ _gfx_mode_set	endp
 
 ; palette_table_set(two words): dx:ax = the argument, calls _palette_table_set_far.
 		public	_palette_table_set
+; stack arguments of _palette_table_set
+a_table	=	4	; far pointer argument
 _palette_table_set	proc	near
 		push	bp
 		mov	bp,sp
-		mov	dx,[bp+6]
-		mov	ax,[bp+4]
+		mov	dx,[bp+a_table+2]
+		mov	ax,[bp+a_table]
 		pop	bp
 		call	far ptr _palette_table_set_far
 		ret
@@ -115,10 +124,12 @@ _palette_table_set	endp
 
 ; screen_pages_init(n): cl = the argument's low byte, calls _screen_pages_init_far.
 		public	_screen_pages_init
+; stack arguments of _screen_pages_init
+a_n	=	4
 _screen_pages_init	proc	near
 		push	bp
 		mov	bp,sp
-		mov	cl,[bp+4]
+		mov	cl,[bp+a_n]
 		pop	bp
 		call	far ptr _screen_pages_init_far
 		ret
@@ -126,10 +137,12 @@ _screen_pages_init	endp
 
 ; palette_apply(n): bx = the argument, calls _palette_apply_far.
 		public	_palette_apply
+; stack arguments of _palette_apply
+a_n	=	4
 _palette_apply	proc	near
 		push	bp
 		mov	bp,sp
-		mov	bx,[bp+4]
+		mov	bx,[bp+a_n]
 		pop	bp
 		call	far ptr _palette_apply_far
 		ret
@@ -144,10 +157,12 @@ _video_menu	endp
 
 ; page_flip(n): bx = the argument, calls _page_flip_far.
 		public	_page_flip
+; stack arguments of _page_flip
+a_n	=	4
 _page_flip	proc	near
 		push	bp
 		mov	bp,sp
-		mov	bx,[bp+4]
+		mov	bx,[bp+a_n]
 		pop	bp
 		call	far ptr _page_flip_far
 		ret
@@ -155,11 +170,13 @@ _page_flip	endp
 
 ; rect_queue_add(two words): dx:ax = the argument, calls _rect_queue_add_far.
 		public	_rect_queue_add
+; stack arguments of _rect_queue_add
+a_rect	=	4	; far pointer argument
 _rect_queue_add	proc	near
 		push	bp
 		mov	bp,sp
-		mov	dx,[bp+6]
-		mov	ax,[bp+4]
+		mov	dx,[bp+a_rect+2]
+		mov	ax,[bp+a_rect]
 		pop	bp
 		call	far ptr _rect_queue_add_far
 		ret

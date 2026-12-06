@@ -64,6 +64,8 @@ _mouse_init	endp
 
 ; Move the pointer's x to 2*arg (keeping y).
 		public	_mouse_set_x
+; stack arguments of _mouse_set_x
+a_x	=	4	; half the new x
 _mouse_set_x	proc	near
 		push	bp
 		mov	bp,sp
@@ -81,7 +83,7 @@ _mouse_set_x	proc	near
 		je	short @@done
 		mov	ax,MOUSE_GET_STATUS			; read position and buttons
 		int	INT_MOUSE
-		mov	cx,[bp+4]
+		mov	cx,[bp+a_x]
 		shl	cx,1
 		mov	ax,MOUSE_SET_POS			; set pointer position
 		int	INT_MOUSE
@@ -100,6 +102,8 @@ _mouse_set_x	endp
 
 ; Move the pointer's y to arg (keeping x).
 		public	_mouse_set_y
+; stack arguments of _mouse_set_y
+a_y	=	4	; the new y
 _mouse_set_y	proc	near
 		push	bp
 		mov	bp,sp
@@ -117,7 +121,7 @@ _mouse_set_y	proc	near
 		je	short @@done
 		mov	ax,MOUSE_GET_STATUS
 		int	INT_MOUSE
-		mov	dx,[bp+4]
+		mov	dx,[bp+a_y]
 		mov	ax,MOUSE_SET_POS
 		int	INT_MOUSE
 @@done:		pop	es

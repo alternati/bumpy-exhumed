@@ -22,11 +22,13 @@
 ; void far *dosmem_alloc(long size): allocate size bytes from DOS.
 ; Returns DX:AX = block:0, or a null pointer.
 		public	_dosmem_alloc
+; stack arguments of _dosmem_alloc
+a_size	=	4	; long: bytes wanted
 _dosmem_alloc	proc	near
 		push	bp
 		mov	bp,sp
-		mov	dx,[bp+6]		; size, high word
-		mov	ax,[bp+4]		; size, low word
+		mov	dx,[bp+a_size+2]		; size, high word
+		mov	ax,[bp+a_size]		; size, low word
 		pop	bp
 		call	_dosmem_alloc_far
 		ret

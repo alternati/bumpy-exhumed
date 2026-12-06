@@ -25,15 +25,18 @@
 
 ; C wrappers: far pointer argument into ES:DI, a long into BX:AX.
 		public	_farptr_add
+; stack arguments of _farptr_add
+a_ptr	=	4	; far pointer
+a_n	=	8	; long
 _farptr_add	proc	near
 		push	bp
 		mov	bp,sp
 		push	di
-		mov	ax,[bp+6]
+		mov	ax,[bp+a_ptr+2]
 		mov	es,ax
-		mov	di,[bp+4]
-		mov	bx,[bp+10]
-		mov	ax,[bp+8]
+		mov	di,[bp+a_ptr]
+		mov	bx,[bp+a_n+2]
+		mov	ax,[bp+a_n]
 		call	_farptr_add_far
 		pop	di
 		pop	bp
@@ -41,15 +44,18 @@ _farptr_add	proc	near
 _farptr_add	endp
 
 		public	_farptr_sub
+; stack arguments of _farptr_sub
+a_ptr	=	4	; far pointer
+a_n	=	8	; long
 _farptr_sub	proc	near
 		push	bp
 		mov	bp,sp
 		push	di
-		mov	ax,[bp+6]
+		mov	ax,[bp+a_ptr+2]
 		mov	es,ax
-		mov	di,[bp+4]
-		mov	bx,[bp+10]
-		mov	ax,[bp+8]
+		mov	di,[bp+a_ptr]
+		mov	bx,[bp+a_n+2]
+		mov	ax,[bp+a_n]
 		call	_farptr_sub_far
 		pop	di
 		pop	bp
@@ -57,13 +63,15 @@ _farptr_sub	proc	near
 _farptr_sub	endp
 
 		public	_farptr_norm
+; stack arguments of _farptr_norm
+a_ptr	=	4	; far pointer
 _farptr_norm	proc	near
 		push	bp
 		mov	bp,sp
 		push	di
-		mov	ax,[bp+6]
+		mov	ax,[bp+a_ptr+2]
 		mov	es,ax
-		mov	di,[bp+4]
+		mov	di,[bp+a_ptr]
 		call	_farptr_norm_far
 		pop	di
 		pop	bp
@@ -72,10 +80,12 @@ _farptr_norm	endp
 
 ; Pass the int argument in AX.
 		public	_rnd_seed
+; stack arguments of _rnd_seed
+a_seed	=	4
 _rnd_seed	proc	near
 		push	bp
 		mov	bp,sp
-		mov	ax,[bp+4]
+		mov	ax,[bp+a_seed]
 		pop	bp
 		call	_rnd_seed_far
 		ret
