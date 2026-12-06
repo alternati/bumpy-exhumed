@@ -46,6 +46,18 @@
 ;   _adlib_status, _adlib_note, _spk_notes_off, _spk_tick, _spk_set_divisor, _spk_ev_escape,
 ;   _spk_ev_sysex, _spk_ev_channel, _spk_ev_program, _adlib_sfx.
 ; Needs: _tick_chan_start, _tick_chan_stop, _blit_mem_to_mem_far, _blit_mem_to_page_far.
+; named constants: MUSIC's remaining literals that the code proves
+OPL_NIBBLE_MASK	equ	0Fh	; a 4-bit field of an OPL2 register: _adlib_load_patch masks the patch's attack, decay, sustain, release and multiplier bytes with it
+OPL_LEVEL_SILENT	equ	0FFh	; _adlib_reset writes it to the 18 level registers (OPL_REG_LEVEL + operator slot): full attenuation (and the key-scale bits)
+OPL_REG_TIMER1	equ	2	; timer 1 count register: adlib_probe writes FFh to it
+OPL_REG_TIMER_CTRL	equ	4	; timer control register: adlib_probe masks, resets and starts the timers through it
+OPL_TMR_MASK_BOTH	equ	60h	; timer control value: mask both timers (the probe's first write)
+OPL_TMR_RESET_FLAGS	equ	80h	; timer control value: reset the timer flags of the status port
+OPL_TMR_START_T1	equ	21h	; timer control value: start timer 1 (timer 2 masked); the probe then expects OPL_STAT_T1_EXPIRED
+OPL_REG_RHYTHM	equ	0BDh	; rhythm / depth register: _adlib_reset clears it (rhythm mode off)
+MIDI_VARLEN_DATA2	equ	7F7Fh	; the 7 data bits of each of two bytes of a variable-length number, before they are joined
+TRACK_ENDED	equ	0FFFFh	; both words of a track's delta time once its end-of-track meta event is read
+
 ; named constants (each proved by the code that uses it)
 BANK_LIST_OFS        	equ	0Ch	; Patch bank header: word offset of the list of 12-byte entries (adlib_bank_patch indexes it by program * 12).
 BANK_PATCHES_OFS     	equ	10h	; Patch bank header: word offset of the 30-byte patches (adlib_bank_patch adds index * 30).
@@ -610,7 +622,7 @@ tstep_not_tempo:
 		cmp	al,MIDI_META_EOT
 		jne	short tstep_not_eot
 		lodsw
-		mov	ax,0FFFFh
+		mov	ax,TRACK_ENDED
 		mov	dx,ax
 		dec	word ptr cs:song_tracks_live
 		jmp	short tstep_exit
@@ -786,7 +798,7 @@ _midi_read_varlen	proc	near
 		lodsb
 		test	al,MIDI_VARLEN_MORE
 		jne	short varlen_three	; two bytes: ax = (b1 & 7Fh) << 7 | b2
-		and	ax,7F7Fh
+		and	ax,MIDI_VARLEN_DATA2
 		shl	al,1
 		shr	ax,1
 		jmp	short varlen_set_zf
@@ -797,7 +809,7 @@ varlen_three:
 		jne	short varlen_four	; three bytes
 		xchg	dl,ah
 		xchg	dh,dl
-		and	dx,7F7Fh
+		and	dx,MIDI_VARLEN_DATA2
 		shl	ax,1
 		shl	al,1
 		shr	dl,1
@@ -810,7 +822,7 @@ varlen_four:
 		mov	ah,al
 		lodsb
 		xchg	dx,ax
-		and	dx,7F7Fh
+		and	dx,MIDI_VARLEN_DATA2
 		shl	dl,1
 		shr	dx,1
 		shl	ax,1
@@ -1413,13 +1425,13 @@ apatch_melodic:
 		mov	dl,al
 		add	dl,OPL_REG_ATTACK_DECAY
 		mov	dh,[bx+di+PATCH_MOD_ATTACK]
-		and	dh,0Fh
+		and	dh,OPL_NIBBLE_MASK
 		shl	dh,1
 		shl	dh,1
 		shl	dh,1
 		shl	dh,1
 		mov	ah,[bx+di+PATCH_MOD_DECAY]
-		and	ah,0Fh
+		and	ah,OPL_NIBBLE_MASK
 		or	dh,ah
 		push	ax
 		mov	ah,dl
@@ -1430,13 +1442,13 @@ apatch_melodic:
 		mov	dl,al
 		add	dl,OPL_REG_SUSTAIN_REL
 		mov	dh,[bx+di+PATCH_MOD_SUSTAIN]
-		and	dh,0Fh
+		and	dh,OPL_NIBBLE_MASK
 		shl	dh,1
 		shl	dh,1
 		shl	dh,1
 		shl	dh,1
 		mov	ah,[bx+di+PATCH_MOD_RELEASE]
-		and	ah,0Fh
+		and	ah,OPL_NIBBLE_MASK
 		or	dh,ah
 		push	ax
 		mov	ah,dl
@@ -1447,7 +1459,7 @@ apatch_melodic:
 		mov	dl,al
 		add	dl,OPL_REG_CHAR
 		mov	dh,[bx+di+PATCH_MOD_MULT]
-		and	dh,0Fh
+		and	dh,OPL_NIBBLE_MASK
 		mov	ah,[bx+di+PATCH_MOD_TREMOLO]
 		and	ah,ah
 		je	short apatch_mod_no_trem
@@ -1492,13 +1504,13 @@ apatch_mod_wr20:
 		mov	dl,al
 		add	dl,OPL_REG_ATK_DEC_CAR
 		mov	dh,[bx+di+PATCH_CAR_ATTACK]
-		and	dh,0Fh
+		and	dh,OPL_NIBBLE_MASK
 		shl	dh,1
 		shl	dh,1
 		shl	dh,1
 		shl	dh,1
 		mov	ah,[bx+di+PATCH_CAR_DECAY]
-		and	ah,0Fh
+		and	ah,OPL_NIBBLE_MASK
 		or	dh,ah
 		push	ax
 		mov	ah,dl
@@ -1509,13 +1521,13 @@ apatch_mod_wr20:
 		mov	dl,al
 		add	dl,OPL_REG_SUS_REL_CAR
 		mov	dh,[bx+di+PATCH_CAR_SUSTAIN]
-		and	dh,0Fh
+		and	dh,OPL_NIBBLE_MASK
 		shl	dh,1
 		shl	dh,1
 		shl	dh,1
 		shl	dh,1
 		mov	ah,[bx+di+PATCH_CAR_RELEASE]
-		and	ah,0Fh
+		and	ah,OPL_NIBBLE_MASK
 		or	dh,ah
 		push	ax
 		mov	ah,dl
@@ -1526,7 +1538,7 @@ apatch_mod_wr20:
 		mov	dl,al
 		add	dl,OPL_REG_CHAR_CAR
 		mov	dh,[bx+di+PATCH_CAR_MULT]
-		and	dh,0Fh
+		and	dh,OPL_NIBBLE_MASK
 		mov	ah,[bx+di+PATCH_CAR_TREMOLO]
 		and	ah,ah
 		je	short apatch_car_no_trem
@@ -1597,13 +1609,13 @@ apatch_perc:
 		mov	dl,al
 		add	dl,OPL_REG_ATTACK_DECAY
 		mov	dh,[bx+di+PATCH_MOD_ATTACK]
-		and	dh,0Fh
+		and	dh,OPL_NIBBLE_MASK
 		shl	dh,1
 		shl	dh,1
 		shl	dh,1
 		shl	dh,1
 		mov	ah,[bx+di+PATCH_MOD_DECAY]
-		and	ah,0Fh
+		and	ah,OPL_NIBBLE_MASK
 		or	dh,ah
 		push	ax
 		mov	ah,dl
@@ -1613,13 +1625,13 @@ apatch_perc:
 		mov	dl,al
 		add	dl,OPL_REG_SUSTAIN_REL
 		mov	dh,[bx+di+PATCH_MOD_SUSTAIN]
-		and	dh,0Fh
+		and	dh,OPL_NIBBLE_MASK
 		shl	dh,1
 		shl	dh,1
 		shl	dh,1
 		shl	dh,1
 		mov	ah,[bx+di+PATCH_MOD_RELEASE]
-		and	ah,0Fh
+		and	ah,OPL_NIBBLE_MASK
 		or	dh,ah
 		push	ax
 		mov	ah,dl
@@ -1629,7 +1641,7 @@ apatch_perc:
 		mov	dl,al
 		add	dl,OPL_REG_CHAR
 		mov	dh,[bx+di+PATCH_MOD_MULT]
-		and	dh,0Fh
+		and	dh,OPL_NIBBLE_MASK
 		mov	ah,[bx+di+PATCH_MOD_TREMOLO]
 		and	ah,ah
 		je	short apatch_prc_no_trem
@@ -1810,7 +1822,7 @@ ach_note_off:
 		mov	al,[bx]
 		pop	bx
 		pop	ds
-		and	al,0DFh
+		and	al,0FFh-OPL_KEY_ON
 		call	_adlib_write
 		lodsb
 		lodsb
@@ -1825,92 +1837,92 @@ _adlib_reset	proc	near
 		push	ax
 		push	ax
 		mov	ah,OPL_REG_LEVEL
-		mov	al,0FFh
+		mov	al,OPL_LEVEL_SILENT
 		call	_adlib_write
 		pop	ax
 		push	ax
-		mov	ah,41h
-		mov	al,0FFh
+		mov	ah,OPL_REG_LEVEL+1
+		mov	al,OPL_LEVEL_SILENT
 		call	_adlib_write
 		pop	ax
 		push	ax
-		mov	ah,42h
-		mov	al,0FFh
+		mov	ah,OPL_REG_LEVEL+2
+		mov	al,OPL_LEVEL_SILENT
 		call	_adlib_write
 		pop	ax
 		push	ax
-		mov	ah,48h
-		mov	al,0FFh
+		mov	ah,OPL_REG_LEVEL+8
+		mov	al,OPL_LEVEL_SILENT
 		call	_adlib_write
 		pop	ax
 		push	ax
-		mov	ah,49h
-		mov	al,0FFh
+		mov	ah,OPL_REG_LEVEL+9
+		mov	al,OPL_LEVEL_SILENT
 		call	_adlib_write
 		pop	ax
 		push	ax
-		mov	ah,4Ah
-		mov	al,0FFh
+		mov	ah,OPL_REG_LEVEL+0Ah
+		mov	al,OPL_LEVEL_SILENT
 		call	_adlib_write
 		pop	ax
 		push	ax
-		mov	ah,50h
-		mov	al,0FFh
+		mov	ah,OPL_REG_LEVEL+10h
+		mov	al,OPL_LEVEL_SILENT
 		call	_adlib_write
 		pop	ax
 		push	ax
-		mov	ah,51h
-		mov	al,0FFh
+		mov	ah,OPL_REG_LEVEL+11h
+		mov	al,OPL_LEVEL_SILENT
 		call	_adlib_write
 		pop	ax
 		push	ax
-		mov	ah,52h
-		mov	al,0FFh
+		mov	ah,OPL_REG_LEVEL+12h
+		mov	al,OPL_LEVEL_SILENT
 		call	_adlib_write
 		pop	ax
 		push	ax
-		mov	ah,43h
-		mov	al,0FFh
+		mov	ah,OPL_REG_LEVEL+3
+		mov	al,OPL_LEVEL_SILENT
 		call	_adlib_write
 		pop	ax
 		push	ax
-		mov	ah,44h
-		mov	al,0FFh
+		mov	ah,OPL_REG_LEVEL+4
+		mov	al,OPL_LEVEL_SILENT
 		call	_adlib_write
 		pop	ax
 		push	ax
-		mov	ah,45h
-		mov	al,0FFh
+		mov	ah,OPL_REG_LEVEL+5
+		mov	al,OPL_LEVEL_SILENT
 		call	_adlib_write
 		pop	ax
 		push	ax
-		mov	ah,4Bh
-		mov	al,0FFh
+		mov	ah,OPL_REG_LEVEL+0Bh
+		mov	al,OPL_LEVEL_SILENT
 		call	_adlib_write
 		pop	ax
 		push	ax
-		mov	ah,4Ch
-		mov	al,0FFh
+		mov	ah,OPL_REG_LEVEL+0Ch
+		mov	al,OPL_LEVEL_SILENT
 		call	_adlib_write
 		pop	ax
 		push	ax
-		mov	ah,4Dh
-		mov	al,0FFh
+		mov	ah,OPL_REG_LEVEL+0Dh
+		mov	al,OPL_LEVEL_SILENT
 		call	_adlib_write
 		pop	ax
 		push	ax
-		mov	ah,53h
-		mov	al,0FFh
+		mov	ah,OPL_REG_LEVEL+13h
+		mov	al,OPL_LEVEL_SILENT
 		call	_adlib_write
 		pop	ax
 		push	ax
-		mov	ah,54h
-		mov	al,0FFh
+		mov	ah,OPL_REG_LEVEL+14h
+		mov	al,OPL_LEVEL_SILENT
 		call	_adlib_write
 		pop	ax
 		push	ax
-		mov	ah,55h
-		mov	al,0FFh
+		mov	ah,OPL_REG_LEVEL+15h
+		mov	al,OPL_LEVEL_SILENT
 		call	_adlib_write
 		pop	ax
 ; registers 01h-3Fh = 0
@@ -1927,9 +1939,9 @@ areset_zero_hi:
 		inc	ah
 		cmp	ah,0F6h
 		jne	areset_zero_hi
-		mov	ax,406h
+		mov	ax,(OPL_REG_TIMER_CTRL shl 8) or 06h
 		call	_adlib_write
-		mov	ax,0BD00h
+		mov	ax,OPL_REG_RHYTHM shl 8
 		call	_adlib_write
 		pop	ax
 		retn
@@ -1941,15 +1953,15 @@ _adlib_probe	proc	near
 		push	ax
 		push	cx
 		push	dx
-		mov	ax,460h	; reg 04 = 60h: mask both timers
+		mov	ax,(OPL_REG_TIMER_CTRL shl 8) or OPL_TMR_MASK_BOTH	; reg 04 = 60h: mask both timers
 		call	_adlib_write
-		mov	ax,480h	; reg 04 = 80h: reset the timer flags
+		mov	ax,(OPL_REG_TIMER_CTRL shl 8) or OPL_TMR_RESET_FLAGS	; reg 04 = 80h: reset the timer flags
 		call	_adlib_write
 		call	_adlib_status	; first status
 		push	ax
-		mov	ax,2FFh	; reg 02 = FFh: timer 1 count
+		mov	ax,(OPL_REG_TIMER1 shl 8) or 0FFh	; reg 02 = FFh: timer 1 count
 		call	_adlib_write
-		mov	ax,421h	; reg 04 = 21h: start timer 1
+		mov	ax,(OPL_REG_TIMER_CTRL shl 8) or OPL_TMR_START_T1	; reg 04 = 21h: start timer 1
 		call	_adlib_write
 		mov	cx,0C7h	; a delay of 199 status reads (200 with the one read after the loop)
 aprobe_delay:
@@ -1958,9 +1970,9 @@ aprobe_delay:
 		call	_adlib_status	; second status
 		push	ax
 ; timers off again; present if the second status & E0h is C0h (timer 1 expired) and the first is 0
-		mov	ax,460h
+		mov	ax,(OPL_REG_TIMER_CTRL shl 8) or OPL_TMR_MASK_BOTH
 		call	_adlib_write
-		mov	ax,480h
+		mov	ax,(OPL_REG_TIMER_CTRL shl 8) or OPL_TMR_RESET_FLAGS
 		call	_adlib_write
 		pop	ax	; al = second status
 		pop	dx	; dl = first status
