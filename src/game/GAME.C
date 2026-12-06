@@ -1095,7 +1095,7 @@ void game_keys(void)
     }
 }
 
-/* Cmd = input bits if any (1 up 2 down 4 left 8 right 10h fire). */
+/* cmd = the input bits of joy_test, when there are any (the JOY_* bits); with none, cmd keeps what it had. */
 void input_poll(void)
 {
     char c;
@@ -1161,7 +1161,8 @@ void ball_stuck_r_wait(void)
         ball_unstick_l();
 }
 
-/* Restarts path 1 (hop left) from step 9. */
+/* PATH_HOP_L again from step 9 with the four steps of unstick_l_path, and wall animation 16h on the ball's
+   cell. */
 void ball_unstick_l(void)
 {
     g_path = PATH_HOP_L;
@@ -1187,7 +1188,8 @@ void ball_stuck_l_wait(void)
         ball_unstick_r();
 }
 
-/* Restarts path 2 (hop right) from step 9. */
+/* PATH_HOP_R again from step 9 with the four steps of unstick_r_path, and wall animation 16h on the cell
+   to the left. */
 void ball_unstick_r(void)
 {
     g_path = PATH_HOP_R;
@@ -1289,7 +1291,8 @@ void ball_fly_l_end(void)
     ball_path_handler();
 }
 
-/* Path 29h/25h after the left wall check. */
+/* After ball_fly_l_end's wall check: PATH_FLY_L_BLOCK if the cell on the left holds a TILE_BLOCK, else
+   PATH_FLY_L. */
 void ball_left_25(void)
 {
     cell_get_tile(cell_ix - 1);
@@ -1318,7 +1321,8 @@ void ball_fly_r_end(void)
     ball_path_handler();
 }
 
-/* Path 2Ah/26h after the right wall check. */
+/* After ball_fly_r_end's wall check: PATH_FLY_R_BLOCK if the cell on the right holds a TILE_BLOCK, else
+   PATH_FLY_R. */
 void ball_right_26(void)
 {
     cell_get_tile(cell_ix + 1);
@@ -1345,7 +1349,8 @@ void ball_fell_off_end(void)
     life_lose();
 }
 
-/* PATH_DYING (2Eh) end: repeat 3 times then lose a life. */
+/* PATH_DYING (2Eh) end: dying_cnt + 1; at 3 a life is lost, else the path runs again. Entered with
+   dying_cnt 1, so the path runs twice. */
 void ball_dying_step(void)
 {
     if (++dying_cnt == 3)
@@ -1356,7 +1361,8 @@ void ball_dying_step(void)
     }
 }
 
-/* Pause, balldead=1, lives-- or gameend=FFh. */
+/* A delay loop (1000 tile reads), balldead = 1; with no life left gameend = FFh (and returns it), else one
+   life less (returns the lives left). */
 char life_lose(void)
 {
     register int i;
@@ -1387,7 +1393,7 @@ void exit_blink_tick(void)
     }
 }
 
-/* G_tileu = tile at the ball's cell. */
+/* g_tileu = the tile at the ball's cell. */
 void ball_read_tile(void)
 {
     g_tileu = level_now->tile[cell_ix];
@@ -1399,7 +1405,8 @@ void ball_path_handler(void)
     (*pathsteps[g_path][cur_path_step_ch])();
 }
 
-/* Paths 3/0Fh end: left/right hops, up under tile 0Eh, down bounce. */
+/* PATH_RISE and PATH_RISE_B end: left or right hops; else under a TILE_CLIMB goes up; else down bounces
+   with a sound; else goes up. */
 void ball_rise_end(void)
 {
     if (cmd & JOY_LEFT)
@@ -1418,7 +1425,7 @@ void ball_rise_end(void)
         ball_go_up();
 }
 
-/* Path 5: frame cycle, left/right hops. */
+/* PATH_REST: cycles its frame list (rest_sprites); left or right hops. */
 void ball_rest_wait(void)
 {
     unsigned char nframes, ticks;
@@ -1467,7 +1474,7 @@ void ball_unhang_end(void)
         ball_fall();
 }
 
-/* Left/right hop, down climb, else up. */
+/* Left or right hops, down is ball_stay_down, else up. */
 void ball_on_keys(void)
 {
     if (cmd & JOY_LEFT)
@@ -1646,7 +1653,7 @@ void ball_up_path(void)
     }
 }
 
-/* Path 4. */
+/* Sets PATH_FALL and runs its first step. */
 void ball_fall(void)
 {
     ball_set_path(PATH_FALL);
@@ -1690,7 +1697,8 @@ void ball_land_keys(void)
         ball_land_nokey();
 }
 
-/* Tilemove, or climb under tile 0Eh. */
+/* No left or right key: ball_tile_move, unless the tile above is a TILE_CLIMB: then down is
+   ball_stay_down, and otherwise the ball hangs (PATH_HANG, sound, tile animation 24h above). */
 void ball_land_nokey(void)
 {
     if (cell_ix < BOARD_COLS)
@@ -2247,7 +2255,7 @@ void map_run(void)
     s_slow_bits = last_sel;
 }
 
-/* Map_spot = map entry for choiceno. */
+/* map_spot = the map entry of choiceno (9 bytes each in s_map_table). */
 void map_entry_set(void)
 {
     map_spot = s_map_table + choiceno * 9;
@@ -2337,7 +2345,8 @@ void map_ball_frame(void)
     speed_wait();
 }
 
-/* Draws marks on done levels. */
+/* Draws a mark on every map entry from 1 whose first byte is not 0, up to the FFh entry. Keeps choiceno in
+   kept_choice_cur and leaves choiceno past the end: the caller puts it back. */
 void map_marks_draw(void)
 {
     unsigned char done;
