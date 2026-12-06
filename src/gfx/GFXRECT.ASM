@@ -254,10 +254,10 @@ fill_clr_ret:	; end of op 2
 rect_fill_op_and:
 		mov	byte ptr cs:fill_logic_patch+1,OPC_AND		; patch opcode: and
 		jmp	short fill_logic_start
-rect_fill_op_or:
+rect_fill_op_or:	; draw op 3
 		mov	byte ptr cs:fill_logic_patch+1,OPC_OR		; patch opcode: or
 		jmp	short fill_logic_start
-rect_fill_op_xor:
+rect_fill_op_xor:	; draw op 5
 		mov	byte ptr cs:fill_logic_patch+1,OPC_XOR		; patch opcode: xor
 fill_logic_start:	; the plane loop of ops 3, 4 and 5: bh = the map mask bit, from 1
 		mov	bx,101h
