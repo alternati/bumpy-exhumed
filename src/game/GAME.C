@@ -1630,13 +1630,13 @@ void ball_hop_right_9(void)
     ball_path_handler();
 }
 
-/* Path 2Fh on tile 11h, else ball_up_path. */
+/* PATH_UP_CRUMBLE on TILE_CRUMBLE, else ball_up_path. */
 void ball_go_up(void)
 {
     jump_fx_val = enter_cur = 0;
     g_above = 0x0B;
-    if (g_tileu == 0x11)
-        ball_set_path(0x2F);
+    if (g_tileu == TILE_CRUMBLE)
+        ball_set_path(PATH_UP_CRUMBLE);
     else
         ball_up_path();
     ball_path_handler();
@@ -1684,7 +1684,7 @@ void ball_land(void)
         else
             ball_fall_off();
     } else {
-        if (g_tileu == 0x20)
+        if (g_tileu == TILE_EXIT)
             sfx_play(sound_dev != SND_MT32 ? SFX_FALL : SFXM_TELEPORT);
         if (g_tileu == TILE_LIFT)
             ball_lift_start();

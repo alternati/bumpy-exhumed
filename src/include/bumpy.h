@@ -72,7 +72,7 @@ struct s_pal { char hdr[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
    into the table drums[] (SFXM_*). Named after the handlers that play them; the numbers that only tables
    hold (tile and wall animations' sounds) are not named. */
 #define SFX_LONGHOP     2       /* ball_longhop_left, ball_longhop_right */
-#define SFX_FALL        3       /* a long falling tone: every death (SFXM_DEATH), and the teleport, landing on tile 20h and map_enter_level (SFXM_TELEPORT) */
+#define SFX_FALL        3       /* a long falling tone: every death (SFXM_DEATH), and the teleport, landing on TILE_EXIT and map_enter_level (SFXM_TELEPORT) */
 #define SFX_TILE_DROP   4       /* step_down_key: the down key on TILE_DROP (the MT-32 plays SFXM_BOUNCE) */
 #define SFX_HOP         8       /* step_hop_left_8, step_hop_right_9 */
 #define SFX_ALL_ITEMS   0x0B    /* item_collect: the last item (the exit opens); step_sound_b */
@@ -86,7 +86,7 @@ struct s_pal { char hdr[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
 #define SFXM_WALL_OPEN  0x0E    /* MT-32: with SFX_WALL_OPEN */
 #define SFXM_ITEM       0x21    /* MT-32: with SFX_ITEM */
 #define SFXM_LONGHOP    0x26    /* MT-32: with SFX_LONGHOP */
-#define SFXM_TELEPORT   0x28    /* MT-32: the teleport, landing on tile 20h, map_enter_level (the speaker plays SFX_FALL) */
+#define SFXM_TELEPORT   0x28    /* MT-32: the teleport, landing on TILE_EXIT, map_enter_level (the speaker plays SFX_FALL) */
 #define SFXM_FLY_END    0x2A    /* MT-32: with SFX_FLY_END; ball_rise_end plays it with SFX_BOUNCE */
 #define SFXM_WALL_BUMP  0x2B    /* MT-32: with SFX_WALL_BUMP */
 #define SFXM_ALL_ITEMS  0x2C    /* MT-32: with SFX_ALL_ITEMS */
@@ -142,6 +142,7 @@ struct s_pal { char hdr[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
 #define PATH_BURST_UP   0x2C    /* tilefx gives it under TILE_KILL_A and tile 1Eh; ends in ball_burst_end */
 #define PATH_FELL_OFF   0x2D    /* set by ball_fall_off; ends in ball_fell_off_end */
 #define PATH_DYING      0x2E    /* set by the kill steps; ends in ball_dying_step */
+#define PATH_UP_CRUMBLE 0x2F    /* set by ball_go_up on TILE_CRUMBLE; ends in ball_up_path */
 #define PATH_EXIT       0x30    /* ends in ball_exit_end */
 #define PATH_FLY_L_END  0x32    /* set by ball_fly_l_end on down or fire, with SFX_FLY_END */
 #define PATH_FLY_R_END  0x33    /* set by ball_fly_r_end, as PATH_FLY_L_END */
@@ -163,17 +164,35 @@ struct s_pal { char hdr[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
 #define TILE_BLOCK      0x0B    /* mon_think: shuts the monster's way left or right; the ball's moves take another path beside it (name chosen) */
 #define TILE_CLIMB      0x0E    /* above the ball: ball_rise_end and ball_land_nokey go up to it, not bounce */
 #define TILE_TELEPORT   0x0F    /* ball_enter_teleport; ball_teleport moves the ball to the next one */
+#define TILE_CRUMBLE    0x11    /* its bounce animation (tasel_bounce[11h] = 2Bh) leaves TILE_NONE, its jump animation
+                                   (2Ah) leaves it; ball_go_up leaves it by PATH_UP_CRUMBLE (name chosen) */
 #define TILE_KILL_A     0x12    /* ball_stay_down: the ball bursts (ball_burst_end) */
 #define TILE_LIFT       0x16    /* ball_land starts the lift (ball_lift_start); the ball_lift_* handlers test it */
 #define TILE_OPEN       0x19    /* cell_has_tile: counts as no tile, like TILE_NONE */
 #define TILE_KILL_B     0x1F    /* ball_stay_down: the ball bursts, as on TILE_KILL_A */
 /* Wall numbers (s_level.wall[]: the wall at the right edge of a cell) and item numbers (s_level.item[]), only
    those a handler proves */
+#define TILE_EXIT       0x20    /* the open exit: item_collect's animation 59h on exitsquare leaves it; tilemove[20h] is
+                                   PATH_EXIT; ball_land plays the teleport sound on it */
+/* Walls. Only the numbers the code compares have a use; the others are proved by the tables alone (the
+   wallpath_* tables: which move passes; the wasel_* tables and wallanims[]: the number the wall has after
+   the ball met it) and are named here to read the level data. No code names WALL_PASS_*, WALL_ONEWAY_*,
+   WALL_BREAK_* or WALL_HOLD: they are this header's own. */
+#define WALL_PASS_3     2       /* lets the hop, the fly and the long hop through; each meeting turns it into WALL_PASS_2 */
+#define WALL_PASS_2     3       /* the same, and becomes WALL_PASS_1 */
+#define WALL_PASS_1     4       /* the same, and becomes wall 1, which stops every move and stays */
 #define WALL_GATE       5       /* wall_match_check: queued to open when one kind of match wall is left (name chosen) */
+#define WALL_ONEWAY_L   6       /* lets the ball through to the left only, and stays */
+#define WALL_ONEWAY_R   7       /* lets the ball through to the right only, and stays */
 #define WALL_BOUNCE     8       /* ball_wall_l_end, ball_wall_r_end: the ball bumps and flies back; the other wall with
                                    these paths, 0Dh, holds the ball (PATH_STUCK_*) until the down key */
+#define WALL_BREAK_3    9       /* stops the ball and becomes WALL_BREAK_2 */
+#define WALL_BREAK_2    0x0A    /* stops the ball and becomes WALL_BREAK_1 */
+#define WALL_BREAK_1    0x0B    /* stops the ball and becomes no wall */
 #define WALL_KILL       0x0C    /* step_wall_left_kill, step_wall_right_kill: touching it kills */
-#define WALL_MATCH_FIRST 0x0E   /* wall_match_check: walls 0Eh to 11h are the kinds it compares */
+#define WALL_HOLD       0x0D    /* PATH_WALL_L/R, then PATH_STUCK_L/R: holds the ball until the down key */
+#define WALL_MATCH_FIRST 0x0E   /* wall_match_check: walls 0Eh to 11h are the kinds it compares; a hit turns each into
+                                   the next and 11h into 0Eh (wallanims) */
 #define WALL_MATCH_END  0x12    /* one past the last of them */
 #define WALL_OPEN       0x13    /* cell_has_wall: counts as no wall, like 0 */
 #define ITEM_UNCOUNTED  1       /* item_collect: scored like any item, not counted among the level's items */
