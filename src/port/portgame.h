@@ -1,0 +1,14 @@
+/* portgame.h: BUMPY's bindings for Exhume's port runtime (runtime/README.md, "The project's side").
+   Port-only: src/port is in [project] exclude, so the DOS build never sees it. compat.h brings it
+   into the game's C too, so it declares only the port's names. Milestone M1 of docs/PORT.md:
+   only what the measuring tools need; the rest (_ctype, the exit chain, the black box, the window,
+   finding the game) comes with M3. */
+#ifndef PORTGAME_H
+#define PORTGAME_H
+
+#define PORT_NAME "bumpy"           /* the prefix of the port's messages */
+#define PORT_GAME_MAIN game_main    /* STARTUP.C's main, run on the game's thread by the port's main */
+#define PORT_DGROUP_PARA 0x103Bu    /* DGROUP's load paragraph ([binary] dgroup_para) */
+#define PORT_GAME_EXE "BUMPY.EXE"   /* the file that marks the game's folder (sys/gamedir.c; M3) */
+
+#endif

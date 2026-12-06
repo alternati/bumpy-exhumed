@@ -4,6 +4,8 @@
 #ifndef BUMPY_H
 #define BUMPY_H
 
+#include "portable.h"   /* Exhume's portability macros: the original tokens under Turbo C (docs/PORT.md) */
+
 /* a blit descriptor (STARTUP's blitdesc), 0x26 bytes, read by blt_setup/blt_set_ptrs (GFXMODE.ASM). It copies
    a cw x ch rectangle, in cells of 16 x 8 pixels, from (sx, sy) of the source to (x, y) of the
    destination. The four entry points pick the ends:
