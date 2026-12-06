@@ -1163,6 +1163,8 @@ ok1:		mov	ax,es:[di+6]
 		mov	_upk_type,ax
 		mov	si,ax
 		and	si,3Fh
+; The table has 30 entries (0-29) and this test lets 30 through: type 30 reads the first word of
+; _upk_tail_buf as its entry (byte-swapped below; negative = rejected).
 		cmp	si,1Eh
 		ja	short bad
 		add	si,si

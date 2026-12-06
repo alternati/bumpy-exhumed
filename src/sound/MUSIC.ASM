@@ -597,12 +597,12 @@ _song_parse	proc	near
 		jne	short parse_refused
 		inc	si
 		inc	si
-		cmp	word ptr [si],200h	; format 2 refused (0 and 1 play)
+		cmp	word ptr [si],200h	; only format 2 is refused (0 and 1 play, and so would any other word)
 		je	short parse_refused
 		inc	si
 		inc	si
 		lodsw
-		xchg	ah,al	; number of tracks, big-endian: 1-16
+		xchg	ah,al	; number of tracks, big-endian: 1-16 (the test is a signed jg: 8000h-FFFFh pass too)
 		cmp	ax,0
 		je	short parse_refused
 		cmp	ax,10h
@@ -1592,8 +1592,8 @@ ach_have_chan:
 		mov	ah,al
 		and	ah,0Fh
 		cmp	ah,8
-		jle	short ach_voice_ok	; channels 9-15: skip the event
-		jmp	short ach_skip_data
+		jle	short ach_voice_ok	; channels 0-8 have a voice
+		jmp	short ach_skip_data	; channels 9-15: skip the event
 ach_voice_ok:
 		mov	ah,al
 		and	ah,0F0h
@@ -1823,7 +1823,7 @@ _adlib_probe	proc	near
 		call	_adlib_write
 		mov	ax,421h	; reg 04 = 21h: start timer 1
 		call	_adlib_write
-		mov	cx,0C7h	; a delay of 200 status reads
+		mov	cx,0C7h	; a delay of 199 status reads (200 with the one read after the loop)
 aprobe_delay:
 		call	_adlib_status
 		loop	aprobe_delay
