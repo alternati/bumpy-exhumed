@@ -1558,7 +1558,8 @@ void ball_teleport(void)
     }
 }
 
-/* Hop left, wall check (wallpath_01). */
+/* The hop to the left, with its sound: PATH_HOP_L_STOP at the edge, else what wallpath_01 gives for the
+   wall on the left, else PATH_HOP_L_BLOCK if that cell holds a TILE_BLOCK, else PATH_HOP_L. */
 void ball_hop_left(void)
 {
     unsigned char wpath;
@@ -1580,7 +1581,7 @@ void ball_hop_left(void)
     ball_path_handler();
 }
 
-/* Hop right, wall check (wallpath_02). */
+/* The hop to the right: the mirror of ball_hop_left (wallpath_02; the wall is the ball's own cell's). */
 void ball_hop_right(void)
 {
     unsigned char wpath;

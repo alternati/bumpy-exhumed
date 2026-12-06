@@ -21,6 +21,11 @@ can be reached; the rest is listed so that nobody "fixes" it by accident and cha
 | game: `TILE_BLOCK` (tile 0Bh) | no level contains it and no animation leaves it (tools/levelstats.py; the grids are written only by the level load and by animations): the ten `*_BLOCK` paths and the tests of it in mon_think and ball_unhang_end are never taken | confirmed by the data | not a bug: an unused feature; a port keeps it or drops it without a visible difference |
 | game: wall 15h | two cells of the shipped levels hold wall 15h, past the 20 entries the wall tables fill: every move gets path 0 from the tables' zeros (the ball bounces in place) and no animation | confirmed by the data; the effect is read from the tables, not played | a port must keep the tables' 32 entries, or the read goes out of bounds |
 
+- pal_set (STARTUP.C) separates green and blue by subtracting `col_r` and `col_g`, two globals that are
+  only ever set to 0, where the locals `r` and `g` it has just computed would do it: the green and blue
+  bytes it stores carry the low bit of red and of green in bit 7 (what the palette code below
+  does with bit 7 was not read).
+
 ## Recovered rules (see src/game/README.md for the tables)
 
 - The board is 8 by 6; tiles, walls and items are three grids; walls sit on the right edge of a cell.
@@ -52,6 +57,9 @@ can be reached; the rest is listed so that nobody "fixes" it by accident and cha
 - TIMER: an unlabelled far-pointer pair and the word 0951h (`PIT_DIV_500HZ`) open its data: no reader.
 - The game's variables: 37 are set once in game_startup and never read, 11 are never referenced (an earlier pass's
   count; the fillers are named as such in GLOBALS.C and STARTUP.C); ball_out_b0 is set and never read.
+
+- pal_level_apply stops taking level palettes for good at the first level whose colour 14 is 0 (`levdone`).
+- The game has nine worlds: game_won_show runs when world_id reaches 0Ah; the menu has no quit line.
 
 ## Open questions
 

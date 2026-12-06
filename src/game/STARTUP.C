@@ -230,7 +230,9 @@ void video_mode_set();
    and point curlvl10/cur_bum at the first level. */
 void clip_full(void);
 
-/* main: allocate, initialise, load fonts, run the game, free and exit. */
+/* main: only when argc is 1 and the buffers were got: initialise, set the graphics mode, load the font
+   and the arrow, run the game, free, take the keyboard and timer handlers out, text mode 3, exit(0).
+   Otherwise it returns at once. */
 void main(char argc, char * *argv)
 {
     if (argc == 1 && !buffers_alloc()) {
@@ -247,7 +249,9 @@ void main(char argc, char * *argv)
     }
 }
 
-/* Game loop: run game_run until both g_finished_board and balldead are clear. */
+/* World 1, the blit blocks (blit_setup), the sound device; then game_run again and again while it returns
+   with g_finished_board or balldead set, so until a game ends with both clear (F10 in a level clears
+   them). */
 void game_loop(void)
 {
     world_id = 1;
@@ -258,7 +262,10 @@ void game_loop(void)
     } while (g_finished_board != 0 || balldead != 0);
 }
 
-/* Harderr hook, graphics, input, timer, clip, file table, zeroes the game state, first level. */
+/* The disk error hooks, the palette table, timer, keyboard, joystick and mouse, the video and sound
+   menus, two screen pages, the text window and colours, the level file table; then the game's variables
+   (most of those set here are never read: their names say so), the first level's pointers and the clip
+   window. */
 void game_startup(void)
 {
     disk_err_install(disk_err_retry, disk_swap_prompt);
@@ -298,7 +305,7 @@ void game_startup(void)
     clip_full();
 }
 
-/* Set the full-screen clip window. */
+/* Builds the flip table, sets the clip window to the whole screen and the draw page to 1. */
 void clip_full(void)
 {
     flip_table_init();
@@ -306,7 +313,8 @@ void clip_full(void)
     draw_page_set(1);
 }
 
-/* Allocates the font, arrow, D1.PAV, level, I/O and .BUM buffers; 0xFF on failure. */
+/* Allocates the font, arrow, D1.PAV, sprite bank, level, blit, I/O and .BUM buffers; FFh if one of the
+   last six fails (the first two, font and arrow, are not checked), else 0. */
 unsigned char buffers_alloc(void)
 {
     unsigned char err = 0;
@@ -359,7 +367,9 @@ void frames_wait(unsigned char n)
         vsync_wait();
 }
 
-/* Load the current level's 16-colour palette once, then apply game_pal. */
+/* Takes the level's palette (pal_from_level) as long as levdone is 0 and the level's colour 14 is not 0;
+   the first level whose colour 14 is 0 sets levdone, and no level palette is taken after that. Then
+   applies game_pal. */
 void pal_level_apply(void)
 {
     if (!levdone && curlvl10->pal[14] != 0)
@@ -389,8 +399,8 @@ int disk_err_retry(void)
     return 1;
 }
 
-/* Disk-swap prompt: save 20 lines to blitbuf0, show the message, wait for
-   a key, restore the lines and wait for the key to be released. */
+/* Disk-swap prompt: saves the strip of page 0 the message covers (20 units wide, 1 high, at row 20) to
+   blitbuf0, shows the message, waits for a key, restores the strip and waits for the key to be released. */
 void disk_swap_prompt(void)
 {
     text_page_set(0);
@@ -446,7 +456,8 @@ void text_at(char *s, int x, int y)
     text_print(s);
 }
 
-/* Draw n right-aligned in `digits` columns at (x, y); at most 7 digits. */
+/* Draws n in decimal as `digits` characters at (x, y), with leading zeros; for more than 7 digits it
+   prints OVER FLOW ! instead. */
 void num_text_draw(unsigned long n, unsigned char digits, int x, int y)
 {
     char c;
@@ -468,7 +479,11 @@ void num_text_draw(unsigned long n, unsigned char digits, int x, int y)
     }
 }
 
-/* Set the palette from 16 0x0RGB words (r, g, b nibbles). */
+/* Sets the palette. In EGA the argument is not used: the colour map is ega_map_game. Otherwise from 16
+   words 0RGBh, each component times 8. Green and blue are cut out by subtracting col_r and col_g, which
+   are globals that are always 0, not the r and g just computed: so the green byte is (word >> 4) << 3
+   and the blue byte the low byte << 3, cut to 8 bits, and each carries the low bit of the component above
+   it in its bit 7. */
 void pal_set(unsigned *pal)
 {
     struct s_pal *p = &pals;
