@@ -7,16 +7,16 @@
    per path number, called when a path ends or while it waits; drawing the board; loading a world and
    the game's files, the title, the reset of the ball, the sprites; the main menu; the world map; the
    end screens and the copy protection question.
-   Offers: all of it through game.h. This file also DEFINES every variable of the game (the one _BSS
-   block DS:791A-A1B3, 141 variables, whose order Turbo C takes from the names: see docs/MATCHING.md)
-   and the tables DS:063A-1359, for itself and for the code-only modules BALLMOVE.C, MONSTER.C,
-   GFXSETUP.C, HISCORE.C (split from its tail), STEPS.C, BOARDFX.C and SFX.C.
+   Offers: all of it through game.h, and the tables DS:063A-119D it DEFINES for itself and for the
+   code-only modules BALLMOVE.C, MONSTER.C, GFXSETUP.C, HISCORE.C (split from its tail),
+   STEPS.C, PATHSTEP.C, BOARDFX.C and SFX.C. The variables are in GLOBALS.C.
    Needs: STARTUP.C (text, palettes, buffers), STEPS.C's path tables and step handlers, DISKIO.C, and the
    assembly drivers through their stubs.
    Why it is still long: functions password_show to copy_protect are held in one object by their data.
    The initialisers of the locals of password_show, password_enter, gameover_show, menu_run and
    copy_protect lie together at DS:119E-11E5, before the strings of all of them: one object emitted
-   them. Everything after copy_protect owns no data and was split off. */
+   them; and the tables' strings (the file names) lie in that same pool, so the tables belong to this
+   object too. Everything after copy_protect owns no data and was split off. */
 #include "bumpy.h"
 #include "anim.h"
 #include "blit.h"
