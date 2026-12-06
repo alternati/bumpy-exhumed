@@ -14,6 +14,7 @@ the directories. A file's first comment says what it does, what it offers and wh
 | `gfx/` | The graphics driver, one far segment in seven modules: `GFXRECT` (rectangle fill), `GFXMODE` (mode set, pages, palettes, the rectangle queue, blit set-up), `GFXBLTMM`, `GFXBLTMP`, `GFXBLTPM`, `GFXBLTPP` (blits memory/page to memory/page), `GFXTEXT` (fonts and text). `SPRITES.ASM`: sprites and clipping for CGA, EGA/VGA and Tandy. `VSYNC.ASM`: the retrace wait. `BLITSTUB.ASM`: the C stubs of the page blits and the sprites. |
 | `sys/` | Small services and glue: `TIMER.ASM` (the 500 Hz timer with its tick channels), `GFXSTUBS.ASM` (C stubs of the graphics driver and the unpacker), `PTRSTUBS.ASM` (C stubs of the huge-pointer and random routines), `FARSTUBS.ASM` (C stubs of the text routines and far entries), `MEMSTUBS.ASM` and `DOSMEM.ASM` (DOS memory blocks), `HUGEPTR.ASM` (huge-pointer arithmetic), `RANDOM.ASM`, `UNPACK.ASM` (the data unpacker) with `ASMPROBE.ASM` (its header check). |
 | `include/` | The shared headers, written by Exhume's headergen from `map/headers.toml`: do not edit by hand. |
+| `include/*.INC` | Assembly includes, written by hand: `BLTREQ.INC` (the blit request block, the C's `struct s_obj`; six graphics modules) and `BLITD.INC` (the blit descriptor; SPRITES and GFXTEXT). `bumpy.h` is by hand too: structs and the named constants of the C. |
 
 Things that are as they are because of the bytes:
 

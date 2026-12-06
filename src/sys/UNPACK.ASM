@@ -38,6 +38,8 @@ UPK_TAIL_SIZE      	equ	400h	; size of _upk_tail_buf: the last bytes of a pass g
 UPK_TYPE_RESERVED  	equ	7F00h	; bits 8-14 of the type word: the header is rejected when any is set
 UPK_TYPE_MASK      	equ	7FFFh	; drops bit 15 (the last-pass mark) of the type word before it indexes _upk_handlers
 UPKHDR_SIZE_LO     	equ	2h	; pass header: low word of the big-endian unpacked size (byte-swapped into _upk_size_lo)
+UPKHDR_AUX_LO      	equ	4h	; pass header: the word byte-swapped into _upk_aux_lo (named by where it goes; the size's words lie the other way round, high first)
+UPKHDR_AUX_HI      	equ	6h	; pass header: the word byte-swapped into _upk_aux_hi
 UPKHDR_TYPE        	equ	8h	; pass header: type word (byte-swapped into _upk_type)
 UPKHDR_CHECK       	equ	0Ah	; pass header: check word, compared with the XOR of the five words before it
 
@@ -1176,9 +1178,9 @@ _upk_check_header	proc	near
 		jne	short ok1
 		cmp	bx,-1
 		ja	short bad
-ok1:		mov	ax,es:[di+6]
+ok1:		mov	ax,es:[di+UPKHDR_AUX_HI]
 		xchg	ah,al
-		mov	bx,es:[di+4]
+		mov	bx,es:[di+UPKHDR_AUX_LO]
 		xchg	bh,bl
 		mov	_upk_aux_hi,ax
 		mov	_upk_aux_lo,bx
