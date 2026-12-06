@@ -31,6 +31,7 @@
 ;   _text_glyph_buf_clear, _text_glyph_setup, _text_glyph_edge_mask, _text_char_planar.
 ; Needs: _dosmem_alloc_far, _farptr_norm_far, _key_test_retf, _kbd_flush_retf, _blit_desc_draw_far,
 ;   _screen_pages, _screen_pages_seg, _video_mode, _text_char_end_nop.
+		include	BLITD.INC	; the blit descriptor that _text_glyph_blit fills: BLITD_* fields
 ; named constants (each proved by the code that uses it)
 FONT_LAST_CHAR   	equ	1h	; font header: last character code, the upper bound of the character loops
 FONT_HEIGHT      	equ	3h	; font header: height in rows; _font_set_far derives _text_line_h from it and the glyph blit uses it as the row count
@@ -451,31 +452,31 @@ str_w_done:
 _text_str_w_far	endp
 
 ; _text_glyph_blit: fills _page_blit_req and calls _blit_desc_draw_far. In: AX = byte offset in the page,
-; BL, BH = descriptor words +0Ch, +0Eh (2 and 40 from the caller; 40 = bytes per page row), CL = width in
+; BL, BH = the source and destination strides (2 and 40 from the caller; 40 = bytes per page row), CL = width in
 ; bytes, CH = rows, DL = x and 7 (bit shift), DS = DGROUP. Descriptor: +0 far pointer to _text_glyph_buf,
 ; +8 far pointer into the page _text_page, +10h width, +12h rows, +16h shift.
 		public	_text_glyph_blit
 _text_glyph_blit	proc	far
 		mov	si,offset DGROUP:_page_blit_req
-		mov	word ptr [si],offset DGROUP:_text_glyph_buf
-		mov	[si+2],ds
+		mov	word ptr [si+BLITD_SRC],offset DGROUP:_text_glyph_buf
+		mov	word ptr [si+BLITD_SRC+2],ds
 		mov	bp,ds:_text_page
 		shl	bp,1
 		shl	bp,1
 		add	ax,word ptr ds:[bp+_screen_pages]
-		mov	[si+8],ax
+		mov	word ptr [si+BLITD_DST],ax
 		mov	ax,word ptr ds:[bp+_screen_pages_seg]
-		mov	[si+0Ah],ax
+		mov	word ptr [si+BLITD_DST+2],ax
 		xor	ax,ax
 		mov	al,bl
-		mov	[si+0Ch],ax
+		mov	[si+BLITD_SRC_STRIDE],ax
 		mov	al,bh
-		mov	[si+0Eh],ax
+		mov	[si+BLITD_DST_STRIDE],ax
 		mov	al,cl
-		mov	[si+10h],ax
+		mov	[si+BLITD_WIDTH],ax
 		mov	al,ch
-		mov	[si+12h],ax
-		mov	[si+16h],dl
+		mov	[si+BLITD_ROWS],ax
+		mov	[si+BLITD_SHIFT],dl
 		mov	dx,ds
 		mov	ax,si
 		call	far ptr _blit_desc_draw_far

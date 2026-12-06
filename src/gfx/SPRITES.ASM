@@ -33,21 +33,7 @@
 ;   _clip_rect_set_far, _draw_page_set_far, _sprite_list_prep_far, _flip_table_init_far, _sprite_draw_far.
 ; Needs: _video_mode, _screen_pages.
 ; named constants (each proved by the code that uses it)
-; The blit descriptor: _blit_desc and the variables after it in _DATA, in this order; SI points at it in
-; _cga_blit, _ega_blit and _tdy_blit. A STRUC (the fields are plain offsets).
-BLITD		struc
-BLITD_SRC	dd	?	; +00: far pointer to the source image (_blit_desc, _blit_src_seg), loaded with les bp
-BLITD_MASK	dd	?	; +04: far pointer to the mask (_blit_mask_off, _blit_mask_seg), loaded with les bp by the CGA blit
-BLITD_DST	dd	?	; +08: far pointer to the destination (_blit_dst_off, _blit_dst_seg), loaded with lds si
-BLITD_SRC_STRIDE	dw	?	; +0C: _blit_src_stride: the sprite's width in bytes (a row of the source)
-BLITD_DST_STRIDE	dw	?	; +0E: _blit_dst_stride: bytes per row of the page (CGA_ROW_BYTES, EGA_ROW_BYTES, TDY_ROW_BYTES)
-BLITD_WIDTH	dw	?	; +10: _blit_width: bytes drawn per row
-BLITD_ROWS	dw	?	; +12: _blit_rows, loaded into blt_rows_left
-		db	?	; +14: not read
-BLITD_MODE	db	?	; +15: _blit_mode, the index into the step-mode table
-BLITD_SHIFT	db	?	; +16: _blit_shift, loaded into blt_x_shift
-BLITD_CLIP_FLAGS	db	?	; +17: the low byte of _blit_clip_flags, loaded into blt_clip_bits
-BLITD		ends
+		include	BLITD.INC	; the blit descriptor: BLITD_* fields
 CGA_ROW_BYTES     	equ	50h	; Bytes per row of the CGA draw page: row * 80 gives the offset, and it is stored in _blit_dst_stride.
 DOS_PRINT_CHAR    	equ	2h	; ah for int 21h in spr_mode_abort: function 2 prints the character in dl.
 EGA_ROW_BYTES     	equ	28h	; Bytes per row of an EGA/VGA plane: row * 40 gives the offset, and it is stored in _blit_dst_stride.
