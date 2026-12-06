@@ -3,7 +3,9 @@
 Every file here is compiled or assembled and linked into a BUMPY.EXE that is byte for byte the original
 (`make check`). The names and the directories are ours (no original file names are known;
 `map/filenames.tsv` lists the address names used before). The link order is in `map/units.tsv`, not in
-the directories. A file's first comment says what it does, what it offers and what it needs.
+the directories. A file's first comment says what it does, what it offers and what it needs. Its `Neighbours:` line (tools/neighbours.py) lists the files
+it uses and the files that use it. Each directory has a README.md with how its subsystem works, and
+`FINDINGS.md` at the root collects the likely bugs, rules and dead code.
 
 | directory | what is in it |
 | --- | --- |
