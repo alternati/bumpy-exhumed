@@ -653,7 +653,7 @@ _upk_type12_bitmask	proc	near
 		jne	short bm_fits
 		cmp	ax,_upk_limit_off
 		ja	rle_overrun_ret
-bm_fits:
+bm_fits:	; the unpacked size fits below the limit. The fill byte: the big-endian word after the header, into _upk_key; _upk_ptr_a = the mask, 2 bytes further. Then the mask length: the size rounded up to a multiple of 32, / 8
 		mov	ax,_upk_buf_seg
 		mov	es,ax
 		mov	di,_upk_buf_off
@@ -679,11 +679,11 @@ bm_fits:
 		je	short bm_rounded
 		mov	dx,_upk_aux_hi
 		mov	ax,_upk_aux_lo
-bm_round_up:
+bm_round_up:	; 32 more
 		add	ax,20h
 		jae	short bm_rounded
 		inc	dx
-bm_rounded:
+bm_rounded:	; dx:ax / 8 = the mask bytes (_upk_aux). The mask goes to the top: _upk_ptr_b = _upk_ptr_c = the limit - that length, made even
 		shr	dx,1
 		rcr	ax,1
 		shr	dx,1
@@ -718,7 +718,7 @@ bm_rounded:
 		mov	si,_upk_ptr_a_off
 		mov	ax,_upk_ptr_a_seg
 		mov	ds,ax
-bm_mask_loop:
+bm_mask_loop:	; copy the mask, 4 bytes a turn, both pointers normalised, until its length is counted down. Then mt_entry moves the packed data up below the mask: the mask's start stands in for the limit and the packed length for the size, both put back after the call
 		mov	ax,[si+2]
 		mov	es:[di+2],ax
 		mov	ax,[si]
@@ -805,7 +805,7 @@ bm_mask_loop:
 		cmp	_upk_n_lo,2
 		jne	short bm_moved_ok
 		jmp	rle_overrun_ret
-bm_moved_ok:
+bm_moved_ok:	; the literals start at the moved data + the mask length + 0Eh (the header and the fill word) and end at the moved data + the packed length. _upk_ptr_c = the limit - 400h; _upk_limit now reads the mask copy; the output _upk_ptr_a starts at the buffer; the counters are cleared
 		mov	ax,_upk_size_hi
 		push	ax
 		mov	ax,_upk_size_lo
@@ -860,7 +860,7 @@ bm_moved_ok:
 		mov	_upk_n_lo,0
 		mov	_upk_tmp_hi,0
 		mov	_upk_tmp_lo,0
-bm_bit_loop:
+bm_bit_loop:	; one output byte. Every 32 bits the next big-endian long of the mask is loaded into _upk_size_hi:_upk_size_lo (the header's size is on the stack meanwhile) and _upk_limit steps 4 bytes on
 		sub	_upk_tmp_lo,1
 		cmp	_upk_tmp_lo,0
 		jns	short bm_shift_bit
@@ -896,7 +896,7 @@ bm_bit_loop:
 		mov	_upk_tmp_lo,1Fh
 		mov	_upk_size_hi,ax
 		mov	_upk_size_lo,dx
-bm_shift_bit:
+bm_shift_bit:	; the top bit comes out: 1 = the fill byte, 0 = a literal
 		mov	dx,_upk_size_hi
 		mov	ax,_upk_size_lo
 		shl	ax,1
@@ -904,7 +904,7 @@ bm_shift_bit:
 		mov	_upk_size_hi,dx
 		mov	_upk_size_lo,ax
 		jb	bm_put_fill
-bm_put_literal:
+bm_put_literal:	; copy one byte from _upk_src to _upk_ptr_a, both pointers normalised, and count it in _upk_n
 		mov	ax,_upk_ptr_a_seg
 		mov	es,ax
 		mov	di,_upk_ptr_a_off
@@ -941,7 +941,7 @@ bm_put_literal:
 		add	_upk_n_lo,1
 		jae	short bm_lit_counted
 		inc	_upk_n_hi
-bm_lit_counted:
+bm_lit_counted:	; when the output reaches _upk_ptr_c (the limit - 400h) it goes on in _upk_tail_buf, and _upk_wrap is set to 1
 		mov	dx,_upk_ptr_c_seg
 		mov	ax,_upk_ptr_c_off
 		cmp	dx,_upk_ptr_a_seg
@@ -954,33 +954,33 @@ bm_lit_counted:
 		mov	_upk_ptr_a_off,ax
 		mov	_upk_wrap_hi,0
 		mov	_upk_wrap_lo,1
-bm_test_src_end:
+bm_test_src_end:	; all the literals are read: the rest of the output is fill
 		mov	dx,_upk_src_seg
 		mov	ax,_upk_src_off
 		cmp	dx,_upk_srcend_seg
 		jne	short bm_test_collide
 		cmp	ax,_upk_srcend_off
 		je	bm_src_done
-bm_test_collide:
+bm_test_collide:	; has the output come up to the literals not yet read? the segments first
 		mov	dx,_upk_src_seg
 		mov	ax,_upk_src_off
 		cmp	dx,_upk_ptr_a_seg
 		jbe	short bm_collide_off
 		jmp	bm_bit_loop
-bm_collide_off:
+bm_collide_off:	; then the offsets
 		jne	short bm_test_wrap_hi
 		cmp	ax,_upk_ptr_a_off
 		jbe	short bm_test_wrap_hi
 		jmp	bm_bit_loop
-bm_test_wrap_hi:
+bm_test_wrap_hi:	; not once the output is in the tail buffer (_upk_wrap not 0)
 		cmp	_upk_wrap_hi,0
 		je	short bm_test_wrap_lo
 		jmp	bm_bit_loop
-bm_test_wrap_lo:
+bm_test_wrap_lo:	; the low word of _upk_wrap
 		cmp	_upk_wrap_lo,0
 		je	short bm_relocate
 		jmp	bm_bit_loop
-bm_relocate:
+bm_relocate:	; the output has reached the source: the literals not yet read (_upk_src to _upk_srcend) are moved up to end at _upk_limit, the mask read pointer, copied backwards
 		mov	ax,_upk_limit_seg
 		mov	_upk_ptr_b_seg,ax
 		mov	ax,_upk_limit_off
@@ -993,21 +993,21 @@ bm_relocate:
 		mov	si,_upk_srcend_off
 		mov	ax,_upk_srcend_seg
 		mov	ds,ax
-bm_reloc_loop:
+bm_reloc_loop:	; the source down one byte
 		sub	si,1
 		jae	short bm_reloc_src_ok
 		add	si,16
 		mov	ax,ds
 		dec	ax
 		mov	ds,ax
-bm_reloc_src_ok:
+bm_reloc_src_ok:	; the destination down one byte
 		sub	di,1
 		jae	short bm_reloc_store
 		add	di,16
 		mov	ax,es
 		dec	ax
 		mov	es,ax
-bm_reloc_store:
+bm_reloc_store:	; copy the byte, down to _upk_src; then _upk_src = the moved literals and _upk_srcend = _upk_limit
 		mov	al,[si]
 		mov	es:[di],al
 		mov	ax,ds
@@ -1031,7 +1031,7 @@ bm_reloc_store:
 		mov	ax,_upk_limit_off
 		mov	_upk_srcend_off,ax
 		jmp	bm_bit_loop
-bm_put_fill:
+bm_put_fill:	; store the fill byte at _upk_ptr_a and count it
 		mov	ax,_upk_ptr_a_seg
 		mov	es,ax
 		mov	di,_upk_ptr_a_off
@@ -1047,7 +1047,7 @@ bm_put_fill:
 		add	_upk_n_lo,1
 		jae	short bm_fill_counted
 		inc	_upk_n_hi
-bm_fill_counted:
+bm_fill_counted:	; when the output reaches _upk_ptr_c (the limit - 400h) it goes on in _upk_tail_buf, and _upk_wrap is set to 1
 		mov	dx,_upk_ptr_c_seg
 		mov	ax,_upk_ptr_c_off
 		cmp	dx,_upk_ptr_a_seg
@@ -1060,9 +1060,9 @@ bm_fill_counted:
 		mov	_upk_ptr_a_off,ax
 		mov	_upk_wrap_hi,0
 		mov	_upk_wrap_lo,1
-bm_fill_done:
+bm_fill_done:	; on to the collision test
 		jmp	bm_test_collide
-bm_src_done:
+bm_src_done:	; the literals are used up: the limit, the packed length and the size come back from the stack
 		pop	ax
 		mov	_upk_limit_off,ax
 		pop	ax
@@ -1075,7 +1075,7 @@ bm_src_done:
 		mov	_upk_size_lo,ax
 		pop	ax
 		mov	_upk_size_hi,ax
-bm_pad_loop:
+bm_pad_loop:	; store the fill byte at es:di and count it
 		mov	al,byte ptr _upk_key
 		mov	es:[di],al
 		add	di,1
@@ -1085,7 +1085,7 @@ bm_pad_loop:
 		add	_upk_n_lo,1
 		jae	short bm_pad_counted
 		inc	_upk_n_hi
-bm_pad_counted:
+bm_pad_counted:	; the same test against _upk_ptr_c; it sets _upk_ptr_a, and es:di is not reloaded
 		mov	dx,_upk_ptr_c_seg
 		mov	ax,_upk_ptr_c_off
 		cmp	dx,_upk_ptr_a_seg
@@ -1098,7 +1098,7 @@ bm_pad_counted:
 		mov	_upk_ptr_a_off,ax
 		mov	_upk_wrap_hi,0
 		mov	_upk_wrap_lo,1
-bm_pad_test:
+bm_pad_test:	; until the count _upk_n has reached the size
 		mov	dx,_upk_size_hi
 		mov	ax,_upk_size_lo
 		cmp	dx,_upk_n_hi
@@ -1106,7 +1106,7 @@ bm_pad_test:
 		jne	short bm_tail_setup
 		cmp	ax,_upk_n_lo
 		ja	bm_pad_loop
-bm_tail_setup:
+bm_tail_setup:	; the 400h bytes of _upk_tail_buf are copied to _upk_ptr_c, the last 400h bytes below the limit
 		mov	ax,DGROUP
 		mov	_upk_ptr_a_seg,ax
 		mov	ax,offset DGROUP:_upk_tail_buf
@@ -1120,7 +1120,7 @@ bm_tail_setup:
 		mov	si,_upk_ptr_a_off
 		mov	ax,_upk_ptr_a_seg
 		mov	ds,ax
-bm_tail_loop:
+bm_tail_loop:	; 4 bytes a turn, 100h turns; then ax = 1
 		mov	ax,[si+2]
 		mov	es:[di+2],ax
 		mov	ax,[si]
@@ -1179,7 +1179,7 @@ _upk_check_header	proc	near
 		jne	short ok1
 		cmp	bx,-1
 		ja	short bad
-ok1:		mov	ax,es:[di+UPKHDR_AUX_HI]
+ok1:		mov	ax,es:[di+UPKHDR_AUX_HI]	; the size is in range: the second long, into _upk_aux
 		xchg	ah,al
 		mov	bx,es:[di+UPKHDR_AUX_LO]
 		xchg	bh,bl
@@ -1217,8 +1217,8 @@ ok1:		mov	ax,es:[di+UPKHDR_AUX_HI]
 		xchg	ah,al
 		cmp	si,ax
 		je	short done
-bad:		stc
-done:		pop	ax
+bad:		stc	; carry set: a bad header
+done:		pop	ax	; the six words pushed at the entry come back; pop and mov leave the carry as it is
 		mov	_upk_buf_off,ax
 		pop	ax
 		mov	_upk_buf_seg,ax
