@@ -13,6 +13,31 @@
 ; Needs: nothing. DS is loaded with DGROUP by hand; the handlers keep their registers in cs: words.
 ; Split from GFXSTUBS.ASM: the stubs came first and own no data, the handler starts at an even
 ; address, so the link is the same; whether the original kept them in one file is not known.
+; named constants (each proved by the code that uses it)
+DOS_SET_VECTOR    	equ	25h	; int 21h function in ah: sets the vector of interrupt al to ds:dx.
+DOS_GET_VECTOR    	equ	35h	; int 21h function in ah: returns the vector of interrupt al in es:bx, saved as the old handler.
+INT_TIMER         	equ	8h	; Interrupt number in al for the get/set vector calls: IRQ 0, the timer, hooked by timer_int8.
+INT_IRQ7          	equ	0Fh	; Interrupt number in al for the set vector calls of the EOI-only handler int0f_handler / the saved old_int0f vector.
+INT_DOS           	equ	21h	; DOS services interrupt, called with ah = 25h/35h (vectors) or 09h (print string).
+IVT_INT08_OFF     	equ	20h	; Offset word of the int 8 vector in segment 0 (8 * 4): gets offset _timer_int8.
+IVT_INT08_SEG     	equ	22h	; Segment word of the int 8 vector in segment 0 (8 * 4 + 2): gets _TEXT.
+IVT_INT0F_OFF     	equ	3Ch	; Offset word of the int 0Fh vector in segment 0 (0Fh * 4): gets old_int0f_off.
+IVT_INT0F_SEG     	equ	3Eh	; Segment word of the int 0Fh vector in segment 0 (0Fh * 4 + 2): gets old_int0f_seg.
+PIC_EOI           	equ	20h	; End-of-interrupt command written to the interrupt controller port 20h by the handlers.
+PIT_CMD_CH0_LATCH 	equ	6h	; PIT command written to 43h by pit_measure before the two reads of port 40h: latch the channel 0 count.
+PIT_CMD_CH0_SQUARE	equ	36h	; PIT command 36h written to 43h by pit_set_divisor: channel 0, low/high byte, mode 3.
+PIT_DIV_500HZ     	equ	951h	; PIT channel 0 divisor set by pit_set_500hz: 1193182 / 2385 = 500 Hz, the rate the tick channels divide.
+PORT_PIC_CMD      	equ	20h	; Master interrupt controller command port: the handlers write the EOI to it.
+PORT_PIT_CH0      	equ	40h	; PIT channel 0 data port: the timer divisor is written low then high; pit_measure reads the count from it.
+PORT_PIT_CMD      	equ	43h	; PIT mode/command port: the command byte is written here before the divisor bytes.
+TICK_CHAN_COUNT   	equ	6h	; Number of 8-byte tick channels walked by timer_int8 and cleared by timer_install.
+TICK_BIOS_HZ      	equ	12h	; Default rate of tick channel 0, which chains to the old int 8: 18 per second, the BIOS rate.
+TICK_BASE_HZ      	equ	1F4h	; The interrupt rate each tick channel accumulates against: a handler runs when rate + accumulator reaches 500; rates of 500 or more are refused.
+TICKCH_ACCUM      	equ	2h	; Tick channel record: accumulator word, rate added each interrupt and kept modulo 500.
+TICKCH_HANDLER_SEG	equ	4h	; Tick channel record: segment of the handler (pushed first for the trampoline; stored from dx).
+TICKCH_HANDLER_OFF	equ	6h	; Tick channel record: offset of the handler (pushed second; stored from cx).
+TICKCH_SIZE       	equ	8h	; Size of a tick channel record: bx advances by it in the timer_int8 loop.
+
 		JUMPS
 		LOCALS
 		.model	compact
@@ -72,30 +97,30 @@ _timer_int8:
 		mov	ax,DGROUP
 		mov	ds,ax
 		lds	bx,dword ptr _tick_channels_ptr
-		mov	cx,6
+		mov	cx,TICK_CHAN_COUNT
 int8_chan_loop:
 		mov	ax,[bx]
-		add	ax,[bx+2]
-		cmp	ax,1F4h
+		add	ax,[bx+TICKCH_ACCUM]
+		cmp	ax,TICK_BASE_HZ
 		jl	short int8_chan_next
-		sub	ax,1F4h
-		push	word ptr [bx+4]
-		push	word ptr [bx+6]
+		sub	ax,TICK_BASE_HZ
+		push	word ptr [bx+TICKCH_HANDLER_SEG]
+		push	word ptr [bx+TICKCH_HANDLER_OFF]
 		mov	dx,_TEXT
 		push	dx
 		mov	dx,offset tick_trampoline
 		push	dx
 int8_chan_next:
-		mov	[bx+2],ax
-		add	bx,8
+		mov	[bx+TICKCH_ACCUM],ax
+		add	bx,TICKCH_SIZE
 		loop	int8_chan_loop
 		mov	ax,cs:int8_save_ds
 		mov	ds,ax
 		mov	bx,cs:int8_save_bx
 		mov	cx,cs:int8_save_cx
 		mov	dx,cs:int8_save_dx
-		mov	al,20h
-		out	20h,al
+		mov	al,PIC_EOI
+		out	PORT_PIC_CMD,al
 		mov	ax,cs:int8_save_flags
 		push	ax
 		popf
@@ -191,13 +216,13 @@ tinst_clear_timeouts:
 		mov	[bx],ax
 		add	bx,2
 		loop	tinst_clear_timeouts
-		mov	cx,12h
+		mov	cx,TICK_BIOS_HZ
 		mov	ax,pit_div_measured
 		and	ax,ax
 		je	short tinst_set_chans
 		cmp	ax,0F800h
 		jae	short tinst_set_chans
-		cmp	ax,951h
+		cmp	ax,PIT_DIV_500HZ
 		jb	short tinst_set_chans
 		mov	cx,ax
 		shr	cx,1
@@ -226,9 +251,9 @@ tinst_set_chans:
 		mov	cx,offset tick_counters_tick
 		call	_tick_slot_set
 		push	es
-		mov	ah,35h
-		mov	al,8
-		int	21h
+		mov	ah,DOS_GET_VECTOR
+		mov	al,INT_TIMER
+		int	INT_DOS
 		mov	old_int8_off,bx
 		mov	bx,es
 		mov	old_int8_seg,bx
@@ -241,15 +266,15 @@ tinst_set_chans:
 		mov	ax,_TEXT
 		mov	ds,ax
 		mov	dx,offset _timer_int8
-		mov	ah,25h
-		mov	al,8
-		int	21h
+		mov	ah,DOS_SET_VECTOR
+		mov	al,INT_TIMER
+		int	INT_DOS
 		pop	ds
 		popf
 		call	_pit_set_500hz
 		push	es
 		mov	ax,350Fh
-		int	21h
+		int	INT_DOS
 		mov	old_int0f_off,bx
 		mov	bx,es
 		mov	old_int0f_seg,bx
@@ -262,7 +287,7 @@ _timer_install	endp
 ; Program PIT channel 0 with divisor 0951h.
 		public	_pit_set_500hz
 _pit_set_500hz	proc	near
-		mov	ax,951h
+		mov	ax,PIT_DIV_500HZ
 		call	_pit_set_divisor
 		ret
 _pit_set_500hz	endp
@@ -277,16 +302,16 @@ _timer_remove	proc	near
 		je	short tremove_done
 		push	ds
 		lds	dx,dword ptr old_int0f_off
-		mov	ah,25h
-		mov	al,0Fh
+		mov	ah,DOS_SET_VECTOR
+		mov	al,INT_IRQ7
 		pop	ds
 		mov	ax,pit_div_measured
 		call	_pit_set_divisor
 		push	ds
 		lds	dx,dword ptr old_int8_off
-		mov	ah,25h
-		mov	al,8
-		int	21h
+		mov	ah,DOS_SET_VECTOR
+		mov	al,INT_TIMER
+		int	INT_DOS
 		pop	ds
 		mov	ax,0
 		mov	timer_installed,al
@@ -319,7 +344,7 @@ _tick_chan_start	proc	near
 		add	bx,2
 		and	ax,ax
 		js	short chstart_done
-		cmp	ax,1F4h
+		cmp	ax,TICK_BASE_HZ
 		jge	short chstart_done
 		call	_tick_slot_set
 		mov	ax,1
@@ -604,14 +629,14 @@ _pit_io_delay_ret	endp
 		public	_pit_set_divisor
 _pit_set_divisor	proc	near
 		push	ax
-		mov	al,36h
-		out	43h,al
+		mov	al,PIT_CMD_CH0_SQUARE
+		out	PORT_PIT_CMD,al
 		call	_pit_io_delay
 		pop	ax
-		out	40h,al
+		out	PORT_PIT_CH0,al
 		call	_pit_io_delay
 		mov	al,ah
-		out	40h,al
+		out	PORT_PIT_CH0,al
 		call	_pit_io_delay
 		ret
 _pit_set_divisor	endp
@@ -623,15 +648,15 @@ _pit_measure	proc	near
 		push	cx
 		mov	cx,19h
 		xor	bx,bx
-		mov	al,6
-		out	43h,al
+		mov	al,PIT_CMD_CH0_LATCH
+		out	PORT_PIT_CMD,al
 		call	_pit_io_delay
 pitm_read:
 		cli
-		in	al,40h
+		in	al,PORT_PIT_CH0
 		mov	ah,al
 		call	_pit_io_delay
-		in	al,40h
+		in	al,PORT_PIT_CH0
 		sti
 		cmp	al,bh
 		jb	pitm_read
@@ -681,12 +706,12 @@ _tick_int8_replace	proc	near
 		push	ds
 		mov	ds,dx
 		mov	dx,cx
-		mov	ah,25h
-		mov	al,8
-		int	21h
+		mov	ah,DOS_SET_VECTOR
+		mov	al,INT_TIMER
+		int	INT_DOS
 		pop	ds
 		mov	ax,350Fh
-		int	21h
+		int	INT_DOS
 		mov	old_int0f_off,bx
 		mov	bx,es
 		mov	old_int0f_seg,bx
@@ -694,9 +719,9 @@ _tick_int8_replace	proc	near
 		mov	ax,_TEXT
 		mov	ds,ax
 		mov	dx,offset int0f_handler
-		mov	ah,25h
-		mov	al,0Fh
-		int	21h
+		mov	ah,DOS_SET_VECTOR
+		mov	al,INT_IRQ7
+		int	INT_DOS
 		pop	ds
 		pop	ax
 		mov	bx,offset DGROUP:pit_div_by_rate
@@ -725,21 +750,21 @@ int8rep_done:
 		xor	bx,bx
 		mov	ds,bx
 		mov	ax,_TEXT
-		mov	[bx+22h],ax
+		mov	[bx+IVT_INT08_SEG],ax
 		mov	ax,offset _timer_int8
-		mov	[bx+20h],ax
+		mov	[bx+IVT_INT08_OFF],ax
 		mov	ax,DGROUP
 		mov	ds,ax
 		mov	ax,old_int0f_off
 		xor	bx,bx
 		mov	ds,bx
-		mov	[bx+3Ch],ax
+		mov	[bx+IVT_INT0F_OFF],ax
 		mov	ax,DGROUP
 		mov	ds,ax
 		mov	ax,old_int0f_seg
 		xor	bx,bx
 		mov	ds,bx
-		mov	[bx+3Eh],ax
+		mov	[bx+IVT_INT0F_SEG],ax
 		xor	bx,bx
 		pop	ds
 		popf
@@ -747,8 +772,8 @@ int8rep_done:
 ; int 0Fh handler: EOI only.
 int0f_handler:
 		push	ax
-		mov	al,20h
-		out	20h,al
+		mov	al,PIC_EOI
+		out	PORT_PIC_CMD,al
 		pop	ax
 		iret
 _tick_int8_replace	endp

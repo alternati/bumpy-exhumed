@@ -44,6 +44,115 @@
 ;   _adlib_status, _adlib_note, _spk_notes_off, _spk_tick, _spk_set_divisor, _spk_ev_escape,
 ;   _spk_ev_sysex, _spk_ev_channel, _spk_ev_program, _adlib_sfx.
 ; Needs: _tick_chan_start, _tick_chan_stop, _blit_mem_to_mem_far, _blit_mem_to_page_far.
+; named constants (each proved by the code that uses it)
+BANK_LIST_OFS        	equ	0Ch	; Patch bank header: word offset of the list of 12-byte entries (adlib_bank_patch indexes it by program * 12).
+BANK_PATCHES_OFS     	equ	10h	; Patch bank header: word offset of the 30-byte patches (adlib_bank_patch adds index * 30).
+MIDI_CC_VOLUME       	equ	7h	; Controller number sent as the second byte of a B0h message by mpu_send_ctrl_7f (07h, channel volume).
+MIDI_CHAN_MASK       	equ	0Fh	; Low nibble of a channel status: the channel (tested for 0 to apply the track prefix, used as voice/table index).
+MIDI_CHANNELS        	equ	10h	; Loop count over the 16 MIDI channels B0h-BFh.
+MIDI_META_CHAN_PREFIX	equ	20h	; Meta type 20h: its data byte is stored as the track channel prefix (+80h).
+MIDI_META_EOT        	equ	2Fh	; Meta type 2Fh: the track delta becomes FFFF:FFFF and song_tracks_live is decremented.
+MIDI_META_TEMPO      	equ	51h	; Meta type 51h: three bytes stored high first into song_tempo_hi/song_tempo_lo.
+MIDI_CC_RESET_CTRLS  	equ	79h	; Controller number sent as the second byte of a B0h message by mpu_send_ctrl_7f (79h, reset all controllers).
+MIDI_CC_ALL_NOTES_OFF	equ	7Bh	; Controller number sent as the second byte of a B0h message by mpu_send_ctrl_7f (7Bh, all notes off).
+MIDI_DATA_MAX        	equ	7Fh	; Highest MIDI data byte: the controller value sent by mpu_send_ctrl_7f, the first note of the mpu_notes_off loop.
+MIDI_DIV_SMPTE       	equ	80h	; Bit 7 of the high byte of the division (SMPTE time code): song_parse refuses the file.
+MIDI_NOTE_OFF        	equ	80h	; Message type 8x: the adlib and speaker handlers clear the key-on bit / the stored note.
+MIDI_STATUS_BIT      	equ	80h	; Bit 7 set marks a status byte: song_track_step drops the byte (running status) when it is clear.
+MIDI_VARLEN_MORE     	equ	80h	; Bit 7 of a variable-length quantity byte: another byte follows (midi_read_varlen).
+MIDI_NOTE_OFF_CH10   	equ	89h	; Status in the unreached twin of midi_drum_on: note off, channel 10.
+MIDI_NOTE_ON         	equ	90h	; Message type 9x: the adlib and speaker handlers start / store the note.
+MIDI_NOTE_ON_CH10    	equ	99h	; Status sent by midi_drum_on before the note and velocity: note on, channel 10.
+MIDI_CONTROL         	equ	0B0h	; Status B0h, control change: first of the 16 statuses (inc bh, loop 16) sent with a controller number and a value.
+MIDI_PROGRAM         	equ	0C0h	; Message type Cx: one data byte instead of two; goes to adlib_ev_program / spk_ev_program.
+MIDI_STATUS_MASK     	equ	0F0h	; High nibble of a channel status: the message type compared with 80h, 90h, C0h.
+MIDI_SYSEX           	equ	0F0h	; Status F0h: song_track_step sends it to song_ev_sysex; below it (signed) is a channel voice event.
+MIDI_ESCAPE          	equ	0F7h	; Status F7h: song_track_step sends it to song_ev_escape.
+MIDI_FORMAT_2_BE     	equ	200h	; Format word 2 as read little-endian from the big-endian file: song_parse refuses it.
+MIDI_HDR_LEN_BE      	equ	600h	; Low word of the MThd length as read little-endian from the big-endian file: 6.
+MIDI_TAG_MT          	equ	544Dh	; The word 'MT' opening the 'MThd' and 'MTrk' chunk tags checked by song_parse.
+MIDI_TAG_HD          	equ	6468h	; The word 'hd' closing the 'MThd' tag checked by song_parse.
+MIDI_TAG_RK          	equ	6B72h	; The word 'rk' closing the 'MTrk' tag checked by song_parse.
+MPU_CMD_UART         	equ	3Fh	; Command written to the MPU-401 command port after the acknowledge: from then on raw MIDI bytes go to the data port.
+MPU_STAT_OUT_BUSY    	equ	40h	; MPU-401 status bit 6: mpu_write and mpu_detect loop while it is set before writing a byte.
+MPU_STAT_NO_DATA     	equ	80h	; MPU-401 status bit 7: mpu_detect loops while it is set before reading the data port.
+MPU_ACK              	equ	0FEh	; Byte mpu_detect expects on the data port after the reset command.
+MPU_CMD_RESET        	equ	0FFh	; Command written to the MPU-401 command port by mpu_detect before it waits for the acknowledge.
+MPU_POLL_LIMIT       	equ	1388h	; Number of status polls (cx for loopne) mpu_detect allows in each wait.
+MUSIC_DEV_SPEAKER    	equ	0h	; Device word value for the PC speaker: the dispatchers call the spk_ handlers on it; the menu stores it for F6 PC BASE.
+MUSIC_DEV_ADLIB      	equ	1h	; Device word value (and detect mask bit) for the AdLib: the dispatchers call the adlib_ handlers on it; F7 ADLIB in the menu.
+MUSIC_DEV_MPU        	equ	4h	; Device word value (and detect mask bit) for the MPU-401: the dispatchers call the mpu_ handlers on it; F8 MT32 in the menu.
+MUSIC_DEV_NONE       	equ	8000h	; Device word value for no music: music_play returns 0 without playing when music_dev_copy has it; F5 NO SOUND in the menu.
+OPL_BLOCK_MASK       	equ	7h	; The 3 block (octave) bits, shifted left 2 into the B0h value.
+OPL_LAST_VOICE       	equ	8h	; Highest MIDI channel that has an FM voice: adlib_ev_channel skips channels above 8 (nine voices, adlib_op_ofs has 9 entries).
+OPL_REG_KBD_SPLIT    	equ	8h	; OPL2 register 08h, written 0 through adlib_write before a patch or a note is set.
+OPL_CHAR_KSR         	equ	10h	; Bit 4 of a 20h register, set when the patch key scale rate byte is nonzero.
+OPL_CHAR_SUSTAINED   	equ	20h	; Bit 5 of a 20h register, set when the patch sustained-envelope byte is nonzero.
+OPL_KEY_ON           	equ	20h	; Key-on bit of a B0h register: pushed as adlib_note argument when the velocity is nonzero and added to the B0h value.
+OPL_REG_CHAR         	equ	20h	; OPL2 register base 20h + operator offset: multiplier | tremolo, vibrato, sustained, key scale rate bits of the modulator.
+OPL_REG_CHAR_CAR     	equ	23h	; OPL_REG_CHAR + 3, the carrier operator: written from the carrier half of the patch.
+OPL_LEVEL_MASK       	equ	3Fh	; The 6 total level bits of a 40h register.
+OPL_CHAR_VIBRATO     	equ	40h	; Bit 6 of a 20h register, set when the patch vibrato byte is nonzero.
+OPL_REG_LEVEL        	equ	40h	; OPL2 register base 40h + operator offset: key scale level | total level (6 bits) of the modulator.
+OPL_REG_LEVEL_CAR    	equ	43h	; OPL_REG_LEVEL + 3, the carrier operator of the voice: written from the carrier half of the patch and by adlib_note for the volume.
+OPL_REG_ATTACK_DECAY 	equ	60h	; OPL2 register base 60h + operator offset: attack << 4 | decay of the modulator.
+OPL_REG_ATK_DEC_CAR  	equ	63h	; OPL_REG_ATTACK_DECAY + 3, the carrier operator: written from the carrier half of the patch.
+OPL_CHAR_TREMOLO     	equ	80h	; Bit 7 of a 20h register, set when the patch tremolo byte is nonzero.
+OPL_REG_SUSTAIN_REL  	equ	80h	; OPL2 register base 80h + operator offset: sustain << 4 | release of the modulator.
+OPL_REG_SUS_REL_CAR  	equ	83h	; OPL_REG_SUSTAIN_REL + 3, the carrier operator: written from the carrier half of the patch.
+OPL_REG_FNUM_LO      	equ	0A0h	; OPL2 register base A0h + voice: adlib_note writes the low byte of the F-number to it.
+OPL_REG_KEY_BLOCK    	equ	0B0h	; OPL2 register base B0h + voice: F-number bits 8-9 | block << 2 | key-on; note off clears its key-on bit from the shadow.
+OPL_KSL_MASK         	equ	0C0h	; The 2 key scale level bits (7-6) of a 40h register: kept from the shadow by adlib_note, ORed in by adlib_load_patch.
+OPL_REG_FEEDBACK     	equ	0C0h	; OPL2 register base C0h + voice: adlib_load_patch writes feedback << 1 | connection to it.
+OPL_STAT_T1_EXPIRED  	equ	0C0h	; Status & E0h expected after timer 1 has run: interrupt and timer 1 flags set (adlib_probe).
+OPL_REG_WAVEFORM     	equ	0E0h	; OPL2 register base E0h + operator offset: waveform (2 bits) of the modulator.
+OPL_STAT_TIMER_MASK  	equ	0E0h	; The three timer bits (7-5) of the OPL2 status byte kept by adlib_probe.
+OPL_REG_WAVEFORM_CAR 	equ	0E3h	; OPL_REG_WAVEFORM + 3, the carrier operator: written from patch byte 1Dh.
+OPL_FNUM_MASK        	equ	3FFh	; The 10 bits of an F-number from fnumtab (low byte to A0h, bits 8-9 to B0h).
+PATCH_MOD_KSL        	equ	2h	; 30-byte patch, modulator byte: shifted and masked into the key scale bits of the 40h register.
+PATCH_MOD_MULT       	equ	3h	; 30-byte patch, modulator byte: low 4 bits of the 20h register (multiplier).
+PATCH_MOD_FEEDBACK   	equ	4h	; 30-byte patch, modulator byte: 3 bits shifted left 1 into the C0h register (feedback).
+PATCH_MOD_ATTACK     	equ	5h	; 30-byte patch, modulator byte: high nibble of the 60h register (attack).
+PATCH_MOD_SUSTAIN    	equ	6h	; 30-byte patch, modulator byte: high nibble of the 80h register (sustain level).
+PATCH_MOD_SUSTAINED  	equ	7h	; 30-byte patch, modulator byte: nonzero sets bit 5 of the 20h register (sustained envelope).
+PATCH_MOD_DECAY      	equ	8h	; 30-byte patch, modulator byte: low nibble of the 60h register (decay).
+PATCH_MOD_RELEASE    	equ	9h	; 30-byte patch, modulator byte: low nibble of the 80h register (release).
+PATCH_MOD_LEVEL      	equ	0Ah	; 30-byte patch, modulator byte: low 6 bits of the 40h register (total level).
+PATCH_MOD_TREMOLO    	equ	0Bh	; 30-byte patch, modulator byte: nonzero sets bit 7 of the 20h register (tremolo).
+PATCH_MOD_VIBRATO    	equ	0Ch	; 30-byte patch, modulator byte: nonzero sets bit 6 of the 20h register (vibrato).
+PATCH_MOD_KSR        	equ	0Dh	; 30-byte patch, modulator byte: nonzero sets bit 4 of the 20h register (key scale rate).
+PATCH_MOD_CONNECT    	equ	0Eh	; 30-byte patch, modulator byte: bit 0, inverted, into bit 0 of the C0h register (connection).
+PATCH_CAR_KSL        	equ	0Fh	; 30-byte patch, carrier byte: shifted and masked into the key scale bits of the 43h register.
+PATCH_CAR_MULT       	equ	10h	; 30-byte patch, carrier byte: low 4 bits of the 23h register (multiplier).
+PATCH_CAR_ATTACK     	equ	12h	; 30-byte patch, carrier byte: high nibble of the 63h register (attack).
+PATCH_CAR_SUSTAIN    	equ	13h	; 30-byte patch, carrier byte: high nibble of the 83h register (sustain level).
+PATCH_CAR_SUSTAINED  	equ	14h	; 30-byte patch, carrier byte: nonzero sets bit 5 of the 23h register (sustained envelope).
+PATCH_CAR_DECAY      	equ	15h	; 30-byte patch, carrier byte: low nibble of the 63h register (decay).
+PATCH_CAR_RELEASE    	equ	16h	; 30-byte patch, carrier byte: low nibble of the 83h register (release).
+PATCH_CAR_LEVEL      	equ	17h	; 30-byte patch, carrier byte: low 6 bits of the 43h register (total level).
+PATCH_CAR_TREMOLO    	equ	18h	; 30-byte patch, carrier byte: nonzero sets bit 7 of the 23h register (tremolo).
+PATCH_CAR_VIBRATO    	equ	19h	; 30-byte patch, carrier byte: nonzero sets bit 6 of the 23h register (vibrato).
+PATCH_CAR_KSR        	equ	1Ah	; 30-byte patch, carrier byte: nonzero sets bit 4 of the 23h register (key scale rate).
+PATCH_MOD_WAVE       	equ	1Ch	; 30-byte patch: modulator waveform, 2 bits written to the E0h register.
+PATCH_CAR_WAVE       	equ	1Dh	; 30-byte patch: carrier waveform, 2 bits written to the E3h register.
+PIT_CMD_CH2_SQUARE   	equ	0B6h	; PIT command B6h written to 43h before a channel 2 divisor: channel 2, low/high byte, mode 3 square wave.
+PORT_PIT_CH2         	equ	42h	; PIT channel 2 data port: the speaker divisor is written low byte then high byte.
+PORT_PIT_CMD         	equ	43h	; PIT mode/command port: the command byte is written here before the divisor bytes.
+PORT_SPEAKER         	equ	61h	; System port 61h: bits 0-1 gate PIT channel 2 and enable the speaker; read, masked and written back.
+PORT_MPU_DATA        	equ	330h	; MPU-401 data port: mpu_detect reads the acknowledge from it (mpu_write reaches it by dec dx from 331h).
+PORT_MPU_CMD_STAT    	equ	331h	; MPU-401 command (out) and status (in) port: mpu_write polls it, mpu_detect writes reset and UART mode to it.
+PORT_ADLIB_ADDR      	equ	388h	; AdLib register select port (written with the register number by adlib_write) and status port (read by adlib_status); the data port is reached by inc dx.
+SONG_MAX_TRACKS      	equ	10h	; song_parse refuses a track count above 16; song_track_tab holds 16 far pointers.
+SPK_GATE_BITS        	equ	3h	; Bits 0 (PIT channel 2 gate) and 1 (speaker data) of port 61h, ORed in to turn the speaker on.
+SPK_TICK_HZ          	equ	64h	; Rate in ax given to tick_chan_start for spk_tick (100 Hz).
+SPK_GATE_OFF_MASK    	equ	0FCh	; AND mask clearing bits 0-1 of port 61h: speaker off.
+TICK_CHAN_SONG       	equ	0h	; Tick channel of song_tick: bx for tick_chan_start in song_timer_start, ax for tick_chan_stop.
+TICK_CHAN_SPEAKER    	equ	1h	; Tick channel of spk_tick: bx for tick_chan_start in music_force_device.
+TRACK_EVENT_SEG      	equ	2h	; song_track_tab entry: segment of the far pointer to the next event (the offset is at +0, read with lds si,cs:[bx]).
+TRACK_DELTA_LO       	equ	40h	; song_track_tab entry: low word of the delta time left, counted down by song_tick.
+TRACK_DELTA_HI       	equ	42h	; song_track_tab entry: high word of the delta time left; FFFFh marks an ended track.
+TRACK_PREFIX         	equ	80h	; song_track_tab entry: channel prefix byte stored by meta 20h and ORed into a status whose channel is 0.
+
 		JUMPS
 		LOCALS
 		.model	compact
@@ -185,17 +294,17 @@ music_dev_word	label	byte	; word: the device: 0 PC speaker, 4 MPU-401, 1 AdLib
 _music_silence	proc	near
 		push	bx
 		mov	bx,word ptr cs:music_dev_word
-		cmp	bx,0
+		cmp	bx,MUSIC_DEV_SPEAKER
 		jne	short msil_not_spk
 		call	_spk_notes_off
 		jmp	short msil_done
 msil_not_spk:
-		cmp	bx,4
+		cmp	bx,MUSIC_DEV_MPU
 		jne	short msil_not_mpu
 		call	_mpu_notes_off
 		jmp	short msil_done
 msil_not_mpu:
-		cmp	bx,1
+		cmp	bx,MUSIC_DEV_ADLIB
 		jne	short msil_done
 		call	_adlib_notes_off
 		jmp	short msil_done
@@ -209,17 +318,17 @@ _music_silence	endp
 _song_ev_escape	proc	near
 		push	ax
 		mov	ax,word ptr cs:music_dev_word
-		cmp	ax,0
+		cmp	ax,MUSIC_DEV_SPEAKER
 		jne	short sesc_not_spk
 		call	_spk_ev_escape
 		jmp	short sesc_done
 sesc_not_spk:
-		cmp	ax,4
+		cmp	ax,MUSIC_DEV_MPU
 		jne	short sesc_not_mpu
 		call	_mpu_ev_escape
 		jmp	short sesc_done
 sesc_not_mpu:
-		cmp	ax,1
+		cmp	ax,MUSIC_DEV_ADLIB
 		jne	short sesc_done
 		call	_adlib_ev_escape
 		jmp	short sesc_done
@@ -233,17 +342,17 @@ _song_ev_escape	endp
 _song_ev_sysex	proc	near
 		push	cx
 		mov	cx,word ptr cs:music_dev_word
-		cmp	cx,0
+		cmp	cx,MUSIC_DEV_SPEAKER
 		jne	short ssyx_not_spk
 		call	_spk_ev_sysex
 		jmp	short ssyx_done
 ssyx_not_spk:
-		cmp	cx,4
+		cmp	cx,MUSIC_DEV_MPU
 		jne	short ssyx_not_mpu
 		call	_mpu_ev_sysex
 		jmp	short ssyx_done
 ssyx_not_mpu:
-		cmp	cx,1
+		cmp	cx,MUSIC_DEV_ADLIB
 		jne	short ssyx_done
 		call	_adlib_ev_sysex
 		jmp	short ssyx_done
@@ -258,17 +367,17 @@ _song_ev_sysex	endp
 _song_ev_channel	proc	near
 		push	cx
 		mov	cx,word ptr cs:music_dev_word
-		cmp	cx,0
+		cmp	cx,MUSIC_DEV_SPEAKER
 		jne	short sch_not_spk
 		call	_spk_ev_channel
 		jmp	short sch_done
 sch_not_spk:
-		cmp	cx,4
+		cmp	cx,MUSIC_DEV_MPU
 		jne	short sch_not_mpu
 		call	_mpu_ev_channel
 		jmp	short sch_done
 sch_not_mpu:
-		cmp	cx,1
+		cmp	cx,MUSIC_DEV_ADLIB
 		jne	short sch_done
 		call	_adlib_ev_channel
 		jmp	short sch_done
@@ -326,7 +435,7 @@ stick_stop_timer:
 		push	ds
 		mov	ax,DGROUP
 		mov	ds,ax
-		mov	ax,0
+		mov	ax,TICK_CHAN_SONG
 		call	_tick_chan_stop
 		pop	ds
 		jmp	short stick_exit
@@ -334,8 +443,8 @@ stick_stop_timer:
 stick_tracks:
 		mov	bx,offset song_track_tab
 stick_track_loop:
-		mov	ax,cs:[bx+40h]
-		mov	dx,cs:[bx+42h]
+		mov	ax,cs:[bx+TRACK_DELTA_LO]
+		mov	dx,cs:[bx+TRACK_DELTA_HI]
 		cmp	dx,-1	; FFFFh in the high word: track ended, skip it without counting
 		jne	short stick_count_down
 		inc	bx
@@ -359,10 +468,10 @@ stick_low_zero:
 		call	_song_track_step	; returns dx:ax = the next delta (FFFF:FFFF at end of track)
 		mov	cs:[bx],si
 		mov	si,ds
-		mov	cs:[bx+2],si
+		mov	cs:[bx+TRACK_EVENT_SEG],si
 stick_store_delta:
-		mov	cs:[bx+40h],ax
-		mov	cs:[bx+42h],dx
+		mov	cs:[bx+TRACK_DELTA_LO],ax
+		mov	cs:[bx+TRACK_DELTA_HI],dx
 		inc	bx
 		inc	bx
 		inc	bx
@@ -403,7 +512,7 @@ _song_timer_start	proc	near
 		mov	ax,cx	; ax = rate
 		mov	dx,@code	; dx:cx = far handler
 		mov	cx,offset _song_tick
-		mov	bx,0	; bx = tick channel 0
+		mov	bx,TICK_CHAN_SONG	; bx = tick channel 0
 		call	_tick_chan_start
 		pop	ds
 		pop	dx
@@ -451,16 +560,16 @@ _song_track_step	proc	near
 tstep_event:
 		lodsb	; the status byte
 ; a data byte here would be running status: not decoded, this byte and the next are dropped
-		test	al,80h
+		test	al,MIDI_STATUS_BIT
 		jne	short tstep_status
 		lodsb
 		jmp	short tstep_next_delta
 tstep_status:
 		xor	ch,ch	; ch = 0 for the handlers' byte counts in cx
-		cmp	al,0F0h
+		cmp	al,MIDI_SYSEX
 		jl	short tstep_channel	; signed: 80h-EFh, a channel voice event
 		je	short tstep_sysex	; F0h: sysex
-		cmp	al,0F7h
+		cmp	al,MIDI_ESCAPE
 		jne	short tstep_meta	; F7h: escape; any other status is read as a meta event (FFh is not checked)
 		call	_song_ev_escape
 		jmp	short tstep_next_delta
@@ -474,7 +583,7 @@ tstep_channel:
 tstep_meta:
 		lodsw
 ; 51h tempo: three bytes, high first, into song_tempo_hi (high byte) and song_tempo_lo (low word)
-		cmp	al,51h
+		cmp	al,MIDI_META_TEMPO
 		jne	short tstep_not_tempo
 		lodsb
 		mov	byte ptr cs:song_tempo_hi,al
@@ -485,7 +594,7 @@ tstep_meta:
 tstep_not_tempo:
 ; 2Fh end of track: the delta becomes FFFF:FFFF and one track less is playing
 ;  (the lodsw reads two bytes past the event; si is not used again)
-		cmp	al,2Fh
+		cmp	al,MIDI_META_EOT
 		jne	short tstep_not_eot
 		lodsw
 		mov	ax,0FFFFh
@@ -494,10 +603,10 @@ tstep_not_tempo:
 		jmp	short tstep_exit
 tstep_not_eot:
 ; 20h channel prefix: kept per track at +80h, used for events whose status has channel 0
-		cmp	al,20h
+		cmp	al,MIDI_META_CHAN_PREFIX
 		jne	short tstep_meta_skip
 		lodsb
-		mov	cs:[bx+80h],al
+		mov	cs:[bx+TRACK_PREFIX],al
 		jmp	short tstep_next_delta
 ; any other meta event: skip its data
 tstep_meta_skip:
@@ -528,11 +637,11 @@ prime_loop:
 		jne	short prime_store
 		call	_song_track_step
 prime_store:
-		mov	cs:[bx+40h],ax
-		mov	cs:[bx+42h],dx
+		mov	cs:[bx+TRACK_DELTA_LO],ax
+		mov	cs:[bx+TRACK_DELTA_HI],dx
 		mov	cs:[bx],si
 		mov	ax,ds
-		mov	cs:[bx+2],ax
+		mov	cs:[bx+TRACK_EVENT_SEG],ax
 		inc	bx
 		inc	bx
 		inc	bx
@@ -581,11 +690,11 @@ _song_start	endp
 ; song_tracks_live = track count, song_division = division), 0 if refused. bx, cx, dx, si, ds lost.
 		public	_song_parse
 _song_parse	proc	near
-		cmp	word ptr [si],544Dh	; 'MT'
+		cmp	word ptr [si],MIDI_TAG_MT	; 'MT'
 		jne	parse_refused
 		inc	si
 		inc	si
-		cmp	word ptr [si],6468h	; 'hd'
+		cmp	word ptr [si],MIDI_TAG_HD	; 'hd'
 		jne	parse_refused
 		inc	si
 		inc	si
@@ -593,11 +702,11 @@ _song_parse	proc	near
 		jne	parse_refused
 		inc	si
 		inc	si
-		cmp	word ptr [si],600h	; low word (6)
+		cmp	word ptr [si],MIDI_HDR_LEN_BE	; low word (6)
 		jne	short parse_refused
 		inc	si
 		inc	si
-		cmp	word ptr [si],200h	; only format 2 is refused (0 and 1 play, and so would any other word)
+		cmp	word ptr [si],MIDI_FORMAT_2_BE	; only format 2 is refused (0 and 1 play, and so would any other word)
 		je	short parse_refused
 		inc	si
 		inc	si
@@ -605,12 +714,12 @@ _song_parse	proc	near
 		xchg	ah,al	; number of tracks, big-endian: 1-16 (the test is a signed jg: 8000h-FFFFh pass too)
 		cmp	ax,0
 		je	short parse_refused
-		cmp	ax,10h
+		cmp	ax,SONG_MAX_TRACKS
 		jg	short parse_refused
 		mov	word ptr cs:song_tracks_live,ax
 		lodsw
 		xchg	ah,al	; division, big-endian; bit 15 (SMPTE) refused
-		test	ah,80h
+		test	ah,MIDI_DIV_SMPTE
 		jne	short parse_refused
 		mov	word ptr cs:song_division,ax
 		mov	cx,word ptr cs:song_tracks_live
@@ -619,10 +728,10 @@ _song_parse	proc	near
 parse_track_loop:
 		call	_song_ptr_norm
 		lodsw
-		cmp	ax,544Dh	; 'MT'
+		cmp	ax,MIDI_TAG_MT	; 'MT'
 		jne	short parse_refused
 		lodsw
-		cmp	ax,6B72h	; 'rk'
+		cmp	ax,MIDI_TAG_RK	; 'rk'
 		jne	short parse_refused
 		lodsw
 		cmp	ax,0	; length, high word: must be 0
@@ -654,11 +763,11 @@ _midi_read_varlen	proc	near
 		xor	ax,ax
 		mov	dx,ax
 		lodsb
-		test	al,80h
+		test	al,MIDI_VARLEN_MORE
 		je	short varlen_set_zf	; one byte
 		mov	ah,al
 		lodsb
-		test	al,80h
+		test	al,MIDI_VARLEN_MORE
 		jne	short varlen_three	; two bytes: ax = (b1 & 7Fh) << 7 | b2
 		and	ax,7F7Fh
 		shl	al,1
@@ -667,7 +776,7 @@ _midi_read_varlen	proc	near
 varlen_three:
 		xchg	dx,ax
 		lodsb
-		test	al,80h
+		test	al,MIDI_VARLEN_MORE
 		jne	short varlen_four	; three bytes
 		xchg	dl,ah
 		xchg	dh,dl
@@ -718,14 +827,14 @@ _music_detect	proc	near
 		push	cx
 		call	_mpu_detect
 		pop	cx
-		mov	ax,4
+		mov	ax,MUSIC_DEV_MPU
 		je	short mdet_probe_adlib	; ZF from mpu_detect: absent
 		or	cx,ax
 mdet_probe_adlib:
 		push	cx
 		call	_adlib_detect
 		pop	cx
-		mov	ax,1
+		mov	ax,MUSIC_DEV_ADLIB
 		je	short mdet_set_device	; ZF from adlib_detect: absent
 		or	cx,ax
 mdet_set_device:
@@ -782,8 +891,8 @@ mforce_ret:
 		retn
 ; mask 0: the PC speaker
 mforce_speaker:
-		mov	bx,1	; bx = tick channel 1
-		mov	ax,64h	; ax = 100 Hz
+		mov	bx,TICK_CHAN_SPEAKER	; bx = tick channel 1
+		mov	ax,SPK_TICK_HZ	; ax = 100 Hz
 		mov	dx,@code
 		mov	cx,offset _spk_tick	; dx:cx = far handler
 		call	_tick_chan_start
@@ -802,10 +911,10 @@ _music_play	proc	near
 		mov	ax,DGROUP
 		mov	ds,ax
 		mov	ax,word ptr music_dev_copy
-		cmp	ax,8000h
+		cmp	ax,MUSIC_DEV_NONE
 		mov	ax,0
 		je	short mplay_no_music
-		mov	ax,0
+		mov	ax,TICK_CHAN_SONG
 		call	_tick_chan_stop	; stop tick channel 0
 		pop	ds
 		call	_music_silence
@@ -835,7 +944,7 @@ _music_stop	proc	near
 		push	ds
 		mov	ax,DGROUP
 		mov	ds,ax
-		mov	ax,0
+		mov	ax,TICK_CHAN_SONG
 		call	_tick_chan_stop
 		pop	ds
 		call	_music_silence
@@ -846,7 +955,7 @@ _music_stop	proc	near
 		mov	ds,ax
 		mov	ax,1
 		mov	word ptr music_detect_ran,ax
-		mov	ax,0
+		mov	ax,TICK_CHAN_SONG
 		call	_tick_chan_stop
 		pop	ds
 		call	_music_silence
@@ -871,10 +980,10 @@ _music_stop	endp
 _mpu_write	proc	near
 		push	cx
 		xor	cx,cx
-		mov	dx,331h
+		mov	dx,PORT_MPU_CMD_STAT
 mpuw_wait:
 		in	al,dx
-		test	al,40h
+		test	al,MPU_STAT_OUT_BUSY
 		loopne	mpuw_wait
 		jne	short mpuw_timeout
 		dec	dx
@@ -898,9 +1007,9 @@ _mpu_write	endp
 ; whatever the device word is. Jumps into midi_send_msg3 with the same stack.
 		public	_midi_drum_on
 _midi_drum_on	proc	near
-		mov	ah,99h
+		mov	ah,MIDI_NOTE_ON_CH10
 		jmp	short _midi_send_msg3
-		mov	ah,89h	; dead code, not reached: 89h = note off on channel 10, would fall into midi_send_msg3
+		mov	ah,MIDI_NOTE_OFF_CH10	; dead code, not reached: 89h = note off on channel 10, would fall into midi_send_msg3
 _midi_drum_on	endp
 
 ; Sends the 3-byte MIDI message ah, [bp+4], [bp+6] to the MPU-401. Keeps dx; ax lost.
@@ -951,14 +1060,14 @@ spkdly_loop:
 ; (all notes off), 79h (reset controllers) and 07h (volume), each with value 7Fh, on the 16 channels B0h-BFh.
 		push	cx
 		mov	word ptr cs:song_tracks_live,0
-		mov	cx,10h
-		mov	bh,0B0h
+		mov	cx,MIDI_CHANNELS
+		mov	bh,MIDI_CONTROL
 spkdly_dead_chan:
-		mov	bl,7Bh
+		mov	bl,MIDI_CC_ALL_NOTES_OFF
 		call	_mpu_send_ctrl_7f
-		mov	bl,79h
+		mov	bl,MIDI_CC_RESET_CTRLS
 		call	_mpu_send_ctrl_7f
-		mov	bl,7
+		mov	bl,MIDI_CC_VOLUME
 		call	_mpu_send_ctrl_7f
 		inc	bh
 		loop	spkdly_dead_chan
@@ -973,7 +1082,7 @@ _mpu_send_ctrl_7f	proc	near
 		call	_mpu_write
 		mov	ah,bl
 		call	_mpu_write
-		mov	ah,7Fh
+		mov	ah,MIDI_DATA_MAX
 		call	_mpu_write
 		retn
 _mpu_send_ctrl_7f	endp
@@ -990,37 +1099,37 @@ _mpu_detect	proc	near
 		push	dx
 		cmp	word ptr mpu_present,0
 		je	short mpudet_exit
-		mov	cx,1388h
-		mov	dx,331h
+		mov	cx,MPU_POLL_LIMIT
+		mov	dx,PORT_MPU_CMD_STAT
 mpudet_wait_cmd:
 		in	al,dx
-		test	al,40h
+		test	al,MPU_STAT_OUT_BUSY
 		loopne	mpudet_wait_cmd	; wait until the MPU-401 accepts a command
 		jne	short mpudet_absent
-		mov	al,0FFh
+		mov	al,MPU_CMD_RESET
 		out	dx,al	; command FFh: reset
 		mov	bx,3
 mpudet_ack_try:
-		mov	cx,1388h
-		mov	dx,331h
+		mov	cx,MPU_POLL_LIMIT
+		mov	dx,PORT_MPU_CMD_STAT
 mpudet_wait_data:
 		in	al,dx
-		test	al,80h
+		test	al,MPU_STAT_NO_DATA
 		loopne	mpudet_wait_data	; wait for a byte to read
 		jne	short mpudet_no_ack
-		mov	dx,330h
+		mov	dx,PORT_MPU_DATA
 		in	al,dx
-		cmp	al,0FEh	; FEh = acknowledge
+		cmp	al,MPU_ACK	; FEh = acknowledge
 		jne	short mpudet_no_ack
-		mov	cx,1388h
-		mov	dx,331h
+		mov	cx,MPU_POLL_LIMIT
+		mov	dx,PORT_MPU_CMD_STAT
 mpudet_wait_uart:
 		in	al,dx
-		test	al,40h
+		test	al,MPU_STAT_OUT_BUSY
 		loopne	mpudet_wait_uart
 		jne	short mpudet_absent
-		mov	dx,331h
-		mov	al,3Fh
+		mov	dx,PORT_MPU_CMD_STAT
+		mov	al,MPU_CMD_UART
 		out	dx,al	; command 3Fh: UART mode
 		jmp	short mpudet_exit
 mpudet_no_ack:
@@ -1050,7 +1159,7 @@ _mpu_notes_off	proc	near
 		push	ax
 		mov	bx,9009h	; bh = 90h note on, bl = channel 9..1
 mpuoff_chan_loop:
-		mov	cx,7Fh
+		mov	cx,MIDI_DATA_MAX
 mpuoff_note_loop:
 		mov	ah,bh
 		add	ah,bl
@@ -1103,14 +1212,14 @@ _mpu_ev_sysex	endp
 		public	_mpu_ev_channel
 _mpu_ev_channel	proc	near
 		push	cx
-		test	al,0Fh
+		test	al,MIDI_CHAN_MASK
 		jne	short mpuch_have_chan
-		or	al,cs:[bx+80h]
+		or	al,cs:[bx+TRACK_PREFIX]
 mpuch_have_chan:
 		mov	cx,2
 		mov	ah,al
-		and	ah,0F0h
-		cmp	ah,0C0h
+		and	ah,MIDI_STATUS_MASK
+		cmp	ah,MIDI_PROGRAM
 		jne	short mpuch_send
 		dec	cx
 mpuch_send:
@@ -1186,7 +1295,7 @@ _adlib_bank_patch	proc	near
 		mov	si,DGROUP
 		mov	ds,si
 		lds	si,dword ptr adlib_bank_off
-		mov	di,[si+0Ch]	; di -> the entry list
+		mov	di,[si+BANK_LIST_OFS]	; di -> the entry list
 		add	di,si
 		add	bx,bx
 		add	bx,bx
@@ -1202,7 +1311,7 @@ _adlib_bank_patch	proc	near
 		add	bx,bx
 		add	bx,bx
 		sub	bx,di	; bx = index * 30
-		mov	di,[si+10h]
+		mov	di,[si+BANK_PATCHES_OFS]
 		add	di,si
 		add	di,bx	; ds:di -> the patch
 		xor	bx,bx
@@ -1233,7 +1342,7 @@ _adlib_load_patch	proc	near
 		push	cx
 		push	dx
 		push	ax
-		mov	ah,8	; register 08 = 0
+		mov	ah,OPL_REG_KBD_SPLIT	; register 08 = 0
 		mov	al,0
 		call	_adlib_write
 		pop	ax
@@ -1243,11 +1352,11 @@ _adlib_load_patch	proc	near
 apatch_melodic:
 ; C0+voice: feedback (patch[4]) << 1 | connection (patch[0Eh] bit 0, inverted)
 		mov	dl,al
-		add	dl,0C0h
-		mov	dh,[bx+di+4]
+		add	dl,OPL_REG_FEEDBACK
+		mov	dh,[bx+di+PATCH_MOD_FEEDBACK]
 		and	dh,7
 		shl	dh,1
-		mov	ah,[bx+di+0Eh]
+		mov	ah,[bx+di+PATCH_MOD_CONNECT]
 		and	ah,1
 		xor	ah,1
 		or	dh,ah
@@ -1268,13 +1377,13 @@ apatch_melodic:
 		pop	ds
 ; modulator. 40+op: total level (patch[0Ah]); the key scale bits come out 0
 		mov	dl,al
-		add	dl,40h
-		mov	dh,[bx+di+0Ah]
-		and	dh,3Fh
-		mov	ah,[bx+di+2]
+		add	dl,OPL_REG_LEVEL
+		mov	dh,[bx+di+PATCH_MOD_LEVEL]
+		and	dh,OPL_LEVEL_MASK
+		mov	ah,[bx+di+PATCH_MOD_KSL]
 		shr	ah,1
 		shr	ah,1
-		and	ah,0C0h
+		and	ah,OPL_KSL_MASK
 		or	dh,ah
 		push	ax
 		mov	ah,dl
@@ -1283,14 +1392,14 @@ apatch_melodic:
 		pop	ax
 ; 60+op: attack (patch[5]) << 4 | decay (patch[8])
 		mov	dl,al
-		add	dl,60h
-		mov	dh,[bx+di+5]
+		add	dl,OPL_REG_ATTACK_DECAY
+		mov	dh,[bx+di+PATCH_MOD_ATTACK]
 		and	dh,0Fh
 		shl	dh,1
 		shl	dh,1
 		shl	dh,1
 		shl	dh,1
-		mov	ah,[bx+di+8]
+		mov	ah,[bx+di+PATCH_MOD_DECAY]
 		and	ah,0Fh
 		or	dh,ah
 		push	ax
@@ -1300,14 +1409,14 @@ apatch_melodic:
 		pop	ax
 ; 80+op: sustain (patch[6]) << 4 | release (patch[9])
 		mov	dl,al
-		add	dl,80h
-		mov	dh,[bx+di+6]
+		add	dl,OPL_REG_SUSTAIN_REL
+		mov	dh,[bx+di+PATCH_MOD_SUSTAIN]
 		and	dh,0Fh
 		shl	dh,1
 		shl	dh,1
 		shl	dh,1
 		shl	dh,1
-		mov	ah,[bx+di+9]
+		mov	ah,[bx+di+PATCH_MOD_RELEASE]
 		and	ah,0Fh
 		or	dh,ah
 		push	ax
@@ -1317,28 +1426,28 @@ apatch_melodic:
 		pop	ax
 ; 20+op: multiplier (patch[3]) | 80h tremolo ([0Bh]) | 40h vibrato ([0Ch]) | 20h sustained ([7]) | 10h key scale rate ([0Dh])
 		mov	dl,al
-		add	dl,20h
-		mov	dh,[bx+di+3]
+		add	dl,OPL_REG_CHAR
+		mov	dh,[bx+di+PATCH_MOD_MULT]
 		and	dh,0Fh
-		mov	ah,[bx+di+0Bh]
+		mov	ah,[bx+di+PATCH_MOD_TREMOLO]
 		and	ah,ah
 		je	short apatch_mod_no_trem
-		or	dh,80h
+		or	dh,OPL_CHAR_TREMOLO
 apatch_mod_no_trem:
-		mov	ah,[bx+di+0Ch]
+		mov	ah,[bx+di+PATCH_MOD_VIBRATO]
 		and	ah,ah
 		je	short apatch_mod_no_vib
-		or	dh,40h
+		or	dh,OPL_CHAR_VIBRATO
 apatch_mod_no_vib:
-		mov	ah,[bx+di+7]
+		mov	ah,[bx+di+PATCH_MOD_SUSTAINED]
 		and	ah,ah
 		je	short apatch_mod_no_sus
-		or	dh,20h
+		or	dh,OPL_CHAR_SUSTAINED
 apatch_mod_no_sus:
-		mov	ah,[bx+di+0Dh]
+		mov	ah,[bx+di+PATCH_MOD_KSR]
 		and	ah,ah
 		je	short apatch_mod_wr20
-		or	dh,10h
+		or	dh,OPL_CHAR_KSR
 apatch_mod_wr20:
 		push	ax
 		mov	ah,dl
@@ -1347,13 +1456,13 @@ apatch_mod_wr20:
 		pop	ax
 ; carrier. 43+op: total level (patch[17h])
 		mov	dl,al
-		add	dl,43h
-		mov	dh,[bx+di+17h]
-		and	dh,3Fh
-		mov	ah,[bx+di+0Fh]
+		add	dl,OPL_REG_LEVEL_CAR
+		mov	dh,[bx+di+PATCH_CAR_LEVEL]
+		and	dh,OPL_LEVEL_MASK
+		mov	ah,[bx+di+PATCH_CAR_KSL]
 		shr	ah,1
 		shr	ah,1
-		and	ah,0C0h
+		and	ah,OPL_KSL_MASK
 		or	dh,ah
 		push	ax
 		mov	ah,dl
@@ -1362,14 +1471,14 @@ apatch_mod_wr20:
 		pop	ax
 ; 63+op: attack (patch[12h]) << 4 | decay (patch[15h])
 		mov	dl,al
-		add	dl,63h
-		mov	dh,[bx+di+12h]
+		add	dl,OPL_REG_ATK_DEC_CAR
+		mov	dh,[bx+di+PATCH_CAR_ATTACK]
 		and	dh,0Fh
 		shl	dh,1
 		shl	dh,1
 		shl	dh,1
 		shl	dh,1
-		mov	ah,[bx+di+15h]
+		mov	ah,[bx+di+PATCH_CAR_DECAY]
 		and	ah,0Fh
 		or	dh,ah
 		push	ax
@@ -1379,14 +1488,14 @@ apatch_mod_wr20:
 		pop	ax
 ; 83+op: sustain (patch[13h]) << 4 | release (patch[16h])
 		mov	dl,al
-		add	dl,83h
-		mov	dh,[bx+di+13h]
+		add	dl,OPL_REG_SUS_REL_CAR
+		mov	dh,[bx+di+PATCH_CAR_SUSTAIN]
 		and	dh,0Fh
 		shl	dh,1
 		shl	dh,1
 		shl	dh,1
 		shl	dh,1
-		mov	ah,[bx+di+16h]
+		mov	ah,[bx+di+PATCH_CAR_RELEASE]
 		and	ah,0Fh
 		or	dh,ah
 		push	ax
@@ -1396,28 +1505,28 @@ apatch_mod_wr20:
 		pop	ax
 ; 23+op: multiplier (patch[10h]) | tremolo ([18h]) | vibrato ([19h]) | sustained ([14h]) | key scale rate ([1Ah])
 		mov	dl,al
-		add	dl,23h
-		mov	dh,[bx+di+10h]
+		add	dl,OPL_REG_CHAR_CAR
+		mov	dh,[bx+di+PATCH_CAR_MULT]
 		and	dh,0Fh
-		mov	ah,[bx+di+18h]
+		mov	ah,[bx+di+PATCH_CAR_TREMOLO]
 		and	ah,ah
 		je	short apatch_car_no_trem
-		or	dh,80h
+		or	dh,OPL_CHAR_TREMOLO
 apatch_car_no_trem:
-		mov	ah,[bx+di+19h]
+		mov	ah,[bx+di+PATCH_CAR_VIBRATO]
 		and	ah,ah
 		je	short apatch_car_no_vib
-		or	dh,40h
+		or	dh,OPL_CHAR_VIBRATO
 apatch_car_no_vib:
-		mov	ah,[bx+di+14h]
+		mov	ah,[bx+di+PATCH_CAR_SUSTAINED]
 		and	ah,ah
 		je	short apatch_car_no_sus
-		or	dh,20h
+		or	dh,OPL_CHAR_SUSTAINED
 apatch_car_no_sus:
-		mov	ah,[bx+di+1Ah]
+		mov	ah,[bx+di+PATCH_CAR_KSR]
 		and	ah,ah
 		je	short apatch_car_wr23
-		or	dh,10h
+		or	dh,OPL_CHAR_KSR
 apatch_car_wr23:
 		push	ax
 		mov	ah,dl
@@ -1426,8 +1535,8 @@ apatch_car_wr23:
 		pop	ax
 ; E0+op, E3+op: waveforms (patch[1Ch], patch[1Dh])
 		mov	dl,al
-		add	dl,0E0h
-		mov	dh,[bx+di+1Ch]
+		add	dl,OPL_REG_WAVEFORM
+		mov	dh,[bx+di+PATCH_MOD_WAVE]
 		and	dh,3
 		push	ax
 		mov	ah,dl
@@ -1435,8 +1544,8 @@ apatch_car_wr23:
 		call	_adlib_write
 		pop	ax
 		mov	dl,al
-		add	dl,0E3h
-		mov	dh,[bx+di+1Dh]
+		add	dl,OPL_REG_WAVEFORM_CAR
+		mov	dh,[bx+di+PATCH_CAR_WAVE]
 		and	dh,3
 		push	ax
 		mov	ah,dl
@@ -1453,13 +1562,13 @@ apatch_exit:
 apatch_perc:
 		mov	al,1
 		mov	dl,al
-		add	dl,40h
-		mov	dh,[bx+di+0Ah]
-		and	dh,3Fh
-		mov	ah,[bx+di+2]
+		add	dl,OPL_REG_LEVEL
+		mov	dh,[bx+di+PATCH_MOD_LEVEL]
+		and	dh,OPL_LEVEL_MASK
+		mov	ah,[bx+di+PATCH_MOD_KSL]
 		shr	ah,1
 		shr	ah,1
-		and	ah,0C0h
+		and	ah,OPL_KSL_MASK
 		or	dh,ah
 		push	ax
 		mov	ah,dl
@@ -1467,14 +1576,14 @@ apatch_perc:
 		call	_adlib_write
 		pop	ax
 		mov	dl,al
-		add	dl,60h
-		mov	dh,[bx+di+5]
+		add	dl,OPL_REG_ATTACK_DECAY
+		mov	dh,[bx+di+PATCH_MOD_ATTACK]
 		and	dh,0Fh
 		shl	dh,1
 		shl	dh,1
 		shl	dh,1
 		shl	dh,1
-		mov	ah,[bx+di+8]
+		mov	ah,[bx+di+PATCH_MOD_DECAY]
 		and	ah,0Fh
 		or	dh,ah
 		push	ax
@@ -1483,14 +1592,14 @@ apatch_perc:
 		call	_adlib_write
 		pop	ax
 		mov	dl,al
-		add	dl,80h
-		mov	dh,[bx+di+6]
+		add	dl,OPL_REG_SUSTAIN_REL
+		mov	dh,[bx+di+PATCH_MOD_SUSTAIN]
 		and	dh,0Fh
 		shl	dh,1
 		shl	dh,1
 		shl	dh,1
 		shl	dh,1
-		mov	ah,[bx+di+9]
+		mov	ah,[bx+di+PATCH_MOD_RELEASE]
 		and	ah,0Fh
 		or	dh,ah
 		push	ax
@@ -1499,28 +1608,28 @@ apatch_perc:
 		call	_adlib_write
 		pop	ax
 		mov	dl,al
-		add	dl,20h
-		mov	dh,[bx+di+3]
+		add	dl,OPL_REG_CHAR
+		mov	dh,[bx+di+PATCH_MOD_MULT]
 		and	dh,0Fh
-		mov	ah,[bx+di+0Bh]
+		mov	ah,[bx+di+PATCH_MOD_TREMOLO]
 		and	ah,ah
 		je	short apatch_prc_no_trem
-		or	dh,80h
+		or	dh,OPL_CHAR_TREMOLO
 apatch_prc_no_trem:
-		mov	ah,[bx+di+0Ch]
+		mov	ah,[bx+di+PATCH_MOD_VIBRATO]
 		and	ah,ah
 		je	short apatch_prc_no_vib
-		or	dh,40h
+		or	dh,OPL_CHAR_VIBRATO
 apatch_prc_no_vib:
-		mov	ah,[bx+di+7]
+		mov	ah,[bx+di+PATCH_MOD_SUSTAINED]
 		and	ah,ah
 		je	short apatch_prc_no_sus
-		or	dh,20h
+		or	dh,OPL_CHAR_SUSTAINED
 apatch_prc_no_sus:
-		mov	ah,[bx+di+0Dh]
+		mov	ah,[bx+di+PATCH_MOD_KSR]
 		and	ah,ah
 		je	short apatch_prc_wr21
-		or	dh,10h
+		or	dh,OPL_CHAR_KSR
 apatch_prc_wr21:
 		push	ax
 		mov	ah,dl
@@ -1585,29 +1694,29 @@ _adlib_ev_sysex	endp
 _adlib_ev_channel	proc	near
 		push	bx
 		push	cx
-		test	al,0Fh
+		test	al,MIDI_CHAN_MASK
 		jne	short ach_have_chan
-		or	al,cs:[bx+80h]
+		or	al,cs:[bx+TRACK_PREFIX]
 ach_have_chan:
 		mov	ah,al
-		and	ah,0Fh
-		cmp	ah,8
+		and	ah,MIDI_CHAN_MASK
+		cmp	ah,OPL_LAST_VOICE
 		jle	short ach_voice_ok	; channels 0-8 have a voice
 		jmp	short ach_skip_data	; channels 9-15: skip the event
 ach_voice_ok:
 		mov	ah,al
-		and	ah,0F0h
-		cmp	ah,0C0h
+		and	ah,MIDI_STATUS_MASK
+		cmp	ah,MIDI_PROGRAM
 		je	short ach_program
-		cmp	ah,90h
+		cmp	ah,MIDI_NOTE_ON
 		je	short ach_note_on
-		cmp	ah,80h
+		cmp	ah,MIDI_NOTE_OFF
 		je	short ach_note_off
 ; skip the data bytes
 ach_skip_data:
 		inc	si
-		and	al,0F0h
-		cmp	al,0C0h
+		and	al,MIDI_STATUS_MASK
+		cmp	al,MIDI_PROGRAM
 		je	short ach_exit
 		inc	si
 ach_exit:
@@ -1622,7 +1731,7 @@ _adlib_ev_channel	endp
 ; Cx on the AdLib: patch [si] of the bank on voice = channel (al low nibble). ax lost, si past the byte.
 		public	_adlib_ev_program
 _adlib_ev_program	proc	near
-		and	al,0Fh
+		and	al,MIDI_CHAN_MASK
 		mov	ah,al
 		mov	al,[si]
 		call	_adlib_program
@@ -1644,7 +1753,7 @@ _adlib_ev_note_on	proc	near
 		push	dx
 		push	di
 		push	es
-		and	al,0Fh
+		and	al,MIDI_CHAN_MASK
 		xor	ah,ah
 		push	ax	; voice
 		lodsb
@@ -1653,7 +1762,7 @@ _adlib_ev_note_on	proc	near
 		push	ax	; velocity
 		and	ax,ax
 		je	short anon_push_keyon
-		mov	ax,20h	; key-on bit of B0+voice
+		mov	ax,OPL_KEY_ON	; key-on bit of B0+voice
 anon_push_keyon:
 		push	ax
 		call	_adlib_note
@@ -1669,8 +1778,8 @@ anon_push_keyon:
 ;  and skips the two data bytes
 ach_note_off:
 		push	ax
-		and	al,0Fh
-		add	al,0B0h
+		and	al,MIDI_CHAN_MASK
+		add	al,OPL_REG_KEY_BLOCK
 		mov	ah,al
 		push	ds
 		push	bx
@@ -1696,7 +1805,7 @@ _adlib_ev_note_on	endp
 _adlib_reset	proc	near
 		push	ax
 		push	ax
-		mov	ah,40h
+		mov	ah,OPL_REG_LEVEL
 		mov	al,0FFh
 		call	_adlib_write
 		pop	ax
@@ -1837,9 +1946,9 @@ aprobe_delay:
 		pop	ax	; al = second status
 		pop	dx	; dl = first status
 		mov	ah,0
-		and	al,0E0h
-		and	dl,0E0h
-		cmp	al,0C0h
+		and	al,OPL_STAT_TIMER_MASK
+		and	dl,OPL_STAT_TIMER_MASK
+		cmp	al,OPL_STAT_T1_EXPIRED
 		jne	short aprobe_set_zf
 		cmp	dl,0
 		jne	short aprobe_set_zf
@@ -1871,7 +1980,7 @@ _adlib_write	proc	near
 		mov	[bx],al	; the shadow copy
 		pop	bx
 		pop	ds
-		mov	dx,388h
+		mov	dx,PORT_ADLIB_ADDR
 		xchg	al,ah
 		out	dx,al	; register number
 		in	al,dx
@@ -1929,7 +2038,7 @@ _adlib_write	endp
 		public	_adlib_status
 _adlib_status	proc	near
 		push	dx
-		mov	dx,388h
+		mov	dx,PORT_ADLIB_ADDR
 		in	al,dx
 		pop	dx
 		retn
@@ -1947,7 +2056,7 @@ _adlib_note	proc	near
 		push	dx
 		push	ds
 		push	ax
-		mov	ah,8	; register 08 = 0
+		mov	ah,OPL_REG_KBD_SPLIT	; register 08 = 0
 		mov	al,0
 		call	_adlib_write
 		pop	ax
@@ -1960,7 +2069,7 @@ _adlib_note	proc	near
 		mov	bx,[bp+0Ah]
 		xor	bh,bh
 		mov	dl,[bx+_adlib_op_ofs]
-		add	dl,43h
+		add	dl,OPL_REG_LEVEL_CAR
 		mov	ah,dl
 		push	ds
 		push	bx
@@ -1981,11 +2090,11 @@ _adlib_note	proc	near
 		shr	dh,1
 		shr	dh,1
 		shr	dh,1
-		and	dh,3Fh
+		and	dh,OPL_LEVEL_MASK
 		sub	ah,dh
 		mov	dh,ah
-		and	dh,3Fh
-		and	al,0C0h
+		and	dh,OPL_LEVEL_MASK
+		and	al,OPL_KSL_MASK
 		or	dh,al
 		push	dx
 		push	ax
@@ -2011,11 +2120,11 @@ _adlib_note	proc	near
 		add	bx,bx
 		mov	di,offset DGROUP:fnumtab
 		mov	ax,[bx+di]
-		and	ax,3FFh
+		and	ax,OPL_FNUM_MASK
 ; A0+voice: F-number low byte
 		push	ax
 		mov	ah,al
-		mov	al,0A0h
+		mov	al,OPL_REG_FNUM_LO
 		add	al,[bp+0Ah]
 		xchg	ah,al
 		call	_adlib_write
@@ -2024,7 +2133,7 @@ _adlib_note	proc	near
 ; B0+voice: F-number bits 8-9 | block << 2 | the key-on bits
 		mov	al,ah
 		and	al,3
-		and	cl,7
+		and	cl,OPL_BLOCK_MASK
 		shl	cl,1
 		shl	cl,1
 		add	al,cl
@@ -2032,7 +2141,7 @@ _adlib_note	proc	near
 		xor	ah,ah
 		push	ax
 		mov	ah,al
-		mov	al,0B0h
+		mov	al,OPL_REG_KEY_BLOCK
 		add	al,[bp+0Ah]
 		xchg	al,ah
 		call	_adlib_write
@@ -2063,9 +2172,9 @@ spkoff_clear_loop:
 		pop	ax
 		xor	al,al
 		mov	byte ptr cs:spk_gate_on,al
-		in	al,61h
-		and	al,0FCh
-		out	61h,al
+		in	al,PORT_SPEAKER
+		and	al,SPK_GATE_OFF_MASK
+		out	PORT_SPEAKER,al
 		retn
 _spk_notes_off	endp
 
@@ -2121,10 +2230,10 @@ spkt_divisor_set:
 		jne	short spkt_ret
 		inc	al
 		mov	byte ptr cs:spk_gate_on,al
-		in	al,61h
-		or	al,3
+		in	al,PORT_SPEAKER
+		or	al,SPK_GATE_BITS
 spkt_gate_out:
-		out	61h,al
+		out	PORT_SPEAKER,al
 spkt_ret:
 		retf
 ; silence: gate off
@@ -2132,8 +2241,8 @@ spkt_silence:
 		xor	ax,ax
 		mov	byte ptr cs:spk_gate_on,al
 		mov	word ptr cs:spk_cur_divisor,ax
-		in	al,61h
-		and	al,0FCh
+		in	al,PORT_SPEAKER
+		and	al,SPK_GATE_OFF_MASK
 		jmp	spkt_gate_out
 _spk_tick	endp
 
@@ -2142,14 +2251,14 @@ _spk_tick	endp
 		public	_spk_set_divisor
 _spk_set_divisor	proc	near
 		push	ax
-		mov	al,0B6h
-		out	43h,al
+		mov	al,PIT_CMD_CH2_SQUARE
+		out	PORT_PIT_CMD,al
 		call	_spk_io_delay
 		pop	ax
-		out	42h,al
+		out	PORT_PIT_CH2,al
 		call	_spk_io_delay
 		mov	al,ah
-		out	42h,al
+		out	PORT_PIT_CH2,al
 		call	_spk_io_delay
 		retn
 _spk_set_divisor	endp
@@ -2184,22 +2293,22 @@ _spk_ev_channel	proc	near
 		push	ax
 		push	bx
 		mov	ah,al
-		and	ah,0F0h
-		cmp	ah,0C0h
+		and	ah,MIDI_STATUS_MASK
+		cmp	ah,MIDI_PROGRAM
 		je	short spkch_program
-		test	al,0Fh
+		test	al,MIDI_CHAN_MASK
 		jne	short spkch_have_chan
-		or	al,cs:[bx+80h]	; channel 0: the track's channel prefix
+		or	al,cs:[bx+TRACK_PREFIX]	; channel 0: the track's channel prefix
 spkch_have_chan:
 		mov	bx,offset spk_chan_note
 		mov	ah,al
-		and	ah,0Fh
+		and	ah,MIDI_CHAN_MASK
 		add	bl,ah
 		adc	bh,0
-		and	al,0F0h
-		cmp	al,90h
+		and	al,MIDI_STATUS_MASK
+		cmp	al,MIDI_NOTE_ON
 		je	short spkch_note_on
-		cmp	al,80h
+		cmp	al,MIDI_NOTE_OFF
 		je	short spkch_note_off
 		lodsb
 		lodsb
@@ -2235,7 +2344,7 @@ _spk_ev_channel	endp
 ; ax lost, bx kept, si past the byte.
 		public	_spk_ev_program
 _spk_ev_program	proc	near
-		and	al,0Fh
+		and	al,MIDI_CHAN_MASK
 		mov	ah,al
 		mov	al,[si]
 		push	bx

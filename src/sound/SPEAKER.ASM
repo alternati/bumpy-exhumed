@@ -6,6 +6,17 @@
 ; Offers: _snd_tone_sweep, _snd_noise_sweep, _snd_noise, _snd_silence, _snd_priority_claim, _snd_spk_on,
 ; _snd_spk_off, _snd_off_test, _snd_io_delay, and the word _snd_disabled.
 ; Needs: _tick_chan_start and _tick_chan_stop of GFXSTUBS.ASM (tick channel 2).
+; named constants (each proved by the code that uses it)
+PIT_CMD_CH2_RATE  	equ	0B4h	; PIT command B4h written to 43h before a channel 2 divisor in the noise handlers: channel 2, low/high byte, mode 2.
+PIT_CMD_CH2_SQUARE	equ	0B6h	; PIT command B6h written to 43h before a channel 2 divisor: channel 2, low/high byte, mode 3 square wave.
+PORT_PIT_CH2      	equ	42h	; PIT channel 2 data port: the speaker divisor is written low byte then high byte.
+PORT_PIT_CMD      	equ	43h	; PIT mode/command port: the command byte is written here before the divisor bytes.
+PORT_SPEAKER      	equ	61h	; System port 61h: bits 0-1 gate PIT channel 2 and enable the speaker; read, masked and written back.
+SND_PRIO_IDLE     	equ	0FFh	; Priority value meaning no sound playing: the initial value of priority; given to snd_priority_claim it always resets it.
+SPK_GATE_BITS     	equ	3h	; Bits 0 (PIT channel 2 gate) and 1 (speaker data) of port 61h, ORed in to turn the speaker on.
+SPK_GATE_OFF_MASK 	equ	0FCh	; AND mask clearing bits 0-1 of port 61h: speaker off.
+TICK_CHAN_SFX     	equ	2h	; Tick channel of the speaker effects: bx for tick_chan_start, ax for tick_chan_stop.
+
 		JUMPS
 		LOCALS
 		.model	compact
@@ -41,20 +52,20 @@ _snd_off_test	endp
 _snd_spk_on	proc	near
 		cmp	_snd_disabled,0
 		jne	short _snd_spk_off
-		in	al,61h
-		or	al,3
+		in	al,PORT_SPEAKER
+		or	al,SPK_GATE_BITS
 		call	_snd_io_delay
-		out	61h,al
+		out	PORT_SPEAKER,al
 		ret
 _snd_spk_on	endp
 
 ; Speaker off: clear the gate and data bits of port 61h.
 		public	_snd_spk_off
 _snd_spk_off	proc	near
-		in	al,61h
-		and	al,0FCh
+		in	al,PORT_SPEAKER
+		and	al,SPK_GATE_OFF_MASK
 		call	_snd_io_delay
-		out	61h,al
+		out	PORT_SPEAKER,al
 		ret
 _snd_spk_off	endp
 
@@ -62,7 +73,7 @@ _snd_spk_off	endp
 ; otherwise CF set (refused) when ax is above the current one, else ax becomes current.
 		public	_snd_priority_claim
 _snd_priority_claim	proc	near
-		cmp	ax,0FFh
+		cmp	ax,SND_PRIO_IDLE
 		je	short @@take
 		cmp	cs:priority,ax
 		jb	short @@done
@@ -77,7 +88,7 @@ _snd_priority_claim	endp
 _snd_silence	proc	near
 		mov	ax,_snd_disabled
 		cmp	ax,0
-		mov	ax,0FFh
+		mov	ax,SND_PRIO_IDLE
 		je	short @@off
 		mov	ax,0
 		call	_snd_priority_claim
@@ -126,7 +137,7 @@ _snd_tone_sweep	proc	near
 		mov	dx,seg _snd_tone_sweep
 		mov	cs:isr_seg,dx
 		mov	ax,[bp+0Eh]
-		mov	bx,2
+		mov	bx,TICK_CHAN_SFX
 		call	_tick_chan_start
 		call	_snd_spk_on
 		xor	ax,ax
@@ -174,7 +185,7 @@ _snd_noise_sweep	proc	near
 		mov	dx,seg _snd_noise_sweep
 		mov	cs:isr_seg,dx
 		mov	ax,[bp+0Ah]
-		mov	bx,2
+		mov	bx,TICK_CHAN_SFX
 		call	_tick_chan_start
 		call	_snd_spk_on
 		xor	ax,ax
@@ -212,7 +223,7 @@ _snd_noise	proc	near
 		mov	dx,seg _snd_noise
 		mov	cs:isr_seg,dx
 		mov	ax,[bp+8]
-		mov	bx,2
+		mov	bx,TICK_CHAN_SFX
 		call	_tick_chan_start
 		call	_snd_spk_on
 		xor	ax,ax
@@ -254,23 +265,23 @@ noise_isr	proc	far
 		mov	word ptr cs:seed+2,ax
 		xor	ax,ax
 		mov	cs:tick,al
-		mov	al,0B4h
-		out	43h,al
+		mov	al,PIT_CMD_CH2_RATE
+		out	PORT_PIT_CMD,al
 		call	_snd_io_delay
 		mov	ax,cs:freq
-		out	42h,al
+		out	PORT_PIT_CH2,al
 		call	_snd_io_delay
 		xchg	al,ah
-		out	42h,al
+		out	PORT_PIT_CH2,al
 @@toggle:	mov	ax,word ptr cs:seed
 		rol	ax,1
 		mov	word ptr cs:seed,ax
-		in	al,61h
+		in	al,PORT_SPEAKER
 		and	ah,2
 		or	ah,1
 		and	al,0FDh
 		or	al,ah
-		out	61h,al
+		out	PORT_SPEAKER,al
 @@exit:		pop	es
 		pop	ds
 		pop	si
@@ -307,15 +318,15 @@ sweep_isr	proc	far
 		mov	cx,cs:isr_off
 		mov	dx,cs:isr_seg
 		mov	ax,cs:rate
-		mov	bx,2
+		mov	bx,TICK_CHAN_SFX
 		call	_tick_chan_start
 @@freq:		dec	cs:steps
 		jne	short @@exit
 		dec	cs:count
 		jne	short @@next
-		mov	ax,0FFh
+		mov	ax,SND_PRIO_IDLE
 		call	_snd_priority_claim
-		mov	ax,2
+		mov	ax,TICK_CHAN_SFX
 		call	_tick_chan_stop
 		call	_snd_spk_off
 		jmp	short @@exit
@@ -324,14 +335,14 @@ sweep_isr	proc	far
 		mov	ax,cs:freq
 		add	ax,cs:fstep
 		mov	cs:freq,ax
-		mov	al,0B6h
-		out	43h,al
+		mov	al,PIT_CMD_CH2_SQUARE
+		out	PORT_PIT_CMD,al
 		call	_snd_io_delay
 		mov	ax,cs:freq
-		out	42h,al
+		out	PORT_PIT_CH2,al
 		call	_snd_io_delay
 		xchg	al,ah
-		out	42h,al
+		out	PORT_PIT_CH2,al
 @@exit:		pop	es
 		pop	ds
 		pop	si
@@ -371,21 +382,21 @@ nsweep_isr	proc	far
 		mov	word ptr cs:seed+2,ax
 		xor	ax,ax
 		mov	cs:tick,al
-		mov	al,0B4h
-		out	43h,al
+		mov	al,PIT_CMD_CH2_RATE
+		out	PORT_PIT_CMD,al
 		call	_snd_io_delay
 		mov	ax,cs:freq
-		out	42h,al
+		out	PORT_PIT_CH2,al
 		call	_snd_io_delay
 		xchg	al,ah
-		out	42h,al
+		out	PORT_PIT_CH2,al
 @@rate:		dec	cs:period
 		jne	short @@toggle
 		dec	cs:count
 		jne	short @@next
-		mov	ax,0FFh
+		mov	ax,SND_PRIO_IDLE
 		call	_snd_priority_claim
-		mov	ax,2
+		mov	ax,TICK_CHAN_SFX
 		call	_tick_chan_stop
 		call	_snd_spk_off
 		jmp	short @@exit
@@ -397,17 +408,17 @@ nsweep_isr	proc	far
 		mov	cx,cs:isr_off
 		mov	dx,cs:isr_seg
 		mov	ax,cs:rate
-		mov	bx,2
+		mov	bx,TICK_CHAN_SFX
 		call	_tick_chan_start
 @@toggle:	mov	ax,word ptr cs:seed
 		rol	ax,1
 		mov	word ptr cs:seed,ax
-		in	al,61h
+		in	al,PORT_SPEAKER
 		and	ah,2
 		or	ah,1
 		and	al,0FDh
 		or	al,ah
-		out	61h,al
+		out	PORT_SPEAKER,al
 @@exit:		pop	es
 		pop	ds
 		pop	si
