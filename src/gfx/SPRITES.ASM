@@ -33,13 +33,21 @@
 ;   _clip_rect_set_far, _draw_page_set_far, _sprite_list_prep_far, _flip_table_init_far, _sprite_draw_far.
 ; Needs: _video_mode, _screen_pages.
 ; named constants (each proved by the code that uses it)
-BLITD_SRC_STRIDE  	equ	0Ch	; Blit descriptor field (si -> _blit_desc): the word at _blit_src_stride.
-BLITD_DST_STRIDE  	equ	0Eh	; Blit descriptor field (si -> _blit_desc): the word at _blit_dst_stride.
-BLITD_WIDTH       	equ	10h	; Blit descriptor field (si -> _blit_desc): the word at _blit_width.
-BLITD_ROWS        	equ	12h	; Blit descriptor field (si -> _blit_desc): the word at _blit_rows, loaded into blt_rows_left.
-BLITD_MODE        	equ	15h	; Blit descriptor field (si -> _blit_desc): the byte at _blit_mode, the index into the step-mode table.
-BLITD_SHIFT       	equ	16h	; Blit descriptor field (si -> _blit_desc): the byte at _blit_shift, loaded into blt_x_shift.
-BLITD_CLIP_FLAGS  	equ	17h	; Blit descriptor field (si -> _blit_desc): the byte at _blit_clip_flags, loaded into blt_clip_bits.
+; The blit descriptor: _blit_desc and the variables after it in _DATA, in this order; SI points at it in
+; _cga_blit, _ega_blit and _tdy_blit. A STRUC (the fields are plain offsets).
+BLITD		struc
+BLITD_SRC	dd	?	; +00: far pointer to the source image (_blit_desc, _blit_src_seg), loaded with les bp
+BLITD_MASK	dd	?	; +04: far pointer to the mask (_blit_mask_off, _blit_mask_seg), loaded with les bp by the CGA blit
+BLITD_DST	dd	?	; +08: far pointer to the destination (_blit_dst_off, _blit_dst_seg), loaded with lds si
+BLITD_SRC_STRIDE	dw	?	; +0C: _blit_src_stride: the sprite's width in bytes (a row of the source)
+BLITD_DST_STRIDE	dw	?	; +0E: _blit_dst_stride: bytes per row of the page (CGA_ROW_BYTES, EGA_ROW_BYTES, TDY_ROW_BYTES)
+BLITD_WIDTH	dw	?	; +10: _blit_width: bytes drawn per row
+BLITD_ROWS	dw	?	; +12: _blit_rows, loaded into blt_rows_left
+		db	?	; +14: not read
+BLITD_MODE	db	?	; +15: _blit_mode, the index into the step-mode table
+BLITD_SHIFT	db	?	; +16: _blit_shift, loaded into blt_x_shift
+BLITD_CLIP_FLAGS	db	?	; +17: the low byte of _blit_clip_flags, loaded into blt_clip_bits
+BLITD		ends
 CGA_ROW_BYTES     	equ	50h	; Bytes per row of the CGA draw page: row * 80 gives the offset, and it is stored in _blit_dst_stride.
 DOS_PRINT_CHAR    	equ	2h	; ah for int 21h in spr_mode_abort: function 2 prints the character in dl.
 EGA_ROW_BYTES     	equ	28h	; Bytes per row of an EGA/VGA plane: row * 40 gives the offset, and it is stored in _blit_dst_stride.
@@ -743,10 +751,10 @@ cga_blit:
 		mov	bx,[si+BLITD_SRC_STRIDE]
 		mov	ax,[si+BLITD_WIDTH]
 		sub	bx,ax
-		mov	cs:blt_dst_row_step,bx
+		mov	cs:blt_src_row_step,bx
 		mov	bx,[si+BLITD_DST_STRIDE]
 		sub	bx,ax
-		mov	cs:blt_src_row_step,bx
+		mov	cs:blt_dst_row_step,bx
 		test	ax,1
 		mov	bx,offset cblt_and_odd_byte
 		jne	short cblt_and_entry_set
@@ -768,12 +776,12 @@ cblt_or_entry_set:
 		push	word ptr cs:blt_rows_left
 		push	ds
 		push	si
-		les	bp,[si+4]
+		les	bp,[si+BLITD_MASK]
 		mov	bl,[si+BLITD_SHIFT]
 		mov	cl,bl
 		xor	bh,bh
 		mov	di,word ptr cs:cblt_edge_masks[bx]
-		lds	si,[si+8]
+		lds	si,[si+BLITD_DST]
 cblt_and_row:
 		mov	dx,di
 		not	dx
@@ -1274,16 +1282,16 @@ cblt_and_w1:
 cblt_and_row_next:
 		dec	word ptr cs:blt_rows_left
 		js	short cblt_or_setup
-		add	bp,cs:blt_dst_row_step
-		add	si,cs:blt_src_row_step
+		add	bp,cs:blt_src_row_step
+		add	si,cs:blt_dst_row_step
 		jmp	cblt_and_row
 cblt_or_setup:
 		pop	si
 		pop	ds
 		pop	word ptr cs:blt_rows_left
 		mov	cl,[si+BLITD_SHIFT]
-		les	bp,[si]
-		lds	si,[si+8]
+		les	bp,[si+BLITD_SRC]
+		lds	si,[si+BLITD_DST]
 cblt_or_row:
 		mov	dx,0
 		mov	al,cs:blt_clip_bits
@@ -1782,8 +1790,8 @@ cblt_or_w1:
 cblt_or_row_next:
 		dec	word ptr cs:blt_rows_left
 		js	short cblt_done
-		add	bp,cs:blt_dst_row_step
-		add	si,cs:blt_src_row_step
+		add	bp,cs:blt_src_row_step
+		add	si,cs:blt_dst_row_step
 		jmp	cblt_or_row
 cblt_done:
 		retn
@@ -2347,7 +2355,7 @@ eblt_setup:
 		mov	bx,[si+BLITD_WIDTH]
 		mov	ax,[si+BLITD_DST_STRIDE]
 		sub	ax,bx
-		mov	cs:blt_src_row_step,ax
+		mov	cs:blt_dst_row_step,ax
 		mov	cx,[si+BLITD_SRC_STRIDE]
 		sub	cx,bx
 		mov	al,[si+BLITD_MODE]
@@ -2424,8 +2432,8 @@ eblt_planes_copy:
 		mov	cs:eblt_mapmask_4,al
 		pop	bx
 		pop	ax
-		les	bp,[si]
-		lds	si,[si+8]
+		les	bp,[si+BLITD_SRC]
+		lds	si,[si+BLITD_DST]
 		mov	bl,cs:blt_x_shift
 		xor	bh,bh
 		add	bx,bx
@@ -2447,7 +2455,7 @@ eblt_step4:
 		add	cx,cx
 eblt_step2:
 		add	cx,cx
-		mov	cs:blt_dst_row_step,cx
+		mov	cs:blt_src_row_step,cx
 		jmp	ax
 ; Patched by the setup above: the plane pattern for the current mode.
 eblt_mapmask_first		dw	0
@@ -4324,8 +4332,8 @@ eblt_col_1:
 eblt_row_next:
 		dec	word ptr cs:blt_rows_left
 		js	short eblt_done
-		add	bp,cs:blt_dst_row_step
-		add	si,cs:blt_src_row_step
+		add	bp,cs:blt_src_row_step
+		add	si,cs:blt_dst_row_step
 eblt_row_start:
 		xor	bx,bx
 		xor	cx,cx
@@ -4976,8 +4984,8 @@ eblt_m1_col_1:
 eblt_m1_row_next:
 		dec	word ptr cs:blt_rows_left
 		js	short eblt_m1_done_j
-		add	bp,cs:blt_dst_row_step
-		add	si,cs:blt_src_row_step
+		add	bp,cs:blt_src_row_step
+		add	si,cs:blt_dst_row_step
 eblt_m1_row_start:
 		jmp	short eblt_handler_patch
 eblt_m1_done_j:
@@ -5603,7 +5611,7 @@ tblt_setup:
 		mov	bx,[si+BLITD_WIDTH]
 		mov	ax,[si+BLITD_DST_STRIDE]
 		sub	ax,bx
-		mov	cs:blt_src_row_step,ax
+		mov	cs:blt_dst_row_step,ax
 		mov	cx,[si+BLITD_SRC_STRIDE]
 		sub	cx,bx
 		mov	al,[si+BLITD_MODE]
@@ -5620,14 +5628,14 @@ tblt_setup:
 		mov	ax,cs:[bx+di]
 		mov	word ptr cs:tblt_handler_patch+1,ax
 		mov	ax,cs:[bp+2]
-		les	bp,[si]
-		lds	si,[si+8]
+		les	bp,[si+BLITD_SRC]
+		lds	si,[si+BLITD_DST]
 		mov	bl,cs:blt_x_shift
 		xor	bh,bh
 		sar	bx,1
 		sar	bx,1
 		mov	dl,byte ptr cs:tblt_edge_mask[bx]
-		mov	cs:blt_dst_row_step,cx
+		mov	cs:blt_src_row_step,cx
 		jmp	ax
 tblt_row:
 		push	dx
@@ -5673,8 +5681,8 @@ tblt_byte_shift:
 tblt_row_next:
 		dec	word ptr cs:blt_rows_left
 		js	short tblt_done
-		add	bp,cs:blt_dst_row_step
-		add	si,cs:blt_src_row_step
+		add	bp,cs:blt_src_row_step
+		add	si,cs:blt_dst_row_step
 tblt_row_start:
 		mov	cl,cs:blt_x_shift
 		mov	di,offset tdy_nibble_masks
@@ -6440,8 +6448,8 @@ _sprite_draw_far	label	far
 		pop	di
 		retf
 spr_mode_byte		db	0		; mode byte (p[10]) from _sprite_draw_far
-blt_src_row_step		dw	0
-blt_dst_row_step		dw	0
+blt_dst_row_step		dw	0	; destination stride - width: added to SI, the pointer written through, after each row (the name was crossed with the next)
+blt_src_row_step		dw	0	; source stride - width: added to BP, the pointer read from, after each row
 blt_rows_left		dw	0
 blt_clip_bits		db	0
 blt_x_shift		db	0		; bit shift (x & 7)

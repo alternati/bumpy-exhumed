@@ -111,32 +111,38 @@ OPL_REG_WAVEFORM     	equ	0E0h	; OPL2 register base E0h + operator offset: wavef
 OPL_STAT_TIMER_MASK  	equ	0E0h	; The three timer bits (7-5) of the OPL2 status byte kept by adlib_probe.
 OPL_REG_WAVEFORM_CAR 	equ	0E3h	; OPL_REG_WAVEFORM + 3, the carrier operator: written from patch byte 1Dh.
 OPL_FNUM_MASK        	equ	3FFh	; The 10 bits of an F-number from fnumtab (low byte to A0h, bits 8-9 to B0h).
-PATCH_MOD_KSL        	equ	2h	; 30-byte patch, modulator byte: shifted and masked into the key scale bits of the 40h register.
-PATCH_MOD_MULT       	equ	3h	; 30-byte patch, modulator byte: low 4 bits of the 20h register (multiplier).
-PATCH_MOD_FEEDBACK   	equ	4h	; 30-byte patch, modulator byte: 3 bits shifted left 1 into the C0h register (feedback).
-PATCH_MOD_ATTACK     	equ	5h	; 30-byte patch, modulator byte: high nibble of the 60h register (attack).
-PATCH_MOD_SUSTAIN    	equ	6h	; 30-byte patch, modulator byte: high nibble of the 80h register (sustain level).
-PATCH_MOD_SUSTAINED  	equ	7h	; 30-byte patch, modulator byte: nonzero sets bit 5 of the 20h register (sustained envelope).
-PATCH_MOD_DECAY      	equ	8h	; 30-byte patch, modulator byte: low nibble of the 60h register (decay).
-PATCH_MOD_RELEASE    	equ	9h	; 30-byte patch, modulator byte: low nibble of the 80h register (release).
-PATCH_MOD_LEVEL      	equ	0Ah	; 30-byte patch, modulator byte: low 6 bits of the 40h register (total level).
-PATCH_MOD_TREMOLO    	equ	0Bh	; 30-byte patch, modulator byte: nonzero sets bit 7 of the 20h register (tremolo).
-PATCH_MOD_VIBRATO    	equ	0Ch	; 30-byte patch, modulator byte: nonzero sets bit 6 of the 20h register (vibrato).
-PATCH_MOD_KSR        	equ	0Dh	; 30-byte patch, modulator byte: nonzero sets bit 4 of the 20h register (key scale rate).
-PATCH_MOD_CONNECT    	equ	0Eh	; 30-byte patch, modulator byte: bit 0, inverted, into bit 0 of the C0h register (connection).
-PATCH_CAR_KSL        	equ	0Fh	; 30-byte patch, carrier byte: shifted and masked into the key scale bits of the 43h register.
-PATCH_CAR_MULT       	equ	10h	; 30-byte patch, carrier byte: low 4 bits of the 23h register (multiplier).
-PATCH_CAR_ATTACK     	equ	12h	; 30-byte patch, carrier byte: high nibble of the 63h register (attack).
-PATCH_CAR_SUSTAIN    	equ	13h	; 30-byte patch, carrier byte: high nibble of the 83h register (sustain level).
-PATCH_CAR_SUSTAINED  	equ	14h	; 30-byte patch, carrier byte: nonzero sets bit 5 of the 23h register (sustained envelope).
-PATCH_CAR_DECAY      	equ	15h	; 30-byte patch, carrier byte: low nibble of the 63h register (decay).
-PATCH_CAR_RELEASE    	equ	16h	; 30-byte patch, carrier byte: low nibble of the 83h register (release).
-PATCH_CAR_LEVEL      	equ	17h	; 30-byte patch, carrier byte: low 6 bits of the 43h register (total level).
-PATCH_CAR_TREMOLO    	equ	18h	; 30-byte patch, carrier byte: nonzero sets bit 7 of the 23h register (tremolo).
-PATCH_CAR_VIBRATO    	equ	19h	; 30-byte patch, carrier byte: nonzero sets bit 6 of the 23h register (vibrato).
-PATCH_CAR_KSR        	equ	1Ah	; 30-byte patch, carrier byte: nonzero sets bit 4 of the 23h register (key scale rate).
-PATCH_MOD_WAVE       	equ	1Ch	; 30-byte patch: modulator waveform, 2 bits written to the E0h register.
-PATCH_CAR_WAVE       	equ	1Dh	; 30-byte patch: carrier waveform, 2 bits written to the E3h register.
+; A 30-byte AdLib patch of the patch bank: one byte per OPL2 register field, modulator then carrier (a STRUC: the fields are plain offsets)
+OPLPATCH		struc
+		db	2 dup (?)	; +00: not named
+PATCH_MOD_KSL	db	?	; +02: 30-byte patch, modulator byte: shifted and masked into the key scale bits of the 40h register.
+PATCH_MOD_MULT	db	?	; +03: 30-byte patch, modulator byte: low 4 bits of the 20h register (multiplier).
+PATCH_MOD_FEEDBACK	db	?	; +04: 30-byte patch, modulator byte: 3 bits shifted left 1 into the C0h register (feedback).
+PATCH_MOD_ATTACK	db	?	; +05: 30-byte patch, modulator byte: high nibble of the 60h register (attack).
+PATCH_MOD_SUSTAIN	db	?	; +06: 30-byte patch, modulator byte: high nibble of the 80h register (sustain level).
+PATCH_MOD_SUSTAINED	db	?	; +07: 30-byte patch, modulator byte: nonzero sets bit 5 of the 20h register (sustained envelope).
+PATCH_MOD_DECAY	db	?	; +08: 30-byte patch, modulator byte: low nibble of the 60h register (decay).
+PATCH_MOD_RELEASE	db	?	; +09: 30-byte patch, modulator byte: low nibble of the 80h register (release).
+PATCH_MOD_LEVEL	db	?	; +0A: 30-byte patch, modulator byte: low 6 bits of the 40h register (total level).
+PATCH_MOD_TREMOLO	db	?	; +0B: 30-byte patch, modulator byte: nonzero sets bit 7 of the 20h register (tremolo).
+PATCH_MOD_VIBRATO	db	?	; +0C: 30-byte patch, modulator byte: nonzero sets bit 6 of the 20h register (vibrato).
+PATCH_MOD_KSR	db	?	; +0D: 30-byte patch, modulator byte: nonzero sets bit 4 of the 20h register (key scale rate).
+PATCH_MOD_CONNECT	db	?	; +0E: 30-byte patch, modulator byte: bit 0, inverted, into bit 0 of the C0h register (connection).
+PATCH_CAR_KSL	db	?	; +0F: 30-byte patch, carrier byte: shifted and masked into the key scale bits of the 43h register.
+PATCH_CAR_MULT	db	?	; +10: 30-byte patch, carrier byte: low 4 bits of the 23h register (multiplier).
+		db	?	; +11: not named
+PATCH_CAR_ATTACK	db	?	; +12: 30-byte patch, carrier byte: high nibble of the 63h register (attack).
+PATCH_CAR_SUSTAIN	db	?	; +13: 30-byte patch, carrier byte: high nibble of the 83h register (sustain level).
+PATCH_CAR_SUSTAINED	db	?	; +14: 30-byte patch, carrier byte: nonzero sets bit 5 of the 23h register (sustained envelope).
+PATCH_CAR_DECAY	db	?	; +15: 30-byte patch, carrier byte: low nibble of the 63h register (decay).
+PATCH_CAR_RELEASE	db	?	; +16: 30-byte patch, carrier byte: low nibble of the 83h register (release).
+PATCH_CAR_LEVEL	db	?	; +17: 30-byte patch, carrier byte: low 6 bits of the 43h register (total level).
+PATCH_CAR_TREMOLO	db	?	; +18: 30-byte patch, carrier byte: nonzero sets bit 7 of the 23h register (tremolo).
+PATCH_CAR_VIBRATO	db	?	; +19: 30-byte patch, carrier byte: nonzero sets bit 6 of the 23h register (vibrato).
+PATCH_CAR_KSR	db	?	; +1A: 30-byte patch, carrier byte: nonzero sets bit 4 of the 23h register (key scale rate).
+		db	?	; +1B: not named
+PATCH_MOD_WAVE	db	?	; +1C: 30-byte patch: modulator waveform, 2 bits written to the E0h register.
+PATCH_CAR_WAVE	db	?	; +1D: 30-byte patch: carrier waveform, 2 bits written to the E3h register.
+OPLPATCH		ends
 PIT_CMD_CH2_SQUARE   	equ	0B6h	; PIT command B6h written to 43h before a channel 2 divisor: channel 2, low/high byte, mode 3 square wave.
 PORT_PIT_CH2         	equ	42h	; PIT channel 2 data port: the speaker divisor is written low byte then high byte.
 PORT_PIT_CMD         	equ	43h	; PIT mode/command port: the command byte is written here before the divisor bytes.
