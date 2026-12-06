@@ -1142,24 +1142,24 @@ void ball_exit_end(void)
     *map_spot = 1;
 }
 
-/* Path 21h end: if wall 8 sound + ball_right_26, else path 24h. */
+/* PATH_WALL_L end: on WALL_BOUNCE the bump sound and ball_fly_r_end (back to the right), else PATH_STUCK_L. */
 void ball_wall_l_end(void)
 {
-    if (the_wall == 8) {
+    if (the_wall == WALL_BOUNCE) {
         sfx_play(sound_dev != SND_MT32 ? SFX_WALL_BUMP : SFXM_WALL_BUMP);
         ball_fly_r_end();
     } else
-        g_path = 0x24;
+        g_path = PATH_STUCK_L;
 }
 
-/* Path 22h end: if wall 8 sound + ball_left_25, else path 23h. */
+/* PATH_WALL_R end: on WALL_BOUNCE the bump sound and ball_fly_l_end (back to the left), else PATH_STUCK_R. */
 void ball_wall_r_end(void)
 {
-    if (the_wall == 8) {
+    if (the_wall == WALL_BOUNCE) {
         sfx_play(sound_dev != SND_MT32 ? SFX_WALL_BUMP : SFXM_WALL_BUMP);
         ball_fly_l_end();
     } else
-        g_path = 0x23;
+        g_path = PATH_STUCK_R;
 }
 
 /* Path 23h: cycles a frame list; on down resumes a left hop. */

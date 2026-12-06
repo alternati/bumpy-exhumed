@@ -128,6 +128,10 @@ struct s_pal { char hdr[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
 #define PATH_LHOP_L     0x1A    /* set by ball_longhop_left when both cells to the left are free */
 #define PATH_LHOP_R     0x1B    /* set by ball_longhop_right, as PATH_LHOP_L */
 #define PATH_LIFT_WAIT  0x1C    /* ends in ball_lift_wait */
+#define PATH_WALL_L     0x21    /* wallpath_01 gives it for walls 8 and 0Dh; ends in ball_wall_l_end */
+#define PATH_WALL_R     0x22    /* wallpath_02 gives it for the same walls; ends in ball_wall_r_end */
+#define PATH_STUCK_R    0x23    /* set by ball_wall_r_end on a wall other than WALL_BOUNCE; ends in ball_stuck_r_wait */
+#define PATH_STUCK_L    0x24    /* set by ball_wall_l_end, as PATH_STUCK_R; ends in ball_stuck_l_wait */
 #define PATH_FLY_L      0x25    /* set by ball_left_25; ends in ball_fly_l_end, which sets it again */
 #define PATH_FLY_R      0x26    /* set by ball_right_26; ends in ball_fly_r_end */
 #define PATH_FLY_L_STOP 0x27    /* set by ball_fly_l_end in column 0, or at a wall that stops the ball */
@@ -162,6 +166,8 @@ struct s_pal { char hdr[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
 /* Wall numbers (s_level.wall[]: the wall at the right edge of a cell) and item numbers (s_level.item[]), only
    those a handler proves */
 #define WALL_GATE       5       /* wall_match_check: queued to open when one kind of match wall is left (name chosen) */
+#define WALL_BOUNCE     8       /* ball_wall_l_end, ball_wall_r_end: the ball bumps and flies back; the other wall with
+                                   these paths, 0Dh, holds the ball (PATH_STUCK_*) until the down key */
 #define WALL_KILL       0x0C    /* step_wall_left_kill, step_wall_right_kill: touching it kills */
 #define WALL_MATCH_FIRST 0x0E   /* wall_match_check: walls 0Eh to 11h are the kinds it compares */
 #define WALL_MATCH_END  0x12    /* one past the last of them */

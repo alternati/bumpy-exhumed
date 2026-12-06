@@ -220,11 +220,11 @@ int *wallframes[108] = {
 /* The wall paths: one table per sideways move, indexed by the wall number of the cell edge the ball would
    cross (the_wall, 0 = no wall; the last 12 entries are unused zeros), giving the path to take. Each table
    holds the move's free path (PATH_HOP_L, PATH_HOP_R, PATH_HOP8_L, PATH_HOP9_R, PATH_FLY_L, PATH_FLY_R,
-   PATH_LHOP_L, PATH_LHOP_R) for a wall that lets the ball through and its *_STOP path for one that does
-   not; wallpath_01 and wallpath_02 also give 21h and 22h for walls 8 and 0Dh. Read from the tables:
-   WALL_OPEN (13h) lets every move through; WALL_KILL (0Ch) every move but the fly (the kill steps then
-   see it); walls 2, 3, 4 let the hop, the fly and the long hop's second cell through; wall 6 only to
-   the left and wall 7 only to the right; the hop-8/9 moves and the long hop's first cell pass none of
+   PATH_LHOP_L, PATH_LHOP_R) for a wall that lets the ball through and its *_STOP path for one that does not;
+   wallpath_01 and wallpath_02 also give PATH_WALL_L and PATH_WALL_R for WALL_BOUNCE (8) and wall 0Dh. Read
+   from the tables: WALL_OPEN (13h) lets every move through; WALL_KILL (0Ch) every move but the fly (the kill
+   steps then see it); walls 2, 3, 4 let the hop, the fly and the long hop's second cell through; wall 6 only
+   to the left and wall 7 only to the right; the hop-8/9 moves and the long hop's first cell pass none of
    those. The numbers are kept as the table had them (the names are in bumpy.h). */
 unsigned char wallpath_01[32] = {
     0x01, 0x12, 0x01, 0x01, 0x01, 0x12, 0x01, 0x12, 0x21, 0x12, 0x12, 0x12,
