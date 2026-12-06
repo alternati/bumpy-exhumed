@@ -55,17 +55,18 @@ written by `tools/neighbours.py`) which files it uses and which use it.
 | 0 | `TILE_NONE` | ball_land lets the ball fall |
 | 2 | `TILE_DROP` | step_down_key: the down key starts its drop animation, then the ball falls |
 | 3 | `TILE_REST` | ball_land_rest: keys read every third landing; `tilemove[3]` is `PATH_REST` |
-| 5, 6 | (no name) | `tilemove*`: hop left (5), hop right (6), whatever the key (inferred: conveyors) |
+| 5, 6 | `TILE_RAMP_L`, `TILE_RAMP_R` (picture: ramps) | `tilemove*`: hop left (5), hop right (6), whatever the key (inferred: conveyors) |
 | 0Ah | `TILE_CARRY` | with no key the ball hops on the way it was going (tile0a_next_move) |
 | 0Bh | `TILE_BLOCK` | shuts the monster's way sideways; the ball takes the `*_BLOCK` paths beside it |
 | 0Eh | `TILE_CLIMB` | above the ball: it goes up to it and hangs |
 | 0Fh | `TILE_TELEPORT` | ball_enter_teleport; ball_teleport moves the ball to the next one |
 | 11h | `TILE_CRUMBLE` | its bounce animation leaves `TILE_NONE`; with no key `tilemove` gives path 11h, not read |
 | 12h, 1Fh | `TILE_KILL_A`, `TILE_KILL_B` | ball_stay_down: the ball bursts; `tilemove*` give `PATH_BURST` whatever the key |
-| 13h, 19h | (19h: `TILE_OPEN`) | `tilemove*`: up, whatever the key; 19h counts as no tile for cell_has_tile |
-| 14h, 15h | (no name) | `tilemove*`: long hop left (14h), right (15h), whatever the key |
+| 13h, 19h | `TILE_SPRING` (picture: four coils), `TILE_OPEN` | `tilemove*`: up, whatever the key; 19h counts as no tile for cell_has_tile |
+| 14h, 15h | `TILE_LAUNCH_L`, `TILE_LAUNCH_R` (picture: a plank with a raised arm) | `tilemove*`: long hop left (14h), right (15h), whatever the key |
 | 16h | `TILE_LIFT` | ball_lift_start and the ball_lift_* handlers |
-| 17h, 18h | (no name) | `tilemove*`: hop left (17h), right (18h), whatever the key |
+| 17h, 18h | `TILE_TILT_L`, `TILE_TILT_R` (picture: tilted planks) | `tilemove*`: hop left (17h), right (18h), whatever the key |
+| 1Eh | `TILE_KILL_BELOW` (picture: points underneath) | `tilefx` gives `PATH_BURST_UP` under it |
 | 20h | `TILE_EXIT` | the open exit: the last item's animation on the exit cell leaves it; `tilemove*` give `PATH_EXIT` |
 
 ## Walls
@@ -109,8 +110,11 @@ number that is in no level and is no animation's end value never exists in play.
 
 ## Open questions
 
-- Tiles 5, 6, 13h-15h, 17h, 18h, 1Eh, 21h and wall 12h: the tables show what they do, no code compares
-  them, so they have no name. Bounce path 2Bh (`tilefx` under tiles 5, 6, 14h, 15h) was not read.
+- Tiles 5, 6, 13h-15h, 17h, 18h and 1Eh are named from the tables and their pictures (`tools/tilesheet.py`
+  draws every tile and item from the sprite bank into build/); no code compares them. Tile 21h (a saucer
+  like the open exit 20h without its top; left by animations 5Ch-5Fh, not read) and wall 12h have no name.
+  The pictures agree with the older names: tile 0Bh is a 32 x 32 crate, 12h and 1Fh carry points, 0Fh is a
+  device, 3 drips. Bounce path 2Bh (`tilefx` under tiles 5, 6, 14h, 15h) was not read.
 - The per-tile sound tables (`hopsnd_*`, `bouncesnd_*`, `upsnd_*`, `wallsnd_*`) and the animation selectors
   (`tasel_*`, `wasel_*`) hold sound and animation numbers as numbers.
 - Which of GAMEDAT1, GAMEDAT2 and ANIMSLOT were files of the original is not proved (their headers).

@@ -167,6 +167,11 @@ struct s_pal { char hdr[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
 #define TILE_NONE       0       /* no tile: ball_land lets the ball fall */
 #define TILE_DROP       2       /* step_down_key: the down key starts its drop animation, then ball_land lets the ball fall */
 #define TILE_REST       3       /* ball_land: ball_land_rest, the keys are read only every third landing */
+/* Tiles 5, 6, 13h-15h, 17h, 18h and 1Eh: no code compares them. What they do is in the tables
+   (tilemove, tilemove_l and tilemove_r give the same move whatever the key; tilefx for 1Eh); the names
+   come from that and from the tile's picture drawn by tools/tilesheet.py, and are this header's own. */
+#define TILE_RAMP_L     5       /* a ramp rising to the right: the ball always hops left off it */
+#define TILE_RAMP_R     6       /* a ramp rising to the left: the ball always hops right */
 #define TILE_CARRY      0x0A    /* ball_land_keys: with no key the ball hops on the way it was going, or back from
                                    where it was stopped (ball_end_tile0a, tile0a_next_move[path]); name chosen */
 #define TILE_BLOCK      0x0B    /* mon_think: shuts the monster's way sideways; the ball takes the *_BLOCK paths beside it (name chosen). In no shipped level: src/game/README.md */
@@ -175,8 +180,14 @@ struct s_pal { char hdr[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
 #define TILE_CRUMBLE    0x11    /* its bounce animation (tasel_bounce[11h] = 2Bh) leaves TILE_NONE, its jump animation
                                    (2Ah) leaves it; ball_go_up leaves it by PATH_UP_CRUMBLE (name chosen) */
 #define TILE_KILL_A     0x12    /* ball_stay_down: the ball bursts (ball_burst_end) */
+#define TILE_SPRING     0x13    /* four coil-like columns: the ball always goes up (ball_go_up) */
+#define TILE_LAUNCH_L   0x14    /* a plank with an arm raised at the right: always the long hop left */
+#define TILE_LAUNCH_R   0x15    /* its mirror image: always the long hop right */
 #define TILE_LIFT       0x16    /* ball_land starts the lift (ball_lift_start); the ball_lift_* handlers test it */
+#define TILE_TILT_L     0x17    /* a plank tilted up to the right: the ball always hops left */
+#define TILE_TILT_R     0x18    /* tilted the other way: always hops right */
 #define TILE_OPEN       0x19    /* cell_has_tile: counts as no tile, like TILE_NONE */
+#define TILE_KILL_BELOW 0x1E    /* points on its underside: tilefx gives PATH_BURST_UP to a ball rising under it */
 #define TILE_KILL_B     0x1F    /* ball_stay_down: the ball bursts, as on TILE_KILL_A */
 /* Wall numbers (s_level.wall[]: the wall at the right edge of a cell) and item numbers (s_level.item[]), only
    those a handler proves */
