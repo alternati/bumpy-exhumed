@@ -38,3 +38,4 @@ NOT_LOOKUPS = ('exit', 'wb')
 # (A000h/A200h, swapped by each flip); tick_channels the 6 tick channels and the tick counters (54F6h on);
 # draw_base_seg the draw page; blit_dst_seg and page_blit_req page segments (S0CEC, S0AB9G).
 CLOCK = ('rect_queue', 'tick_channels', 'tick_channels_ptr', 'tick_counters', 'draw_base_seg', 'blit_dst_seg', 'page_blit_req', '_StartTime')   # and the C runtime's start time
+VIDEO_MODE = 'video_mode'              # The mode the video menu chose, 0..5
