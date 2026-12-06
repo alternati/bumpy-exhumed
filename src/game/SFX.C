@@ -1,0 +1,157 @@
+/* target: SFX */
+/* opts: -mc -G -O -N -Z */
+/* SFX.C: sound effects from C: the device choice at start-up, and one effect as a MIDI drum note or a PC speaker sweep.
+   Code only: its variables and tables are defined in GAME.C and STEPS.C (one _BSS block, two _DATA blocks,
+   as in the original), and reached through game.h. Split from STEPS.C: see docs/MATCHING.md. */
+#include "bumpy.h"
+#include "anim.h"
+#include "blit.h"
+#include "disk.h"
+#include "dosmem.h"
+#include "game.h"
+#include "input.h"
+#include "music.h"
+#include "start.h"
+#include "sys.h"
+
+void step_wall_left_kill(void);
+void step_keys_fire_only(void);
+
+/* (was asmsyms.h) */
+/* asmsyms.h: declarations. */
+
+struct s_obj;
+
+/* (was game.h) */
+/* game.h: the game: the C files' functions and data. */
+
+struct s_path;
+struct s_decor;
+struct s_level;
+struct s_animslot;
+struct s_hs;
+struct s_obj;
+struct s_pal;
+struct s_drawspr;
+
+/* STARTUP.C: three tables of 96 (x, y) points */
+extern struct fileent levelfiles[10];
+extern struct s_pt tile_spr_xy[96];
+extern struct s_pt cellxy[96];
+extern struct s_pt wall_spr_xy[96];
+extern struct s_obj blitdesc;
+
+/* GAME.C */
+extern struct s_tilefx tilefx[48];  /* per tile type: the ball's bounce and the tile's animation (ball_up_path) */
+extern struct s_hs hiscores[7];
+extern struct fileent gamefiles[19];
+
+/* GAMEDAT1.C */
+extern struct s_drum drums[49];  /* sound effect n on a MIDI device (sound_dev == 4): a drum note (sfx_out) */
+extern struct s_pt tilexy[96];
+extern struct s_pt wallxy[96];
+extern unsigned char wasel_01[32];
+extern unsigned char wasel_02[32];
+extern unsigned char wasel_08[32];
+extern unsigned char wasel_09[32];
+
+#define OBJ(p) ((struct s_obj *)(p))
+
+
+/* Unless sound is off (0x8000), masks the chosen device with the detected ones and starts it (music_detect,
+   music_set_device). */
+void sound_dev_setup(void)
+{
+    register int m;
+
+    if (sound_dev != 0x8000) {
+        m = music_detect();
+        sound_dev = sound_dev & m;
+        music_set_device(sound_dev);
+    }
+}
+
+/* Plays sound effect a unless sound is off. */
+void sfx_play(unsigned char a)
+{
+    if (sound_dev != 0x8000)
+        sfx_out(a);
+}
+
+/* Sound effect a: a MIDI drum note (sound_dev == 4) or a PC-speaker sweep. */
+void sfx_out(unsigned char a)
+{
+    if (sound_dev == 4)
+        midi_drum_on(drums[a].note, drums[a].vel);
+    else
+        switch (a) {
+        case 1:
+            snd_tone_sweep(2, 30, 1000, 1, 10, 450, 1, 1);
+            break;
+        case 2:
+            snd_tone_sweep(2, 40, 800, 1, -10, 450, 1, 1);
+            break;
+        case 3:
+            snd_tone_sweep(2, 400, 440, 1, -1, 499, 4, -1);
+            break;
+        case 4:
+            snd_tone_sweep(2, 90, 220, 1, -1, 100, 1, 4);
+            break;
+        case 5:
+            snd_tone_sweep(2, 25, 1000, 1, 10, 440, 1, 2);
+            break;
+        case 6:
+            snd_tone_sweep(2, 20, 1100, 1, 10, 440, 2, 5);
+            break;
+        case 7:
+            snd_tone_sweep(2, 15, 1200, 1, 10, 440, 1, 3);
+            break;
+        case 8:
+            snd_tone_sweep(2, 40, 220, 1, -5, 100, 1, 5);
+            break;
+        case 9:
+            snd_tone_sweep(2, 30, 50, 1, 20, 450, 1, 1);
+            break;
+        case 10:
+            snd_tone_sweep(2, 15, 200, 1, 50, 349, 1, 10);
+            break;
+        case 11:
+            snd_noise_sweep(2, 40, 20, 499, 1, -4);
+            break;
+        case 12:
+            snd_tone_sweep(2, 30, 1200, 1, 10, 420, 1, 2);
+            break;
+        case 13:
+            snd_tone_sweep(2, 20, 200, 1, 50, 349, 2, 15);
+            break;
+        case 14:
+            snd_tone_sweep(2, 50, 10, 1, 4, 200, 10, 0);
+            break;
+        case 15:
+            snd_tone_sweep(2, 400, 300, 1, 2, 100, 2, 1);
+            break;
+        case 16:
+            snd_tone_sweep(2, 30, 1200, 1, 10, 420, 1, 2);
+            break;
+        case 17:
+            snd_noise_sweep(2, 40, 20, 499, 1, -4);
+            break;
+        case 18:
+            snd_noise_sweep(2, 80, 30, 499, 2, -4);
+            break;
+        case 19:
+            snd_tone_sweep(2, 800, 300, 1, 1, 100, 2, 1);
+            break;
+        case 20:
+            snd_tone_sweep(2, 50, 10, 1, 4, 200, 10, 0);
+            break;
+        case 21:
+            snd_tone_sweep(2, 30, 600, 1, 10, 450, 1, 1);
+            break;
+        }
+}
+
+/* Empty: the do-nothing path step and monster-path handler (pathsteps, mon_cell_by_path, mon_after_path). */
+void step_none(void)
+{
+}

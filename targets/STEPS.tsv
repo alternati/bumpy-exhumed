@@ -1,5 +1,5 @@
-# segment STEPS base 0x6E87 size 0x1498 org 0x5C87
-# c unit at 0000:5C87-711E (map/units.tsv); names are listing-style placeholders
+# segment STEPS base 0x6E87 size 0xCD7 org 0x5C87
+# c unit at 0000:5C87-695D (map/units.tsv); names are listing-style placeholders
 password_input	sub_15C87	0x0	0x354
 letter_entry_draw	sub_15FDB	0x354	0x62
 num_sprite_draw	sub_1603D	0x3B6	0xF3
@@ -45,21 +45,3 @@ step_wall_34	sub_168E6	0xC5F	0x18
 step_wall_1a	sub_168FE	0xC77	0x24
 step_wall_35	sub_16922	0xC9B	0x18
 step_wall_1b	sub_1693A	0xCB3	0x24
-tileanim_jump	sub_1695E	0xCD7	0x29
-tileanim_at_ball_nz	sub_16987	0xD00	0x23
-tileanim_start	sub_169AA	0xD23	0xDF
-wallanim_start	sub_16A89	0xE02	0x12C
-cell_get_tile	sub_16BB5	0xF2E	0x1F
-cell_get_wall	sub_16BD4	0xF4D	0x20
-cell_get_item	sub_16BF4	0xF6D	0x20
-item_collect	sub_16C14	0xF8D	0x81
-item_score	sub_16C95	0x100E	0x91
-ball_tile_enter	sub_16D26	0x109F	0x44
-tileanim_ball_sel	sub_16D6A	0x10E3	0x2A
-tileanim_at_ball	sub_16D94	0x110D	0x1D
-ball_left_enter	sub_16DB1	0x112A	0x19
-ball_right_enter	sub_16DCA	0x1143	0x19
-sound_dev_setup	sub_16DE3	0x115C	0x2E
-sfx_play	sub_16E11	0x118A	0x1F
-sfx_out	sub_16E30	0x11A9	0x2E1
-step_none	sub_17111	0x148A	0xE

@@ -37,7 +37,7 @@ In an earlier pass's dump (on the copy-protection question): copy_protect's fram
 2D3B at DS:B1E2): val is BP-2, want BP-4, tab2 BP-36h; the array search gives the same.
 """
 import os, re, sys, glob
-CODE_C = ('STARTUP', 'GAME', 'BALLMOVE', 'MONSTER', 'GFXSETUP', 'HISCORE', 'STEPS', 'DISKIO')     # The C files that hold code (were T*.C)
+CODE_C = ('STARTUP', 'GAME', 'BALLMOVE', 'MONSTER', 'GFXSETUP', 'HISCORE', 'STEPS', 'BOARDFX', 'SFX', 'DISKIO')     # The C files that hold code (were T*.C)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import names                 # Symbol names, carried by make rename ([rename] also)
 

@@ -1,0 +1,249 @@
+/* target: BOARDFX */
+/* opts: -mc -G -O -N -Z */
+/* BOARDFX.C: what the ball does to the board: starting tile and wall animations, reading a cell's tile, wall and item, collecting and scoring items, entering a tile.
+   Code only: its variables and tables are defined in GAME.C and STEPS.C (one _BSS block, two _DATA blocks,
+   as in the original), and reached through game.h. Split from STEPS.C: see docs/MATCHING.md. */
+#include "bumpy.h"
+#include "anim.h"
+#include "blit.h"
+#include "disk.h"
+#include "dosmem.h"
+#include "game.h"
+#include "input.h"
+#include "music.h"
+#include "start.h"
+#include "sys.h"
+
+void step_wall_left_kill(void);
+void step_keys_fire_only(void);
+
+/* (was asmsyms.h) */
+/* asmsyms.h: declarations. */
+
+struct s_obj;
+
+/* (was game.h) */
+/* game.h: the game: the C files' functions and data. */
+
+struct s_path;
+struct s_decor;
+struct s_level;
+struct s_animslot;
+struct s_hs;
+struct s_obj;
+struct s_pal;
+struct s_drawspr;
+
+/* STARTUP.C: three tables of 96 (x, y) points */
+extern struct fileent levelfiles[10];
+extern struct s_pt tile_spr_xy[96];
+extern struct s_pt cellxy[96];
+extern struct s_pt wall_spr_xy[96];
+extern struct s_obj blitdesc;
+
+/* GAME.C */
+extern struct s_tilefx tilefx[48];  /* per tile type: the ball's bounce and the tile's animation (ball_up_path) */
+extern struct s_hs hiscores[7];
+extern struct fileent gamefiles[19];
+
+/* GAMEDAT1.C */
+extern struct s_drum drums[49];  /* sound effect n on a MIDI device (sound_dev == 4): a drum note (sfx_out) */
+extern struct s_pt tilexy[96];
+extern struct s_pt wallxy[96];
+extern unsigned char wasel_01[32];
+extern unsigned char wasel_02[32];
+extern unsigned char wasel_08[32];
+extern unsigned char wasel_09[32];
+
+#define OBJ(p) ((struct s_obj *)(p))
+
+
+/* Tile anim a at the ball's cell, marking the jump (jump_fx_val: ball_path_end then goes up). */
+void tileanim_jump(unsigned char a)
+{
+    g_tanim_cell_ix = cell_ix;
+    if (a) {
+        jump_fx_val = a;
+        tileanim_start(a);
+    }
+}
+
+/* Tile anim a at the ball's cell if a != 0. */
+void tileanim_at_ball_nz(unsigned char a)
+{
+    g_tanim_cell_ix = cell_ix;
+    if (a)
+        tileanim_start(a);
+}
+
+/* Starts tile anim a on cell g_tanim_cell_ix in a free (or the cell's) slot of tanim_slots, sets the new tile. */
+void tileanim_start(unsigned char a)
+{
+    struct s_anim *q;
+    struct s_animslot *p;
+    register unsigned char i;
+
+    q = tileanims[a];
+    i = 0;
+again:    /* goto kept: copies the original's jumps (the parameter is reused as a loop variable in crossing loops); no structured form tried matched */
+    p = tanim_slots[i];
+    a = p->state;
+    i++;
+    if (!a)
+        goto again;
+    if (a == 0xFF) {
+        i = 0;
+        do {
+            p = tanim_slots[i];
+            a = p->state;
+            i++;
+        } while (a != 0 && a != 0xFF);
+        if (!a)
+            goto assign;
+        return;
+    } else if (p->cell != g_tanim_cell_ix)
+        goto again;
+assign:    /* goto target kept, see again: above */
+    p->cell = g_tanim_cell_ix;
+    level_now->tile[g_tanim_cell_ix] = q->newval;
+    p->script = q->script;
+    p->state = 1;
+}
+
+/* Starts wall anim a with its sound on wall b_wanim_square in a slot of wanim_slots, sets the new wall. */
+void wallanim_start(unsigned char a)
+{
+    struct s_anim *q;
+    struct s_animslot *p;
+    unsigned char i, c;
+
+    if ((b_wall_slot_no = a) != 0) {
+        c = sound_dev != 4 ? wanimsnd_spk[a] : wanimsnd_midi[a];
+        if (c)
+            sfx_play(c);
+        q = wallanims[a];
+        i = 0;
+again:    /* goto kept: as in tileanim_start */
+        p = (struct s_animslot *)wanim_slots[i];
+        a = p->state;
+        i++;
+        if (!a)
+            goto again;
+        if (a == 0xFF) {
+            i = 0;
+            do {
+                p = (struct s_animslot *)wanim_slots[i];
+                a = p->state;
+                i++;
+            } while (a != 0 && a != 0xFF);
+            if (!a)
+                goto assign;
+            if (a == 0xFF)
+                return;
+            return;
+        } else if (p->cell != b_wanim_square)
+            goto again;
+assign:    /* goto target kept, see again: above */
+        p->cell = b_wanim_square;
+        level_now->wall[b_wanim_square] = q->newval;
+        p->script = q->script;
+        p->state = 1;
+    }
+}
+
+/* M_tile = the tile of cell i. */
+void cell_get_tile(unsigned char i)
+{
+    m_tile = level_now->tile[i];
+}
+
+/* The_wall = the wall of cell i. */
+void cell_get_wall(unsigned char i)
+{
+    the_wall = level_now->wall[i];
+}
+
+/* Cur_cell_item_no = the item of cell i. */
+void cell_get_item(unsigned char i)
+{
+    cur_cell_item_no = level_now->item[i];
+}
+
+/* Removes the ball's item, scores it; last item: exit anim 0x59, exit blink (exit_open_cur). */
+void item_collect(void)
+{
+    item_collect_flag = 0x0F;
+    item_score();
+    level_now->item[cell_ix] = 0;
+    if (cur_cell_item_no != 1 && cur_cell_item_no != 0x23) {
+        num_items--;
+        if (!num_items) {
+            sfx_play(sound_dev != 4 ? 0x0B : 0x2C);
+            g_tanim_cell_ix = exitsquare;
+            tileanim_start(0x59);
+            exit_open_cur = 1;
+            s_exit_cnt0 = 0xF2;
+        } else
+            sfx_play(sound_dev != 4 ? 0x0E : 0x21);
+    }
+}
+
+/* Erases the item's cell, +250, item 0x23 a life, 0x2F +9750, 0x30 +49750. */
+void item_score(void)
+{
+    redraw_p2 = 2;
+    g_col_of_cell_ix = cellxy[cell_ix].x >> 4;
+    cell_row = cellxy[cell_ix].y >> 3;
+    blt_cell_bg->cw = (cell_ix & 1) ? 1 : 2;
+    s_game_score_cur += 0xFA;
+    if (cur_cell_item_no == 0x23)
+        cur_life_ball++;
+    else if (cur_cell_item_no == 0x2F)
+        s_game_score_cur += 0x2616;
+    else if (cur_cell_item_no == 0x30)
+        s_game_score_cur += 0xC256;
+}
+
+/* Tile anim tasel_enter of the tile the ball enters (enter_cur). */
+void ball_tile_enter(void)
+{
+    unsigned char c;
+
+    cell_get_tile(cell_ix);
+    c = tasel_enter[m_tile];
+    if (c) {
+        enter_tile0 = g_tileu;
+        enter_cur = c;
+        tileanim_at_ball(c);
+    }
+}
+
+/* Unless cur_land_rest_cnt, tile anim p[g_tileu] at the ball's cell. */
+void tileanim_ball_sel(unsigned char *p)
+{
+    if (!cur_land_rest_cnt)
+        tileanim_at_ball_nz(p[g_tileu]);
+}
+
+/* Tile anim a at the ball's cell. */
+void tileanim_at_ball(unsigned char a)
+{
+    g_tanim_cell_ix = cell_ix;
+    tileanim_start(a);
+}
+
+/* Ball one column left, then ball_tile_enter; no caller. */
+void ball_left_enter(void)
+{
+    cell_ix--;
+    column_of_ball--;
+    ball_tile_enter();
+}
+
+/* Ball one column right, then ball_tile_enter; no caller. */
+void ball_right_enter(void)
+{
+    cell_ix++;
+    column_of_ball++;
+    ball_tile_enter();
+}

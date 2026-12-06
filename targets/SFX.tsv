@@ -1,0 +1,6 @@
+# segment SFX base 0x7FE3 size 0x33C org 0x6DE3
+# c unit at 0000:6DE3-711E (map/units.tsv); names are listing-style placeholders
+sound_dev_setup	sub_16DE3	0x0	0x2E
+sfx_play	sub_16E11	0x2E	0x1F
+sfx_out	sub_16E30	0x4D	0x2E1
+step_none	sub_17111	0x32E	0xE

@@ -1,0 +1,16 @@
+# segment BOARDFX base 0x7B5E size 0x485 org 0x695E
+# c unit at 0000:695E-6DE2 (map/units.tsv); names are listing-style placeholders
+tileanim_jump	sub_1695E	0x0	0x29
+tileanim_at_ball_nz	sub_16987	0x29	0x23
+tileanim_start	sub_169AA	0x4C	0xDF
+wallanim_start	sub_16A89	0x12B	0x12C
+cell_get_tile	sub_16BB5	0x257	0x1F
+cell_get_wall	sub_16BD4	0x276	0x20
+cell_get_item	sub_16BF4	0x296	0x20
+item_collect	sub_16C14	0x2B6	0x81
+item_score	sub_16C95	0x337	0x91
+ball_tile_enter	sub_16D26	0x3C8	0x44
+tileanim_ball_sel	sub_16D6A	0x40C	0x2A
+tileanim_at_ball	sub_16D94	0x436	0x1D
+ball_left_enter	sub_16DB1	0x453	0x19
+ball_right_enter	sub_16DCA	0x46C	0x19

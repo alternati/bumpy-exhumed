@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.join(EXHUME, 'tools'))
 import config
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATA_AFTER = 'STEPS'          # the data-only files' _DATA follows this file's
+DATA_AFTER = 'SFX'            # the data-only files' _DATA follows STEPS's; they are linked after SFX, the last code-only module split from STEPS (the relocation table's order needs it)
 
 
 def module_order():

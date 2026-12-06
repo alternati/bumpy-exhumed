@@ -106,31 +106,5 @@
     ""
    ]
   ]
- ],
- [
-  "game/STEPS.C",
-  "publics",
-  [
-   [
-    "ball_tile_enter",
-    "anim.h"
-   ],
-   [
-    "ball_left_enter",
-    "anim.h"
-   ],
-   [
-    "bpath_15p",
-    ""
-   ],
-   [
-    "bpath_25p",
-    ""
-   ],
-   [
-    "bpath_35p",
-    ""
-   ]
-  ]
  ]
 ]
