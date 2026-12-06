@@ -68,7 +68,7 @@ void step_kill_sound(void)
 /* Path step: if the wall left of the ball is 0x0C, path 0x2E and the death sound. */
 void step_wall_left_kill(void)
 {
-    if (column_of_ball && *(level_now->tile + cell_ix + 0x2F) == 0x0C) {
+    if (column_of_ball && *(level_now->tile + cell_ix + 0x2F) == WALL_KILL) {
         cur_path_step_ch = 0;
         dying_cnt = 1;
         ball_set_path(0x2E);
@@ -79,7 +79,7 @@ void step_wall_left_kill(void)
 /* Path step: if the wall right of the ball is 0x0C, path 0x2E and the death sound. */
 void step_wall_right_kill(void)
 {
-    if (column_of_ball != 7 && level_now->wall[cell_ix] == 0x0C) {
+    if (column_of_ball != BOARD_LAST_COL && level_now->wall[cell_ix] == WALL_KILL) {
         cur_path_step_ch = 0;
         dying_cnt = 1;
         ball_set_path(0x2E);
@@ -241,7 +241,7 @@ void step_hop_right(void)
 {
     if (done_path_no != 3 && done_path_no != 0x0F)
         tileanim_ball_sel(tasel_02);
-    if (column_of_ball != 7)
+    if (column_of_ball != BOARD_LAST_COL)
         wallanim_start(wasel_02[the_wall]);
 }
 
@@ -273,7 +273,7 @@ void step_hop_right_9(void)
 {
     sfx_play(sound_dev != SND_MT32 ? SFX_HOP : SFXM_HOP);
     tileanim_at_ball(0x19);
-    if (column_of_ball != 7)
+    if (column_of_ball != BOARD_LAST_COL)
         wallanim_start(wasel_09[the_wall]);
 }
 
@@ -293,7 +293,7 @@ void step_wall_25(void)
 /* Path 0x28 step 0: step_wall_26 if not at column 7. */
 void step_wall_28(void)
 {
-    if (column_of_ball != 7)
+    if (column_of_ball != BOARD_LAST_COL)
         step_wall_26();
 }
 
@@ -336,7 +336,7 @@ void step_wall_38(void)
 /* Paths 0x39, 0x3B step 0: wall anim wasel_09 if not at column 7, keys cleared. */
 void step_wall_39(void)
 {
-    if (column_of_ball != 7) {
+    if (column_of_ball != BOARD_LAST_COL) {
         wallanim_start(wasel_09[the_wall]);
         cmd = 0;
     }
@@ -359,7 +359,7 @@ void step_wall_1a(void)
 /* Paths 0x35, 0x37 step 3: step_wall_1b if not at column 7. */
 void step_wall_35(void)
 {
-    if (column_of_ball != 7)
+    if (column_of_ball != BOARD_LAST_COL)
         step_wall_1b();
 }
 

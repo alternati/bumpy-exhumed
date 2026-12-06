@@ -175,7 +175,7 @@ void item_collect(void)
     item_collect_flag = 0x0F;
     item_score();
     level_now->item[cell_ix] = 0;
-    if (cur_cell_item_no != 1 && cur_cell_item_no != 0x23) {
+    if (cur_cell_item_no != 1 && cur_cell_item_no != ITEM_LIFE) {
         num_items--;
         if (!num_items) {
             sfx_play(sound_dev != SND_MT32 ? SFX_ALL_ITEMS : SFXM_ALL_ITEMS);
@@ -196,11 +196,11 @@ void item_score(void)
     cell_row = cellxy[cell_ix].y >> 3;
     blt_cell_bg->cw = (cell_ix & 1) ? 1 : 2;
     s_game_score_cur += 0xFA;
-    if (cur_cell_item_no == 0x23)
+    if (cur_cell_item_no == ITEM_LIFE)
         cur_life_ball++;
-    else if (cur_cell_item_no == 0x2F)
+    else if (cur_cell_item_no == ITEM_BONUS_A)
         s_game_score_cur += 0x2616;
-    else if (cur_cell_item_no == 0x30)
+    else if (cur_cell_item_no == ITEM_BONUS_B)
         s_game_score_cur += 0xC256;
 }
 

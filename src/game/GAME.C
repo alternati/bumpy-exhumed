@@ -750,7 +750,7 @@ void ball_keep_rect(void)
 /* Previous monster save rect <- current, if a monster. */
 void mon_keep_rect(void)
 {
-    if (monster_cell_ix != 0xFF) {
+    if (monster_cell_ix != MONSTER_NONE) {
         s_prev_col_cur = the_col_bg;
         was_row = the_row_bg;
         the_col_bg = save_col0;
@@ -942,7 +942,7 @@ void wallanim_render(void)
 /* Restores the background under the monster (blt_restarea). */
 void mon_restore_bg(void)
 {
-    if (monster_cell_ix != 0xFF) {
+    if (monster_cell_ix != MONSTER_NONE) {
         blt_restarea->x = s_prev_col_cur;
         blt_restarea->y = was_row;
         blt_restarea->cw = rest_w_id;
@@ -1038,7 +1038,7 @@ void ball_save_bg(void)
 /* Saves the screen under the monster (blt_savearea). */
 void mon_save_bg(void)
 {
-    if (monster_cell_ix != 0xFF) {
+    if (monster_cell_ix != MONSTER_NONE) {
         rest_w_id = 4;
         if (the_col_bg > 0x10)
             rest_w_id = 0x14 - the_col_bg;
@@ -1067,7 +1067,7 @@ void ball_draw(void)
 /* Draws the monster sprite. */
 void mon_draw(void)
 {
-    if (monster_cell_ix != 0xFF) {
+    if (monster_cell_ix != MONSTER_NONE) {
         the_mon_spr->spr = sprite_of_mon + monster_spr_idx;
         the_mon_spr->x = mon_xpos;
         the_mon_spr->y = mon_ypos;
@@ -1253,7 +1253,7 @@ void ball_longhop_right(void)
 {
     the_wall = 0;
     sfx_play(sound_dev != SND_MT32 ? SFX_LONGHOP : SFXM_LONGHOP);
-    if (column_of_ball == 7) {
+    if (column_of_ball == BOARD_LAST_COL) {
         the_wall = 0x1F;
         ball_set_path(0x39);
     } else {
@@ -1319,7 +1319,7 @@ void ball_fly_r_end(void)
     if (cmd & (JOY_DOWN | JOY_FIRE)) {
         sfx_play(sound_dev != SND_MT32 ? SFX_FLY_END : SFXM_FLY_END);
         ball_set_path(0x33);
-    } else if (column_of_ball == 7) {
+    } else if (column_of_ball == BOARD_LAST_COL) {
         the_wall = 0x1F;
         ball_set_path(0x28);
     } else {
@@ -1568,7 +1568,7 @@ void ball_hop_right(void)
 
     the_wall = 0;
     ball_hop_sound();
-    if (column_of_ball == 7) {
+    if (column_of_ball == BOARD_LAST_COL) {
         the_wall = 0x1F;
         ball_set_path(0x13);
     } else {
@@ -1610,7 +1610,7 @@ void ball_hop_right_9(void)
     unsigned char wpath;
 
     the_wall = 0;
-    if (column_of_ball == 7) {
+    if (column_of_ball == BOARD_LAST_COL) {
         the_wall = 0x1F;
         ball_set_path(0x15);
     } else {

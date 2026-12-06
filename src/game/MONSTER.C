@@ -65,7 +65,7 @@ void mon_calc_rect(void)
 {
     register int x, y;
 
-    if (monster_cell_ix != 0xFF) {
+    if (monster_cell_ix != MONSTER_NONE) {
         x = the_mon_spr->hx;
         y = the_mon_spr->hy;
         save_col0 = ((mon_xpos - x) >> 4) - 1;
@@ -96,7 +96,7 @@ void mon_set_path(unsigned char path)
 void mon_path_step(void)
 {
     phase ^= 1;
-    if (phase && monster_cell_ix != 0xFF) {
+    if (phase && monster_cell_ix != MONSTER_NONE) {
         monster_spr_idx = g_mon_script_ptr[0];
         mflip ? (mon_xpos = mon_xpos + -g_mon_script_ptr[1]) : (mon_xpos += g_mon_script_ptr[1]);
         mon_ypos += g_mon_script_ptr[2];
@@ -108,7 +108,7 @@ void mon_path_step(void)
 /* Picks next path. */
 void mon_think(void)
 {
-    if (phase && monster_cell_ix != 0xFF) {
+    if (phase && monster_cell_ix != MONSTER_NONE) {
         if (b_mon_steps_left0)
             mon_cell_update();
         else {
@@ -122,7 +122,7 @@ void mon_think(void)
                 if (level_now->tile[monster_cell_ix - 1] == 0x0B)
                     shut_left_now = 1;
             }
-            if (b_enemy_col_no != 7 && !level_now->wall[monster_cell_ix]) {
+            if (b_enemy_col_no != BOARD_LAST_COL && !level_now->wall[monster_cell_ix]) {
                 right_shut = 0;
                 if (level_now->tile[monster_cell_ix + 1] == 0x0B)
                     right_shut = 1;
@@ -289,7 +289,7 @@ void mon_hitbox(void)
 /* Box overlap. */
 void mon_check_catch(void)
 {
-    if (monster_cell_ix != 0xFF && !dying_cnt && !balldead && g_path != 0x30) {
+    if (monster_cell_ix != MONSTER_NONE && !dying_cnt && !balldead && g_path != 0x30) {
         if (mon_hit_l > ball_hit_r)
             monster_caught_flag = 0;
         else if (ball_hit_l > mon_hit_r)

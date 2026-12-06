@@ -229,7 +229,7 @@ void ball_lift_hop_l(void)
 /* Path 20h if free, else hop. */
 void ball_lift_right(void)
 {
-    if (column_of_ball == 7)
+    if (column_of_ball == BOARD_LAST_COL)
         ball_lift_stop();
     else if (cell_has_tile(cell_ix + 1))
         ball_lift_hop_r();
@@ -266,7 +266,7 @@ char cell_has_tile(unsigned char i)
     char r;
 
     r = 0;
-    if (level_now->tile[i] != 0 && level_now->tile[i] != 0x19)
+    if (level_now->tile[i] != 0 && level_now->tile[i] != TILE_OPEN)
         r = 1;
     return r;
 }
@@ -277,7 +277,7 @@ char cell_has_wall(unsigned char i)
     char r;
 
     r = 0;
-    if (level_now->wall[i] != 0 && level_now->wall[i] != 0x13)
+    if (level_now->wall[i] != 0 && level_now->wall[i] != WALL_OPEN)
         r = 1;
     return r;
 }
@@ -416,7 +416,7 @@ void board_draw_save(void)
 /* Monster position from its cell. */
 void mon_place(void)
 {
-    if (monster_cell_ix != 0xFF) {
+    if (monster_cell_ix != MONSTER_NONE) {
         b_enemy_col_no = monster_cell_ix - ((b_enemy_row_no = monster_cell_ix >> 3) << 3);
         mon_xpos = cellxy[monster_cell_ix].x + 7;
         mon_ypos = cellxy[monster_cell_ix].y + 7;

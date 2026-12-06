@@ -97,6 +97,8 @@ struct s_pal { char hdr[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
 #define BOARD_COLS      8
 #define BOARD_CELLS     0x30
 #define BOARD_LAST_ROW  (BOARD_CELLS - BOARD_COLS)  /* 28h: the first cell of the bottom row */
+#define BOARD_LAST_COL   (BOARD_COLS - 1)            /* 7: column_of_ball and the monster's column in the rightmost column */
+#define MONSTER_NONE    0xFF    /* monster_cell_ix (from s_level.moncell) of a level without a monster: every monster routine tests it first */
 /* Tile numbers (s_level.tile[], and g_tileu, the tile under the ball), only those a handler proves:
    the others stay numbers in the code. */
 #define TILE_NONE       0       /* no tile: ball_land lets the ball fall */
@@ -104,7 +106,15 @@ struct s_pal { char hdr[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
 #define TILE_TELEPORT   0x0F    /* ball_enter_teleport; ball_teleport moves the ball to the next one */
 #define TILE_KILL_A     0x12    /* ball_stay_down: the ball bursts (ball_burst_end) */
 #define TILE_LIFT       0x16    /* ball_land starts the lift (ball_lift_start); the ball_lift_* handlers test it */
+#define TILE_OPEN       0x19    /* cell_has_tile: counts as no tile, like TILE_NONE */
 #define TILE_KILL_B     0x1F    /* ball_stay_down: the ball bursts, as on TILE_KILL_A */
+/* Wall numbers (s_level.wall[]: the wall at the right edge of a cell) and item numbers (s_level.item[]), only
+   those a handler proves */
+#define WALL_KILL       0x0C    /* step_wall_left_kill, step_wall_right_kill: touching it kills */
+#define WALL_OPEN       0x13    /* cell_has_wall: counts as no wall, like 0 */
+#define ITEM_LIFE       0x23    /* item_score: one more ball; item_collect does not count it among the level's items */
+#define ITEM_BONUS_A    0x2F    /* item_score: 2616h more points */
+#define ITEM_BONUS_B    0x30    /* item_score: C256h more points */
 
 /* a level's board, 0xC2 bytes: one record per level in the world's D1.BUM (D2.BUM ...),
    LEVELS_PER_WORLD of them after a LEVFILE_HDR-byte header in bumbufv0 (bumtab80 points to the
