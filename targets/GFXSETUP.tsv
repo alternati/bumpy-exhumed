@@ -1,0 +1,5 @@
+# segment GFXSETUP base 0x6381 size 0x500 org 0x5181
+# c unit at 0000:5181-5680 (map/units.tsv); names are listing-style placeholders
+page_copy	sub_15181	0x0	0x57
+tiles_cut	sub_151D8	0x57	0x186
+blit_setup	sub_1535E	0x1DD	0x323

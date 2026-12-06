@@ -1,0 +1,5 @@
+# segment HISCORE base 0x6881 size 0x606 org 0x5681
+# c unit at 0000:5681-5C86 (map/units.tsv); names are listing-style placeholders
+hiscore_show	sub_15681	0x0	0x160
+hiscore_list	sub_157E1	0x160	0x1F2
+hiscore_name_enter	sub_159D3	0x352	0x2B4
