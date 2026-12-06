@@ -23,8 +23,11 @@ can be reached; the rest is listed so that nobody "fixes" it by accident and cha
 
 - pal_set (STARTUP.C) separates green and blue by subtracting `col_r` and `col_g`, two globals that are
   only ever set to 0, where the locals `r` and `g` it has just computed would do it: the green and blue
-  bytes it stores carry the low bit of red and of green in bit 7 (what the palette code below
-  does with bit 7 was not read).
+  bytes it stores carry the low bit of red and of green in bit 7. An earlier pass read the rest:
+  `_palette_apply_vga` sends the bytes unchanged to the DAC, whose default 6-bit mode ignores bits 6-7,
+  so the stray bit never shows (read, not run on a card; a port's DAC must keep the low 6 bits).
+- The mouse is initialised (`mouse_init`, STARTUP.C) and never read: the readers of MOUSE.ASM have no
+  caller.
 
 ## Recovered rules (see src/game/README.md for the tables)
 
