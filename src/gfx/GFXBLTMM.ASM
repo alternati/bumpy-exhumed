@@ -102,7 +102,7 @@ _blt_mm_planar	endp
 _blt_mm_copy	proc	far
 		cld
 		xor	ax,ax
-mm_copy_plane_loop:
+mm_copy_plane_loop:	; one plane (ah = 0..3), then both pointers one plane on and normalised
 		call	near ptr _blt_mm_copy_plane
 		inc	ah
 		cmp	ah,3
@@ -148,7 +148,7 @@ _blt_mm_copy_plane	proc	far
 		mov	cx,ds:_blt_w
 		mov	dh,cl	; DH = width in bytes, DL = rows left
 		pop	ds
-mm_cpl_row:
+mm_cpl_row:	; one row: dl rows left, dh = the width in bytes; bx and bp = the two strides
 		cmp	dl,0
 		je	short mm_cpl_done
 		dec	dl
@@ -160,7 +160,7 @@ mm_cpl_row:
 		add	si,bx
 		add	di,bp
 		jmp	mm_cpl_row
-mm_cpl_done:
+mm_cpl_done:	; restore si, di, bp, bx
 		pop	di
 		pop	si
 		pop	bp
@@ -188,14 +188,14 @@ _blt_mm_masked	proc	far
 		mov	dh,cl
 		pop	ds
 		jcxz	short mm_msk_done
-mm_msk_row:
+mm_msk_row:	; one row: dl rows left; ax (the source stride) and dx are kept on the stack over the words
 		cmp	dl,0
 		je	short mm_msk_done
 		dec	dl
 		shr	cx,1
 		push	ax
 		push	dx
-mm_msk_word:
+mm_msk_word:	; one word: the mask from the four source planes, then planes 3 down to 0
 		mov	dx,[si]	; DX = plane 0 word
 		add	si,bp
 		add	di,bx
@@ -240,9 +240,9 @@ mm_msk_word:
 		add	si,ax
 		add	di,word ptr cs:mm_msk_dst_stride
 		jmp	mm_msk_row
-mm_msk_done:
+mm_msk_done:	; all rows done
 		retn
-blt_mm_op_special:
+blt_mm_op_special:	; draw op 2
 		retn	; 091Eh: op 2 (nothing)
 _blt_mm_masked	endp
 
@@ -267,9 +267,9 @@ _blt_mm_or	endp
 		public	_blt_mm_xor
 _blt_mm_xor	proc	far
 		mov	byte ptr cs:mm_logic_patch+1,OPC_XOR		; patch opcode: xor
-mm_logic_start:
+mm_logic_start:	; the common code of ops 3, 4 and 5: ah = the plane, from 0
 		xor	ax,ax
-mm_logic_plane_loop:
+mm_logic_plane_loop:	; one plane, then both pointers one plane on (si += bp, di += bx)
 		call	mm_logic_plane
 		inc	ah
 		cmp	ah,3
@@ -277,7 +277,7 @@ mm_logic_plane_loop:
 		add	si,bp
 		add	di,bx
 		jmp	mm_logic_plane_loop
-mm_logic_plane:
+mm_logic_plane:	; the rows of one plane; ax, bx, bp, si and di are kept
 		push	ax
 		push	bx
 		push	bp
@@ -293,14 +293,14 @@ mm_logic_plane:
 		mov	dh,cl
 		pop	ds
 		jcxz	short mm_logic_plane_ret
-mm_logic_row:
+mm_logic_row:	; one row: dl rows left, dh = the width in bytes
 		cmp	dl,0
 		je	short mm_logic_plane_ret
 		dec	dl
 		shr	cx,1
-mm_logic_word:
+mm_logic_word:	; one word of the source
 		mov	ax,[si]
-mm_logic_patch:
+mm_logic_patch:	; the instruction whose opcode byte the three entries set
 		and	es:[di],ax	; patched: and / or / xor
 		add	si,2
 		add	di,2
@@ -311,7 +311,7 @@ mm_logic_patch:
 		add	si,bx
 		add	di,bp
 		jmp	mm_logic_row
-mm_logic_plane_ret:
+mm_logic_plane_ret:	; restore and back to the plane loop
 		pop	di
 		pop	si
 		pop	bp
@@ -320,28 +320,28 @@ mm_logic_plane_ret:
 		retn
 mm_logic_done:	; end of ops 3, 4, 5
 		retn
-blt_mm_op_none:
+blt_mm_op_none:	; draw op 1
 		retn	; 0990h: op 1 (nothing)
-blt_mm_mode_cga:
+blt_mm_mode_cga:	; video mode 0
 		retn	; 0991h: mode 0 (CGA): nothing
 		retn
 		retn
 		retn
 		retn
 		retn
-blt_mm_mode_tandy:
+blt_mm_mode_tandy:	; video mode 3
 		retn	; 0997h: mode 3 (Tandy): nothing
-blt_mm_mode_mcga:
+blt_mm_mode_mcga:	; video mode 4
 		retn	; 0998h: mode 4 (MCGA): nothing
-blt_mm_mode_vga256:
+blt_mm_mode_vga256:	; video mode 5
 		retn	; 0999h: mode 5 (VGA256): nothing
 ; Dead code: nothing reaches 099Ah-0A07h (no table entry, no call). A second copy of the plane-by-plane
 ; copy of _blt_mm_copy with the row loop inline.
 		cld
 		xor	ax,ax
-mm_dcopy_plane_loop:
+mm_dcopy_plane_loop:	; dead: to the plane's rows
 		jmp	short mm_dcopy_plane
-mm_dcopy_next_plane:
+mm_dcopy_next_plane:	; dead: the next plane, both pointers one plane on and normalised
 		inc	ah
 		cmp	ah,3
 		jg	short mm_dcopy_done
@@ -367,7 +367,7 @@ mm_dcopy_next_plane:
 		pop	bx
 		pop	ax
 		jmp	mm_dcopy_plane_loop
-mm_dcopy_plane:
+mm_dcopy_plane:	; dead: the rows of one plane
 		push	bx
 		push	bp
 		push	si
@@ -381,7 +381,7 @@ mm_dcopy_plane:
 		mov	cx,ds:_blt_w
 		mov	dh,cl
 		pop	ds
-mm_dcopy_row:
+mm_dcopy_row:	; dead: one row of words
 		cmp	dl,ch
 		je	short mm_dcopy_plane_end
 		dec	dl
@@ -393,29 +393,29 @@ mm_dcopy_row:
 		add	si,bx
 		add	di,bp
 		jmp	mm_dcopy_row
-mm_dcopy_plane_end:
+mm_dcopy_plane_end:	; dead: restore; the next plane
 		pop	di
 		pop	si
 		pop	bp
 		pop	bx
 		jmp	mm_dcopy_next_plane
-mm_dcopy_done:
+mm_dcopy_done:	; dead: return
 		retn
 ; Dead code: nothing reaches 0A08h-0A6Fh. A byte-wise masked blit, four passes: each source byte is
 ; stored through a mask made of its two nibbles (a non-zero nibble covers its four bits), i.e. for
 ; images of two 4-bit pixels per byte (probably meant for the Tandy or MCGA tables).
 		cld
 		xor	ax,ax
-mm_nib_plane_loop:
+mm_nib_plane_loop:	; dead: to the pass's rows
 		jmp	short mm_nib_plane
-mm_nib_next_plane:
+mm_nib_next_plane:	; dead: the next of the four passes, both pointers one plane on
 		inc	ah
 		cmp	ah,3
 		jg	short mm_nib_done
 		add	si,bp
 		add	di,bx
 		jmp	mm_nib_plane_loop
-mm_nib_plane:
+mm_nib_plane:	; dead: the rows of one pass
 		push	ax
 		push	bx
 		push	bp
@@ -430,21 +430,21 @@ mm_nib_plane:
 		mov	cx,ds:_blt_w
 		mov	dh,cl
 		pop	ds
-mm_nib_row:
+mm_nib_row:	; dead: one row
 		cmp	dl,ch
 		je	short mm_nib_plane_end
 		dec	dl
-mm_nib_byte:
+mm_nib_byte:	; dead: one source byte; ah becomes its mask: a low nibble that is not 0 gives 0Fh
 		lodsb
 		mov	ah,al
 		test	ah,0Fh
 		je	short mm_nib_test_hi
 		or	ah,0Fh
-mm_nib_test_hi:
+mm_nib_test_hi:	; dead: a high nibble that is not 0 gives F0h
 		test	ah,0F0h
 		je	short mm_nib_store
 		or	ah,0F0h
-mm_nib_store:
+mm_nib_store:	; dead: clear the covered bits of the destination and or the byte in
 		not	ah	; AH = bits to clear: the non-empty nibbles
 		and	es:[di],ah
 		or	es:[di],al
@@ -456,14 +456,14 @@ mm_nib_store:
 		add	si,bx
 		add	di,bp
 		jmp	mm_nib_row
-mm_nib_plane_end:
+mm_nib_plane_end:	; dead: restore; the next pass
 		pop	di
 		pop	si
 		pop	bp
 		pop	bx
 		pop	ax
 		jmp	mm_nib_next_plane
-mm_nib_done:
+mm_nib_done:	; dead: return
 		retn
 		retn	; three unreferenced retn bytes
 		retn
