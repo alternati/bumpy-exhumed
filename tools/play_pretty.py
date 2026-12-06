@@ -156,7 +156,9 @@ def start_cell(world):
 def pretty(s, log=print, poke=True, password=PASSWORD, video='F3'):
     """into level 1 of PASSWORD's world (PRETTY by default); returns (fl1, cell) at the start"""
     PASSWORD = password; world = WORLDS.index(password) + 2; home = start_cell(world)
-    # VIDEO is the first menu's key: F1 CGA, F2 EGA, F3 VGA (every control), F4 Tandy, F5 MCGA, F6 VGA256
+    # VIDEO is the first menu's key. Under the emulator the menu offers F2 (EGA) and F3 (VGA, every
+    # control) only; the strings for F1 CGA, F4 Tandy, F5 MCGA and F6 VGA256 exist but those keys do nothing
+    # here (the menu stays up and the start fails at the copy-protection question).
     s.steps('w:10000', 'k:' + video, 'w:5000', 'k:F5', 'w:15000', 'k:Space', 'w:10000')
     for _ in range(3): s.steps('k:ArrowDown', 'w:300')
     s.steps('k:Enter', 'w:3000')                                   # the password screen

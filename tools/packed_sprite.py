@@ -85,7 +85,7 @@ def main(argv):
     ap.add_argument('--exe', default='build/LINK/out/BUMPY.EXE')
     ap.add_argument('--out', default='build/packed/')
     ap.add_argument('--sprite', type=int, default=392, help='a plain 16-pixel-wide sprite that is not symmetric (392: an ice-cream cup)')
-    ap.add_argument('--video', help='the video menu key (F1 CGA, F4 Tandy ...): an experiment; the expected images are VGA\'s (F3, the default)')
+    ap.add_argument('--video', help='the video menu key: F2 (EGA) or F3 (VGA, the default); the emulator\'s menu offers no other')
     a = ap.parse_args(argv)
     P.in_build(a.out, '--out'); os.makedirs(a.out, exist_ok=True); t0 = time.time()
     def log(*x): print('%5.0fs' % (time.time() - t0), *x, flush=True)
