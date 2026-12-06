@@ -9,7 +9,7 @@
 ; meta event (type, one-byte length): 51h tempo, 2Fh end of track, 20h channel prefix, the
 ; rest skipped. Running status is not decoded (see song_track_step).
 ;
-; Device: the word cs:music_dev_word (copy in g_5586): 0 PC speaker, 4 MPU-401, 1 AdLib (OPL2). The
+; Device: the word cs:music_dev_word (copy in music_dev_copy): 0 PC speaker, 4 MPU-401, 1 AdLib (OPL2). The
 ; four dispatchers music_silence, song_ev_escape, song_ev_sysex and song_ev_channel pick the
 ; handler of that device; any other value does nothing:
 ;	                0 speaker        4 MPU-401        1 AdLib
@@ -54,19 +54,19 @@
 		extrn	_blit_mem_to_page_far:far
 
 		.data
-_g_557A	db	000h	; g_557A/B, word: 0 = music_detect not run yet, 1 = detected, 2 = device chosen
-_g_557B	db	000h
-_g_557C	db	001h	; g_557C/D, word: nonzero = MPU-401 present (cleared by mpu_detect and by an mpu_write timeout)
-_g_557D	db	000h
-_g_557E	db	001h	; g_557E/F, word: nonzero = AdLib present (set by adlib_detect)
-_g_557F	db	000h
-_g_5580	db	000h	; g_5580-5583: far pointer to the AdLib patch bank (music_play's second argument)
-_g_5581	db	000h
-_g_5582	db	000h
-_g_5583	db	000h
-_g_5584	db	000h	; g_5584/5, word: set to 1 by music_detect; otherwise used only by the dead code in music_stop
-_g_5585	db	000h
-_g_5586	dw	0000h	; word: copy of the device word cs:music_dev_word; music_play does nothing when it is 8000h
+music_state	db	000h	; word: 0 = music_detect not run yet, 1 = detected, 2 = device chosen
+music_state_hi	db	000h
+mpu_present	db	001h	; word: nonzero = MPU-401 present (cleared by mpu_detect and by an mpu_write timeout)
+mpu_present_hi	db	000h
+adlib_present	db	001h	; word: nonzero = AdLib present (set by adlib_detect)
+adlib_present_hi	db	000h
+adlib_bank_off	db	000h	; far pointer (offset, segment) to the AdLib patch bank (music_play's second argument)
+adlib_bank_off_hi	db	000h
+adlib_bank_seg	db	000h
+adlib_bank_seg_hi	db	000h
+music_detect_ran	db	000h	; word: set to 1 by music_detect; otherwise used only by the dead code in music_stop
+music_detect_ran_hi	db	000h
+music_dev_copy	dw	0000h	; word: copy of the device word cs:music_dev_word; music_play does nothing when it is 8000h
 ; three controller messages (B0 7B 00, B0 79 00, B0 07 00) and a word 1: no reader found
 		db	0B0h,07Bh,000h,0B0h,079h,000h,0B0h,007h	; DS:5588, not referenced by name
 		db	000h,001h,000h
@@ -542,7 +542,7 @@ prime_store:
 _song_tracks_prime	endp
 
 ; The body of music_play (reached by jmp, so the arguments are music_play's): [bp+4] far pointer to
-; the MIDI file, [bp+8] far pointer to the AdLib patch bank (-> g_5580), [bp+0Ch] play count (-> song_plays_left).
+; the MIDI file, [bp+8] far pointer to the AdLib patch bank (-> adlib_bank_off), [bp+0Ch] play count (-> song_plays_left).
 ; Parses the file and starts the timer. Returns ax = 1 if started, 0 if the file was refused.
 ; (A play count of 0 would be decremented to FFFFh by song_tick: 65536 plays.)
 		public	_song_start
@@ -556,9 +556,9 @@ _song_start	proc	near
 		mov	ax,[bp+0Ch]
 		mov	word ptr cs:song_plays_left,ax	; play count
 		les	si,[bp+8]
-		mov	word ptr _g_5580,si
+		mov	word ptr adlib_bank_off,si
 		mov	si,es	; the patch bank
-		mov	word ptr _g_5582,si
+		mov	word ptr adlib_bank_seg,si
 		lds	si,[bp+4]
 		mov	word ptr cs:song_base_off,si	; the song, kept for the replay
 		mov	ax,ds
@@ -704,17 +704,17 @@ _midi_read_varlen	endp
 
 ; music_detect(): once only, probes the MPU-401 and the AdLib. Returns ax = cx = mask of the devices
 ; found (4 = MPU-401, 1 = AdLib), flags set from it; FFFFh on any later call. Leaves the device word
-; (music_dev_word, g_5586) at 1 whether or not an AdLib was found. DS = DGROUP on entry.
+; (music_dev_word, music_dev_copy) at 1 whether or not an AdLib was found. DS = DGROUP on entry.
 		public	_music_detect
 _music_detect	proc	near
 		mov	cx,0FFFFh
-		mov	ax,word ptr _g_557A
+		mov	ax,word ptr music_state
 		and	ax,ax
 		jne	short mdet_ret
 		mov	ax,1
-		mov	word ptr _g_557A,ax	; detection done
+		mov	word ptr music_state,ax	; detection done
 		xor	cx,cx
-		mov	word ptr _g_5584,ax
+		mov	word ptr music_detect_ran,ax
 		push	cx
 		call	_mpu_detect
 		pop	cx
@@ -730,7 +730,7 @@ mdet_probe_adlib:
 		or	cx,ax
 mdet_set_device:
 		mov	word ptr cs:music_dev_word,ax	; ax = 1 here on both paths
-		mov	word ptr _g_5586,ax
+		mov	word ptr music_dev_copy,ax
 mdet_ret:
 		mov	ax,cx
 		and	ax,ax
@@ -738,18 +738,18 @@ mdet_ret:
 _music_detect	endp
 
 ; music_set_device(mask): music_force_device, but only on the first call after music_detect
-; (g_557A 1 -> 2); otherwise returns FFFFh. Falls into music_force_device.
+; (music_state 1 -> 2); otherwise returns FFFFh. Falls into music_force_device.
 		public	_music_set_device
 _music_set_device	proc	near
 		mov	cx,0FFFFh
-		mov	ax,word ptr _g_557A
+		mov	ax,word ptr music_state
 		cmp	ax,1
 		jne	short mforce_ret
 		mov	ax,2
-		mov	word ptr _g_557A,ax
+		mov	word ptr music_state,ax
 _music_set_device	endp
 
-; music_force_device(mask): the lowest set bit of the mask becomes the device word (music_dev_word, g_5586);
+; music_force_device(mask): the lowest set bit of the mask becomes the device word (music_dev_word, music_dev_copy);
 ; a mask of 0 chooses the PC speaker (0) and starts spk_tick on tick channel 1 at 100 Hz.
 ; Returns ax = cx = the device word, flags set from it. DS = DGROUP on entry.
 		public	_music_force_device
@@ -774,7 +774,7 @@ mforce_bit_found:
 		shl	ax,cl	; ax = 1 << cx
 mforce_store:
 		mov	word ptr cs:music_dev_word,ax
-		mov	word ptr _g_5586,ax
+		mov	word ptr music_dev_copy,ax
 		mov	cx,ax
 mforce_ret:
 		mov	ax,cx
@@ -795,13 +795,13 @@ _music_force_device	endp
 
 ; music_play(song far ptr, patch bank far ptr, play count): stops the song playing, silences the
 ; device and jumps to song_start with the same stack. Returns 1 if the song started, 0 if the file
-; was refused or g_5586 is 8000h (no music).
+; was refused or music_dev_copy is 8000h (no music).
 		public	_music_play
 _music_play	proc	near
 		push	ds
 		mov	ax,DGROUP
 		mov	ds,ax
-		mov	ax,word ptr _g_5586
+		mov	ax,word ptr music_dev_copy
 		cmp	ax,8000h
 		mov	ax,0
 		je	short mplay_no_music
@@ -840,22 +840,22 @@ _music_stop	proc	near
 		pop	ds
 		call	_music_silence
 		retn
-; Dead code, not reached (after the retn): the same with g_5584 set to 1 first (a pause?) ...
+; Dead code, not reached (after the retn): the same with music_detect_ran set to 1 first (a pause?) ...
 		push	ds
 		mov	ax,DGROUP
 		mov	ds,ax
 		mov	ax,1
-		mov	word ptr _g_5584,ax
+		mov	word ptr music_detect_ran,ax
 		mov	ax,0
 		call	_tick_chan_stop
 		pop	ds
 		call	_music_silence
 		retn
-; ... and, dead too: restart the song timer if g_5584 is nonzero (a resume?).
+; ... and, dead too: restart the song timer if music_detect_ran is nonzero (a resume?).
 		push	ds
 		mov	ax,DGROUP
 		mov	ds,ax
-		mov	ax,word ptr _g_5584
+		mov	ax,word ptr music_detect_ran
 		and	ax,ax
 		je	short mstop_dead_ret
 		call	_song_timer_start
@@ -865,7 +865,7 @@ mstop_dead_ret:
 _music_stop	endp
 
 ; Writes the byte ah to the MPU-401: waits for status port 331h bit 40h clear (ready for output,
-; up to 65536 polls), then data port 330h. On timeout clears g_557C (MPU present) and the track
+; up to 65536 polls), then data port 330h. On timeout clears mpu_present (MPU present) and the track
 ; count song_tracks_live, which ends the song. al lost, dx = 330h (331h on timeout); cx kept.
 		public	_mpu_write
 _mpu_write	proc	near
@@ -888,7 +888,7 @@ mpuw_timeout:
 		push	ds
 		mov	ax,DGROUP
 		mov	ds,ax
-		mov	word ptr _g_557C,cx
+		mov	word ptr mpu_present,cx
 		pop	ds
 		mov	word ptr cs:song_tracks_live,cx
 		jmp	mpuw_exit
@@ -978,9 +978,9 @@ _mpu_send_ctrl_7f	proc	near
 		retn
 _mpu_send_ctrl_7f	endp
 
-; MPU-401 probe (skipped if g_557C is already 0): waits for 331h bit 40h clear, writes the reset
+; MPU-401 probe (skipped if mpu_present is already 0): waits for 331h bit 40h clear, writes the reset
 ; command FFh to 331h, waits (3 tries of 1388h polls) for bit 80h clear and the acknowledge FEh on
-; 330h, then writes 3Fh (UART mode) to 331h. Any failure clears g_557C. Returns ax = g_557C, ZF set
+; 330h, then writes 3Fh (UART mode) to 331h. Any failure clears mpu_present. Returns ax = mpu_present, ZF set
 ; if absent; bx, dx kept.
 		public	_mpu_detect
 _mpu_detect	proc	near
@@ -988,7 +988,7 @@ _mpu_detect	proc	near
 		push	bx
 		push	cx
 		push	dx
-		cmp	word ptr _g_557C,0
+		cmp	word ptr mpu_present,0
 		je	short mpudet_exit
 		mov	cx,1388h
 		mov	dx,331h
@@ -1027,7 +1027,7 @@ mpudet_no_ack:
 		dec	bx	; no acknowledge: wait again (the reset is not sent again)
 		jne	mpudet_ack_try
 mpudet_absent:
-		mov	word ptr _g_557C,0
+		mov	word ptr mpu_present,0
 mpudet_exit:
 ; original bug: pushed ax, bx, cx, dx but pops dx, cx, bx, cx: cx is not restored, it returns the
 ; caller's ax (ax is reloaded below; music_detect saves its cx itself)
@@ -1035,7 +1035,7 @@ mpudet_exit:
 		pop	cx
 		pop	bx
 		pop	cx
-		mov	ax,word ptr _g_557C
+		mov	ax,word ptr mpu_present
 		and	ax,ax
 		retn
 _mpu_detect	endp
@@ -1119,20 +1119,20 @@ mpuch_send:
 		retn
 _mpu_ev_channel	endp
 
-; AdLib detection: sets g_557E to 1 if adlib_probe finds an OPL2 (and then resets the chip), else 0.
-; Returns ax = g_557E, ZF set if absent.
+; AdLib detection: sets adlib_present to 1 if adlib_probe finds an OPL2 (and then resets the chip), else 0.
+; Returns ax = adlib_present, ZF set if absent.
 		public	_adlib_detect
 _adlib_detect	proc	near
 		mov	ax,1
-		mov	word ptr _g_557E,ax
+		mov	word ptr adlib_present,ax
 		call	_adlib_probe
 		je	short adet_absent
 		call	_adlib_reset
 		jmp	short adet_ret
 adet_absent:
-		mov	word ptr _g_557E,0
+		mov	word ptr adlib_present,0
 adet_ret:
-		mov	ax,word ptr _g_557E
+		mov	ax,word ptr adlib_present
 		and	ax,ax
 		retn
 ; Dead code, not reached (after the retn): patches 1-6 on voices 0-5 (adlib_program: al = patch, ah = voice).
@@ -1174,7 +1174,7 @@ _adlib_program	proc	near
 		retn
 _adlib_program	endp
 
-; Loads program bx of the patch bank (far pointer g_5580) on FM voice ah. The bank: word [0Ch] =
+; Loads program bx of the patch bank (far pointer adlib_bank_off) on FM voice ah. The bank: word [0Ch] =
 ; offset of a list of 12-byte entries whose first word is the patch's index, word [10h] = offset of
 ; the 30-byte patches (the layout of an AdLib .BNK instrument bank). ax, bx, cx lost; si, di, ds, es kept.
 		public	_adlib_bank_patch
@@ -1185,7 +1185,7 @@ _adlib_bank_patch	proc	near
 		push	es
 		mov	si,DGROUP
 		mov	ds,si
-		lds	si,dword ptr _g_5580
+		lds	si,dword ptr adlib_bank_off
 		mov	di,[si+0Ch]	; di -> the entry list
 		add	di,si
 		add	bx,bx

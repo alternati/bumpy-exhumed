@@ -148,6 +148,9 @@ void hiscore_name_enter(unsigned char row)
     unsigned char key, pos, blink;
     int ch;
 
+    /* The name is edited in place in the table's row (eight places, starting from A). ch is the sprite of
+       the letter under the cursor, character + 175h, as in password_input, which this function repeats
+       almost line for line. */
     pos = 0;
     recptr = &hiscores[row];
     ch = 0x1B6;
@@ -155,6 +158,10 @@ void hiscore_name_enter(unsigned char row)
     blt_work->x = pos;
     blt_work->y = (row << 1) + 8;
     letter_entry_draw((row << 4) + 0x41, pos, ch, 1);
+    /* Until fire. Up and down step the letter through sprites 1ACh to 1D0h (1D0h stands for a full stop);
+       left and right store it and move over the eight places; with no key the letter blinks. Unlike
+       password_input, blink is never set before it is counted: the first phase of the blink depends on
+       what the stack held. */
     while (((key = joy_test(0)) & 0x10) != 0x10) {
         if ((key & 1) && ch > 0x1AC) {
             ch--;

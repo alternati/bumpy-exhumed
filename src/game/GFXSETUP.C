@@ -124,6 +124,14 @@ void tiles_cut(void)
 /* Sets up blit descriptors. */
 void blit_setup(void)
 {
+    /* Fills in, once, the fields that never change in the blit request blocks; the callers set the rest
+       (positions, images) before each blit. Who uses which block: blt_savel3 and blt_savearea save the
+       background (ball_save_bg, mon_save_bg; wallanim_show also uses blt_savel3); blt_restl3 and
+       blt_restarea put it back (ball_restore_bg, mon_restore_bg; wallanim_render also uses blt_restarea);
+       blt_tile_bg and blt_save70 belong to tileanim_render and blt_rest70 to tileanim_show; blt_wall_bg,
+       blt_wall_mask and blt_save71 belong to wallanim_render and blt_rest71 to wallanim_show; blt_cell_bg
+       redraws a cell (cell_refresh, item_score). blt_tile_bg_tmp and blt_tile_mask are filled in here and
+       named by no other C function. */
     blt_work->c0 = 0;
     blt_work->c1 = 0;
     blt_work->c2 = 0;

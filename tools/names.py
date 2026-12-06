@@ -37,7 +37,9 @@ NOT_LOOKUPS = ('exit', 'wb')
 # --clock skips them). In a TLINK map's publics: rect_queue's span holds the page table screen_pages/screen_pages_seg
 # (A000h/A200h, swapped by each flip); tick_channels the 6 tick channels and the tick counters (54F6h on);
 # draw_base_seg the draw page; blit_dst_seg and page_blit_req page segments (SPRITES, GFXTEXT).
-CLOCK = ('rect_queue', 'tick_channels', 'tick_channels_ptr', 'tick_counters', 'draw_base_seg', 'blit_dst_seg', 'page_blit_req', '_StartTime')   # and the C runtime's start time
+CLOCK = ('rect_queue', 'tick_channels', 'tick_channels_ptr', 'tick_counters', 'draw_base_seg', 'blit_dst_seg', 'page_blit_req', '_StartTime',   # and the C runtime's start time
+         'screen_pages_seg')   # The page segments (A000h/A200h) swap at each flip; compared by name only since
+                               # frames.ds_symbols reads the publics another module refers to (no `idle` in the map)
 VIDEO_MODE = 'video_mode'              # The mode the video menu chose, 0..5
 ASM_PAIR = 'joy_stick_bits'    # Assembly functions without a frame that the menus call every
 ASM_FAR = 'blit_page_to_page'  # pass; their hold points are of the kinds 'pair' and 'far-pair' (frames.hold_point)

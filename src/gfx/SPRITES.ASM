@@ -4,7 +4,7 @@
 ; Far entries, called by SPEAKER's C wrappers: _sprite_bank_fixup_far, _blit_desc_draw_far,
 ; _rect_show_far, _sprite_list_draw_far, _clip_rect_set_far, _draw_page_set_far,
 ; _sprite_list_prep_far, _flip_table_init_far and _sprite_draw_far. The first five dispatch by
-; _video_mode through T2D09..T2DC6 to the per-mode handlers: cga_* with cga_bank_fixup, cga_clip_rect_set, cga_list_draw and
+; _video_mode through bank_fixup_jt..clip_rect_set_jt to the per-mode handlers: cga_* with cga_bank_fixup, cga_clip_rect_set, cga_list_draw and
 ; cga_blit (mode 0); ega_* with ega_rect_show_ret, ega_bank_fixup, ega_clip_rect_set and ega_list_draw (modes 1 and 2: EGA and VGA share
 ; every handler); _tdy_blit and the tdy_rect_show.. group (mode 3, Tandy). The handlers (_ega_blit,
 ; _tdy_blit and the cga_*/ega_* labels) are declared 'label far' but are called near and end in retn.
@@ -15,8 +15,10 @@
 ; mode 0 draws into BIOS mode 0Dh with no palette (a black screen) and mode 3 sets no mode
 ; at all. The latent bugs noted in those handlers cannot show.
 ; The blitters patch their own code: the 'mov ax,0 / jmp ax'
-; at cblt_and_entry_patch, cblt_or_entry_patch, cblt_or_words_patch, cblt_and_words_patch, eblt_handler_patch and tblt_handler_patch get handler offsets from the
-; tables at the end (T3217...T333B). cs: variables live at w_0DED, w_11D5 and b_320E.
+; at cblt_and_entry_patch, cblt_or_entry_patch, cblt_or_words_patch, cblt_and_words_patch, eblt_handler_patch and tblt_handler_patch are patched before each blit.
+; The two *_entry_patch sites get one of two fixed offsets (the single-byte step or the word chain,
+; by the parity of the row's byte count); the other four get handler offsets from the tables at the end
+; (cblt_and_by_words...tblt_handlers). cs: variables live at spr_video_mode_save, eblt_mapmask_first and spr_mode_byte.
 ; Offers: _draw_page_ptr, _draw_page_ptr_seg, _draw_base_off, _draw_base_seg, _spr_src_off, _spr_dst_off,
 ;   _cga_mask_seg_add, _spr_work_ptr, _spr_work_buf, _flip_table, _spr_one_list, _spr_one_list_seg,
 ;   _cga_color_map, _sprite_list, _sprite_list_seg, _clip_left, _clip_x2_or_w, _clip_top, _clip_y2_or_h,
@@ -119,7 +121,7 @@ _DATA		ends
 ; ---- CGA (video mode 0): not live in this release (see the head of this file and GFXMODE's _mode_avail) ----
 ; _cga_rect_show (called near): copies a rectangle (x [bp+4..6], y [bp+8..10]) of the draw
 ; page to video memory at B800h, even and odd rows interleaved. cga_bank_fixup, cga_clip_rect_set and cga_list_draw below
-; are the CGA sprite bank fixup, clip setup and list walker (reached through T2D09..T2DC6).
+; are the CGA sprite bank fixup, clip setup and list walker (reached through bank_fixup_jt..clip_rect_set_jt).
 _cga_rect_show	label	far
 		mov	cx,[bp+6]
 		shr	cx,1
@@ -633,7 +635,8 @@ cga_clip_reject_j:
 
 ; _cga_spr_draw (called near): sets up the clip window and the blit descriptor at _blit_desc, then
 ; cga_blit blits it: patches the row entry (cblt_and_entry_patch/cblt_or_entry_patch) and the shift handlers
-; (cblt_and_words_patch/cblt_or_words_patch, from T3217/T324F) for the x parity, and loops w_3213 rows.
+; (cblt_and_words_patch/cblt_or_words_patch, from cblt_and_by_words/cblt_or_by_words) by the row's byte count (an odd count enters at the single-byte step;
+; the count of words picks the handler: cblt_and_by_words is the AND pass, cblt_or_by_words the OR pass), and loops blt_rows_left rows.
 ; spr_mode_abort aborts to DOS (text mode, print dl, int 20h).
 _cga_spr_draw	label	far
 		call	near ptr _cga_spr_clip
@@ -679,16 +682,16 @@ cga_draw_src_off:
 cga_blit:
 		mov	ax,[si+12h]
 		dec	ax
-		mov	cs:w_3213,ax
+		mov	cs:blt_rows_left,ax
 		mov	al,[si+17h]
-		mov	cs:b_3215,al
+		mov	cs:blt_clip_bits,al
 		mov	bx,[si+0Ch]
 		mov	ax,[si+10h]
 		sub	bx,ax
-		mov	cs:w_3211,bx
+		mov	cs:blt_dst_row_step,bx
 		mov	bx,[si+0Eh]
 		sub	bx,ax
-		mov	cs:w_320F,bx
+		mov	cs:blt_src_row_step,bx
 		test	ax,1
 		mov	bx,offset cblt_and_odd_byte
 		jne	short cblt_and_entry_set
@@ -703,23 +706,23 @@ cblt_or_entry_set:
 		mov	word ptr cs:cblt_or_entry_patch+1,bx
 		xchg	bx,ax
 		and	bx,-2
-		mov	ax,word ptr cs:T3217[bx]
+		mov	ax,word ptr cs:cblt_and_by_words[bx]
 		mov	word ptr cs:cblt_and_words_patch+1,ax
-		mov	ax,word ptr cs:T324F[bx]
+		mov	ax,word ptr cs:cblt_or_by_words[bx]
 		mov	word ptr cs:cblt_or_words_patch+1,ax
-		push	word ptr cs:w_3213
+		push	word ptr cs:blt_rows_left
 		push	ds
 		push	si
 		les	bp,[si+4]
 		mov	bl,[si+16h]
 		mov	cl,bl
 		xor	bh,bh
-		mov	di,word ptr cs:T3287[bx]
+		mov	di,word ptr cs:cblt_edge_masks[bx]
 		lds	si,[si+8]
 cblt_and_row:
 		mov	dx,di
 		not	dx
-		mov	al,cs:b_3215
+		mov	al,cs:blt_clip_bits
 		test	al,2
 		je	short cblt_and_entry_patch
 		mov	dl,es:[bp-1]
@@ -1208,27 +1211,27 @@ cblt_and_w1:
 		and	bx,di
 		mov	dx,bx
 		not	di
-		mov	al,cs:b_3215
+		mov	al,cs:blt_clip_bits
 		and	al,1
 		jne	short cblt_and_row_next
 		or	dx,di
 		and	[si],dh
 cblt_and_row_next:
-		dec	word ptr cs:w_3213
+		dec	word ptr cs:blt_rows_left
 		js	short cblt_or_setup
-		add	bp,cs:w_3211
-		add	si,cs:w_320F
+		add	bp,cs:blt_dst_row_step
+		add	si,cs:blt_src_row_step
 		jmp	cblt_and_row
 cblt_or_setup:
 		pop	si
 		pop	ds
-		pop	word ptr cs:w_3213
+		pop	word ptr cs:blt_rows_left
 		mov	cl,[si+16h]
 		les	bp,[si]
 		lds	si,[si+8]
 cblt_or_row:
 		mov	dx,0
-		mov	al,cs:b_3215
+		mov	al,cs:blt_clip_bits
 		test	al,2
 		je	short cblt_or_entry_patch
 		mov	dl,es:[bp-1]
@@ -1717,19 +1720,21 @@ cblt_or_w1:
 		and	bx,di
 		mov	dx,bx
 		not	di
-		mov	al,cs:b_3215
+		mov	al,cs:blt_clip_bits
 		and	al,1
 		jne	short cblt_or_row_next
 		or	[si],dh
 cblt_or_row_next:
-		dec	word ptr cs:w_3213
+		dec	word ptr cs:blt_rows_left
 		js	short cblt_done
-		add	bp,cs:w_3211
-		add	si,cs:w_320F
+		add	bp,cs:blt_dst_row_step
+		add	si,cs:blt_src_row_step
 		jmp	cblt_or_row
 cblt_done:
 		retn
 ; spr_mode_abort: abort (video_mode 4 in every table): text mode 3, print the character in al, int 20h.
+; Also reached from _ega_blit (eblt_bad_step, a step that is not 2 or 4) with AH = 1 and AL as it was: the
+; character printed is then whatever AL held.
 spr_mode_abort:
 		push	ax
 		mov	ax,3
@@ -1775,7 +1780,7 @@ ega_bank_done:
 		retn
 
 ; _ega_spr_image_fixup (called near): reorders the bytes of an image's 8-byte groups in place for the
-; video mode in _video_mode (saved in w_0DED). Its only caller is the EGA/VGA ega_bank_fixup, so the
+; video mode in _video_mode (saved in spr_video_mode_save). Its only caller is the EGA/VGA ega_bank_fixup, so the
 ; video_mode 0 branch (efix_dead_cga_row) is never reached: the CGA driver's fixup cga_bank_fixup does not call it.
 _ega_spr_image_fixup	label	far
 		push	ds
@@ -1784,7 +1789,7 @@ _ega_spr_image_fixup	label	far
 		push	ax
 		push	cx
 		mov	ax,word ptr _video_mode
-		mov	cs:w_0DED,ax
+		mov	cs:spr_video_mode_save,ax
 		lds	di,es:[di]
 		mov	cx,[di-2]
 		xchg	ch,cl
@@ -1815,7 +1820,7 @@ efix_header:
 		jne	efix_exit_j
 		mov	si,di
 ; video_mode 0 falls into efix_dead_cga_row: never reached (see above).
-		mov	ax,cs:w_0DED
+		mov	ax,cs:spr_video_mode_save
 		cmp	ax,0
 		jne	efix_row
 efix_dead_cga_row:
@@ -1953,7 +1958,7 @@ efix_exit:
 		pop	di
 		pop	ds
 		retn
-w_0DED		dw	0		; saved by _ega_spr_image_fixup (cs: variable)
+spr_video_mode_save		dw	0		; saved by _ega_spr_image_fixup (cs: variable)
 ; ega_clip_rect_set: EGA/VGA clip_rect_set (left, top, right, bottom at [bp+4..0Ah]).
 ega_clip_rect_set:
 		mov	ax,[bp+4]
@@ -2037,7 +2042,7 @@ ega_walk_x_snap:
 ega_walk_cull:
 		mov	bx,ax
 		and	bx,7
-		mov	cs:b_3216,bl
+		mov	cs:blt_x_shift,bl
 		sar	ax,1
 		sar	ax,1
 		sar	ax,1
@@ -2251,7 +2256,7 @@ ega_dead_m1_src_off:
 ega_draw_desc:
 		push	es
 		push	di
-		mov	al,cs:b_3216
+		mov	al,cs:blt_x_shift
 		mov	byte ptr _blit_shift,al
 		les	bp,es:[di+0Ch]
 		add	bp,word ptr _spr_src_off
@@ -2271,23 +2276,23 @@ ega_draw_desc:
 		retn
 
 ; _ega_blit ('label far' but called near, ends in retn; ds:si -> blit descriptor): EGA planar blit; programs the
-; graphics controller, picks a row handler from T328F by mode, patches eblt_handler_patch and
+; graphics controller, picks a row handler from eblt_step_modes by mode, patches eblt_handler_patch and
 ; the plane pattern words below, then runs the row handlers (eblt_col_40 on).
 _ega_blit	label	far
 		push	ds
 		mov	al,[si+17h]
-		mov	cs:b_3215,al
+		mov	cs:blt_clip_bits,al
 		mov	al,[si+16h]
-		mov	cs:b_3216,al
+		mov	cs:blt_x_shift,al
 		mov	ax,[si+12h]
 		dec	ax
-		mov	cs:w_3213,ax
+		mov	cs:blt_rows_left,ax
 		js	eblt_done
 eblt_setup:
 		mov	bx,[si+10h]
 		mov	ax,[si+0Eh]
 		sub	ax,bx
-		mov	cs:w_320F,ax
+		mov	cs:blt_src_row_step,ax
 		mov	cx,[si+0Ch]
 		sub	cx,bx
 		mov	al,[si+15h]
@@ -2339,7 +2344,7 @@ eblt_seq2_data:
 		mov	dx,ax
 		add	ax,ax
 		add	ax,dx
-		mov	bp,offset T328F
+		mov	bp,offset eblt_step_modes
 		add	bp,ax
 		mov	dx,cs:[bp+4]
 		mov	di,cs:[bp]
@@ -2348,28 +2353,28 @@ eblt_seq2_data:
 		mov	ax,cs:[bp+2]
 		push	ax
 		push	bx
-		mov	al,cs:b_320E
-		mov	bx,offset T11DA
+		mov	al,cs:spr_mode_byte
+		mov	bx,offset ega_plane_seq
 		and	al,40h
 		je	short eblt_planes_copy
-		mov	bx,offset T11E2
+		mov	bx,offset ega_plane_seq_alt
 eblt_planes_copy:
 		mov	ax,cs:[bx]
-		mov	cs:w_11D5,ax
+		mov	cs:eblt_mapmask_first,ax
 		mov	al,cs:[bx+2]
-		mov	cs:b_11D7,al
+		mov	cs:eblt_mapmask_2,al
 		mov	al,cs:[bx+4]
-		mov	cs:b_11D8,al
+		mov	cs:eblt_mapmask_3,al
 		mov	al,cs:[bx+6]
-		mov	cs:b_11D9,al
+		mov	cs:eblt_mapmask_4,al
 		pop	bx
 		pop	ax
 		les	bp,[si]
 		lds	si,[si+8]
-		mov	bl,cs:b_3216
+		mov	bl,cs:blt_x_shift
 		xor	bh,bh
 		add	bx,bx
-		mov	di,word ptr cs:T3325[bx]
+		mov	di,word ptr cs:eblt_edge_masks[bx]
 		cmp	dx,4
 		je	short eblt_step4
 		cmp	dx,2
@@ -2387,21 +2392,21 @@ eblt_step4:
 		add	cx,cx
 eblt_step2:
 		add	cx,cx
-		mov	cs:w_3211,cx
+		mov	cs:blt_dst_row_step,cx
 		jmp	ax
 ; Patched by the setup above: the plane pattern for the current mode.
-w_11D5		dw	0
-b_11D7		db	0
-b_11D8		db	0
-b_11D9		db	0
-T11DA		dw	0102h,2,4,8		; plane patterns, mode bit 40h clear
-T11E2		dw	0102h,2,8,4		; mode bit 40h set
+eblt_mapmask_first		dw	0
+eblt_mapmask_2		db	0
+eblt_mapmask_3		db	0
+eblt_mapmask_4		db	0
+ega_plane_seq		dw	0102h,2,4,8		; plane patterns, mode bit 40h clear
+ega_plane_seq_alt		dw	0102h,2,8,4		; mode bit 40h set
 eblt_col_40:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -2418,19 +2423,19 @@ eblt_col_40:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -2447,7 +2452,7 @@ eblt_col_39:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -2464,19 +2469,19 @@ eblt_col_39:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -2493,7 +2498,7 @@ eblt_col_38:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -2510,19 +2515,19 @@ eblt_col_38:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -2539,7 +2544,7 @@ eblt_col_37:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -2556,19 +2561,19 @@ eblt_col_37:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -2585,7 +2590,7 @@ eblt_col_36:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -2602,19 +2607,19 @@ eblt_col_36:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -2631,7 +2636,7 @@ eblt_col_35:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -2648,19 +2653,19 @@ eblt_col_35:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -2677,7 +2682,7 @@ eblt_col_34:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -2694,19 +2699,19 @@ eblt_col_34:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -2723,7 +2728,7 @@ eblt_col_33:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -2740,19 +2745,19 @@ eblt_col_33:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -2769,7 +2774,7 @@ eblt_col_32:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -2786,19 +2791,19 @@ eblt_col_32:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -2815,7 +2820,7 @@ eblt_col_31:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -2832,19 +2837,19 @@ eblt_col_31:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -2861,7 +2866,7 @@ eblt_col_30:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -2878,19 +2883,19 @@ eblt_col_30:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -2907,7 +2912,7 @@ eblt_col_29:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -2924,19 +2929,19 @@ eblt_col_29:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -2953,7 +2958,7 @@ eblt_col_28:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -2970,19 +2975,19 @@ eblt_col_28:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -2999,7 +3004,7 @@ eblt_col_27:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -3016,19 +3021,19 @@ eblt_col_27:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -3045,7 +3050,7 @@ eblt_col_26:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -3062,19 +3067,19 @@ eblt_col_26:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -3091,7 +3096,7 @@ eblt_col_25:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -3108,19 +3113,19 @@ eblt_col_25:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -3137,7 +3142,7 @@ eblt_col_24:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -3154,19 +3159,19 @@ eblt_col_24:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -3183,7 +3188,7 @@ eblt_col_23:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -3200,19 +3205,19 @@ eblt_col_23:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -3229,7 +3234,7 @@ eblt_col_22:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -3246,19 +3251,19 @@ eblt_col_22:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -3275,7 +3280,7 @@ eblt_col_21:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -3292,19 +3297,19 @@ eblt_col_21:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -3321,7 +3326,7 @@ eblt_col_20:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -3338,19 +3343,19 @@ eblt_col_20:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -3367,7 +3372,7 @@ eblt_col_19:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -3384,19 +3389,19 @@ eblt_col_19:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -3413,7 +3418,7 @@ eblt_col_18:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -3430,19 +3435,19 @@ eblt_col_18:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -3459,7 +3464,7 @@ eblt_col_17:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -3476,19 +3481,19 @@ eblt_col_17:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -3505,7 +3510,7 @@ eblt_col_16:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -3522,19 +3527,19 @@ eblt_col_16:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -3551,7 +3556,7 @@ eblt_col_15:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -3568,19 +3573,19 @@ eblt_col_15:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -3597,7 +3602,7 @@ eblt_col_14:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -3614,19 +3619,19 @@ eblt_col_14:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -3643,7 +3648,7 @@ eblt_col_13:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -3660,19 +3665,19 @@ eblt_col_13:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -3689,7 +3694,7 @@ eblt_col_12:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -3706,19 +3711,19 @@ eblt_col_12:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -3735,7 +3740,7 @@ eblt_col_11:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -3752,19 +3757,19 @@ eblt_col_11:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -3781,7 +3786,7 @@ eblt_col_10:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -3798,19 +3803,19 @@ eblt_col_10:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -3827,7 +3832,7 @@ eblt_col_9:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -3844,19 +3849,19 @@ eblt_col_9:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -3873,7 +3878,7 @@ eblt_col_8:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -3890,19 +3895,19 @@ eblt_col_8:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -3919,7 +3924,7 @@ eblt_col_7:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -3936,19 +3941,19 @@ eblt_col_7:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -3965,7 +3970,7 @@ eblt_col_6:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -3982,19 +3987,19 @@ eblt_col_6:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -4011,7 +4016,7 @@ eblt_col_5:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -4028,19 +4033,19 @@ eblt_col_5:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -4057,7 +4062,7 @@ eblt_col_4:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -4074,19 +4079,19 @@ eblt_col_4:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -4103,7 +4108,7 @@ eblt_col_3:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -4120,19 +4125,19 @@ eblt_col_3:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -4149,7 +4154,7 @@ eblt_col_2:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -4166,19 +4171,19 @@ eblt_col_2:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -4195,7 +4200,7 @@ eblt_col_1:
 		mov	dx,es:[bp+2]
 		add	bp,4
 		push	cx
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	ax,cl
 		ror	dx,cl
 		pop	cx
@@ -4212,19 +4217,19 @@ eblt_col_1:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 		inc	si
@@ -4236,7 +4241,7 @@ eblt_col_1:
 		and	bx,di
 		and	cx,di
 		not	di
-		mov	al,cs:b_3215
+		mov	al,cs:blt_clip_bits
 		and	al,1
 		jne	short eblt_row_next
 		mov	ax,bx
@@ -4246,35 +4251,35 @@ eblt_col_1:
 		mov	al,8
 		out	dx,ax
 		mov	dx,3C4h
-		mov	ax,cs:w_11D5
+		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,cs:b_11D7
+		mov	al,cs:eblt_mapmask_2
 		out	dx,al
 		mov	[si],bh
-		mov	al,cs:b_11D8
+		mov	al,cs:eblt_mapmask_3
 		out	dx,al
 		mov	[si],cl
-		mov	al,cs:b_11D9
+		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
 eblt_row_next:
-		dec	word ptr cs:w_3213
+		dec	word ptr cs:blt_rows_left
 		js	short eblt_done
-		add	bp,cs:w_3211
-		add	si,cs:w_320F
+		add	bp,cs:blt_dst_row_step
+		add	si,cs:blt_src_row_step
 eblt_row_start:
 		xor	bx,bx
 		xor	cx,cx
-		mov	al,cs:b_3215
+		mov	al,cs:blt_clip_bits
 		and	al,2
 		je	short eblt_row_go
 		mov	bx,es:[bp-4]
 		mov	ax,es:[bp-2]
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	bx,cl
 		ror	ax,cl
 		mov	cx,ax
@@ -4914,10 +4919,10 @@ eblt_m1_col_1:
 		inc	si
 		pop	dx
 eblt_m1_row_next:
-		dec	word ptr cs:w_3213
+		dec	word ptr cs:blt_rows_left
 		js	short eblt_m1_done_j
-		add	bp,cs:w_3211
-		add	si,cs:w_320F
+		add	bp,cs:blt_dst_row_step
+		add	si,cs:blt_src_row_step
 eblt_m1_row_start:
 		jmp	short eblt_handler_patch
 eblt_m1_done_j:
@@ -5298,7 +5303,7 @@ tdy_walk_test:
 		and	bl,1
 		add	bl,bl
 		add	bl,bl
-		mov	cs:b_3216,bl
+		mov	cs:blt_x_shift,bl
 		sar	ax,1
 		mov	_spr_col,ax
 		mov	ax,es:[di+2]
@@ -5505,7 +5510,7 @@ tdy_dead_m1_src_off:
 tdy_draw_desc:
 		push	es
 		push	di
-		mov	al,cs:b_3216
+		mov	al,cs:blt_x_shift
 		mov	byte ptr _blit_shift,al
 ; original's bug (latent: the menu only selects EGA/VGA): no es: override, so the sprite struct is
 ; read through DS (the EGA twin at ega_draw_desc uses es:[di+0Ch]).
@@ -5527,23 +5532,23 @@ tdy_draw_desc:
 		retn
 
 ; _tdy_blit ('label far' but called near, ends in retn; ds:si -> blit descriptor): draws a byte-plane image row by row;
-; selects a row routine from T3335 by mode [si+15h], patches the mov ax at tblt_handler_patch
-; with the per-row handler, and loops w_3213 rows.
+; selects a row routine from tblt_step_mode by mode [si+15h], patches the mov ax at tblt_handler_patch
+; with the per-row handler, and loops blt_rows_left rows.
 _tdy_blit	label	far
 		push	ds
 		mov	al,[si+17h]
-		mov	cs:b_3215,al
+		mov	cs:blt_clip_bits,al
 		mov	al,[si+16h]
-		mov	cs:b_3216,al
+		mov	cs:blt_x_shift,al
 		mov	ax,[si+12h]
 		dec	ax
-		mov	cs:w_3213,ax
+		mov	cs:blt_rows_left,ax
 		js	tblt_done
 tblt_setup:
 		mov	bx,[si+10h]
 		mov	ax,[si+0Eh]
 		sub	ax,bx
-		mov	cs:w_320F,ax
+		mov	cs:blt_src_row_step,ax
 		mov	cx,[si+0Ch]
 		sub	cx,bx
 		mov	al,[si+15h]
@@ -5554,7 +5559,7 @@ tblt_setup:
 		mov	di,ax
 		add	ax,ax
 		add	ax,di
-		mov	bp,offset T3335
+		mov	bp,offset tblt_step_mode
 		add	bp,ax
 		mov	di,cs:[bp]
 		mov	ax,cs:[bx+di]
@@ -5562,12 +5567,12 @@ tblt_setup:
 		mov	ax,cs:[bp+2]
 		les	bp,[si]
 		lds	si,[si+8]
-		mov	bl,cs:b_3216
+		mov	bl,cs:blt_x_shift
 		xor	bh,bh
 		sar	bx,1
 		sar	bx,1
-		mov	dl,byte ptr cs:T33FB[bx]
-		mov	cs:w_3211,cx
+		mov	dl,byte ptr cs:tblt_edge_mask[bx]
+		mov	cs:blt_dst_row_step,cx
 		jmp	ax
 tblt_row:
 		push	dx
@@ -5589,7 +5594,7 @@ tblt_byte_plain:
 tblt_byte_shift:
 		mov	al,es:[bp]
 		inc	bp
-		mov	cl,cs:b_3216
+		mov	cl,cs:blt_x_shift
 		ror	al,cl
 		mov	ah,al
 		and	al,dl
@@ -5607,19 +5612,19 @@ tblt_byte_shift:
 		dec	dh
 		jne	tblt_byte_shift
 		pop	dx
-		mov	al,cs:b_3215
+		mov	al,cs:blt_clip_bits
 		and	al,1
-		jne	short tblt_row_next
+		jne	short tblt_row_next	; the target is the next instruction: the test of bit 0 does nothing
 tblt_row_next:
-		dec	word ptr cs:w_3213
+		dec	word ptr cs:blt_rows_left
 		js	short tblt_done
-		add	bp,cs:w_3211
-		add	si,cs:w_320F
+		add	bp,cs:blt_dst_row_step
+		add	si,cs:blt_src_row_step
 tblt_row_start:
-		mov	cl,cs:b_3216
-		mov	di,offset T2BE8
+		mov	cl,cs:blt_x_shift
+		mov	di,offset tdy_nibble_masks
 		xor	bl,bl
-		mov	al,cs:b_3215
+		mov	al,cs:blt_clip_bits
 		and	al,2
 		je	short tblt_row_go
 		mov	bl,es:[bp-1]
@@ -5632,11 +5637,11 @@ tblt_row_go:
 tblt_done:
 		pop	ds
 		retn
-		jmp	tblt_done
+		jmp	tblt_done	; dead: nothing reaches it
 tblt_handler_patch:
 		mov	ax,0
 		jmp	ax
-T2BE8		db	0FFh,15 dup (0F0h)	; 16x16 nibble mask table for _tdy_blit
+tdy_nibble_masks		db	0FFh,15 dup (0F0h)	; 16x16 nibble mask table for _tdy_blit
 		db	0Fh,15 dup (0)
 		db	0Fh,15 dup (0)
 		db	0Fh,15 dup (0)
@@ -5672,7 +5677,7 @@ _sprite_bank_fixup_far	label	far
 		push	bp
 		push	ds
 		push	es
-		mov	bx,offset T2D09
+		mov	bx,offset bank_fixup_jt
 		mov	di,word ptr _video_mode
 		add	di,di
 		mov	ax,cs:[bx+di]
@@ -5684,7 +5689,7 @@ _sprite_bank_fixup_far	label	far
 		pop	si
 		pop	di
 		retf
-T2D09	dw	cga_bank_fixup,ega_bank_fixup,ega_bank_fixup,tdy_bank_fixup,spr_mode_abort,bank_fixup_m5_ret
+bank_fixup_jt	dw	cga_bank_fixup,ega_bank_fixup,ega_bank_fixup,tdy_bank_fixup,spr_mode_abort,bank_fixup_m5_ret
 
 ; _blit_desc_draw_far (dx:ax = blit descriptor): the mode's blitter with ds:si = the descriptor.
 _blit_desc_draw_far	label	far
@@ -5697,7 +5702,7 @@ _blit_desc_draw_far	label	far
 		mov	ds,bx
 		mov	ds,dx
 		mov	si,ax
-		mov	bx,offset T2D37
+		mov	bx,offset blit_desc_jt
 		mov	di,word ptr _video_mode
 		add	di,di
 		mov	ax,cs:[bx+di]
@@ -5708,7 +5713,7 @@ _blit_desc_draw_far	label	far
 		pop	si
 		pop	di
 		retf
-T2D37	dw	cga_blit,_ega_blit,_ega_blit,_tdy_blit,spr_mode_abort,blit_desc_m5_ret
+blit_desc_jt	dw	cga_blit,_ega_blit,_ega_blit,_tdy_blit,spr_mode_abort,blit_desc_m5_ret
 
 ; _rect_show_far (arguments at the caller's [bp+4..0Ah]): the mode's rectangle copy to the screen.
 _rect_show_far	label	far
@@ -5719,7 +5724,7 @@ _rect_show_far	label	far
 		push	es
 		mov	ax,DGROUP
 		mov	ds,ax
-		mov	bx,offset T2D61
+		mov	bx,offset rect_show_jt
 		mov	di,word ptr _video_mode
 		add	di,di
 		mov	ax,cs:[bx+di]
@@ -5730,7 +5735,7 @@ _rect_show_far	label	far
 		pop	si
 		pop	di
 		retf
-T2D61	dw	_cga_rect_show,ega_rect_show_ret,ega_rect_show_ret,tdy_rect_show,spr_mode_abort,rect_show_m5_ret
+rect_show_jt	dw	_cga_rect_show,ega_rect_show_ret,ega_rect_show_ret,tdy_rect_show,spr_mode_abort,rect_show_m5_ret
 
 ; _sprite_list_draw_far (list pointer at the caller's [bp+4]): loads _draw_base_off/_seg from the
 ; current draw page, then the mode's list walker.
@@ -5749,7 +5754,7 @@ _sprite_list_draw_far	label	far
 		pop	ds
 		mov	word ptr _draw_base_off,si
 		mov	word ptr _draw_base_seg,ax
-		mov	bx,offset T2D9C
+		mov	bx,offset list_draw_jt
 		mov	di,word ptr _video_mode
 		add	di,di
 		mov	ax,cs:[bx+di]
@@ -5760,7 +5765,7 @@ _sprite_list_draw_far	label	far
 		pop	si
 		pop	di
 		retf
-T2D9C	dw	cga_list_draw,ega_list_draw,ega_list_draw,tdy_list_draw,spr_mode_abort,list_draw_m5_ret
+list_draw_jt	dw	cga_list_draw,ega_list_draw,ega_list_draw,tdy_list_draw,spr_mode_abort,list_draw_m5_ret
 
 ; _clip_rect_set_far (arguments at the caller's [bp+4..0Ah]): the mode's clip setup.
 _clip_rect_set_far	label	far
@@ -5771,7 +5776,7 @@ _clip_rect_set_far	label	far
 		push	es
 		mov	ax,DGROUP
 		mov	ds,ax
-		mov	bx,offset T2DC6
+		mov	bx,offset clip_rect_set_jt
 		mov	di,word ptr _video_mode
 		add	di,di
 		mov	ax,cs:[bx+di]
@@ -5782,7 +5787,7 @@ _clip_rect_set_far	label	far
 		pop	si
 		pop	di
 		retf
-T2DC6	dw	cga_clip_rect_set,ega_clip_rect_set,ega_clip_rect_set,tdy_clip_rect_set,spr_mode_abort,clip_set_m5_ret
+clip_rect_set_jt	dw	cga_clip_rect_set,ega_clip_rect_set,ega_clip_rect_set,tdy_clip_rect_set,spr_mode_abort,clip_set_m5_ret
 
 ; _draw_page_set_far (page index at the caller's [bp+4]): points _draw_page_ptr at that entry of _screen_pages.
 _draw_page_set_far	label	far
@@ -5808,7 +5813,7 @@ _draw_page_set_far	label	far
 ; tests the wrong byte), prep_plain_skip (bit 80h only: nothing; the mirror path after it is dead).
 ; The inner labels too. unpack_flip_b1..b7 and unpack_noflip_b1..b7: where the group's byte 1..7
 ; is taken if its control bit is set (byte 0 is taken at the group label itself); unpack_flip_order: all
-; eight are read, the CGA byte order if cs:w_0DED is 0; unpack_flip_store: the four held bytes are stored;
+; eight are read, the CGA byte order if cs:spr_video_mode_save is 0; unpack_flip_store: the four held bytes are stored;
 ; unpack_flip_row_end; unpack_noflip_last: byte 7 is stored. dead_mirror_plain / dead_mirror_row /
 ; dead_mirror_group / dead_mirror_store: the unreachable mirror path for plain images.
 _sprite_list_prep_far	label	far
@@ -6038,7 +6043,7 @@ unpack_flip_b7:
 unpack_flip_order:
 		stosb
 		mov	cl,ah
-		mov	ax,cs:w_0DED
+		mov	ax,cs:spr_video_mode_save
 		cmp	ax,0
 		jne	short unpack_flip_store
 		mov	ax,es:[di-2]
@@ -6229,7 +6234,7 @@ dead_mirror_group:
 		xlatb
 		mov	[di],al
 		inc	di
-		mov	ax,cs:w_0DED
+		mov	ax,cs:spr_video_mode_save
 		cmp	ax,0
 		jne	short dead_mirror_store
 		mov	ax,[di-2]
@@ -6333,7 +6338,7 @@ flip_init_done:
 		pop	di
 		retf
 
-; _sprite_draw_far(far ptr p): saves p in _spr_one_list, its mode byte p[10] in b_320E,
+; _sprite_draw_far(far ptr p): saves p in _spr_one_list, its mode byte p[10] in spr_mode_byte,
 ; then calls _sprite_list_prep_far and _sprite_list_draw_far with &_spr_one_list.
 _sprite_draw_far	label	far
 		push	di
@@ -6350,7 +6355,7 @@ _sprite_draw_far	label	far
 		mov	es,dx
 		mov	di,ax
 		mov	al,es:[di+0Ah]
-		mov	cs:b_320E,al
+		mov	cs:spr_mode_byte,al
 		mov	bp,sp
 		mov	ax,DGROUP
 		push	ax
@@ -6379,39 +6384,40 @@ _sprite_draw_far	label	far
 		pop	si
 		pop	di
 		retf
-b_320E		db	0		; mode byte (p[10]) from _sprite_draw_far
-w_320F		dw	0
-w_3211		dw	0
-w_3213		dw	0
-b_3215		db	0
-b_3216		db	0		; bit shift (x & 7)
+spr_mode_byte		db	0		; mode byte (p[10]) from _sprite_draw_far
+blt_src_row_step		dw	0
+blt_dst_row_step		dw	0
+blt_rows_left		dw	0
+blt_clip_bits		db	0
+blt_x_shift		db	0		; bit shift (x & 7)
 
-; Tables: T3217/T324F/T3287 are code offsets into _cga_spr_draw's blitter (patched in),
-; T3335 holds (table, entry) pairs per blit mode for _tdy_blit, T33FB the edge masks.
-T3217		dw	cblt_and_row_next,cblt_and_w1,cblt_and_w2,cblt_and_w3,cblt_and_w4,cblt_and_w5,cblt_and_w6,cblt_and_w7	; shift handlers in cga_blit, even x
+; Tables: cblt_and_by_words and cblt_or_by_words are code offsets into cga_blit (patched in), indexed by the
+; row's count of words; cblt_edge_masks are masks, not code. eblt_step_modes and tblt_step_mode hold
+; triples (handler list, entry, step); tblt_edge_mask is the Tandy edge mask.
+cblt_and_by_words		dw	cblt_and_row_next,cblt_and_w1,cblt_and_w2,cblt_and_w3,cblt_and_w4,cblt_and_w5,cblt_and_w6,cblt_and_w7	; AND pass (mask) of cga_blit, by count of words
 		dw	cblt_and_w8,cblt_and_w9,cblt_and_w10,cblt_and_w11,cblt_and_w12,cblt_and_w13,cblt_and_w14,cblt_and_w15
 		dw	cblt_and_w16,cblt_and_w17,cblt_and_w18,cblt_and_w19,cblt_and_w20,cblt_and_w21,cblt_and_w22,cblt_and_w23
 		dw	cblt_and_w24,cblt_and_w25,cblt_and_w26,cblt_and_w27
-T324F		dw	cblt_or_row_next,cblt_or_w1,cblt_or_w2,cblt_or_w3,cblt_or_w4,cblt_or_w5,cblt_or_w6,cblt_or_w7	; odd x
+cblt_or_by_words		dw	cblt_or_row_next,cblt_or_w1,cblt_or_w2,cblt_or_w3,cblt_or_w4,cblt_or_w5,cblt_or_w6,cblt_or_w7	; OR pass (image), by count of words
 		dw	cblt_or_w8,cblt_or_w9,cblt_or_w10,cblt_or_w11,cblt_or_w12,cblt_or_w13,cblt_or_w14,cblt_or_w15
 		dw	cblt_or_w16,cblt_or_w17,cblt_or_w18,cblt_or_w19,cblt_or_w20,cblt_or_w21,cblt_or_w22,cblt_or_w23
 		dw	cblt_or_w24,cblt_or_w25,cblt_or_w26,cblt_or_w27
-T3287		dw	0FFFFh,3FFFh,0FFFh,03FFh	; edge masks
-T328F		dw	offset T329B,eblt_row_start,4	; per mode: handler list, entry, step
-		dw	offset T32ED,eblt_m1_row_start,2
-T329B		dw	eblt_row_next,eblt_col_1,eblt_col_2,eblt_col_3,eblt_col_4,eblt_col_5,eblt_col_6,eblt_col_7
+cblt_edge_masks		dw	0FFFFh,3FFFh,0FFFh,03FFh	; edge masks
+eblt_step_modes		dw	offset eblt_col_handlers,eblt_row_start,4	; per mode: handler list, entry, step
+		dw	offset eblt_m1_col_handlers,eblt_m1_row_start,2
+eblt_col_handlers		dw	eblt_row_next,eblt_col_1,eblt_col_2,eblt_col_3,eblt_col_4,eblt_col_5,eblt_col_6,eblt_col_7
 		dw	eblt_col_8,eblt_col_9,eblt_col_10,eblt_col_11,eblt_col_12,eblt_col_13,eblt_col_14,eblt_col_15
 		dw	eblt_col_16,eblt_col_17,eblt_col_18,eblt_col_19,eblt_col_20,eblt_col_21,eblt_col_22,eblt_col_23
 		dw	eblt_col_24,eblt_col_25,eblt_col_26,eblt_col_27,eblt_col_28,eblt_col_29,eblt_col_30,eblt_col_31
 		dw	eblt_col_32,eblt_col_33,eblt_col_34,eblt_col_35,eblt_col_36,eblt_col_37,eblt_col_38,eblt_col_39
 		dw	eblt_col_40
-T32ED		dw	eblt_m1_row_next,eblt_m1_col_1,eblt_m1_col_2,eblt_m1_col_3,eblt_m1_col_4,eblt_m1_col_5,eblt_m1_col_6,eblt_m1_col_7
+eblt_m1_col_handlers		dw	eblt_m1_row_next,eblt_m1_col_1,eblt_m1_col_2,eblt_m1_col_3,eblt_m1_col_4,eblt_m1_col_5,eblt_m1_col_6,eblt_m1_col_7
 		dw	eblt_m1_col_8,eblt_m1_col_9,eblt_m1_col_10,eblt_m1_col_11,eblt_m1_col_12,eblt_m1_col_13,eblt_m1_col_14,eblt_m1_col_15
 		dw	eblt_m1_col_16,eblt_m1_col_17,eblt_m1_col_18,eblt_m1_col_19,eblt_m1_col_20,eblt_m1_col_21,eblt_m1_col_22,eblt_m1_col_23
 		dw	eblt_m1_col_24,eblt_m1_col_25,eblt_m1_col_26,eblt_m1_col_27
-T3325		dw	0FFFFh,7F7Fh,3F3Fh,1F1Fh,0F0Fh,0707h,0303h,0101h	; edge masks
-T3335		dw	offset T333B,tblt_row_start,4	; _tdy_blit: handler list, entry, step
-T333B		dw	tblt_row_next,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row
+eblt_edge_masks		dw	0FFFFh,7F7Fh,3F3Fh,1F1Fh,0F0Fh,0707h,0303h,0101h	; edge masks
+tblt_step_mode		dw	offset tblt_handlers,tblt_row_start,4	; _tdy_blit: handler list, entry, step
+tblt_handlers		dw	tblt_row_next,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row
 		dw	tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row
 		dw	tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row
 		dw	tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row
@@ -6423,7 +6429,7 @@ T333B		dw	tblt_row_next,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tb
 		dw	tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row
 		dw	tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row
 		dw	tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row,tblt_row
-T33FB		dw	0FFFh
+tblt_edge_mask		dw	0FFFh
 
 S0CEC_TEXT	ends
 		end
