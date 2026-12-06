@@ -7,7 +7,9 @@
    disk_check for the disk-swap prompt, and video_mode_set (int 10h).
    Offers: those functions (disk.h). Needs: the C library only; the callers pass their own tables.
    File N of the original: compiled without -N (no stack checks), unlike the game's files, and with its
-   own _DATA and three _BSS variables (my reading: a module written apart from the game's files). */
+   own _DATA and three _BSS variables (my reading: a module written apart from the game's files).
+   port: dos-only: it advances a far pointer by its words and calls DOS directly; the port's
+   src/port/diskio.c gives the same functions on the host's files. */
 /* Boundary: PROVED by the bytes: compiled without the stack check, unlike the code before it, and word-aligned after the pad byte at 711Fh. */
 /* Neighbours: uses nothing; used by STARTUP (5), GAME (4), HISCORE (4). */
 #include "bumpy.h"
