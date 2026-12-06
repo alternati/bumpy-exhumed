@@ -20,6 +20,8 @@ BALL_OUT = 'ball_out_b0'               # 1 when the ball has left through the ex
 FINISHED = 'g_finished_board'          # 1 when the level is finished
 DEAD = 'balldead'                      # 1 when the ball is dead
 MON_SPR = 'mon_spr'                    # The monster's sprite record (struct s_drawspr)
+MODE_AVAIL = 'mode_avail'              # Six bytes, 1 = the video menu prints that mode's line
+MENU_STRS = 'menu_mode_strs'           # the menu's six 15-byte lines
 # functions (symbols.tsv 0000:XXXX)
 LOOP_A = 'mon_think'                # called once a main-loop pass: the hold point
 LOOP_B = 'mon_check_catch'    # called right after it: step_loop's second point

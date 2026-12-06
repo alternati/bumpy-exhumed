@@ -5775,6 +5775,11 @@ _draw_page_set_far	label	far
 
 ; _sprite_list_prep_far (far ptr at [bp+4]): points _spr_work_ptr at the buffer _spr_work_buf and
 ; resolves and unpacks every sprite of a list (called by _sprite_draw_far).
+; Its labels are named, not numbered (they were L2E00..L3068): prep_sprite (the list loop: one
+; record), prep_next (the next record), prep_packed (the format byte has bit 40h or 80h), unpack_packed
+; (bit 40h: the header is copied to the work buffer), unpack_flip / unpack_flip_row / unpack_flip_group /
+; unpack_flip_end (the record's flip: the mirror image, right), unpack_noflip_group (no flip: the loop that
+; tests the wrong byte), prep_plain_skip (bit 80h only: nothing; the mirror path after it is dead).
 _sprite_list_prep_far	label	far
 		push	di
 		push	si
@@ -5785,7 +5790,7 @@ _sprite_list_prep_far	label	far
 		mov	ds,ax
 		les	si,[bp+4]
 		mov	word ptr _spr_work_ptr,offset _spr_work_buf
-L2E00:
+prep_sprite:
 		push	es
 		les	bx,es:[si]
 		mov	ax,es
@@ -5865,15 +5870,15 @@ L2E90:
 		mov	al,[di-0Ah]
 		mov	es:[bx+0Bh],al
 		and	al,0C0h
-		jne	short L2EA2
-L2E9B:
+		jne	short prep_packed
+prep_next:
 		add	si,4
 		pop	es
-		jmp	L2E00
-L2EA2:
+		jmp	prep_sprite
+prep_packed:
 		test	al,40h
-		je	L3068
-L2EA9:
+		je	prep_plain_skip
+unpack_packed:
 		push	si
 		push	di
 		mov	dh,es:[bx+0Ah]
@@ -5897,15 +5902,15 @@ L2EA9:
 		add	si,ax
 		mov	cx,ax
 		test	dh,20h
-		je	L3003
-L2EE9:
+		je	unpack_noflip_group
+unpack_flip:
 		mov	cx,[bx-4]
 		mov	bp,cx
 		shl	cx,1
 		sub	di,cx
 		sub	di,8
 		mov	cx,[bx-2]
-L2EF8:
+unpack_flip_row:
 		push	cx
 		mov	cx,bp
 		shl	cx,1
@@ -5914,7 +5919,7 @@ L2EF8:
 		mov	cx,bp
 		shr	cx,1
 		shr	cx,1
-L2F07:
+unpack_flip_group:
 		push	cx
 		mov	cl,[bx]
 		inc	bx
@@ -6028,29 +6033,29 @@ L2FD0:
 		dec	cx
 		or	cx,cx
 		je	short L2FE9
-		jmp	L2F07
+		jmp	unpack_flip_group
 L2FE9:
 		pop	cx
 		dec	cx
 		or	cx,cx
-		je	short L2FF2
-		jmp	L2EF8
-L2FF2:
+		je	short unpack_flip_end
+		jmp	unpack_flip_row
+unpack_flip_end:
 		shl	bp,1
 		add	di,bp
 		add	di,8
 		mov	es:_spr_work_ptr,di
 		pop	di
 		pop	si
-		jmp	L2E9B
+		jmp	prep_next
 ; Likely an original bug: the control byte goes to CL but the eight `shl cx,1` below test CH's
 ; bits, the high byte of the group count (0 for a sprite of less than 256 groups): no image byte is ever
 ; read. An earlier pass (tools/packed_sprite.py reads the buffer back): each group unpacks to 00 00 00 00 00 0F 00 00
 ; for a control byte FFh; the 0Fh is the control's bits 4..1, shifted into CH after the `xor ch,ch` and
-; stored by `mov al,ch` (on screen: a block 4 pixels wide). The flip path (L2EE9) tests CL and unpacks
+; stored by `mov al,ch` (on screen: a block 4 pixels wide). The flip path (unpack_flip) tests CL and unpacks
 ; right: the buffer is the exact mirror image. sprite_list_prep_far is not dispatched by video mode: CGA
 ; and Tandy unpack through this same loop. The game ships no packed sprite.
-L3003:
+unpack_noflip_group:
 		push	cx
 		mov	cl,[bx]
 		inc	bx
@@ -6113,13 +6118,13 @@ L3047:
 L305A:
 		stosb
 		pop	cx
-		loop	L3003
+		loop	unpack_noflip_group
 		mov	es:_spr_work_ptr,di
 		pop	di
 		pop	si
-		jmp	L2E9B
-L3068:
-		jmp	L2E9B
+		jmp	prep_next
+prep_plain_skip:
+		jmp	prep_next
 ; dead code: nothing reaches this (to _flip_table_init_far): a mirror path for unpacked images.
 		push	si
 		push	di
@@ -6221,7 +6226,7 @@ L3110:
 		mov	es:_spr_work_ptr,di
 		pop	di
 		pop	si
-		jmp	L2E9B
+		jmp	prep_next
 
 ; _flip_table_init_far: builds _flip_table (the CGA branch reverses 2-bit pairs).
 _flip_table_init_far	label	far

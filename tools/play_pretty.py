@@ -153,13 +153,43 @@ def start_cell(world):
     return bumdec.levels(bumdec.unpack(open(os.path.join(d, 'D%d.BUM' % world), 'rb').read()))[0]['start'] - 1
 
 
+class NotOffered(Exception):
+    """The video menu has no line for the key asked for. Not a RuntimeError: started() does not try
+    again (`--video F1` cost three sessions and four minutes before it failed)."""
+
+
+def menu_keys(s):
+    """The keys the video menu offers, {'F2': 'EGA', 'F3': 'VGA'}: the lines of menu_mode_strs whose
+    mode_avail byte is 1, read from the game's memory as _video_menu_far reads them (the emulator's text
+    screen is not in the memory a d: step reads: B800:0 dumps as zeros); {} when they do not read as lines"""
+    import re
+    at = {}
+    for l in open(os.path.join(ROOT, 'symbols.tsv')):
+        f = l.split('\t')
+        if len(f) > 1 and f[0][1:] in (N.MODE_AVAIL, N.MENU_STRS) and f[1].startswith('DS:'): at[f[0][1:]] = int(f[1][3:], 16)
+    if len(at) != 2: return {}
+    avail = s.dump('av', ds(at[N.MODE_AVAIL]), 6); lines = s.dump('ml', ds(at[N.MENU_STRS]), 90).decode('latin1')
+    out = {}
+    for i in range(6):
+        m = re.match(r'< (F\d) >: (\w+) *\$', lines[15 * i:15 * i + 15])
+        if not m: return {}
+        if avail[i] == 1: out[m.group(1)] = m.group(2)
+    return out
+
+
 def pretty(s, log=print, poke=True, password=PASSWORD, video='F3'):
     """into level 1 of PASSWORD's world (PRETTY by default); returns (fl1, cell) at the start"""
     PASSWORD = password; world = WORLDS.index(password) + 2; home = start_cell(world)
     # VIDEO is the first menu's key. Under the emulator the menu offers F2 (EGA) and F3 (VGA, every
     # control) only; the strings for F1 CGA, F4 Tandy, F5 MCGA and F6 VGA256 exist but those keys do nothing
     # here (the menu stays up and the start fails at the copy-protection question).
-    s.steps('w:10000', 'k:' + video, 'w:5000', 'k:F5', 'w:15000', 'k:Space', 'w:10000')
+    # The menu is S0AB9B's _video_menu_far: it prints the lines whose _mode_avail byte is 1 (a fixed
+    # table in the EXE: 0,1,1,0,0,0; nothing writes it, no hardware is asked) and waits for F2 or F3 only.
+    s.steps('w:10000')
+    offered = menu_keys(s)
+    if offered and video not in offered:
+        raise NotOffered('the video menu offers %s: no %s' % (', '.join('%s (%s)' % kv for kv in sorted(offered.items())), video))
+    s.steps('k:' + video, 'w:5000', 'k:F5', 'w:15000', 'k:Space', 'w:10000')
     for _ in range(3): s.steps('k:ArrowDown', 'w:300')
     s.steps('k:Enter', 'w:3000')                                   # the password screen
     pa = LETTERS
@@ -249,6 +279,8 @@ class started:
                 self.s.close(); self.s = None
                 if n == tries: raise
                 log('start %d of %d failed (%s): a new session' % (n, tries, e))
+            except BaseException:                        # NotOffered, a signal: no retry, and no session left behind
+                self.s.close(); self.s = None; raise
 
     def __exit__(self, *x):
         if self.s: self.s.close()
