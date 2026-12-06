@@ -267,6 +267,7 @@ void game_loop(void)
     } while (g_finished_board != 0 || balldead != 0);
 }
 
+/* Harderr hook, graphics, input, timer, clip, file table, zeroes the game state, first level. */
 void game_startup(void)
 {
     disk_err_install(disk_err_retry, disk_swap_prompt);
@@ -314,6 +315,7 @@ void clip_full(void)
     draw_page_set(1);
 }
 
+/* Allocates the font, arrow, D1.PAV, level, I/O and .BUM buffers; 0xFF on failure. */
 unsigned char buffers_alloc(void)
 {
     unsigned char err = 0;
@@ -376,6 +378,7 @@ void pal_level_apply(void)
     pal_set(game_pal);
 }
 
+/* Copies the level's 16 palette words (curlvl10->pal) into game_pal, bytes swapped. */
 void pal_from_level(void)
 {
     unsigned char i;
@@ -389,6 +392,7 @@ void pal_from_level(void)
     }
 }
 
+/* Harderr handler: returns 1 (retry); passed to disk_err_install by game_startup. */
 int disk_err_retry(void)
 {
     return 1;

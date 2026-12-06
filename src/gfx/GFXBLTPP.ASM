@@ -5,7 +5,7 @@
 ; _blt_pp_planar and every other mode to a bare retn. Draw ops through _blt_pp_op_jt: 0 copy,
 ; 1 nothing, 2 special (nothing here), 3 or, 4 and, 5 xor, 6 masked (colour 0 transparent).
 ; Both pages have 40 bytes per row. The copy uses write mode 1 (the four planes go through the
-; latches in one pass). Patched code: 21h/09h/31h (and/or/xor) at L11B7+1.
+; latches in one pass). Patched code: 21h/09h/31h (and/or/xor) at pp_logic_patch+1.
 ;
 ; One of the seven modules of the graphics driver segment at paragraph 0AB9h (GFXRECT, GFXMODE..GFXTEXT;
 ; each adds to S0AB9_TEXT, para public: the zero pads between them are TLINK's). Hand-written
@@ -92,9 +92,9 @@ _blt_pp_copy	proc	far
 		mov	cx,ds:_blt_w
 		mov	dh,cl
 		pop	ds
-L10A0:
+pp_copy_row:
 		cmp	dl,0
-		je	short L10B7
+		je	short pp_copy_done
 		dec	dl
 		rep	movsb
 		mov	cl,dh
@@ -102,8 +102,8 @@ L10A0:
 		sub	di,cx
 		add	si,40	; page row = 40 bytes
 		add	di,40
-		jmp	L10A0
-L10B7:
+		jmp	pp_copy_row
+pp_copy_done:
 		retn
 _blt_pp_copy	endp
 
@@ -120,18 +120,18 @@ _blt_pp_masked	proc	far
 		mov	cx,ds:_blt_w
 		mov	bh,cl
 		pop	ds
-		jcxz	short L10D0
-		jmp	short L10D3
-L10D0:
-		jmp	L1155
-L10D3:
+		jcxz	short pp_msk_none
+		jmp	short pp_msk_start
+pp_msk_none:
+		jmp	pp_msk_done
+pp_msk_start:
 		mov	dx,3CEh
-L10D6:
+pp_msk_row:
 		cmp	bl,0
-		je	short L1155
+		je	short pp_msk_done
 		dec	bl
 		shr	cx,1
-L10DF:
+pp_msk_word:
 		mov	ax,805h	; index 5 = mode: read mode 1 (colour compare), write mode 0
 		out	dx,ax
 		mov	ax,[si]
@@ -176,42 +176,42 @@ L10DF:
 		mov	es:[di],ax
 		add	si,2
 		add	di,2
-		loop	L10DF
+		loop	pp_msk_word
 		mov	cl,bh
 		sub	si,cx
 		sub	di,cx
 		add	si,40	; page row = 40 bytes
 		add	di,40
-		jmp	L10D6
-L1155:
+		jmp	pp_msk_row
+pp_msk_done:
 		retn
 		retn	; 1156h: op 2 (nothing)
 _blt_pp_masked	endp
 
 ; _blt_pp_and (op 4), _blt_pp_or (op 3), _blt_pp_xor (op 5): each patches the opcode byte after the es:
-; prefix at L11B7 and joins L116D in _blt_pp_xor.
+; prefix at pp_logic_patch and joins pp_logic_start in _blt_pp_xor.
 		public	_blt_pp_and
 _blt_pp_and	proc	far
-		mov	byte ptr cs:L11B7+1,21h		; patch opcode: and
-		jmp	short L116D
+		mov	byte ptr cs:pp_logic_patch+1,21h		; patch opcode: and
+		jmp	short pp_logic_start
 _blt_pp_and	endp
 
 		public	_blt_pp_or
 _blt_pp_or	proc	far
-		mov	byte ptr cs:L11B7+1,9		; patch opcode: or
-		jmp	short L116D
+		mov	byte ptr cs:pp_logic_patch+1,9		; patch opcode: or
+		jmp	short pp_logic_start
 _blt_pp_or	endp
 
-; _blt_pp_xor: op 5 and the common code of ops 3, 4, 5. Plane loop L117D: AL = plane number to the read
-; map select (3CEh index 4), AH = its bit to the map mask (3C4h index 2); row loop L1196: dst = dst
+; _blt_pp_xor: op 5 and the common code of ops 3, 4, 5. Plane loop pp_logic_plane_loop: AL = plane number to the read
+; map select (3CEh index 4), AH = its bit to the map mask (3C4h index 2); row loop pp_logic_plane: dst = dst
 ; <op> src. Oddity: the mode register is still 01h here (write mode 1, from _blt_pp_vga_regs; nothing
 ; on this path sets write mode 0 as _blt_pp_masked does), so the card would store its latches and
 ; not the computed word (read from the code only, not tried on hardware).
 ; The proc also holds the retn bytes the tables point at and two unreferenced routines.
 		public	_blt_pp_xor
 _blt_pp_xor	proc	far
-		mov	byte ptr cs:L11B7+1,31h		; patch opcode: xor
-L116D:
+		mov	byte ptr cs:pp_logic_patch+1,31h		; patch opcode: xor
+pp_logic_start:
 		mov	dx,3CEh
 		mov	al,4	; index 4 = read map select
 		out	dx,al
@@ -220,20 +220,20 @@ L116D:
 		out	dx,al
 		mov	al,0
 		mov	ah,1
-L117D:
+pp_logic_plane_loop:
 		mov	dx,3CFh
 		out	dx,al
 		xchg	al,ah
 		mov	dx,3C5h
 		out	dx,al
 		xchg	ah,al
-		call	L1196
+		call	pp_logic_plane
 		inc	al
 		shl	ah,1
 		cmp	al,3
-		jg	short L11D4
-		jmp	L117D
-L1196:
+		jg	short pp_logic_done
+		jmp	pp_logic_plane_loop
+pp_logic_plane:
 		push	ax
 		push	si
 		push	di
@@ -243,32 +243,32 @@ L1196:
 		mov	dx,ds:_blt_h
 		mov	cx,ds:_blt_w
 		mov	dh,cl
-		jcxz	short L11D0
+		jcxz	short pp_logic_plane_done
 		pop	ds
-L11AC:
+pp_logic_row:
 		cmp	dl,0
-		je	short L11D0
+		je	short pp_logic_plane_done
 		dec	dl
 		shr	cx,1
-L11B5:
+pp_logic_word:
 		mov	ax,[si]
-L11B7:
+pp_logic_patch:
 		and	es:[di],ax	; patched: and / or / xor
 		add	si,2
 		add	di,2
-		loop	L11B5
+		loop	pp_logic_word
 		mov	cl,dh
 		sub	si,cx
 		sub	di,cx
 		add	si,40
 		add	di,40
-		jmp	L11AC
-L11D0:
+		jmp	pp_logic_row
+pp_logic_plane_done:
 		pop	di
 		pop	si
 		pop	ax
 		retn
-L11D4:	; end of ops 3, 4, 5
+pp_logic_done:	; end of ops 3, 4, 5
 		retn
 		retn	; 11D5h: op 1 (nothing)
 		retn	; 11D6h: mode 0 (CGA): nothing
@@ -293,9 +293,9 @@ L11D4:	; end of ops 3, 4, 5
 		mov	cx,ds:_blt_w
 		mov	dh,cl
 		pop	ds
-L11F8:
+pp_dead_copy_row:
 		cmp	dl,ch
-		je	short L120E
+		je	short pp_dead_copy_done
 		dec	dl
 		rep	movsb
 		mov	cl,dh
@@ -303,8 +303,8 @@ L11F8:
 		sub	di,cx
 		add	si,80
 		add	di,80
-		jmp	L11F8
-L120E:
+		jmp	pp_dead_copy_row
+pp_dead_copy_done:
 		retn
 ; Dead code: nothing reaches 120Fh-126Ah. A byte copy per plane that skips source bytes equal to 0,
 ; rows of 80 bytes.
@@ -314,21 +314,21 @@ L120E:
 		out	dx,al
 		mov	al,0
 		mov	ah,1
-L121A:
+pp_dead_skip_plane:
 		mov	dx,3CFh
 		out	dx,al
 		xchg	al,ah
 		mov	dx,3C5h
 		out	dx,al
 		xchg	ah,al
-		jmp	short L1232
-L1228:
+		jmp	short pp_dead_skip_rows
+pp_dead_skip_next_plane:
 		inc	al
 		shl	ah,1
 		cmp	al,3
-		jg	short L126A
-		jmp	L121A
-L1232:
+		jg	short pp_dead_skip_done
+		jmp	pp_dead_skip_plane
+pp_dead_skip_rows:
 		push	ax
 		push	si
 		push	di
@@ -339,30 +339,30 @@ L1232:
 		mov	cx,ds:_blt_w
 		mov	dh,cl
 		pop	ds
-L1246:
+pp_dead_skip_row:
 		cmp	dl,ch
-		je	short L1265
+		je	short pp_dead_skip_rows_done
 		dec	dl
-L124C:
+pp_dead_skip_byte:
 		lodsb
 		cmp	al,ch
-		je	short L1254
+		je	short pp_dead_skip_next_byte
 		mov	es:[di],al
-L1254:
+pp_dead_skip_next_byte:
 		inc	di
-		loop	L124C
+		loop	pp_dead_skip_byte
 		mov	cl,dh
 		sub	si,cx
 		sub	di,cx
 		add	si,80
 		add	di,80
-		jmp	L1246
-L1265:
+		jmp	pp_dead_skip_row
+pp_dead_skip_rows_done:
 		pop	di
 		pop	si
 		pop	ax
-		jmp	L1228
-L126A:
+		jmp	pp_dead_skip_next_plane
+pp_dead_skip_done:
 		retn
 		retn	; three unreferenced retn bytes
 		retn
@@ -385,16 +385,16 @@ _blit_page_to_page_far	proc	far
 		mov	di,ax
 		mov	bx,es:[di]
 		cmp	bx,1
-		jg	short L12A1
+		jg	short page_to_page_done
 		mov	bp,es:[di+0Eh]
 		cmp	bp,1
-		jg	short L12A1
+		jg	short page_to_page_done
 		mov	byte ptr ds:_blt_src_kind,1
 		mov	byte ptr ds:_blt_dst_kind,1
 		mov	si,ds:_video_mode
 		shl	si,1
 		call	word ptr [si+_blt_pp_mode_jt]
-L12A1:
+page_to_page_done:
 		pop	es
 		pop	ds
 		pop	bp

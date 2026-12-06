@@ -549,6 +549,7 @@ char protect_state_pad = 0x00;
 int title_wait_seed = 0x1E61;
 /* @@DATA_END */
 
+/* Copies the level, draws the board, resets the ball. */
 void level_setup(void)
 {
     level_copy();
@@ -557,6 +558,7 @@ void level_setup(void)
     balldead = g_finished_board = 0;
 }
 
+/* Main loop: menu, world map, level loop per frame, lose/win. */
 void game_run(void)
 {
     unsigned char c;
@@ -651,6 +653,7 @@ restart:    /* goto kept: the original jumps back here from inside the loop belo
     }
 }
 
+/* Shows YOUR PASSWORD and the world's password. */
 void password_show(void)
 {
     char *msg[1] = { "YOUR PASSWORD" };
@@ -702,6 +705,7 @@ void password_show(void)
     file_table_set(levelfiles);
 }
 
+/* ENTER YOUR PASSWORD, checks it, sets world_id. */
 void password_enter(void)
 {
     char *m1[1] = { "ENTER YOUR PASSWORD" };
@@ -771,6 +775,7 @@ void password_enter(void)
     draw_page_set(1);
 }
 
+/* Shows GAME OVER. */
 void gameover_show(void)
 {
     char *msg[1] = { "GAME OVER" };
@@ -809,6 +814,7 @@ void gameover_show(void)
     draw_page_set(1);
 }
 
+/* Waits 1 or 2 frames by rotating the s_slow_bits speed pattern (F1-F5). */
 void speed_wait(void)
 {
     unsigned char b, n;
@@ -820,6 +826,7 @@ void speed_wait(void)
     frames_wait(n);
 }
 
+/* Previous ball save rect (the_x_ball0,the_y_ball0) <- current (s_bg_col_kept0,s_row_of_kept0). */
 void ball_keep_rect(void)
 {
     the_x_ball0 = s_bg_col_kept0;
@@ -828,6 +835,7 @@ void ball_keep_rect(void)
     s_row_of_kept0 = s_ball_save_row_at;
 }
 
+/* Previous monster save rect <- current, if a monster. */
 void mon_keep_rect(void)
 {
     if (monster_cell_ix != 0xFF) {
@@ -838,6 +846,7 @@ void mon_keep_rect(void)
     }
 }
 
+/* Applies one (frame,dx,dy) step of ball_path. */
 void ball_path_step(void)
 {
     if (!cur_land_rest_cnt && steps_val && g_path != 5 && g_path != 0x0B && g_path != 0x1C) {
@@ -849,6 +858,7 @@ void ball_path_step(void)
     }
 }
 
+/* Ball position -> clipped save-rect cell (s_ball_save_col_at,s_ball_save_row_at). */
 void ball_calc_rect(void)
 {
     register int x, y;
@@ -867,6 +877,7 @@ void ball_calc_rect(void)
         s_ball_save_row_at = 0x16;
 }
 
+/* Advances the 3 tile animation slots' frame scripts. */
 void tileanim_step(void)
 {
     int *q;
@@ -893,6 +904,7 @@ void tileanim_step(void)
     }
 }
 
+/* Advances the 4 wall animation slots' frame scripts. */
 void wallanim_step(void)
 {
     int *q;
@@ -919,6 +931,7 @@ void wallanim_step(void)
     }
 }
 
+/* Redraws each active tile anim slot into page 1 and saves it to cur_glyph_imgs_id. */
 void tileanim_render(void)
 {
     unsigned char c, i, k;
@@ -959,6 +972,7 @@ void tileanim_render(void)
     } while (c != 0xFF);
 }
 
+/* Same for wall anim slots (masked), saved to cur_glyph_imgs2_at. */
 void wallanim_render(void)
 {
     unsigned char c, i, k;
@@ -1013,6 +1027,7 @@ void wallanim_render(void)
     } while (c != 0xFF);
 }
 
+/* Restores the background under the monster (blt_restarea). */
 void mon_restore_bg(void)
 {
     if (monster_cell_ix != 0xFF) {
@@ -1024,6 +1039,7 @@ void mon_restore_bg(void)
     }
 }
 
+/* Restores the background under the ball (blt_restl3). */
 void ball_restore_bg(void)
 {
     blt_restl3->x = the_x_ball0;
@@ -1033,6 +1049,7 @@ void ball_restore_bg(void)
     blit_mem_to_page(blt_restl3);
 }
 
+/* While redraw_p2 counts down, copies a 2-row area (g_col_of_cell_ix,cell_row) back to the screen. */
 void cell_refresh(void)
 {
     if (redraw_p2) {
@@ -1045,6 +1062,7 @@ void cell_refresh(void)
     }
 }
 
+/* Blits saved tile anim images (cur_glyph_imgs_id) to the screen. */
 void tileanim_show(void)
 {
     unsigned char c, i, k;
@@ -1068,6 +1086,7 @@ void tileanim_show(void)
     } while (c != 0xFF);
 }
 
+/* Blits saved wall anim images (cur_glyph_imgs2_at) to the screen. */
 void wallanim_show(void)
 {
     unsigned char c, i, k;
@@ -1088,6 +1107,7 @@ void wallanim_show(void)
     } while (c != 0xFF);
 }
 
+/* Saves the screen under the ball (blt_savel3), clipped. */
 void ball_save_bg(void)
 {
     cur_ball_w = 4;
@@ -1103,6 +1123,7 @@ void ball_save_bg(void)
     blit_page_to_mem(blt_savel3);
 }
 
+/* Saves the screen under the monster (blt_savearea). */
 void mon_save_bg(void)
 {
     if (monster_cell_ix != 0xFF) {
@@ -1120,6 +1141,7 @@ void mon_save_bg(void)
     }
 }
 
+/* Draws the ball sprite spr_now at (the_bx_cur,the_by_cur) unless 100. */
 void ball_draw(void)
 {
     if (spr_now != 100) {
@@ -1130,6 +1152,7 @@ void ball_draw(void)
     }
 }
 
+/* Draws the monster sprite. */
 void mon_draw(void)
 {
     if (monster_cell_ix != 0xFF) {
@@ -1140,6 +1163,7 @@ void mon_draw(void)
     }
 }
 
+/* F1-F5 speed, Esc lose a life, F10 quit; then caught/path step/path end. */
 void game_keys(void)
 {
     if (key_down(0x3B))
@@ -1170,6 +1194,7 @@ void game_keys(void)
     }
 }
 
+/* Cmd = input bits if any (1 up 2 down 4 left 8 right 10h fire). */
 void input_poll(void)
 {
     char c;
@@ -1178,6 +1203,7 @@ void input_poll(void)
         cmd = c;
 }
 
+/* Dispatches ball_after_path[g_path] at the end of a ball path. */
 void ball_path_end(void)
 {
     enter_cur = 0;
@@ -1188,6 +1214,7 @@ void ball_path_end(void)
         ball_go_up();
 }
 
+/* Path 30h end: level done (g_finished_board), marks the map entry done. */
 void ball_exit_end(void)
 {
     ball_out_b0 = g_finished_board = 1;
@@ -1195,6 +1222,7 @@ void ball_exit_end(void)
     *map_spot = 1;
 }
 
+/* Path 21h end: if wall 8 sound + ball_right_26, else path 24h. */
 void ball_wall_l_end(void)
 {
     if (the_wall == 8) {
@@ -1204,6 +1232,7 @@ void ball_wall_l_end(void)
         g_path = 0x24;
 }
 
+/* Path 22h end: if wall 8 sound + ball_left_25, else path 23h. */
 void ball_wall_r_end(void)
 {
     if (the_wall == 8) {
@@ -1213,6 +1242,7 @@ void ball_wall_r_end(void)
         g_path = 0x23;
 }
 
+/* Path 23h: cycles a frame list; on down resumes a left hop. */
 void ball_stuck_r_wait(void)
 {
     unsigned char nframes, ticks;
@@ -1226,6 +1256,7 @@ void ball_stuck_r_wait(void)
         ball_unstick_l();
 }
 
+/* Restarts path 1 (hop left) from step 9. */
 void ball_unstick_l(void)
 {
     g_path = 1;
@@ -1237,6 +1268,7 @@ void ball_unstick_l(void)
     ball_path_handler();
 }
 
+/* Path 24h: cycles a frame list; on down resumes a right hop. */
 void ball_stuck_l_wait(void)
 {
     unsigned char nframes, ticks;
@@ -1250,6 +1282,7 @@ void ball_stuck_l_wait(void)
         ball_unstick_r();
 }
 
+/* Restarts path 2 (hop right) from step 9. */
 void ball_unstick_r(void)
 {
     g_path = 2;
@@ -1262,6 +1295,7 @@ void ball_unstick_r(void)
     ball_path_handler();
 }
 
+/* Two-cell hop left, checking walls (paths 38h/3Ah/34h/36h/1Ah). */
 void ball_longhop_left(void)
 {
     the_wall = 0;
@@ -1294,6 +1328,7 @@ void ball_longhop_left(void)
     ball_path_handler();
 }
 
+/* Two-cell hop right (paths 39h/3Bh/35h/37h/1Bh). */
 void ball_longhop_right(void)
 {
     the_wall = 0;
@@ -1326,6 +1361,7 @@ void ball_longhop_right(void)
     ball_path_handler();
 }
 
+/* Path 25h end: down/fire (cmd & 0x12; was up/fire) -> 32h, else left with wall check. */
 void ball_fly_l_end(void)
 {
     unsigned char wpath;
@@ -1348,12 +1384,14 @@ void ball_fly_l_end(void)
     ball_path_handler();
 }
 
+/* Path 29h/25h after the left wall check. */
 void ball_left_25(void)
 {
     cell_get_tile(cell_ix - 1);
     ball_set_path(m_tile == 0x0B ? 0x29 : 0x25);
 }
 
+/* Path 26h end: down/fire (cmd & 0x12; was up/fire) -> 33h, else right with wall check. */
 void ball_fly_r_end(void)
 {
     unsigned char wpath;
@@ -1375,12 +1413,14 @@ void ball_fly_r_end(void)
     ball_path_handler();
 }
 
+/* Path 2Ah/26h after the right wall check. */
 void ball_right_26(void)
 {
     cell_get_tile(cell_ix + 1);
     ball_set_path(m_tile == 0x0B ? 0x2A : 0x26);
 }
 
+/* Caught by the monster: dying_cnt=1, path 2Eh. */
 void ball_caught(void)
 {
     dying_cnt = 1;
@@ -1388,16 +1428,19 @@ void ball_caught(void)
     ball_set_path(0x2E);
 }
 
+/* Loses a life (paths 10h/2Ch end; deadly tiles 12h/1Fh). */
 void ball_burst_end(void)
 {
     life_lose();
 }
 
+/* Loses a life (path 2Dh end, falling out). */
 void ball_fell_off_end(void)
 {
     life_lose();
 }
 
+/* Path 2Eh end: repeat 3 times then lose a life. */
 void ball_dying_step(void)
 {
     if (++dying_cnt == 3)
@@ -1408,6 +1451,7 @@ void ball_dying_step(void)
     }
 }
 
+/* Pause, balldead=1, lives-- or gameend=FFh. */
 char life_lose(void)
 {
     register int i;
@@ -1424,6 +1468,7 @@ char life_lose(void)
     }
 }
 
+/* Every 10 frames while exit_open_cur animates the exit cell (anim 5Ah). */
 void exit_blink_tick(void)
 {
     if (exit_open_cur) {
@@ -1437,16 +1482,19 @@ void exit_blink_tick(void)
     }
 }
 
+/* G_tileu = tile at the ball's cell. */
 void ball_read_tile(void)
 {
     g_tileu = level_now->tile[cell_ix];
 }
 
+/* Runs pathsteps[g_path][cur_path_step_ch]. */
 void ball_path_handler(void)
 {
     (*pathsteps[g_path][cur_path_step_ch])();
 }
 
+/* Paths 3/0Fh end: left/right hops, up under tile 0Eh, down bounce. */
 void ball_rise_end(void)
 {
     if (cmd & 4)
@@ -1465,6 +1513,7 @@ void ball_rise_end(void)
         ball_go_up();
 }
 
+/* Path 5: frame cycle, left/right hops. */
 void ball_rest_wait(void)
 {
     unsigned char nframes, ticks;
@@ -1480,6 +1529,7 @@ void ball_rest_wait(void)
         ball_hop_right();
 }
 
+/* Path 0Ah end: s_cnt_down=8, path 0Bh. */
 void ball_hang_end(void)
 {
     s_cnt_down = 8;
@@ -1487,6 +1537,7 @@ void ball_hang_end(void)
     ball_path_handler();
 }
 
+/* Path 0Bh: frame cycle, down -> path 0Ch. */
 void ball_hang_wait(void)
 {
     unsigned char nframes, ticks;
@@ -1502,6 +1553,7 @@ void ball_hang_wait(void)
     }
 }
 
+/* Path 0Ch end: keys if on a tile or 0Bh below, else fall. */
 void ball_unhang_end(void)
 {
     if (g_tileu || level_now->tile[cell_ix + 8] == 0x0B)
@@ -1510,6 +1562,7 @@ void ball_unhang_end(void)
         ball_fall();
 }
 
+/* Left/right hop, down climb, else up. */
 void ball_on_keys(void)
 {
     if (cmd & 4)
@@ -1522,6 +1575,7 @@ void ball_on_keys(void)
         ball_go_up();
 }
 
+/* Path 0Dh with sound and tile-above anim; deadly tiles kill. */
 void ball_stay_down(void)
 {
     if (g_tileu == 0x0F)
@@ -1542,6 +1596,7 @@ void ball_stay_down(void)
     ball_path_handler();
 }
 
+/* Path 0Eh end: moves to the next tile 0Fh. */
 void ball_teleport(void)
 {
     unsigned char i, done;
@@ -1564,6 +1619,7 @@ void ball_teleport(void)
     }
 }
 
+/* Hop left, wall check (wallpath_01). */
 void ball_hop_left(void)
 {
     unsigned char wpath;
@@ -1585,6 +1641,7 @@ void ball_hop_left(void)
     ball_path_handler();
 }
 
+/* Hop right, wall check (wallpath_02). */
 void ball_hop_right(void)
 {
     unsigned char wpath;
@@ -1606,6 +1663,7 @@ void ball_hop_right(void)
     ball_path_handler();
 }
 
+/* Path 8 hop left (tilemove 8), wall check. */
 void ball_hop_left_8(void)
 {
     unsigned char wpath;
@@ -1626,6 +1684,7 @@ void ball_hop_left_8(void)
     ball_path_handler();
 }
 
+/* Path 9 hop right (tilemove 9), wall check. */
 void ball_hop_right_9(void)
 {
     unsigned char wpath;
@@ -1646,6 +1705,7 @@ void ball_hop_right_9(void)
     ball_path_handler();
 }
 
+/* Path 2Fh on tile 11h, else ball_up_path. */
 void ball_go_up(void)
 {
     jump_fx_val = enter_cur = 0;
@@ -1657,6 +1717,7 @@ void ball_go_up(void)
     ball_path_handler();
 }
 
+/* Sound, bounce path by the tile above (tilefx) and its anim. */
 void ball_up_path(void)
 {
     unsigned char above, bounce, tanim, snd;
@@ -1680,12 +1741,14 @@ void ball_up_path(void)
     }
 }
 
+/* Path 4. */
 void ball_fall(void)
 {
     ball_set_path(4);
     ball_path_handler();
 }
 
+/* Default path end: by tile under the ball. */
 void ball_land(void)
 {
     s_cnt_down = 8;
@@ -1707,6 +1770,7 @@ void ball_land(void)
     }
 }
 
+/* Left/right/tile 0Ah/0Fh or no key. */
 void ball_land_keys(void)
 {
     if (cmd & 4)
@@ -1721,6 +1785,7 @@ void ball_land_keys(void)
         ball_land_nokey();
 }
 
+/* Tilemove, or climb under tile 0Eh. */
 void ball_land_nokey(void)
 {
     if (cell_ix < 8)
@@ -1736,6 +1801,7 @@ void ball_land_nokey(void)
     }
 }
 
+/* Draws the level background map (curlvl10). */
 void board_draw_bg(void)
 {
     unsigned char c;
@@ -1750,6 +1816,7 @@ void board_draw_bg(void)
 }
 #pragma option -a  /* from here to the end: menu_run's switch-table pad and the word-aligned local initialisers of copy_protect need it; board_draw_bg must stay outside */
 
+/* Sets up board state and draws tiles, walls, items. */
 void board_draw(void)
 {
     unsigned char x, y, idx;
@@ -1816,6 +1883,7 @@ void board_draw(void)
     p2->state = p2->frame = 0;
 }
 
+/* Loads the world's level files. */
 void world_load(void)
 {
     long n;
@@ -1855,6 +1923,7 @@ void world_load(void)
     unpack_chunks(bumbufv0, n, levelfiles[8].size);
 }
 
+/* Loads sprites and data, title, cut tables. */
 void files_load_game(void)
 {
     long n;
@@ -1873,6 +1942,7 @@ void files_load_game(void)
     tiles_cut();
 }
 
+/* Shows the title screen. */
 void title_show(void)
 {
     long n;
@@ -1908,6 +1978,7 @@ void title_show(void)
     title_music();
 }
 
+/* Plays the title music until fire. */
 void title_music(void)
 {
     unsigned char done;
@@ -1943,6 +2014,7 @@ void title_music(void)
     }
 }
 
+/* Resets ball state, places ball and monster. */
 void ball_reset(void)
 {
     cur_land_rest_cnt = 0;
@@ -1975,6 +2047,7 @@ void ball_reset(void)
     ball_out_b0 = 0;
 }
 
+/* Waits for any input. */
 void key_wait(void)
 {
     cmd = 0;
@@ -1982,6 +2055,7 @@ void key_wait(void)
         input_poll();
 }
 
+/* Copies the level (bumtab80) into the work board level_now. */
 void level_copy(void)
 {
     register unsigned char i;
@@ -2002,6 +2076,7 @@ void level_copy(void)
     level_now->monturn = cur_bum->monturn;
 }
 
+/* Sets up the three sprite descriptors. */
 void sprites_setup(void)
 {
     txt_sprite = (struct s_drawspr *)b_glyph;
@@ -2027,6 +2102,7 @@ void sprites_setup(void)
     hud_icons->b3 = 0;
 }
 
+/* Wipes the screen from the edges in, black palette. */
 void screen_wipe(void)
 {
     unsigned char i, w, h;
@@ -2069,6 +2145,7 @@ void screen_wipe(void)
     vsync_wait();
 }
 
+/* Main menu (start/password/speed/quit), returns choice. */
 unsigned char menu_run(void)
 {
     long n;
@@ -2152,6 +2229,7 @@ unsigned char menu_run(void)
     return res;
 }
 
+/* World map: move between levels, pick one. */
 void map_run(void)
 {
     long n;
@@ -2224,11 +2302,13 @@ void map_run(void)
     s_slow_bits = last_sel;
 }
 
+/* Map_spot = map entry for choiceno. */
 void map_entry_set(void)
 {
     map_spot = s_map_table + choiceno * 9;
 }
 
+/* Moves up on the map. */
 void map_go_up(void)
 {
     unsigned char c;
@@ -2246,6 +2326,7 @@ void map_go_up(void)
     }
 }
 
+/* Moves down on the map. */
 void map_go_down(void)
 {
     unsigned char c;
@@ -2263,6 +2344,7 @@ void map_go_down(void)
     }
 }
 
+/* Moves left on the map. */
 void map_go_left(void)
 {
     unsigned char c;
@@ -2280,6 +2362,7 @@ void map_go_left(void)
     }
 }
 
+/* Moves right on the map. */
 void map_go_right(void)
 {
     unsigned char c;
@@ -2297,6 +2380,7 @@ void map_go_right(void)
     }
 }
 
+/* Redraws the map ball for one frame. */
 void map_ball_frame(void)
 {
     ball_keep_rect();
@@ -2308,6 +2392,7 @@ void map_ball_frame(void)
     speed_wait();
 }
 
+/* Draws marks on done levels. */
 void map_marks_draw(void)
 {
     unsigned char done;
@@ -2325,6 +2410,7 @@ void map_marks_draw(void)
     } while (!done);
 }
 
+/* Draws one done mark. */
 void map_mark_draw(void)
 {
     txt_sprite->spr = 0x1DA;
@@ -2333,6 +2419,7 @@ void map_mark_draw(void)
     sprite_draw(b_glyph);
 }
 
+/* Enters an undone level with a ball animation. */
 unsigned char map_enter_level(void)
 {
     unsigned char *p;
@@ -2386,6 +2473,7 @@ unsigned char map_enter_level(void)
     return r;
 }
 
+/* Ball save rect, offset variant for the map. */
 void map_ball_rect(void)
 {
     register int x, y;
@@ -2404,11 +2492,13 @@ void map_ball_rect(void)
         s_ball_save_row_at = 0x16;
 }
 
+/* Waits 50 frames. */
 void pause_50(void)
 {
     frames_wait(0x32);
 }
 
+/* 1 if all levels of the world are done. */
 unsigned char world_all_done(void)
 {
     register unsigned char i;
@@ -2419,6 +2509,7 @@ unsigned char world_all_done(void)
     return r;
 }
 
+/* Final screen after world 10. */
 void game_won_show(void)
 {
     long n;
@@ -2457,6 +2548,7 @@ void game_won_show(void)
     gameend = world_id = 1;
 }
 
+/* Platform number check from the manual. */
 void copy_protect(void)
 {
     unsigned char i, val, done, want;
@@ -2521,6 +2613,7 @@ void copy_protect(void)
     draw_page_set(1);
 }
 
+/* Starts ball path a (ballpaths). */
 void ball_set_path(unsigned char a)
 {
     struct s_path *q;
@@ -2538,6 +2631,7 @@ void ball_set_path(unsigned char a)
     }
 }
 
+/* Sound, path 2Dh. */
 void ball_fall_off(void)
 {
     sfx_play(sound_dev != 4 ? 3 : 0x0D);
@@ -2545,12 +2639,14 @@ void ball_fall_off(void)
     ball_path_handler();
 }
 
+/* Path 1Ch on tile 16h. */
 void ball_lift_start(void)
 {
     g_path = 0x1C;
     ball_lift_idle();
 }
 
+/* Left/right hop or idle. */
 void ball_lift_fire(void)
 {
     if (cmd & 4)
@@ -2561,6 +2657,7 @@ void ball_lift_fire(void)
         ball_lift_idle();
 }
 
+/* Path 1Ch: fire -> hold, else directions. */
 void ball_lift_wait(void)
 {
     if (cmd & 0x10)
@@ -2569,6 +2666,7 @@ void ball_lift_wait(void)
         ball_lift_keys();
 }
 
+/* Frame cycle (lift_idle_sprites). */
 void ball_lift_idle(void)
 {
     unsigned char nframes, ticks;
@@ -2580,6 +2678,7 @@ void ball_lift_idle(void)
     ball_anim_tick(nframes, ticks, sprites);
 }
 
+/* Tries up, down, left, right. */
 void ball_lift_keys(void)
 {
     if (cmd & 1)
@@ -2588,6 +2687,7 @@ void ball_lift_keys(void)
         ball_lift_try_dn();
 }
 
+/* Tries down. */
 void ball_lift_try_dn(void)
 {
     if (cmd & 2)
@@ -2596,6 +2696,7 @@ void ball_lift_try_dn(void)
         ball_lift_try_l();
 }
 
+/* Tries left. */
 void ball_lift_try_l(void)
 {
     if (cmd & 4)
@@ -2604,6 +2705,7 @@ void ball_lift_try_l(void)
         ball_lift_try_r();
 }
 
+/* Tries right. */
 void ball_lift_try_r(void)
 {
     if (cmd & 8)
@@ -2612,6 +2714,7 @@ void ball_lift_try_r(void)
         ball_lift_stop();
 }
 
+/* Stops floating: anim 2Fh or restart on 16h. */
 void ball_lift_stop(void)
 {
     g_tanim_cell_ix = cell_ix;
@@ -2622,6 +2725,7 @@ void ball_lift_stop(void)
         tileanim_at_ball(0x2F);
 }
 
+/* Paths 1Dh-20h end. */
 void ball_lift_move_end(void)
 {
     if (cmd & 0x10)
@@ -2630,6 +2734,7 @@ void ball_lift_move_end(void)
         ball_lift_keys();
 }
 
+/* Path 1Dh if cell above free. */
 void ball_lift_up(void)
 {
     if (cell_ix < 8)
@@ -2640,6 +2745,7 @@ void ball_lift_up(void)
         ball_lift_go(0x1D);
 }
 
+/* Path 1Eh if cell below free. */
 void ball_lift_down(void)
 {
     if (cell_ix >= 0x28)
@@ -2650,6 +2756,7 @@ void ball_lift_down(void)
         ball_lift_go(0x1E);
 }
 
+/* Path 1Fh if free, else hop. */
 void ball_lift_left(void)
 {
     if (!column_of_ball)
@@ -2662,6 +2769,7 @@ void ball_lift_left(void)
         ball_lift_go(0x1F);
 }
 
+/* Hop left out of floating. */
 void ball_lift_hop_l(void)
 {
     if (g_tileu != 0x16) {
@@ -2671,6 +2779,7 @@ void ball_lift_hop_l(void)
     ball_hop_left();
 }
 
+/* Path 20h if free, else hop. */
 void ball_lift_right(void)
 {
     if (column_of_ball == 7)
@@ -2683,6 +2792,7 @@ void ball_lift_right(void)
         ball_lift_go(0x20);
 }
 
+/* Hop right out of floating. */
 void ball_lift_hop_r(void)
 {
     if (g_tileu != 0x16) {
@@ -2692,6 +2802,7 @@ void ball_lift_hop_r(void)
     ball_hop_right();
 }
 
+/* Set path a, anim 30h. */
 void ball_lift_go(unsigned char a)
 {
     ball_set_path(a);
@@ -2702,6 +2813,7 @@ void ball_lift_go(unsigned char a)
     ball_path_handler();
 }
 
+/* Tile i not 0 or 19h. */
 char cell_has_tile(unsigned char i)
 {
     char r;
@@ -2712,6 +2824,7 @@ char cell_has_tile(unsigned char i)
     return r;
 }
 
+/* Wall i not 0 or 13h. */
 char cell_has_wall(unsigned char i)
 {
     char r;
@@ -2722,6 +2835,7 @@ char cell_has_wall(unsigned char i)
     return r;
 }
 
+/* Every 3rd call lands. */
 void ball_land_rest(void)
 {
     cur_land_rest_cnt++;
@@ -2731,21 +2845,25 @@ void ball_land_rest(void)
     }
 }
 
+/* Tilemove[g_tileu]. */
 void ball_tile_move(void)
 {
     ball_do_move(tilemove[g_tileu]);
 }
 
+/* Tilemove_l[g_tileu]. */
 void ball_tile_move_l(void)
 {
     ball_do_move(tilemove_l[g_tileu]);
 }
 
+/* Tilemove_r[g_tileu]. */
 void ball_tile_move_r(void)
 {
     ball_do_move(tilemove_r[g_tileu]);
 }
 
+/* Move code -> bounce/hop/up/longhop/path. */
 void ball_do_move(unsigned char a)
 {
     switch (a) {
@@ -2778,12 +2896,14 @@ void ball_do_move(unsigned char a)
     }
 }
 
+/* Set path and run its handler. */
 void ball_path_go(unsigned char a)
 {
     ball_set_path(a);
     ball_path_handler();
 }
 
+/* Bounce path by ceilpath or random 3Ch-3Fh. */
 void ball_bounce(void)
 {
     unsigned char t, r;
@@ -2807,6 +2927,7 @@ void ball_bounce(void)
     ball_path_go(r);
 }
 
+/* Left/right, else tile0a_next_move[g_path]. */
 void ball_end_tile0a(void)
 {
     if (cmd & 4)
@@ -2817,6 +2938,7 @@ void ball_end_tile0a(void)
         ball_do_move(tile0a_next_move[g_path]);
 }
 
+/* Sound, anim 27h, path 0Eh. */
 void ball_enter_teleport(void)
 {
     sfx_play(sound_dev != 4 ? 3 : 0x28);
@@ -2826,6 +2948,7 @@ void ball_enter_teleport(void)
     ball_path_handler();
 }
 
+/* Draws bg and saves page 1 to iobuf. */
 void board_draw_save(void)
 {
     board_draw_bg();
@@ -2843,6 +2966,7 @@ void board_draw_save(void)
     blit_page_to_mem(blt_work);
 }
 
+/* Monster position from its cell. */
 void mon_place(void)
 {
     if (monster_cell_ix != 0xFF) {
@@ -2852,6 +2976,7 @@ void mon_place(void)
     }
 }
 
+/* Ball position from its cell. */
 void ball_place(void)
 {
     column_of_ball = cell_ix - ((g_row_of_ball = cell_ix >> 3) << 3);
@@ -2859,6 +2984,7 @@ void ball_place(void)
     the_by_cur = cellxy[cell_ix].y + 0x0F;
 }
 
+/* Every b calls next frame. */
 void ball_anim_tick(unsigned char nframes, unsigned char ticks, int *sprites)
 {
     s_anim_timer0++;
@@ -2868,6 +2994,7 @@ void ball_anim_tick(unsigned char nframes, unsigned char ticks, int *sprites)
         s_anim_timer0 = 0;
 }
 
+/* Next frame of list p. */
 void ball_anim_next(unsigned char nframes, int *sprites)
 {
     s_anim_timer0 = 0;
@@ -2875,6 +3002,7 @@ void ball_anim_next(unsigned char nframes, int *sprites)
     spr_now = sprites[the_aframe_no];
 }
 
+/* Pause key with cheat. */
 void game_pause(void)
 {
     unsigned char i;
@@ -2917,6 +3045,7 @@ void game_pause(void)
     blit_mem_to_page(blt_work);
 }
 
+/* Monster save rect. */
 void mon_calc_rect(void)
 {
     register int x, y;
@@ -2937,6 +3066,7 @@ void mon_calc_rect(void)
     }
 }
 
+/* Starts monster path a. */
 void mon_set_path(unsigned char a)
 {
     struct s_path *q;
@@ -2947,6 +3077,7 @@ void mon_set_path(unsigned char a)
     g_mon_script_ptr = q->steps;
 }
 
+/* Monster path step on alternate frames. */
 void mon_path_step(void)
 {
     phase ^= 1;
@@ -2959,6 +3090,7 @@ void mon_path_step(void)
     }
 }
 
+/* Picks next path. */
 void mon_think(void)
 {
     if (phase && monster_cell_ix != 0xFF) {
@@ -2988,6 +3120,7 @@ void mon_think(void)
     }
 }
 
+/* Next dir after path 1. */
 void mon_after_up(void)
 {
     if (!shut_over_now)
@@ -3000,6 +3133,7 @@ void mon_after_up(void)
         mon_try_down();
 }
 
+/* Keep up or turn. */
 void mon_try_up(void)
 {
     mon_roll >= cur_mon_odds0 ? mon_set_path(1) :
@@ -3007,6 +3141,7 @@ void mon_try_up(void)
     mon_set_path(right_shut ? 1 : 4);
 }
 
+/* Next dir after path 2. */
 void mon_after_down(void)
 {
     if (!shut_down_now)
@@ -3019,6 +3154,7 @@ void mon_after_down(void)
         mon_try_up();
 }
 
+/* Keep down or turn. */
 void mon_try_down(void)
 {
     mon_roll >= cur_mon_odds0 ? mon_set_path(2) :
@@ -3026,6 +3162,7 @@ void mon_try_down(void)
     mon_set_path(right_shut ? 2 : 4);
 }
 
+/* Next dir after path 3. */
 void mon_after_left(void)
 {
     if (!shut_left_now)
@@ -3038,6 +3175,7 @@ void mon_after_left(void)
         mon_try_right();
 }
 
+/* Keep left or turn. */
 void mon_try_left(void)
 {
     mon_roll >= cur_mon_odds0 ? mon_set_path(3) :
@@ -3045,6 +3183,7 @@ void mon_try_left(void)
     mon_set_path(shut_down_now ? 3 : 2);
 }
 
+/* Next dir after path 4. */
 void mon_after_right(void)
 {
     if (!right_shut)
@@ -3057,6 +3196,7 @@ void mon_after_right(void)
         mon_try_left();
 }
 
+/* Keep right or turn. */
 void mon_try_right(void)
 {
     mon_roll >= cur_mon_odds0 ? mon_set_path(4) :
@@ -3064,6 +3204,7 @@ void mon_try_right(void)
     mon_set_path(shut_down_now ? 4 : 2);
 }
 
+/* Random idle path 5-8. */
 void mon_boxed_in(void)
 {
     unsigned char c, t;
@@ -3073,36 +3214,42 @@ void mon_boxed_in(void)
     mon_set_path(c);
 }
 
+/* At step 5 updates monster cell. */
 void mon_cell_update(void)
 {
     if (b_mon_step_cnt == 5)
         (*mon_cell_by_path[g_monpath_cur])();
 }
 
+/* Cell -= 8. */
 void mon_cell_up(void)
 {
     monster_cell_ix -= 8;
     b_enemy_row_no--;
 }
 
+/* Cell += 8. */
 void mon_cell_down(void)
 {
     monster_cell_ix += 8;
     b_enemy_row_no++;
 }
 
+/* Cell -= 1. */
 void mon_cell_left(void)
 {
     monster_cell_ix--;
     b_enemy_col_no--;
 }
 
+/* Cell += 1. */
 void mon_cell_right(void)
 {
     monster_cell_ix++;
     b_enemy_col_no++;
 }
 
+/* Ball box. */
 void ball_hitbox(void)
 {
     if (!dying_cnt) {
@@ -3113,6 +3260,7 @@ void ball_hitbox(void)
     }
 }
 
+/* Monster box. */
 void mon_hitbox(void)
 {
     if (!dying_cnt) {
@@ -3123,6 +3271,7 @@ void mon_hitbox(void)
     }
 }
 
+/* Box overlap. */
 void mon_check_catch(void)
 {
     if (monster_cell_ix != 0xFF && !dying_cnt && !balldead && g_path != 0x30) {
@@ -3141,6 +3290,7 @@ void mon_check_catch(void)
     }
 }
 
+/* Copies page a to b. */
 void page_copy(int a, int b)
 {
     blt_work->spage = a;
@@ -3155,6 +3305,7 @@ void page_copy(int a, int b)
     blit_page_to_page(blt_work);
 }
 
+/* Cuts tables from the sprite sheet. */
 void tiles_cut(void)
 {
     blt_work->img = (unsigned char *)iobuf + PIC_HDR;
@@ -3201,6 +3352,7 @@ void tiles_cut(void)
     blit_mem_to_mem(blt_work);
 }
 
+/* Sets up blit descriptors. */
 void blit_setup(void)
 {
     blt_work->c0 = 0;
@@ -3320,6 +3472,7 @@ void blit_setup(void)
     OBJ(blt_cell_bg)->ch = 2;
 }
 
+/* High score screen. */
 void hiscore_show(void)
 {
     long n;
@@ -3360,6 +3513,7 @@ void hiscore_show(void)
     hiscore_list();
 }
 
+/* Shows the table, inserts a new score. */
 void hiscore_list(void)
 {
     unsigned char i, pos;
@@ -3401,6 +3555,7 @@ void hiscore_list(void)
     draw_page_set(1);
 }
 
+/* Edits a name. */
 void hiscore_name_enter(unsigned char row)
 {
     unsigned char key, pos, blink;

@@ -4,6 +4,20 @@
 
 struct s_obj;
 
+/* SNDMENU.ASM */
+extern int sound_dev;
+
+/* FARSTUBS.ASM */
+void font_set(void *);
+void sound_menu(void);
+void text_colors_set(int, int);
+void text_goto(int, int);
+void text_page_set(int);
+void text_print(char *);
+void text_reset(void);
+void text_window_set(int, int, int, int);
+void vsync_wait(void);
+
 /* GFXSTUBS.ASM */
 void gfx_mode_set(void);
 void page_flip(int);
@@ -17,19 +31,5 @@ void timer_install(void);
 void timer_remove(void);
 void unpack_chunks(void *, long, long);
 void video_menu(void);
-
-/* FARSTUBS.ASM */
-void font_set(void *);
-void sound_menu(void);
-void text_colors_set(int, int);
-void text_goto(int, int);
-void text_page_set(int);
-void text_print(char *);
-void text_reset(void);
-void text_window_set(int, int, int, int);
-void vsync_wait(void);
-
-/* SNDMENU.ASM */
-extern int sound_dev;
 
 #endif

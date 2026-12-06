@@ -76,7 +76,8 @@ _mode_set_jt		dw	0020Eh,0020Eh,0020Eh,00215h,00215h,00215h
 _page_init_jt		dw	00268h,00268h,00268h,00293h,00293h,00268h
 ; page flip per mode: 0, 1, 2, 5 -> 0379h (_page_flip_crtc); 3, 4 -> pgflip_done (nothing)
 _page_flip_jt		dw	00379h,00379h,00379h,0037Eh,0037Eh,00379h
-; x scale for the rectangle queue: 0, 1, 2 -> 03D6h (scale 2); 3, 4 -> rqadd_scale_set (scale = mode * 2, left in BX).
+; x scale for the rectangle queue: 0, 1, 2 -> 03D6h (scale 2); 3, 4 -> rqadd_scale_set with BX = mode * 2 left
+; as the scale: the loops count its shifts, so 6 (mode 3) multiplies by 4 and 8 (mode 4) by 8.
 ; Five entries only: mode 5 would take the first two bytes of _mode_avail as its handler.
 _rect_xshift_jt		dw	003D6h,003D6h,003D6h,003DBh,003DBh
 ; This table is why only EGA and VGA exist for a player. Nothing writes it (no hardware is
@@ -188,7 +189,8 @@ _palette_table_set_far	proc	far
 		ret
 _palette_table_set_far	endp
 
-; _screen_pages_init_far: sets up the screen pages. In: CL = number of pages (1 or 2; anything else: nothing),
+; _screen_pages_init_far: sets up the screen pages. In: CL = number of pages (1 or 2; 0 or above 2: nothing; the
+; test is a signed jg, so 80h-FFh pass),
 ; for modes 3 and 4 also the registers _dosmem_alloc_far takes (AX, DX are kept across each call).
 ; Empties the rectangle queue.
 		public	_screen_pages_init_far
@@ -623,7 +625,7 @@ _blt_setup	endp
 
 ; _blt_set_ptrs: In: ES:DI = request block, DS = DGROUP. Out: DS:SI = first source byte (page or memory,
 ; normalised; left alone for kind 2), ES:DI = first destination byte (page: the page's segment, offset
-; from 0; memory: normalised). AX-DX, BP kept; DS is no longer DGROUP on return.
+; from 0; memory: normalised). AX-DX, BP kept; DS is no longer DGROUP on return (for kind 2 it still is).
 		public	_blt_set_ptrs
 _blt_set_ptrs	proc	far
 		push	ax

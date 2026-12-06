@@ -6,7 +6,7 @@
 ; 1 nothing, 2 special (nothing here), 3 or, 4 and, 5 xor, 6 masked (colour 0 transparent).
 ; The page is read plane by plane through the read map select (3CEh index 4), 40 bytes per row;
 ; the destination is four planes one after the other.
-; Patched code: 21h/09h/31h (and/or/xor) at L0F18+1.
+; Patched code: 21h/09h/31h (and/or/xor) at pm_logic_patch+1.
 ;
 ; One of the seven modules of the graphics driver segment at paragraph 0AB9h (GFXRECT, GFXMODE..GFXTEXT;
 ; each adds to S0AB9_TEXT, para public: the zero pads between them are TLINK's). Hand-written
@@ -39,7 +39,7 @@ _DATA		segment word public 'DATA'
 		extrn	_blt_w:word
 		extrn	_blt_h:word
 ; Unreferenced table (no code uses _blt_pm_nop_jt): seven entries that all point at bare retn bytes
-; (0F37h-0F3Bh, in the run of retn after L0F34).
+; (0F37h-0F3Bh, in the run of retn after pm_logic_done).
 _blt_pm_nop_jt		dw	0F37h,0F3Bh,0F39h,0F3Ah,0F3Ah,0F3Ah,0F38h
 ; draw ops (request +1Ch): 0 _blt_pm_copy (0DE0h), 1 nothing (0F35h, a retn), 2 nothing (0EC3h, the second
 ; retn after _blt_pm_masked), 3 _blt_pm_or, 4 _blt_pm_and, 5 _blt_pm_xor, 6 _blt_pm_masked (0E3Ch)
@@ -94,13 +94,13 @@ _blt_pm_copy	proc	far
 		mov	al,4
 		out	dx,al
 		mov	al,0
-L0DE9:
+pm_copy_plane_loop:
 		mov	dx,3CFh	; 3CFh: read plane AL
 		out	dx,al
 		call	near ptr _blt_pm_copy_plane
 		inc	al
 		cmp	al,3
-		jg	short L0E3B	; four planes done
+		jg	short pm_copy_ret	; four planes done
 		add	di,bp
 		push	ax
 		push	bx
@@ -111,7 +111,7 @@ L0DE9:
 		pop	dx
 		pop	bx
 		pop	ax
-		jmp	L0DE9
+		jmp	pm_copy_plane_loop
 _blt_pm_copy	endp
 
 ; _blt_pm_copy_plane: one plane of op 0: _blt_h rows of _blt_w/2 words from the page (40 bytes per row)
@@ -128,9 +128,9 @@ _blt_pm_copy_plane	proc	far
 		mov	cx,ds:_blt_w
 		mov	dh,cl
 		pop	ds
-L0E20:
+pm_copy_row:
 		cmp	dl,0
-		je	short L0E38
+		je	short pm_copy_plane_done
 		dec	dl
 		shr	cx,1
 		rep	movsw
@@ -139,12 +139,12 @@ L0E20:
 		sub	di,cx
 		add	si,40
 		add	di,bx
-		jmp	L0E20
-L0E38:
+		jmp	pm_copy_row
+pm_copy_plane_done:
 		pop	di
 		pop	si
 		retn
-L0E3B:	; end of _blt_pm_copy
+pm_copy_ret:	; end of _blt_pm_copy
 		retn
 _blt_pm_copy_plane	endp
 
@@ -162,16 +162,16 @@ _blt_pm_masked	proc	far
 		mov	cx,ds:_blt_w
 		mov	dh,cl
 		pop	ds
-		jcxz	short L0EC2
-L0E53:
+		jcxz	short pm_msk_done
+pm_msk_row:
 		cmp	dl,0
-		je	short L0EC2
+		je	short pm_msk_done
 		dec	dl
 		shr	cx,1
 		push	bx
 		push	dx
 		mov	dx,3CEh
-L0E61:
+pm_msk_word:
 		push	di
 		mov	ax,805h	; index 5 = mode: read mode 1 (colour compare)
 		out	dx,ax
@@ -208,7 +208,7 @@ L0E61:
 		pop	di
 		add	si,2
 		add	di,2
-		loop	L0E61
+		loop	pm_msk_word
 		pop	dx
 		pop	bx
 		mov	cl,dh
@@ -216,47 +216,47 @@ L0E61:
 		sub	di,cx
 		add	si,40	; page row = 40 bytes
 		add	di,bx
-		jmp	L0E53
-L0EC2:
+		jmp	pm_msk_row
+pm_msk_done:
 		retn
 		retn	; 0EC3h: op 2 (nothing)
 _blt_pm_masked	endp
 
 ; _blt_pm_and (op 4), _blt_pm_or (op 3), _blt_pm_xor (op 5): each patches the opcode byte after the es:
-; prefix at L0F18 and joins L0EDA in _blt_pm_xor.
+; prefix at pm_logic_patch and joins pm_logic_start in _blt_pm_xor.
 		public	_blt_pm_and
 _blt_pm_and	proc	far
-		mov	byte ptr cs:L0F18+1,21h		; patch opcode: and
-		jmp	short L0EDA
+		mov	byte ptr cs:pm_logic_patch+1,21h		; patch opcode: and
+		jmp	short pm_logic_start
 _blt_pm_and	endp
 
 		public	_blt_pm_or
 _blt_pm_or	proc	far
-		mov	byte ptr cs:L0F18+1,9		; patch opcode: or
-		jmp	short L0EDA
+		mov	byte ptr cs:pm_logic_patch+1,9		; patch opcode: or
+		jmp	short pm_logic_start
 _blt_pm_or	endp
 
-; _blt_pm_xor: op 5 and the common code of ops 3, 4, 5. Plane loop L0EE2 (read map select 0..3, DI += BP,
-; no normalisation); row loop L0EF3: dst = dst <op> page word.
+; _blt_pm_xor: op 5 and the common code of ops 3, 4, 5. Plane loop pm_logic_plane_loop (read map select 0..3, DI += BP,
+; no normalisation); row loop pm_logic_plane: dst = dst <op> page word.
 ; The proc also holds the retn bytes the tables point at and two unreferenced routines.
 		public	_blt_pm_xor
 _blt_pm_xor	proc	far
-		mov	byte ptr cs:L0F18+1,31h		; patch opcode: xor
-L0EDA:
+		mov	byte ptr cs:pm_logic_patch+1,31h		; patch opcode: xor
+pm_logic_start:
 		mov	dx,3CEh
 		mov	al,4	; index 4 = read map select
 		out	dx,al
 		mov	al,0
-L0EE2:
+pm_logic_plane_loop:
 		mov	dx,3CFh
 		out	dx,al
-		call	L0EF3
+		call	pm_logic_plane
 		inc	al
 		cmp	al,3
-		jg	short L0F34
+		jg	short pm_logic_done
 		add	di,bp
-		jmp	L0EE2
-L0EF3:
+		jmp	pm_logic_plane_loop
+pm_logic_plane:
 		push	ax
 		push	si
 		push	di
@@ -268,31 +268,31 @@ L0EF3:
 		mov	cx,ds:_blt_w
 		mov	dh,cl
 		pop	ds
-		jcxz	short L0F30
-L0F0D:
+		jcxz	short pm_logic_plane_done
+pm_logic_row:
 		cmp	dl,0
-		je	short L0F30
+		je	short pm_logic_plane_done
 		dec	dl
 		shr	cx,1
-L0F16:
+pm_logic_word:
 		mov	ax,[si]
-L0F18:
+pm_logic_patch:
 		and	es:[di],ax	; patched: and / or / xor
 		add	si,2
 		add	di,2
-		loop	L0F16
+		loop	pm_logic_word
 		mov	cl,dh
 		sub	si,cx
 		sub	di,cx
 		add	si,40	; page row = 40 bytes
 		add	di,bx
-		jmp	L0F0D
-L0F30:
+		jmp	pm_logic_row
+pm_logic_plane_done:
 		pop	di
 		pop	si
 		pop	ax
 		retn
-L0F34:	; end of ops 3, 4, 5
+pm_logic_done:	; end of ops 3, 4, 5
 		retn
 		retn	; 0F35h: op 1 (nothing)
 		retn	; 0F36h: mode 0 (CGA): nothing
@@ -311,14 +311,14 @@ L0F34:	; end of ops 3, 4, 5
 		mov	al,4
 		out	dx,al
 		mov	al,0
-L0F48:
+pm_dead_pack_plane:
 		mov	dx,3CFh
 		out	dx,al
-		jmp	short L0F67
-L0F4E:
+		jmp	short pm_dead_pack_rows
+pm_dead_pack_next_plane:
 		inc	al
 		cmp	al,3
-		jg	short L0FA9
+		jg	short pm_dead_pack_done
 		add	di,bp
 		push	ax
 		push	bx
@@ -329,8 +329,8 @@ L0F4E:
 		pop	dx
 		pop	bx
 		pop	ax
-		jmp	L0F48
-L0F67:
+		jmp	pm_dead_pack_plane
+pm_dead_pack_rows:
 		push	ax
 		push	si
 		push	di
@@ -343,11 +343,11 @@ L0F67:
 		mov	cx,ds:_blt_w
 		mov	dh,cl
 		pop	ds
-L0F80:
+pm_dead_pack_row:
 		cmp	dl,ch
-		je	short L0FA3
+		je	short pm_dead_pack_rows_done
 		dec	dl
-L0F86:
+pm_dead_pack_byte:
 		lodsw
 		shl	ah,1
 		shl	ah,1
@@ -355,21 +355,21 @@ L0F86:
 		shl	ah,1
 		or	al,ah
 		stosb
-		loop	L0F86
+		loop	pm_dead_pack_byte
 		mov	cl,dh
 		sub	si,cx
 		sub	si,cx
 		sub	di,cx
 		add	si,80
 		add	di,bp
-		jmp	L0F80
-L0FA3:
+		jmp	pm_dead_pack_row
+pm_dead_pack_rows_done:
 		pop	bp
 		pop	di
 		pop	si
 		pop	ax
-		jmp	L0F4E
-L0FA9:
+		jmp	pm_dead_pack_next_plane
+pm_dead_pack_done:
 		retn
 ; Dead code: nothing reaches 0FAAh-1024h. A byte-wise masked blit through a mask made of the source
 ; byte's non-zero nibbles, source rows of 80 bytes.
@@ -378,14 +378,14 @@ L0FA9:
 		mov	al,4
 		out	dx,al
 		mov	al,0
-L0FB3:
+pm_dead_msk_plane:
 		mov	dx,3CFh
 		out	dx,al
-		jmp	short L0FD2
-L0FB9:
+		jmp	short pm_dead_msk_rows
+pm_dead_msk_next_plane:
 		inc	al
 		cmp	al,3
-		jg	short L1024
+		jg	short pm_dead_msk_done
 		add	di,bp
 		push	ax
 		push	bx
@@ -396,8 +396,8 @@ L0FB9:
 		pop	dx
 		pop	bx
 		pop	ax
-		jmp	L0FB3
-L0FD2:
+		jmp	pm_dead_msk_plane
+pm_dead_msk_rows:
 		push	ax
 		push	si
 		push	di
@@ -410,40 +410,40 @@ L0FD2:
 		mov	cx,ds:_blt_w
 		mov	dh,cl
 		pop	ds
-L0FEB:
+pm_dead_msk_row:
 		cmp	dl,ch
-		je	short L101E
+		je	short pm_dead_msk_rows_done
 		dec	dl
-L0FF1:
+pm_dead_msk_byte:
 		lodsb
 		mov	ah,al
 		test	ah,0Fh
-		je	short L0FFC
+		je	short pm_dead_msk_low_done
 		or	ah,0Fh
-L0FFC:
+pm_dead_msk_low_done:
 		test	ah,0F0h
-		je	short L1004
+		je	short pm_dead_msk_high_done
 		or	ah,0F0h
-L1004:
+pm_dead_msk_high_done:
 		not	ah
 		and	es:[di],ah
 		or	es:[di],al
 		inc	di
-		loop	L0FF1
+		loop	pm_dead_msk_byte
 		mov	cl,dh
 		sub	si,cx
 		sub	si,cx
 		sub	di,cx
 		add	si,80
 		add	di,bp
-		jmp	L0FEB
-L101E:
+		jmp	pm_dead_msk_row
+pm_dead_msk_rows_done:
 		pop	bp
 		pop	di
 		pop	si
 		pop	ax
-		jmp	L0FB9
-L1024:
+		jmp	pm_dead_msk_next_plane
+pm_dead_msk_done:
 		retn
 		retn	; three unreferenced retn bytes
 		retn
@@ -466,13 +466,13 @@ _blit_page_to_mem_far	proc	far
 		mov	di,ax
 		mov	bp,es:[di]
 		cmp	bp,1
-		jg	short L1052
+		jg	short page_to_mem_done
 		mov	byte ptr ds:_blt_src_kind,1
 		mov	byte ptr ds:_blt_dst_kind,0
 		mov	bx,ds:_video_mode
 		shl	bx,1
 		call	word ptr [bx+_blt_pm_mode_jt]
-L1052:
+page_to_mem_done:
 		pop	es
 		pop	ds
 		pop	bp

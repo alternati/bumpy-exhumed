@@ -56,6 +56,7 @@ unsigned char disk_id_buf[4];
 
 static void disk_swap_none(void);
 
+/* Int 10h AH=0: sets the video mode (main sets text mode 3 at exit). */
 void video_mode_set(unsigned char mode)
 {
     _AL = mode;
@@ -63,6 +64,7 @@ void video_mode_set(unsigned char mode)
     geninterrupt(0x10);
 }
 
+/* Findfirst/findnext listing of a pattern into a buffer, dirs starred, ESC-L separated; no caller. */
 int dir_list(char *pattern, char *out)
 {
     struct ffblk ff;
@@ -93,16 +95,19 @@ int dir_list(char *pattern, char *out)
     return 0;
 }
 
+/* Returns getdisk(); no caller. */
 int disk_get_drive(void)
 {
     return getdisk();
 }
 
+/* Returns getcurdir(drive, dir); no caller. */
 int disk_get_curdir(int drive, char *dir)
 {
     return getcurdir(drive, dir);
 }
 
+/* Calls a read/write function in 0xFA00-byte chunks, advancing a huge pointer; returns the total. */
 long file_io_chunked(int (*fn)(int, void *, unsigned), int fd, char *buf, long count)
 {
     unsigned char err = 0;
@@ -132,6 +137,7 @@ long file_io_chunked(int (*fn)(int, void *, unsigned), int fd, char *buf, long c
     return total;
 }
 
+/* Stores the disk-swap callback and installs the harderr handler. */
 void disk_err_install(int (*handler)(), void (*cb)())
 {
     disk_swap_cb = cb;
@@ -139,17 +145,20 @@ void disk_err_install(int (*handler)(), void (*cb)())
     disk_err_installed = 1;
 }
 
+/* Sets the file table (levelfiles, gamefiles) that file_open indexes. */
 void file_table_set(struct fileent *table)
 {
     file_tab = table;
 }
 
+/* Closes a file handle. */
 void file_close(int fd)
 {
     register int r;
     r = close(fd);
 }
 
+/* Opens table entry idx, returns filelength; no caller. */
 long file_size(int idx)
 {
     int fd;
@@ -161,6 +170,7 @@ long file_size(int idx)
     return len;
 }
 
+/* Opens file table entry idx, checking the disk (disk_check) and calling the swap callback, up to 10 tries. */
 int file_open(int idx, int mode)
 {
     unsigned char tries = 0;
@@ -184,6 +194,7 @@ int file_open(int idx, int mode)
     return r;
 }
 
+/* Reads n bytes (long) through file_io_chunked(read). */
 long file_read(int fd, void *buf, long n, int unused)
 {
     long r;
@@ -191,6 +202,7 @@ long file_read(int fd, void *buf, long n, int unused)
     return r;
 }
 
+/* Writes n bytes (long) through file_io_chunked(write); no caller. */
 int file_write(int fd, void *buf, long n, int unused)
 {
     long r;
@@ -198,20 +210,24 @@ int file_write(int fd, void *buf, long n, int unused)
     return r;
 }
 
+/* Setdisk(drive); no caller. */
 void disk_set_drive(int drive)
 {
     setdisk(drive);
 }
 
+/* Chdir(path); no caller. */
 int disk_chdir(char *path)
 {
     return chdir(path);
 }
 
+/* Static empty default swap callback when none was installed. */
 static void disk_swap_none(void)
 {
 }
 
+/* Reads QUELDISK and compares its disk letter with the wanted one ('z' = any); 0 when right. */
 int disk_check(unsigned char drive, int mode)
 {
     int fd;

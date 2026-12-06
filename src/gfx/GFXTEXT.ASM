@@ -492,7 +492,7 @@ _text_colors_planar	proc	far
 		mov	si,offset DGROUP:_text_bg_planes
 		mov	ax,dx
 		call	near ptr _text_color_to_planes
-		jmp	short L152D
+		jmp	short planes_done
 _text_colors_planar	endp
 
 ; _text_color_to_planes: AX = colour, DS:SI -> four bytes: byte n = FFh if bit n of the colour is set, else 0.
@@ -501,24 +501,24 @@ _text_color_to_planes	proc	far
 		mov	word ptr [si],0
 		mov	word ptr [si+2],0
 		test	ax,1
-		je	short L1510
+		je	short planes_bit1
 		mov	byte ptr [si],0FFh
-L1510:
+planes_bit1:
 		test	ax,2
-		je	short L1519
+		je	short planes_bit2
 		mov	byte ptr [si+1],0FFh
-L1519:
+planes_bit2:
 		test	ax,4
-		je	short L1524
+		je	short planes_bit3
 		mov	byte ptr [si+2],0FFh
 ; oddity of the original: this je jumps to the next instruction (no effect; the flags are still those of
 ; the test above)
-		je	short L1524
-L1524:
+		je	short planes_bit3
+planes_bit3:
 		test	ax,8
-		je	short L152D
+		je	short planes_done
 		mov	byte ptr [si+3],0FFh
-L152D:
+planes_done:
 		retn
 		retn	; 152Eh: mode 4: nothing
 		retn	; 152Fh: mode 3: nothing
@@ -531,28 +531,28 @@ _text_clip_test	proc	far
 		push	ax
 		push	dx
 		cmp	ax,ds:_text_win_x0
-		jl	short L155B
+		jl	short clip_out
 		add	al,bh	; AX = x + width - 1 (16-bit add done by hand)
-		jae	short L153E
+		jae	short clip_x_end
 		inc	ah
-L153E:
+clip_x_end:
 		dec	ax
 		cmp	ax,ds:_text_win_x1
-		jg	short L155B
+		jg	short clip_out
 		cmp	dx,ds:_text_win_y0
-		jl	short L155B
+		jl	short clip_out
 		add	dl,bl	; DX = y + height - 1
-		jae	short L1551
+		jae	short clip_y_end
 		inc	dh
-L1551:
+clip_y_end:
 		dec	dx
 		cmp	dx,ds:_text_win_y1
-		jg	short L155B
+		jg	short clip_out
 		clc
-		jmp	short L155C
-L155B:
+		jmp	short clip_ret
+clip_out:
 		stc
-L155C:
+clip_ret:
 		pop	dx
 		pop	ax
 		retn
@@ -575,13 +575,13 @@ _text_glyph_buf_clear	proc	far
 		mov	cx,80h
 		shr	cx,1
 		shr	cx,1
-L1575:
+gbuf_fill:
 		mov	ax,[si]
 		mov	[di],ax
 		mov	ax,[si+2]
 		mov	[di+2],ax
 		add	di,4
-		loop	L1575
+		loop	gbuf_fill
 		pop	es
 		pop	ds
 		pop	si
@@ -643,25 +643,25 @@ _text_glyph_edge_mask	proc	far
 		mov	cl,bh
 		and	cl,7
 		xor	al,al
-		jcxz	short L15FC
-L15DD:
+		jcxz	short edge_done
+edge_mask_bit:
 		stc
 		rcr	al,1	; AL = mask with the left CL bits set
-		loop	L15DD
+		loop	edge_mask_bit
 		mov	cx,4
-L15E5:
+edge_row:
 		cmp	bl,0
-		je	short L15FC
+		je	short edge_done
 		dec	bl
-L15EC:
+edge_plane:
 		and	es:[di],al
 		inc	di
-		loop	L15EC
+		loop	edge_plane
 		mov	cx,4
 		sub	di,cx
 		add	di,8
-		jmp	L15E5
-L15FC:
+		jmp	edge_row
+edge_done:
 		pop	es
 		pop	ds
 		pop	si
@@ -682,8 +682,8 @@ _text_glyph_edge_mask	endp
 _text_char_planar	proc	far
 		call	near ptr _text_glyph_setup
 		cmp	cl,0	; glyph of width 0: nothing drawn, pen not moved
-		je	L16DD
-L1612:
+		je	char_done
+char_build:
 		push	ax
 		call	near ptr _text_glyph_edge_mask
 		mov	al,8
@@ -698,13 +698,13 @@ L1612:
 		inc	cx
 		mov	dh,cl	; DH = CX = bitmap bytes per row = (width - 1) / 8 + 1
 		push	bx
-L162C:
+char_row:
 		cmp	dl,0
-		je	short L168A
+		je	short char_rows_done
 		dec	dl
 		push	di
 		push	dx
-L1635:
+char_byte:
 		mov	al,[si]	; one bitmap byte = 8 pixels
 		mov	bl,al
 		mov	bh,al	; BX = the byte for both plane pairs
@@ -718,7 +718,7 @@ L1635:
 		mov	dl,dh
 		not	dx	; DX = not (glyph bits that have a foreground plane), per byte
 		cmp	dx,-1
-		je	short L1672	; no foreground plane at these bits (colour 0 or an empty byte)
+		je	short char_byte_clear	; no foreground plane at these bits (colour 0 or an empty byte)
 		mov	ax,es:[bp]
 		and	ax,bx
 ; clear the glyph's coloured bits in all four planes, then set the foreground's planes
@@ -728,24 +728,24 @@ L1635:
 		and	ax,bx
 		and	es:[di+2],dx
 		or	es:[di+2],ax
-		jmp	short L167B
-L1672:
+		jmp	short char_byte_next
+char_byte_clear:
 ; foreground colour 0: clear the glyph's bits in all four planes
 		not	bx
 		and	es:[di],bx
 		and	es:[di+2],bx
-L167B:
+char_byte_next:
 		inc	si
 		add	di,4
-		loop	L1635
+		loop	char_byte
 		pop	dx
 		mov	cl,dh
 		pop	di
 		add	di,8	; next buffer row
-		jmp	L162C
+		jmp	char_row
 ; the box: x = _text_x (before the advance), y = _text_y - the value pushed above (font byte +2),
 ; BH = advance, BL = font height
-L168A:
+char_rows_done:
 		pop	bx
 		mov	ax,DGROUP
 		mov	ds,ax
@@ -755,11 +755,11 @@ L168A:
 		add	dx,ds:_text_y
 		mov	ax,ds:_text_x
 		add	byte ptr ds:_text_x,bh	; _text_x += advance (carry by hand)
-		jae	short L16A8
+		jae	short char_clip
 		add	word ptr ds:_text_x,100h
-L16A8:
+char_clip:
 		call	near ptr _text_clip_test
-		jb	short L16DD	; outside the clip window: not drawn (the pen has moved)
+		jb	short char_done	; outside the clip window: not drawn (the pen has moved)
 		shl	dx,1
 		shl	dx,1
 		shl	dx,1
@@ -783,7 +783,7 @@ L16A8:
 		mov	bl,2
 		mov	bh,28h	; 40 bytes per page row
 		call	near ptr _text_glyph_blit
-L16DD:
+char_done:
 		call	_text_char_end_nop	; a retn in GFXMODE (no effect)
 		retn
 		retn	; 16E1h: mode 4: nothing

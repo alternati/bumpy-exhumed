@@ -157,7 +157,7 @@ _blt_mm_copy_plane	endp
 ; _blt_mm_masked: op 6. For each word: mask = not (the four source planes or'ed), then in every plane
 ; dst = (dst and mask) or src: source pixels of colour 0 leave the destination alone. BP/BX = plane
 ; sizes; the pointers walk up to plane 3 and back. The destination stride is kept in the code segment
-; word L0A9C (after _blit_mem_to_mem_far) because DS is the source segment in the loop.
+; word mm_msk_dst_stride (after _blit_mem_to_mem_far) because DS is the source segment in the loop.
 ; No pointer normalisation here: the four planes must lie in one 64 KB segment.
 		public	_blt_mm_masked
 _blt_mm_masked	proc	far
@@ -165,7 +165,7 @@ _blt_mm_masked	proc	far
 		mov	ax,DGROUP
 		mov	ds,ax
 		mov	ax,ds:_blt_dst_stride
-		mov	word ptr cs:L0A9C,ax	; L0A9C = destination stride
+		mov	word ptr cs:mm_msk_dst_stride,ax	; mm_msk_dst_stride = destination stride
 		mov	ax,ds:_blt_src_stride
 		mov	dx,ds:_blt_h	; AX = source stride; DL = rows
 		mov	cx,ds:_blt_w
@@ -222,7 +222,7 @@ mm_msk_word:
 		sub	si,cx
 		sub	di,cx
 		add	si,ax
-		add	di,word ptr cs:L0A9C
+		add	di,word ptr cs:mm_msk_dst_stride
 		jmp	mm_msk_row
 mm_msk_done:
 		retn
@@ -243,7 +243,7 @@ _blt_mm_or	proc	far
 		jmp	short mm_logic_start
 _blt_mm_or	endp
 
-; _blt_mm_xor: op 5, and the common code of ops 3, 4, 5: plane loop mm_logic_start (AH = plane 0..3, SI += BP,
+; _blt_mm_xor: op 5, and the common code of ops 3, 4, 5: plane loop mm_logic_plane_loop (AH = plane 0..3, SI += BP,
 ; DI += BX per plane, no normalisation) and the per-plane row loop mm_logic_plane (dst = dst <op> src).
 ; The proc also holds, as the generator left them, the retn bytes the tables point at and two
 ; unreferenced routines (099Ah, 0A08h).
@@ -474,7 +474,7 @@ _blit_mem_to_mem_far	proc	far
 		pop	si
 		pop	di
 		ret
-L0A9C	dw	0	; destination stride for _blt_mm_masked (a variable in the code segment)
+mm_msk_dst_stride	dw	0	; destination stride for _blt_mm_masked (a variable in the code segment)
 _blit_mem_to_mem_far	endp
 
 S0AB9_TEXT	ends

@@ -1004,6 +1004,8 @@ int monsprbase[17] = {
     0x01FB
 };
 
+/* Edits a 6-letter password with the arrows, then returns 2+index of the matching password or 0;
+   password_enter. */
 unsigned char password_input(unsigned char row, unsigned char col)
 {
     unsigned char key, k, pos, found, diff, blink;
@@ -1095,6 +1097,7 @@ unsigned char password_input(unsigned char row, unsigned char col)
     return found;
 }
 
+/* Clears the entry cell, draws a letter sprite there, waits 8 frames; password_input, hiscore_name_enter. */
 void letter_entry_draw(unsigned char a, unsigned char b, int c, unsigned char d)
 {
     blt_work->x = b;
@@ -1107,6 +1110,7 @@ void letter_entry_draw(unsigned char a, unsigned char b, int c, unsigned char d)
     frames_wait(8);
 }
 
+/* Draws a number in sprite digits (0x17C+), n columns 16 px apart; hiscore_list scores. */
 void num_sprite_draw(unsigned long n, unsigned char digits, register int x, int y)
 {
     unsigned char d;
@@ -1130,6 +1134,7 @@ void num_sprite_draw(unsigned long n, unsigned char digits, register int x, int 
     }
 }
 
+/* Draws cur_life_ball (lives, 5 at start, life_lose decrements) icons along the top. */
 void lives_draw(void)
 {
     unsigned char c;
@@ -1142,6 +1147,8 @@ void lives_draw(void)
     }
 }
 
+/* After a 0x0E-0x11 wall changes: if only one such type is left, lists the wall-5 cells in wall_open_queue for
+   wall_open_step. */
 void wall_match_check(void)
 {
     unsigned char found, n;
@@ -1177,6 +1184,7 @@ void wall_match_check(void)
     }
 }
 
+/* Per frame (game_run): every 10 frames starts wall anim 0x18 with a sound on the next listed cell. */
 void wall_open_step(void)
 {
     if (*the_wall_open == 0xFF) {
@@ -1192,11 +1200,13 @@ void wall_open_step(void)
         cur_open_wait_no--;
 }
 
+/* Path step: plays the death sound (3 / MIDI 0x0D); paths 0x10, 0x2C. */
 void step_kill_sound(void)
 {
     sfx_play(sound_dev != 4 ? 3 : 0x0D);
 }
 
+/* Path step: if the wall left of the ball is 0x0C, path 0x2E and the death sound. */
 void step_wall_left_kill(void)
 {
     if (column_of_ball && *(level_now->tile + cell_ix + 0x2F) == 0x0C) {
@@ -1207,6 +1217,7 @@ void step_wall_left_kill(void)
     }
 }
 
+/* Path step: if the wall right of the ball is 0x0C, path 0x2E and the death sound. */
 void step_wall_right_kill(void)
 {
     if (column_of_ball != 7 && level_now->wall[cell_ix] == 0x0C) {
@@ -1217,6 +1228,7 @@ void step_wall_right_kill(void)
     }
 }
 
+/* Plays the hop sound of the ball's tile (hopsnd by g_tileu); ball_hop_left/right. */
 void ball_hop_sound(void)
 {
     unsigned char c;
@@ -1228,6 +1240,7 @@ void ball_hop_sound(void)
     }
 }
 
+/* Path step: the wall's sound (wallsnd by the_wall), wall_match_check for walls 0x0E-0x11. */
 void step_wall_hit(void)
 {
     unsigned char c;
@@ -1239,11 +1252,13 @@ void step_wall_hit(void)
         wall_match_check();
 }
 
+/* Path step: plays sound 0x0B (MIDI 0x2C), the all-items sound. */
 void step_sound_b(void)
 {
     sfx_play(sound_dev != 4 ? 0x0B : 0x2C);
 }
 
+/* Path step: sound of the tile above (abovesnd by g_above), then step_jump_key. */
 void step_above_sound(void)
 {
     unsigned char c;
@@ -1254,11 +1269,13 @@ void step_above_sound(void)
     step_jump_key();
 }
 
+/* Path step: plays sound 0x0E (MIDI 0x21), the item sound; paths 0x21, 0x22. */
 void step_sound_e(void)
 {
     sfx_play(sound_dev != 4 ? 0x0E : 0x21);
 }
 
+/* Path step: drops the fire key, ball cell one row up. */
 void step_move_up(void)
 {
     step_keys_no_fire();
@@ -1266,6 +1283,7 @@ void step_move_up(void)
     g_row_of_ball--;
 }
 
+/* Path step: drops the fire key, ball cell one row down. */
 void step_move_down(void)
 {
     step_keys_no_fire();
@@ -1273,6 +1291,7 @@ void step_move_down(void)
     g_row_of_ball++;
 }
 
+/* Path step: drops the fire key, ball cell one column left. */
 void step_move_left(void)
 {
     step_keys_no_fire();
@@ -1280,6 +1299,7 @@ void step_move_left(void)
     column_of_ball--;
 }
 
+/* Path step: drops the fire key, ball cell one column right. */
 void step_move_right(void)
 {
     step_keys_no_fire();
@@ -1287,12 +1307,14 @@ void step_move_right(void)
     column_of_ball++;
 }
 
+/* Path step: on fire or up, starts the tile's jump anim (tasel_jump by g_tileu) via tileanim_jump. */
 void step_jump_key(void)
 {
     if (!enter_cur && ((cmd & 0x10) || (cmd & 1)))
         tileanim_jump(tasel_jump[enter_tile0 = g_tileu]);
 }
 
+/* Path step: on down over tile 2, a sound and tile anim 0x34 (cur_drop_anim_no). */
 void step_down_key(void)
 {
     if (!jump_fx_val && g_tileu == 2 && (cmd & 2)) {
@@ -1303,26 +1325,31 @@ void step_down_key(void)
     }
 }
 
+/* Path step: cmd = 0. */
 void step_keys_clear(void)
 {
     cmd = 0;
 }
 
+/* Path step: keeps only the fire key (cmd &= 0x10). */
 void step_keys_fire_only(void)
 {
     cmd &= 0x10;
 }
 
+/* Path step: drops the down key (cmd &= 0x1D); also ball_end_tile0a. */
 void step_keys_no_down(void)
 {
     cmd &= 0x1D;
 }
 
+/* Path step: drops the fire key (cmd &= 0x0F). */
 void step_keys_no_fire(void)
 {
     cmd &= 0x0F;
 }
 
+/* Path step: reads the item at the ball's cell and collects it if any. */
 void step_item_check(void)
 {
     cell_get_item(cell_ix);
@@ -1330,6 +1357,7 @@ void step_item_check(void)
         item_collect();
 }
 
+/* Path step 0 of paths 0, 0x11: bounce sound and bounce anim of the ball's tile. */
 void step_bounce(void)
 {
     unsigned char c;
@@ -1340,6 +1368,7 @@ void step_bounce(void)
     tileanim_at_ball_nz(tasel_bounce[g_tileu]);
 }
 
+/* Path step 0 of the left hops: tile anim tasel_01, wall anim wasel_01 if not at column 0. */
 void step_hop_left(void)
 {
     if (done_path_no != 3 && done_path_no != 0x0F)
@@ -1348,6 +1377,7 @@ void step_hop_left(void)
         wallanim_start(wasel_01[the_wall]);
 }
 
+/* Path step 0 of the right hops: tile anim tasel_02, wall anim wasel_02 if not at column 7. */
 void step_hop_right(void)
 {
     if (done_path_no != 3 && done_path_no != 0x0F)
@@ -1356,6 +1386,7 @@ void step_hop_right(void)
         wallanim_start(wasel_02[the_wall]);
 }
 
+/* Path step: ball_tile_enter on the ball's cell; clears exit_open_cur when the_slot0 == 0x5B. */
 void step_tile_enter(void)
 {
     g_tanim_cell_ix = cell_ix;
@@ -1364,10 +1395,12 @@ void step_tile_enter(void)
         exit_open_cur = 0;
 }
 
+/* Path step 0 of the up paths (3, 6, 7, 0x2B): does nothing. */
 void step_empty(void)
 {
 }
 
+/* Path step 0 of paths 8, 0x14: sound 8, tile anim 0x18, wall anim wasel_08 if not at column 0. */
 void step_hop_left_8(void)
 {
     sfx_play(sound_dev != 4 ? 8 : 0x2F);
@@ -1376,6 +1409,7 @@ void step_hop_left_8(void)
         wallanim_start(wasel_08[the_wall]);
 }
 
+/* Path step 0 of paths 9, 0x15: sound 8, tile anim 0x19, wall anim wasel_09 if not at column 7. */
 void step_hop_right_9(void)
 {
     sfx_play(sound_dev != 4 ? 8 : 0x2F);
@@ -1384,46 +1418,54 @@ void step_hop_right_9(void)
         wallanim_start(wasel_09[the_wall]);
 }
 
+/* Path 0x27 step 0: step_wall_25 if not at column 0. */
 void step_wall_27(void)
 {
     if (column_of_ball)
         step_wall_25();
 }
 
+/* Path 0x25 step 0: wall anim wasel_27 on the left wall, keys cleared. */
 void step_wall_25(void)
 {
     wallanim_by_wall(wasel_27);
 }
 
+/* Path 0x28 step 0: step_wall_26 if not at column 7. */
 void step_wall_28(void)
 {
     if (column_of_ball != 7)
         step_wall_26();
 }
 
+/* Path 0x26 step 0: wall anim wasel_28 on the right wall, keys cleared. */
 void step_wall_26(void)
 {
     b_wanim_square = cell_ix;
     wallanim_by_wall(wasel_28);
 }
 
+/* Path 0x29 step 0: wall anim wasel_27, keys cleared. */
 void step_wall_29(void)
 {
     wallanim_by_wall(wasel_27);
 }
 
+/* Path 0x2A step 0: wall anim wasel_28 on the right wall, keys cleared. */
 void step_wall_2a(void)
 {
     b_wanim_square = cell_ix;
     wallanim_by_wall(wasel_28);
 }
 
+/* Starts the wall anim p[the_wall] and clears the keys. */
 void wallanim_by_wall(unsigned char *p)
 {
     wallanim_start(p[the_wall]);
     cmd = 0;
 }
 
+/* Paths 0x38, 0x3A step 0: wall anim wasel_08 if not at column 0, keys cleared. */
 void step_wall_38(void)
 {
     if (column_of_ball) {
@@ -1432,6 +1474,7 @@ void step_wall_38(void)
     }
 }
 
+/* Paths 0x39, 0x3B step 0: wall anim wasel_09 if not at column 7, keys cleared. */
 void step_wall_39(void)
 {
     if (column_of_ball != 7) {
@@ -1440,30 +1483,35 @@ void step_wall_39(void)
     }
 }
 
+/* Paths 0x34, 0x36 step 3: step_wall_1a if not at column 0. */
 void step_wall_34(void)
 {
     if (column_of_ball)
         step_wall_1a();
 }
 
+/* Path 0x1A step 3: wall anim wasel_34, keys cleared. */
 void step_wall_1a(void)
 {
     wallanim_start(wasel_34[the_wall]);
     cmd = 0;
 }
 
+/* Paths 0x35, 0x37 step 3: step_wall_1b if not at column 7. */
 void step_wall_35(void)
 {
     if (column_of_ball != 7)
         step_wall_1b();
 }
 
+/* Path 0x1B step 3: wall anim wasel_35, keys cleared. */
 void step_wall_1b(void)
 {
     wallanim_start(wasel_35[the_wall]);
     cmd = 0;
 }
 
+/* Tile anim a at the ball's cell, marking the jump (jump_fx_val: ball_path_end then goes up). */
 void tileanim_jump(unsigned char a)
 {
     g_tanim_cell_ix = cell_ix;
@@ -1473,6 +1521,7 @@ void tileanim_jump(unsigned char a)
     }
 }
 
+/* Tile anim a at the ball's cell if a != 0. */
 void tileanim_at_ball_nz(unsigned char a)
 {
     g_tanim_cell_ix = cell_ix;
@@ -1480,6 +1529,7 @@ void tileanim_at_ball_nz(unsigned char a)
         tileanim_start(a);
 }
 
+/* Starts tile anim a on cell g_tanim_cell_ix in a free (or the cell's) slot of tanim_slots, sets the new tile. */
 void tileanim_start(unsigned char a)
 {
     struct s_anim *q;
@@ -1513,6 +1563,7 @@ assign:    /* goto target kept, see again: above */
     p->state = 1;
 }
 
+/* Starts wall anim a with its sound on wall b_wanim_square in a slot of wanim_slots, sets the new wall. */
 void wallanim_start(unsigned char a)
 {
     struct s_anim *q;
@@ -1553,21 +1604,25 @@ assign:    /* goto target kept, see again: above */
     }
 }
 
+/* M_tile = the tile of cell i. */
 void cell_get_tile(unsigned char i)
 {
     m_tile = level_now->tile[i];
 }
 
+/* The_wall = the wall of cell i. */
 void cell_get_wall(unsigned char i)
 {
     the_wall = level_now->wall[i];
 }
 
+/* Cur_cell_item_no = the item of cell i. */
 void cell_get_item(unsigned char i)
 {
     cur_cell_item_no = level_now->item[i];
 }
 
+/* Removes the ball's item, scores it; last item: exit anim 0x59, exit blink (exit_open_cur). */
 void item_collect(void)
 {
     item_collect_flag = 0x0F;
@@ -1586,6 +1641,7 @@ void item_collect(void)
     }
 }
 
+/* Erases the item's cell, +250, item 0x23 a life, 0x2F +9750, 0x30 +49750. */
 void item_score(void)
 {
     redraw_p2 = 2;
@@ -1601,6 +1657,7 @@ void item_score(void)
         s_game_score_cur += 0xC256;
 }
 
+/* Tile anim tasel_enter of the tile the ball enters (enter_cur). */
 void ball_tile_enter(void)
 {
     unsigned char c;
@@ -1614,18 +1671,21 @@ void ball_tile_enter(void)
     }
 }
 
+/* Unless cur_land_rest_cnt, tile anim p[g_tileu] at the ball's cell. */
 void tileanim_ball_sel(unsigned char *p)
 {
     if (!cur_land_rest_cnt)
         tileanim_at_ball_nz(p[g_tileu]);
 }
 
+/* Tile anim a at the ball's cell. */
 void tileanim_at_ball(unsigned char a)
 {
     g_tanim_cell_ix = cell_ix;
     tileanim_start(a);
 }
 
+/* Ball one column left, then ball_tile_enter; no caller. */
 void ball_left_enter(void)
 {
     cell_ix--;
@@ -1633,6 +1693,7 @@ void ball_left_enter(void)
     ball_tile_enter();
 }
 
+/* Ball one column right, then ball_tile_enter; no caller. */
 void ball_right_enter(void)
 {
     cell_ix++;
@@ -1640,6 +1701,8 @@ void ball_right_enter(void)
     ball_tile_enter();
 }
 
+/* Unless sound is off (0x8000), masks the chosen device with the detected ones and starts it (music_detect,
+   music_set_device). */
 void sound_dev_setup(void)
 {
     register int m;
@@ -1651,12 +1714,14 @@ void sound_dev_setup(void)
     }
 }
 
+/* Plays sound effect a unless sound is off. */
 void sfx_play(unsigned char a)
 {
     if (sound_dev != 0x8000)
         sfx_out(a);
 }
 
+/* Sound effect a: a MIDI drum note (sound_dev == 4) or a PC-speaker sweep. */
 void sfx_out(unsigned char a)
 {
     if (sound_dev == 4)
@@ -1729,6 +1794,7 @@ void sfx_out(unsigned char a)
         }
 }
 
+/* Empty: the do-nothing path step and monster-path handler (pathsteps, mon_cell_by_path, mon_after_path). */
 void step_none(void)
 {
 }

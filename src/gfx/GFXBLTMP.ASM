@@ -503,7 +503,7 @@ _blt_mp_xor	endp
 
 ; _blit_mem_to_page_far: far entry. In: DX:AX = request block (source pointer +2, x +6, y +8, width +0Ah,
 ; height +0Ch; destination page +0Eh, x +14h, y +16h; op +1Ch, w +1Eh, h +20h). Does nothing if the
-; page number is above 1. Source kind 0 (memory), destination kind 1 (page). SI, DI, BP, DS, ES kept.
+; page number is above 1 (a signed jg: a negative page passes). Source kind 0 (memory), destination kind 1 (page). SI, DI, BP, DS, ES kept.
 		public	_blit_mem_to_page_far
 _blit_mem_to_page_far	proc	far
 		push	di

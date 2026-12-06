@@ -85,7 +85,7 @@ _rect_fill_planar	proc	far
 		retn
 ; op 0 (002Bh), store. Plane loop: BH = map mask bit (1, 2, 4, 8), BL counts with it (1..4, not used).
 		mov	bx,101h
-L002E:
+fill_store_plane:
 		mov	dx,3C4h	; sequencer
 		mov	ah,bh
 		mov	al,2	; index 2 = map mask: write plane BH only
@@ -95,8 +95,8 @@ L002E:
 		inc	bl
 		shl	bh,1
 		cmp	bh,8
-		jg	short L0071	; BH = 10h: all four planes done
-		jmp	L002E
+		jg	short fill_store_ret	; BH = 10h: all four planes done
+		jmp	fill_store_plane
 _rect_fill_planar	endp
 
 ; _fill_plane_store: row loop of op 0. In: AX = pattern word, ES:DI = top left. Stores _blt_w/2 words
@@ -112,40 +112,40 @@ _fill_plane_store	proc	far
 		mov	cx,ds:_blt_w
 		mov	dh,cl	; DH = width in bytes, CH = 0
 		pop	ds
-L005D:
+fstore_row:
 		cmp	dl,ch	; CH is 0: no rows left
-		je	short L006F
+		je	short fstore_done
 		dec	dl
 		shr	cx,1
 		rep	stosw
 		mov	cl,dh
 		sub	di,cx	; back to the row's start
 		add	di,bp	; next row
-		jmp	L005D
-L006F:
+		jmp	fstore_row
+fstore_done:
 		pop	di
 		retn
-L0071:	; end of op 0
+fill_store_ret:	; end of op 0
 		retn
 ; op 6 (0072h; still inside the proc _fill_plane_store): per plane, dst = (dst and not pattern) or
-; pattern, which gives the same bits as op 3 (or). The row loop is inline (L008D-L00C2).
+; pattern, which gives the same bits as op 3 (or). The row loop is inline (fill_set_rows-fill_set_rows_done).
 ; The read map select (3CEh index 4) is not set anywhere in this module: the read half of ops 2 to 6
 ; uses whichever plane was selected last, not the plane being written.
 		mov	bx,101h
-L0075:
+fill_set_plane:
 		mov	dx,3C4h
 		mov	ah,bh
 		mov	al,2	; map mask: plane BH
 		out	dx,ax
 		call	near ptr _fill_plane_pattern
-		jmp	short L008D
-L0082:
+		jmp	short fill_set_rows
+fill_set_next:
 		inc	bl
 		shl	bh,1
 		cmp	bh,8
-		jg	short L00C5
-		jmp	L0075
-L008D:
+		jg	short fill_set_ret
+		jmp	fill_set_plane
+fill_set_rows:
 		push	di
 		push	ds
 		mov	bp,DGROUP
@@ -157,28 +157,28 @@ L008D:
 		pop	ds
 		mov	si,ax
 		not	si	; SI = not pattern
-L00A7:
+fill_set_row:
 		cmp	dl,ch
-		je	short L00C2
+		je	short fill_set_rows_done
 		dec	dl
 		shr	cx,1
-L00AF:
+fill_set_word:
 		and	es:[di],si
 		or	es:[di],ax
 		add	di,2
-		loop	L00AF
+		loop	fill_set_word
 		mov	cl,dh
 		sub	di,cx
 		add	di,bp
-		jmp	L00A7
-L00C2:
+		jmp	fill_set_row
+fill_set_rows_done:
 		pop	di
-		jmp	L0082
-L00C5:	; end of op 6
+		jmp	fill_set_next
+fill_set_ret:	; end of op 6
 		retn
 ; op 2 (00C6h): per plane, dst = dst and not pattern (clears the pattern's bits).
 		mov	bx,101h
-L00C9:
+fill_clr_plane:
 		mov	dx,3C4h
 		mov	ah,bh
 		mov	al,2	; map mask: plane BH
@@ -189,8 +189,8 @@ L00C9:
 		inc	bl
 		shl	bh,1
 		cmp	bh,8
-		jg	short L0114
-		jmp	L00C9
+		jg	short fill_clr_ret
+		jmp	fill_clr_plane
 _fill_plane_store	endp
 
 ; _fill_plane_and: row loop of op 2. In: AX = mask word, ES:DI = top left; dst = dst and AX.
@@ -206,48 +206,48 @@ _fill_plane_and	proc	far
 		mov	cx,ds:_blt_w
 		mov	dh,cl
 		pop	ds
-L00FA:
+fand_row:
 		cmp	dl,ch
-		je	short L0112
+		je	short fand_done
 		dec	dl
 		shr	cx,1
-L0102:
+fand_word:
 		and	es:[di],ax
 		add	di,2
-		loop	L0102
+		loop	fand_word
 		mov	cl,dh
 		sub	di,cx
 		add	di,bp
-		jmp	L00FA
-L0112:
+		jmp	fand_row
+fand_done:
 		pop	di
 		retn
-L0114:	; end of op 2
+fill_clr_ret:	; end of op 2
 		retn
 ; ops 4 (0115h, and), 3 (011Dh, or) and 5 (0125h, xor): each patches the opcode byte of the
-; `and es:[di],ax` at L0165 (26h is the es: prefix, the byte after it becomes 21h, 09h or 31h),
-; then the common plane loop L012B runs the row loop L0147.
-		mov	byte ptr cs:L0165+1,21h		; patch opcode: and
-		jmp	short L012B
-		mov	byte ptr cs:L0165+1,9		; patch opcode: or
-		jmp	short L012B
-		mov	byte ptr cs:L0165+1,31h		; patch opcode: xor
-L012B:
+; `and es:[di],ax` at fill_logic_patch (26h is the es: prefix, the byte after it becomes 21h, 09h or 31h),
+; then the common plane loop fill_logic_start runs the row loop fill_logic_rows.
+		mov	byte ptr cs:fill_logic_patch+1,21h		; patch opcode: and
+		jmp	short fill_logic_start
+		mov	byte ptr cs:fill_logic_patch+1,9		; patch opcode: or
+		jmp	short fill_logic_start
+		mov	byte ptr cs:fill_logic_patch+1,31h		; patch opcode: xor
+fill_logic_start:
 		mov	bx,101h
-L012E:
+fill_logic_plane:
 		mov	dx,3C4h
 		mov	ah,bh
 		mov	al,2	; map mask: plane BH
 		out	dx,ax
 		call	near ptr _fill_plane_pattern
-		call	L0147
+		call	fill_logic_rows
 		inc	bl
 		shl	bh,1
 		cmp	bh,8
-		jg	short L0177
-		jmp	L012E
+		jg	short fill_logic_ret
+		jmp	fill_logic_plane
 ; row loop of ops 3, 4, 5: dst = dst <op> pattern word
-L0147:
+fill_logic_rows:
 		push	di
 		push	ds
 		mov	bp,DGROUP
@@ -257,23 +257,23 @@ L0147:
 		mov	cx,ds:_blt_w
 		mov	dh,cl
 		pop	ds
-L015D:
+fill_logic_row:
 		cmp	dl,ch
-		je	short L0175
+		je	short fill_logic_rows_done
 		dec	dl
 		shr	cx,1
-L0165:
+fill_logic_patch:
 		and	es:[di],ax	; patched: and / or / xor
 		add	di,2
-		loop	L0165
+		loop	fill_logic_patch
 		mov	cl,dh
 		sub	di,cx
 		add	di,bp
-		jmp	L015D
-L0175:
+		jmp	fill_logic_row
+fill_logic_rows_done:
 		pop	di
 		retn
-L0177:	; end of ops 3, 4, 5
+fill_logic_ret:	; end of ops 3, 4, 5
 		retn
 		retn	; 0178h: op 1 (nothing)
 _fill_plane_and	endp
