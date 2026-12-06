@@ -219,7 +219,7 @@ _cga_rect_show	label	far
 		mov	ax,bx
 		add	ax,ax
 		mov	bp,CGA_ROW_BYTES
-cga_show_row_pair:
+cga_show_row_pair:	; two rows a turn, bx words each: one row, then the next 1000h further on in video memory; the page pointer goes on 80 bytes a row
 		mov	cx,bx
 		rep	movsw
 		sub	si,ax
@@ -519,7 +519,7 @@ cga_list_draw:
 		or	bx,bx
 		je	short cga_list_draw_ret
 		call	near ptr _cga_spr_list_set
-cga_list_draw_ret:
+cga_list_draw_ret:	; a null list pointer: nothing to draw. This retf is the bug described above
 		retf
 
 ; _cga_spr_list_set (called near, es:bx = object list): stores it in _sprite_list and draws it.
@@ -531,13 +531,13 @@ _cga_spr_list_set	label	far
 		or	ax,si
 		je	short cga_list_set_ret
 		call	near ptr _cga_spr_list_draw
-cga_list_set_ret:
+cga_list_set_ret:	; the same code as ega_list_set_ret: return
 		retn
 
 ; _cga_spr_list_draw (called near): walks the object list at _sprite_list, clips and draws each object.
 _cga_spr_list_draw	label	far
 		les	bx,dword ptr _sprite_list
-cga_walk_obj:
+cga_walk_obj:	; es:bx = the list entry (its es is kept on the stack), es:di = the object; a null pointer ends the list. si = offset _draw_base_off, which the clip adds to the destination offset
 		push	es
 		les	di,es:[bx]
 		mov	ax,es
@@ -546,11 +546,11 @@ cga_walk_obj:
 		push	bx
 		mov	si,offset _draw_base_off
 		jmp	short cga_walk_test
-cga_walk_end_j:
+cga_walk_end_j:	; the same code as ega_walk_end_j: a relay for a jump out of short range
 		jmp	cga_walk_done
-cga_walk_next_j:
+cga_walk_next_j:	; the same code as ega_walk_next_j: a relay, to the next object
 		jmp	cga_walk_next
-cga_walk_test:
+cga_walk_test:	; skip an object without SPRF_DRAW. Left edge = x - origin x: its low two bits, doubled, are the shift (2 bits a pixel), the rest the byte column (4 pixels a byte); top = y - origin y. Then the cull against the four clip edges
 		mov	al,es:[di+SPR_FLAGS]
 		test	al,SPRF_DRAW
 		je	cga_walk_next_j
@@ -594,22 +594,22 @@ cga_walk_test:
 		call	near ptr _cga_spr_draw
 		pop	di
 		pop	bx
-cga_walk_culled_j:
+cga_walk_culled_j:	; drawn or culled: on to the next object
 		jmp	cga_walk_next_j
-cga_walk_next:
+cga_walk_next:	; the same code as ega_walk_next: the next list entry, 4 bytes on
 		pop	bx
 		pop	es
 		add	bx,4
 		jmp	cga_walk_obj
-cga_walk_done:
+cga_walk_done:	; the same code as ega_walk_done: the list's end
 		pop	es
 		retn
 ; dead code: nothing reaches this alternate cull entry (it would fall into _cga_spr_clip).
 		test	byte ptr es:[di+SPR_FLAGS],SPRF_DRAW
 		jne	short cga_dead_cull_test
-cga_dead_cull_out_j:
+cga_dead_cull_out_j:	; the same code as ega_dead_cull_out_j: dead, with the code above it
 		jmp	cga_clip_reject
-cga_dead_cull_test:
+cga_dead_cull_test:	; dead: edge tests on _spr_col and _spr_row, each failing to cga_clip_reject
 		mov	ax,word ptr _spr_col
 		add	ax,es:[di+SPR_WIDTH]
 		js	cga_dead_cull_out_j
@@ -636,12 +636,12 @@ _cga_spr_clip	label	far
 		neg	ax
 		mov	word ptr _spr_dst_col,ax
 		xor	ax,ax
-cga_clip_skipc_set:
+cga_clip_skipc_set:	; the same code as ega_clip_skipc_set: _spr_skip_cols = the columns left of the clip edge; if any, clip flag bit 1
 		mov	word ptr _spr_skip_cols,ax
 		and	ax,ax
 		je	short cga_clip_right
 		or	byte ptr _blit_clip_flags,2
-cga_clip_right:
+cga_clip_right:	; does the sprite end before the right clip edge? then width = its width - the skipped columns. Clip flag bit 0 is set on both branches
 		mov	ax,word ptr _clip_w_or_x2
 		sub	ax,word ptr _spr_col
 		js	short cga_clip_right_cut
@@ -653,16 +653,16 @@ cga_clip_right:
 		add	ax,es:[di+SPR_WIDTH]
 		mov	word ptr _blit_width,ax
 		jmp	short cga_clip_width_set
-cga_clip_reject:
+cga_clip_reject:	; the same code as ega_clip_reject: ax = 0: nothing to draw
 		xor	ax,ax
 		retn
-cga_clip_right_cut:
+cga_clip_right_cut:	; cut at the right: width = the clip edge - column - skipped columns
 		or	byte ptr _blit_clip_flags,1
 		mov	ax,word ptr _spr_skip_cols
 		neg	ax
 		add	ax,word ptr _clip_w_or_x2
 		sub	ax,word ptr _spr_col
-cga_clip_width_set:
+cga_clip_width_set:	; the same code as ega_clip_width_set: store the width; then the rows above the clip top, the same way
 		mov	word ptr _blit_width,ax
 		mov	word ptr _spr_dst_row,0
 		mov	ax,word ptr _clip_top
@@ -671,7 +671,7 @@ cga_clip_width_set:
 		neg	ax
 		mov	word ptr _spr_dst_row,ax
 		xor	ax,ax
-cga_clip_skipr_set:
+cga_clip_skipr_set:	; _spr_skip_rows = the rows above the clip top; then: does the sprite end above the bottom edge?
 		mov	word ptr _spr_skip_rows,ax
 		mov	ax,word ptr _clip_h_or_y2
 		sub	ax,word ptr _spr_row
@@ -682,12 +682,12 @@ cga_clip_skipr_set:
 		neg	ax
 		add	ax,es:[di+SPR_HEIGHT]
 		jmp	short cga_clip_rows_set
-cga_clip_bottom_cut:
+cga_clip_bottom_cut:	; cut at the bottom: rows = the bottom edge - row - skipped rows
 		mov	ax,word ptr _spr_skip_rows
 		neg	ax
 		add	ax,word ptr _clip_h_or_y2
 		sub	ax,word ptr _spr_row
-cga_clip_rows_set:
+cga_clip_rows_set:	; store the row count; the destination row = _spr_dst_row + _clip_top, times 80 bytes
 		mov	word ptr _blit_rows,ax
 		mov	ax,word ptr _spr_dst_row
 		add	ax,word ptr _clip_top
@@ -695,7 +695,7 @@ cga_clip_rows_set:
 		je	short cga_clip_dst_off
 		mov	bl,CGA_ROW_BYTES
 		mul	bl
-cga_clip_dst_off:
+cga_clip_dst_off:	; destination offset = si + row * 80 + _spr_dst_col + _clip_left; a width or a row count that is 0 or negative rejects; else ax is not 0
 		add	ax,si
 		add	ax,word ptr _spr_dst_col
 		add	ax,word ptr _clip_left
@@ -708,7 +708,7 @@ cga_clip_dst_off:
 		js	short cga_clip_reject_j
 		or	ax,1
 		retn
-cga_clip_reject_j:
+cga_clip_reject_j:	; the same code as ega_clip_reject_j: a relay
 		jmp	cga_clip_reject
 
 ; _cga_spr_draw (called near): sets up the clip window and the blit descriptor at _blit_desc, then
@@ -723,7 +723,7 @@ _cga_spr_draw	label	far
 		je	short cga_draw_src_off
 		mov	bl,byte ptr es:[di+SPR_WIDTH]
 		mul	bl
-cga_draw_src_off:
+cga_draw_src_off:	; source offset = skipped rows * the sprite's width (its low byte) + skipped columns; then the descriptor at _blit_desc is filled in
 		add	ax,_spr_skip_cols
 		mov	_spr_src_off,ax
 		mov	ax,_blit_rows
@@ -757,7 +757,7 @@ cga_draw_src_off:
 		pop	di
 		pop	es
 		retn
-cga_blit:
+cga_blit:	; si = the descriptor. Keeps rows - 1, the clip flags and both row steps (stride - width), then patches the entries of the two passes
 		mov	ax,[si+BLITD_ROWS]
 		dec	ax
 		mov	cs:blt_rows_left,ax
@@ -774,13 +774,13 @@ cga_blit:
 		mov	bx,offset cblt_and_odd_byte
 		jne	short cblt_and_entry_set
 		mov	bx,offset cblt_and_words_patch
-cblt_and_entry_set:
+cblt_and_entry_set:	; patch the AND pass's row entry: the single byte first for an odd width, else the word chain
 		mov	word ptr cs:cblt_and_entry_patch+1,bx
 		test	ax,1
 		mov	bx,offset cblt_or_odd_byte
 		jne	short cblt_or_entry_set
 		mov	bx,offset cblt_or_words_patch
-cblt_or_entry_set:
+cblt_or_entry_set:	; the same for the OR pass; then both word-chain entries from cblt_and_by_words / cblt_or_by_words by the width without its low bit. es:bp = the mask, ds:si = the destination, cl = the shift, di = the edge mask of that shift
 		mov	word ptr cs:cblt_or_entry_patch+1,bx
 		xchg	bx,ax
 		and	bx,-2
@@ -797,7 +797,7 @@ cblt_or_entry_set:
 		xor	bh,bh
 		mov	di,word ptr cs:cblt_edge_masks[bx]
 		lds	si,[si+BLITD_DST]
-cblt_and_row:
+cblt_and_row:	; the AND pass, one row: dx = the bits to keep at the left edge (not di); with clip flag bit 1 the mask byte before the row is shifted in instead
 		mov	dx,di
 		not	dx
 		mov	al,cs:blt_clip_bits
@@ -809,10 +809,10 @@ cblt_and_row:
 		not	di
 		and	dx,di
 		not	di
-cblt_and_entry_patch:
+cblt_and_entry_patch:	; the patched jump: to cblt_and_odd_byte or cblt_and_words_patch
 		mov	ax,0
 		jmp	ax
-cblt_and_odd_byte:
+cblt_and_odd_byte:	; one mask byte, rotated by cl with ones coming in, ANDed into the destination byte; the bits shifted out are carried in dx
 		mov	ah,es:[bp]
 		mov	al,0FFh
 		ror	ax,cl
@@ -827,10 +827,10 @@ cblt_and_odd_byte:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_and_words_patch:
+cblt_and_words_patch:	; the patched jump into the word chain (cblt_and_w27 down to cblt_and_w1)
 		mov	ax,0
 		jmp	ax
-cblt_and_w27:
+cblt_and_w27:	; the first of the unrolled copies: one mask word, bytes swapped, rotated by cl, ANDed into the destination word
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1294,20 +1294,20 @@ cblt_and_w1:	; the same code as cblt_and_w27: one more word, 1 left in the row
 		jne	short cblt_and_row_next
 		or	dx,di
 		and	[si],dh
-cblt_and_row_next:
+cblt_and_row_next:	; next row: both pointers go on by their row steps; after the last row, the OR pass
 		dec	word ptr cs:blt_rows_left
 		js	short cblt_or_setup
 		add	bp,cs:blt_src_row_step
 		add	si,cs:blt_dst_row_step
 		jmp	cblt_and_row
-cblt_or_setup:
+cblt_or_setup:	; the OR pass: the descriptor again; es:bp = the image, ds:si = the destination
 		pop	si
 		pop	ds
 		pop	word ptr cs:blt_rows_left
 		mov	cl,[si+BLITD_SHIFT]
 		les	bp,[si+BLITD_SRC]
 		lds	si,[si+BLITD_DST]
-cblt_or_row:
+cblt_or_row:	; one row, as cblt_and_row with zeros coming in
 		mov	dx,0
 		mov	al,cs:blt_clip_bits
 		test	al,2
@@ -1318,10 +1318,10 @@ cblt_or_row:
 		not	di
 		and	dx,di
 		not	di
-cblt_or_entry_patch:
+cblt_or_entry_patch:	; the patched jump: to cblt_or_odd_byte or cblt_or_words_patch
 		mov	ax,0
 		jmp	ax
-cblt_or_odd_byte:
+cblt_or_odd_byte:	; one image byte rotated by cl and ORed into the destination byte; the bits shifted out are carried in dx
 		mov	ah,es:[bp]
 		xor	al,al
 		ror	ax,cl
@@ -1336,10 +1336,10 @@ cblt_or_odd_byte:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_or_words_patch:
+cblt_or_words_patch:	; the patched jump into the word chain (cblt_or_w27 down to cblt_or_w1)
 		mov	ax,0
 		jmp	ax
-cblt_or_w27:
+cblt_or_w27:	; the first of the unrolled copies: one image word, bytes swapped, rotated by cl, ORed into the destination word
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1802,13 +1802,13 @@ cblt_or_w1:	; the same code as cblt_or_w27: one more word, 1 left in the row
 		and	al,1
 		jne	short cblt_or_row_next
 		or	[si],dh
-cblt_or_row_next:
+cblt_or_row_next:	; next row; after the last one, return
 		dec	word ptr cs:blt_rows_left
 		js	short cblt_done
 		add	bp,cs:blt_src_row_step
 		add	si,cs:blt_dst_row_step
 		jmp	cblt_or_row
-cblt_done:
+cblt_done:	; return to _cga_spr_draw
 		retn
 ; spr_mode_abort: abort (video_mode 4 in every table): text mode 3, print the character in al, int 20h.
 ; Also reached from _ega_blit (eblt_bad_step, a step that is not 2 or 4) with AH = 1 and AL as it was: the
@@ -5445,7 +5445,7 @@ tdy_list_draw:
 		or	bx,bx
 		je	short tdy_list_draw_ret
 		call	tdy_spr_list_set
-tdy_list_draw_ret:
+tdy_list_draw_ret:	; the same code as ega_list_draw_ret: return near
 		retn
 tdy_spr_list_set:
 		mov	word ptr _sprite_list,bx
@@ -5455,11 +5455,11 @@ tdy_spr_list_set:
 		or	ax,si
 		je	short tdy_list_set_ret
 		call	tdy_spr_list_draw
-tdy_list_set_ret:
+tdy_list_set_ret:	; the same code as ega_list_set_ret: return
 		retn
-tdy_spr_list_draw:
+tdy_spr_list_draw:	; the same code as _ega_spr_list_draw: es:bx = the object list
 		les	bx,_sprite_list
-tdy_walk_obj:
+tdy_walk_obj:	; the same code as ega_walk_obj: es:bx = the list entry, es:di = the object; a null pointer ends the list
 		push	es
 		les	di,es:[bx]
 		mov	ax,es
@@ -5467,11 +5467,11 @@ tdy_walk_obj:
 		je	short tdy_walk_end_j
 		push	bx
 		jmp	short tdy_walk_test
-tdy_walk_end_j:
+tdy_walk_end_j:	; the same code as ega_walk_end_j: a relay for a jump out of short range
 		jmp	tdy_walk_done
-tdy_walk_next_j:
+tdy_walk_next_j:	; the same code as ega_walk_next_j: a relay, to the next object
 		jmp	tdy_walk_next
-tdy_walk_test:
+tdy_walk_test:	; skip an object without SPRF_DRAW. Left edge = x - origin x: its low bit times 4 is the shift (4 bits a pixel), the rest the byte column (2 pixels a byte); top = y - origin y. Width / 2 = 0 or height 0: skipped. Then the cull against the four clip edges, the width taken as width / 2 bytes
 		mov	al,es:[di+SPR_FLAGS]
 		test	al,SPRF_DRAW
 		je	tdy_walk_next_j
@@ -5523,18 +5523,18 @@ tdy_walk_test:
 		pop	di
 		pop	bx
 		jmp	tdy_walk_next_j
-tdy_walk_next:
+tdy_walk_next:	; the same code as ega_walk_next: the next list entry, 4 bytes on
 		pop	bx
 		pop	es
 		add	bx,4
 		jmp	tdy_walk_obj
-tdy_walk_done:
+tdy_walk_done:	; the same code as ega_walk_done: the list's end
 		pop	es
 		retn
 ; dead code: nothing reaches this alternate cull entry (it would fall into tdy_spr_clip).
 		test	byte ptr es:[di+SPR_FLAGS],SPRF_DRAW
 		jne	short tdy_dead_cull_test
-tdy_dead_cull_out_j:
+tdy_dead_cull_out_j:	; the same code as ega_dead_cull_out_j: dead, with the code above it
 		jmp	tdy_clip_reject
 tdy_dead_cull_test:
 		mov	ax,es:[di+SPR_WIDTH]
@@ -5556,7 +5556,7 @@ tdy_dead_cull_test:
 		mov	ax,_clip_h_or_y2
 		cmp	ax,_spr_row
 		jle	short tdy_clip_reject
-tdy_spr_clip:
+tdy_spr_clip:	; the clip of one object: clears the clip flags; the columns left of _clip_left are skipped, or the sprite starts _spr_dst_col bytes right of it
 		mov	byte ptr _blit_clip_flags,0
 		mov	word ptr _spr_dst_col,0
 		mov	ax,_clip_left
@@ -5565,7 +5565,7 @@ tdy_spr_clip:
 		neg	ax
 		mov	_spr_dst_col,ax
 		xor	ax,ax
-tdy_clip_skipc_set:
+tdy_clip_skipc_set:	; _spr_skip_cols = the columns left of the clip edge (0 if none)
 		mov	_spr_skip_cols,ax
 		and	ax,ax
 		je	short tdy_clip_right
@@ -5584,19 +5584,19 @@ tdy_clip_right:
 		sub	ax,_spr_skip_cols
 		jns	short tdy_clip_width_pos
 		xor	ax,ax
-tdy_clip_width_pos:
+tdy_clip_width_pos:	; store the width and go on with the rows
 		mov	_blit_width,ax
 		jmp	short tdy_clip_width_set
-tdy_clip_reject:
+tdy_clip_reject:	; the same code as ega_clip_reject: ax = 0: nothing to draw
 		xor	ax,ax
 		retn
-tdy_clip_right_cut:
+tdy_clip_right_cut:	; cut at the right: width = the clip edge - column - skipped columns; clip flag bit 0
 		mov	ax,_spr_skip_cols
 		neg	ax
 		add	ax,_clip_w_or_x2
 		sub	ax,_spr_col
 		or	byte ptr _blit_clip_flags,1
-tdy_clip_width_set:
+tdy_clip_width_set:	; store the width; then the rows
 		mov	_blit_width,ax
 		mov	word ptr _spr_dst_row,0
 		mov	ax,_clip_top
@@ -5621,7 +5621,7 @@ tdy_clip_bottom_cut:
 		neg	ax
 		add	ax,_clip_h_or_y2
 		sub	ax,_spr_row
-tdy_clip_rows_set:
+tdy_clip_rows_set:	; store the row count; the destination row = _spr_dst_row + _clip_top, times 160 bytes
 		mov	_blit_rows,ax
 		mov	ax,_spr_dst_row
 		add	ax,_clip_top
@@ -5629,7 +5629,7 @@ tdy_clip_rows_set:
 		je	short tdy_clip_dst_off
 		mov	bl,TDY_ROW_BYTES
 		mul	bl
-tdy_clip_dst_off:
+tdy_clip_dst_off:	; destination offset = offset _draw_base_off + row * 160 + _spr_dst_col + _clip_left; a width or a row count that is 0 or negative, or 100 rows or more, rejects; else ax is not 0
 		add	ax,offset _draw_base_off
 		add	ax,_spr_dst_col
 		add	ax,_clip_left
@@ -5646,9 +5646,9 @@ tdy_clip_dst_off:
 		jge	short tdy_clip_reject_j
 		or	ax,1
 		retn
-tdy_clip_reject_j:
+tdy_clip_reject_j:	; the same code as ega_clip_reject_j: a relay
 		jmp	tdy_clip_reject
-tdy_spr_draw:
+tdy_spr_draw:	; clip, then the source offset = skipped rows * (width / 2, its low byte) + skipped columns
 		call	tdy_spr_clip
 		mov	ax,_spr_skip_rows
 		test	ax,ax
@@ -5656,7 +5656,7 @@ tdy_spr_draw:
 		mov	bl,byte ptr es:[di+SPR_WIDTH]
 		shr	bl,1
 		mul	bl
-tdy_draw_src_off:
+tdy_draw_src_off:	; dx = the source stride, width / 2; blit mode 0
 		add	ax,_spr_skip_cols
 		mov	_spr_src_off,ax
 		mov	ax,_blit_width
@@ -5674,7 +5674,7 @@ tdy_draw_src_off:
 		je	short tdy_dead_m1_src_off
 		mov	bl,byte ptr es:[di+SPR_WIDTH]
 		mul	bl
-tdy_dead_m1_src_off:
+tdy_dead_m1_src_off:	; dead: the mode 1 variant; the skipped columns are added twice
 		add	ax,_spr_skip_cols
 		add	ax,_spr_skip_cols
 		mov	_spr_src_off,ax
@@ -5685,7 +5685,7 @@ tdy_dead_m1_src_off:
 		sub	cl,al
 		xor	ch,ch
 		mov	byte ptr _blit_mode,1
-tdy_draw_desc:
+tdy_draw_desc:	; fill in the descriptor at _blit_desc (shift, source = image + offset, destination in DGROUP, strides 160 and dx) and blit it
 		push	es
 		push	di
 		mov	al,cs:blt_x_shift
@@ -5722,7 +5722,7 @@ _tdy_blit	label	far
 		dec	ax
 		mov	cs:blt_rows_left,ax
 		js	tblt_done
-tblt_setup:
+tblt_setup:	; row steps = stride - width on both sides; the mode picks a 6-byte entry of tblt_step_mode: a handler list, from which the width picks the handler patched in below, and the row entry jumped to. es:bp = the source, ds:si = the destination, dl = the edge mask of the shift, dh = the width in bytes
 		mov	bx,[si+BLITD_WIDTH]
 		mov	ax,[si+BLITD_DST_STRIDE]
 		sub	ax,bx
@@ -5752,11 +5752,11 @@ tblt_setup:
 		mov	dl,byte ptr cs:tblt_edge_mask[bx]
 		mov	cs:blt_src_row_step,cx
 		jmp	ax
-tblt_row:
+tblt_row:	; one row: a shift of 0 takes the plain loop
 		push	dx
 		and	cl,cl
 		jne	short tblt_byte_shift
-tblt_byte_plain:
+tblt_byte_plain:	; one source byte: the destination keeps the pixels whose nibble in the source byte is 0 (the mask is tdy_nibble_masks[the byte]) and the byte is ORed in
 		mov	bl,es:[bp]
 		inc	bp
 		xor	bh,bh
@@ -5769,7 +5769,7 @@ tblt_byte_plain:
 		jne	tblt_byte_plain
 		pop	dx
 		jmp	short tblt_row_next
-tblt_byte_shift:
+tblt_byte_shift:	; the same with a shift: the byte is rotated by cl, its part under the edge mask dl joins the bits carried in bl, and the rest is carried to the next byte
 		mov	al,es:[bp]
 		inc	bp
 		mov	cl,cs:blt_x_shift
@@ -5793,12 +5793,12 @@ tblt_byte_shift:
 		mov	al,cs:blt_clip_bits
 		and	al,1
 		jne	short tblt_row_next	; the target is the next instruction: the test of bit 0 does nothing
-tblt_row_next:
+tblt_row_next:	; next row: both pointers go on by their row steps; after the last row, return
 		dec	word ptr cs:blt_rows_left
 		js	short tblt_done
 		add	bp,cs:blt_src_row_step
 		add	si,cs:blt_dst_row_step
-tblt_row_start:
+tblt_row_start:	; a row's entry: di = tdy_nibble_masks, no carry; with clip flag bit 1 the byte before the row is rotated in as the carry
 		mov	cl,cs:blt_x_shift
 		mov	di,offset tdy_nibble_masks
 		xor	bl,bl
@@ -5810,13 +5810,13 @@ tblt_row_start:
 		not	dl
 		and	bl,dl
 		not	dl
-tblt_row_go:
+tblt_row_go:	; to the patched jump
 		jmp	short tblt_handler_patch
-tblt_done:
+tblt_done:	; restore ds and return
 		pop	ds
 		retn
 		jmp	tblt_done	; dead: nothing reaches it
-tblt_handler_patch:
+tblt_handler_patch:	; the patched jump to the row handler
 		mov	ax,0
 		jmp	ax
 tdy_nibble_masks		db	0FFh,15 dup (0F0h)	; 16x16 nibble mask table for _tdy_blit
@@ -5838,13 +5838,13 @@ tdy_nibble_masks		db	0FFh,15 dup (0F0h)	; 16x16 nibble mask table for _tdy_blit
 ; the handlers of video mode 5 in the five tables below: each a bare retn
 bank_fixup_m5_ret:
 		retn
-blit_desc_m5_ret:
+blit_desc_m5_ret:	; video mode 5: nothing
 		retn
-rect_show_m5_ret:
+rect_show_m5_ret:	; video mode 5: nothing
 		retn
-list_draw_m5_ret:
+list_draw_m5_ret:	; video mode 5: nothing
 		retn
-clip_set_m5_ret:
+clip_set_m5_ret:	; video mode 5: nothing
 		retn
 
 ; The far entries that dispatch by _video_mode: each table holds the handlers of modes 0 (CGA),
