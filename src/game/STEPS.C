@@ -1175,20 +1175,20 @@ void wall_match_check(void)
     the_wall_open = wall_open_queue;
     *the_wall_open = 0xFF;
     board_wall_color0 = 0;
-    for (i = 0; i < 0x30 && !board_wall_color0; i++) {
+    for (i = 0; i < BOARD_CELLS && !board_wall_color0; i++) {
         c = level_now->wall[i];
         if (c >= 0x0E && c < 0x12)
             board_wall_color0 = c;
     }
     if (board_wall_color0) {
-        for (i = found = 0; i < 0x30 && !found; i++) {
+        for (i = found = 0; i < BOARD_CELLS && !found; i++) {
             c = level_now->wall[i];
             if (c >= 0x0E && c < 0x12 && c != board_wall_color0)
                 found = 1;
         }
         if (!found) {
             found = n = 0;
-            for (i = 0; i < 0x30 && !found; i++)
+            for (i = 0; i < BOARD_CELLS && !found; i++)
                 if (level_now->wall[i] == 5) {
                     the_wall_open[n] = i;
                     n++;

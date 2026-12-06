@@ -1421,7 +1421,7 @@ void ball_rise_end(void)
         ball_hop_left();
     else if (cmd & JOY_RIGHT)
         ball_hop_right();
-    else if (cell_ix >= 8 && level_now->tile[cell_ix - 8] == 0x0E)
+    else if (cell_ix >= BOARD_COLS && level_now->tile[cell_ix - BOARD_COLS] == TILE_CLIMB)
         ball_go_up();
     else if (cmd & JOY_DOWN) {
         ball_bounce();
@@ -1476,7 +1476,7 @@ void ball_hang_wait(void)
 /* Path 0Ch end: keys if on a tile or 0Bh below, else fall. */
 void ball_unhang_end(void)
 {
-    if (g_tileu || level_now->tile[cell_ix + 8] == 0x0B)
+    if (g_tileu || level_now->tile[cell_ix + BOARD_COLS] == 0x0B)
         ball_on_keys();
     else
         ball_fall();
@@ -1498,17 +1498,17 @@ void ball_on_keys(void)
 /* Path 0Dh with sound and tile-above anim; deadly tiles kill. */
 void ball_stay_down(void)
 {
-    if (g_tileu == 0x0F)
+    if (g_tileu == TILE_TELEPORT)
         ball_enter_teleport();
-    else if (g_tileu == 0x12)
+    else if (g_tileu == TILE_KILL_A)
         ball_burst_end();
-    else if (g_tileu == 0x1F)
+    else if (g_tileu == TILE_KILL_B)
         ball_burst_end();
     step_keys_no_down();
     sfx_play(sound_dev != SND_MT32 ? 0x14 : 9);
     s_cnt_down++;
     if (s_cnt_down == 9) {
-        g_tanim_cell_ix = cell_ix - 8;
+        g_tanim_cell_ix = cell_ix - BOARD_COLS;
         tileanim_start(0x24);
         s_cnt_down = 0;
     }
@@ -1524,9 +1524,9 @@ void ball_teleport(void)
     done = 0;
     i = cell_ix;
     while (!done) {
-        if (++i == 0x30)
+        if (++i == BOARD_CELLS)
             i = 0;
-        if (level_now->tile[i] == 0x0F) {
+        if (level_now->tile[i] == TILE_TELEPORT) {
             cell_ix = g_tanim_cell_ix = i;
             ball_place();
             the_by_cur = the_by_cur + 0x0D;
@@ -1647,10 +1647,10 @@ void ball_up_path(void)
         if (snd)
             sfx_play(snd);
     }
-    if (cell_ix < 8)
+    if (cell_ix < BOARD_COLS)
         ball_set_path(6);
     else {
-        g_above = above = level_now->tile[g_tanim_cell_ix = cell_ix - 8];
+        g_above = above = level_now->tile[g_tanim_cell_ix = cell_ix - BOARD_COLS];
         bounce = tilefx[above].bounce;
         tanim = tilefx[above].anim;
         ball_set_path(bounce);
@@ -1672,16 +1672,16 @@ void ball_fall(void)
 void ball_land(void)
 {
     s_cnt_down = 8;
-    if (cur_drop_anim_no || g_tileu == 0) {
+    if (cur_drop_anim_no || g_tileu == TILE_NONE) {
         cur_drop_anim_no = 0;
-        if (cell_ix < 0x28)
+        if (cell_ix < BOARD_LAST_ROW)
             ball_fall();
         else
             ball_fall_off();
     } else {
         if (g_tileu == 0x20)
             sfx_play(sound_dev != SND_MT32 ? 3 : 0x28);
-        if (g_tileu == 0x16)
+        if (g_tileu == TILE_LIFT)
             ball_lift_start();
         else if (g_tileu == 3)
             ball_land_rest();
@@ -1699,7 +1699,7 @@ void ball_land_keys(void)
         ball_tile_move_r();
     else if (g_tileu == 0x0A)
         ball_end_tile0a();
-    else if (g_tileu == 0x0F)
+    else if (g_tileu == TILE_TELEPORT)
         ball_enter_teleport();
     else
         ball_land_nokey();
@@ -1708,9 +1708,9 @@ void ball_land_keys(void)
 /* Tilemove, or climb under tile 0Eh. */
 void ball_land_nokey(void)
 {
-    if (cell_ix < 8)
+    if (cell_ix < BOARD_COLS)
         ball_tile_move();
-    else if (level_now->tile[g_tanim_cell_ix = cell_ix - 8] != 0x0E)
+    else if (level_now->tile[g_tanim_cell_ix = cell_ix - BOARD_COLS] != TILE_CLIMB)
         ball_tile_move();
     else if (cmd & JOY_DOWN)
         ball_stay_down();
@@ -1997,7 +1997,7 @@ void level_copy(void)
     cur_bum = bumtab80 + the_stage;
     curlvl10 = boardsr0 + the_stage;
     level_now = (struct s_level *)buf_board;
-    for (i = 0; i < 0x30; i++) {
+    for (i = 0; i < BOARD_CELLS; i++) {
         level_now->tile[i] = cur_bum->tile[i];
         level_now->wall[i] = cur_bum->wall[i];
         level_now->item[i] = cur_bum->item[i];

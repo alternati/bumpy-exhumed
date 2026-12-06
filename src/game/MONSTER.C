@@ -113,9 +113,9 @@ void mon_think(void)
             mon_cell_update();
         else {
             shut_over_now = shut_down_now = shut_left_now = right_shut = 1;
-            if (monster_cell_ix >= 8 && !level_now->tile[monster_cell_ix - 8])
+            if (monster_cell_ix >= BOARD_COLS && !level_now->tile[monster_cell_ix - BOARD_COLS])
                 shut_over_now = 0;
-            if (monster_cell_ix < 0x28 && !level_now->tile[monster_cell_ix])
+            if (monster_cell_ix < BOARD_LAST_ROW && !level_now->tile[monster_cell_ix])
                 shut_down_now = 0;
             if (b_enemy_col_no && !*(level_now->tile + monster_cell_ix + 0x2F)) {
                 shut_left_now = 0;

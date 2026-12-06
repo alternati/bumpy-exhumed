@@ -67,6 +67,21 @@ enum joy_bits { JOY_UP = 1, JOY_DOWN = 2, JOY_LEFT = 4, JOY_RIGHT = 8, JOY_FIRE 
    palette_apply_vga, + 0x33; pal_set writes 6-bit values, nibble << 3). */
 struct s_pal { char hdr[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; };
 
+/* The board: 8 columns by 6 rows of cells, numbered row by row from the top left. Proved by struct
+   s_level's arrays, by the steps of 8 to the cell above or below, by ball_teleport's wrap at 30h and by
+   ball_land (a ball with nothing under it in the last row falls off the board). */
+#define BOARD_COLS      8
+#define BOARD_CELLS     0x30
+#define BOARD_LAST_ROW  (BOARD_CELLS - BOARD_COLS)  /* 28h: the first cell of the bottom row */
+/* Tile numbers (s_level.tile[], and g_tileu, the tile under the ball), only those a handler proves:
+   the others stay numbers in the code. */
+#define TILE_NONE       0       /* no tile: ball_land lets the ball fall */
+#define TILE_CLIMB      0x0E    /* above the ball: ball_rise_end and ball_land_nokey go up to it, not bounce */
+#define TILE_TELEPORT   0x0F    /* ball_enter_teleport; ball_teleport moves the ball to the next one */
+#define TILE_KILL_A     0x12    /* ball_stay_down: the ball bursts (ball_burst_end) */
+#define TILE_LIFT       0x16    /* ball_land starts the lift (ball_lift_start); the ball_lift_* handlers test it */
+#define TILE_KILL_B     0x1F    /* ball_stay_down: the ball bursts, as on TILE_KILL_A */
+
 /* a level's board, 0xC2 bytes: one record per level in the world's D1.BUM (D2.BUM ...),
    LEVELS_PER_WORLD of them after a LEVFILE_HDR-byte header in bumbufv0 (bumtab80 points to the
    first, cur_bum to the current one); level_copy copies the current one into buf_board (GAME,
@@ -80,7 +95,7 @@ struct s_pal { char hdr[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
    (mon_roll, rnd_word) below it makes it turn instead (mon_try_up..mon_try_right). monkind picks its
    sprites (sprite_of_mon = monsprbase[monkind - 1], counted from 1; read from cur_bum only, level_copy
    does not copy it). pad: the last 0x2B bytes, which no code reads or writes. */
-struct s_level { unsigned char tile[0x30], wall[0x30], item[0x30], startcell, exitcell, nitems, moncell, path, monturn, monkind, pad[0x2B]; };
+struct s_level { unsigned char tile[BOARD_CELLS], wall[BOARD_CELLS], item[BOARD_CELLS], startcell, exitcell, nitems, moncell, path, monturn, monkind, pad[0x2B]; };
 
 /* a level's scenery (decor), 0x32C bytes: one record per level in the world's D1.DEC (D2.DEC ...),
    LEVELS_PER_WORLD of them after a LEVFILE_HDR-byte header in decbuf60 (boardsr0 points to the

@@ -166,7 +166,7 @@ void ball_lift_stop(void)
 {
     g_tanim_cell_ix = cell_ix;
     ball_read_tile();
-    if (g_tileu == 0x16)
+    if (g_tileu == TILE_LIFT)
         ball_lift_start();
     else
         tileanim_at_ball(0x2F);
@@ -184,9 +184,9 @@ void ball_lift_move_end(void)
 /* Path 1Dh if cell above free. */
 void ball_lift_up(void)
 {
-    if (cell_ix < 8)
+    if (cell_ix < BOARD_COLS)
         ball_lift_try_dn();
-    else if (cell_has_tile(cell_ix - 8))
+    else if (cell_has_tile(cell_ix - BOARD_COLS))
         ball_lift_try_dn();
     else
         ball_lift_go(0x1D);
@@ -195,9 +195,9 @@ void ball_lift_up(void)
 /* Path 1Eh if cell below free. */
 void ball_lift_down(void)
 {
-    if (cell_ix >= 0x28)
+    if (cell_ix >= BOARD_LAST_ROW)
         ball_lift_try_l();
-    else if (cell_has_tile(cell_ix + 8))
+    else if (cell_has_tile(cell_ix + BOARD_COLS))
         ball_lift_try_l();
     else
         ball_lift_go(0x1E);
@@ -219,7 +219,7 @@ void ball_lift_left(void)
 /* Hop left out of floating. */
 void ball_lift_hop_l(void)
 {
-    if (g_tileu != 0x16) {
+    if (g_tileu != TILE_LIFT) {
         g_tanim_cell_ix = cell_ix;
         tileanim_at_ball(0x2F);
     }
@@ -242,7 +242,7 @@ void ball_lift_right(void)
 /* Hop right out of floating. */
 void ball_lift_hop_r(void)
 {
-    if (g_tileu != 0x16) {
+    if (g_tileu != TILE_LIFT) {
         g_tanim_cell_ix = cell_ix;
         tileanim_at_ball(0x2F);
     }
@@ -355,10 +355,10 @@ void ball_bounce(void)
 {
     unsigned char t, r;
 
-    if (cell_ix < 8)
+    if (cell_ix < BOARD_COLS)
         r = 0;
     else {
-        t = level_now->tile[cell_ix - 8];
+        t = level_now->tile[cell_ix - BOARD_COLS];
         r = ceilpath[t];
     }
     if (!r) {
