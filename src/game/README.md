@@ -112,7 +112,9 @@ number that is in no level and is no animation's end value never exists in play.
 
 - Tiles 5, 6, 13h-15h, 17h, 18h and 1Eh are named from the tables and their pictures (`tools/tilesheet.py`
   draws every tile and item from the sprite bank into build/); no code compares them. Tile 21h (a saucer
-  like the open exit 20h without its top; left by animations 5Ch-5Fh, not read) and wall 12h have no name.
+  like the open exit 20h without its top; left by animations 5Ch-5Fh, not read) has no name.
+  Walls are sprites too: a wall frame's number + F1h (`wallanim_render`), so the tool draws them:
+  upright bars, 16 pixels wide. Wall 12h is `WALL_STOP_THIN`, a short thin bar that stops every move and stays.
   The pictures agree with the older names: tile 0Bh is a 32 x 32 crate, 12h and 1Fh carry points, 0Fh is a
   device, 3 drips. Bounce path 2Bh (`tilefx` under tiles 5, 6, 14h, 15h) was not read.
 - The per-tile sound tables (`hopsnd_*`, `bouncesnd_*`, `upsnd_*`, `wallsnd_*`) and the animation selectors

@@ -213,6 +213,9 @@ struct s_pal { char hdr[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
 #define WALL_MATCH_FIRST 0x0E   /* wall_match_check: walls 0Eh to 11h are the kinds it compares; a hit turns each into
                                    the next and 11h into 0Eh (wallanims) */
 #define WALL_MATCH_END  0x12    /* one past the last of them */
+#define WALL_STOP_THIN  0x12    /* the same number, as a wall of the level data (12 cells in 5 levels): stops every move
+                                   and stays, as wall 1 does (wallpath_*; wasel_* give it animation 0Fh, whose newval is
+                                   12h); drawn as a short thin bar. No code names it: the header's own */
 #define WALL_OPEN       0x13    /* cell_has_wall: counts as no wall, like 0 */
 #define ITEM_UNCOUNTED  1       /* item_collect: scored like any item, not counted among the level's items */
 #define ITEM_LIFE       0x23    /* item_score: one more ball; item_collect does not count it among the level's items */

@@ -57,6 +57,6 @@ can be reached; the rest is listed so that nobody "fixes" it by accident and cha
 
 - File boundaries: which are proved and which are ours is on each file's `Boundary:` line; GAMEDAT1,
   GAMEDAT2 and ANIMSLOT as files are provisional.
-- Tile 21h and wall 12h have no name; path 11h and bounce path 2Bh were not read. The wall sprites were
-  not drawn (tools/tilesheet.py takes them from the wrong bank: its wall band is not to be trusted).
+- Tile 21h has no name; path 11h and bounce path 2Bh were not read. The walls' pictures are sprites of
+  the same bank, frame number + F1h (wallanim_render); tools/tilesheet.py draws them.
 - No original file, function or variable name is known: every name is ours.

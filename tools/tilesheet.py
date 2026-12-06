@@ -8,8 +8,8 @@ frames for tiles, wallframe0 -> wallframes for walls, sprite 179h + n for items:
 Writes a PNG (default build/tilesheet.png): three bands, tiles 1..21h, walls 1..15h, items 1..30h, 12 to a
 row in number order (PER), each in a 40 x 40 pixel box drawn 3 times enlarged (ZOOM); TILES='5 6 13' draws
 only those tiles, with the standard 16 EGA
-colours (the game's own palettes are not applied). The wall band is NOT right: the wall frames' sprite numbers
-are not numbers of this bank (an earlier pass did not find where walls take their images); tiles and items are.
+colours (the game's own palettes are not applied). A wall's sprite is its frame's number + F1h, as
+wallanim_render in GAME.C adds it (an earlier pass's wall band lacked the F1h and was wrong).
 The picture is game data: it stays in build/."""
 import os, re, struct, sys, zlib, glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import names
@@ -56,7 +56,7 @@ EGA = [(0,0,0),(0,0,170),(0,170,0),(0,170,170),(170,0,0),(170,0,170),(170,85,0),
 BOX, Z, PER = 40, int(os.environ.get('ZOOM', '3')), int(os.environ.get('PER', '12'))
 ONLY = [int(x, 16) for x in os.environ.get('TILES', '').split()]   # TILES='5 6 13': only these tiles, no walls or items
 bands = [('tile', [(n, animframes[tileframe0[n]][1] if tileframe0[n] and animframes[tileframe0[n]] else None) for n in range(1, 0x22)]),
-         ('wall', [(n, wallframes[wallframe0[n]][1] if wallframe0[n] and wallframes[wallframe0[n]] else None) for n in range(1, 0x16)]),
+         ('wall', [(n, wallframes[wallframe0[n]][1] + 0xF1 if wallframe0[n] and wallframes[wallframe0[n]] else None) for n in range(1, 0x16)]),
          ('item', [(n, 0x179 + n) for n in range(1, 0x31)])]
 if ONLY:
     bands = [('tile', [(n, spr) for n, spr in bands[0][1] if n in ONLY])]
