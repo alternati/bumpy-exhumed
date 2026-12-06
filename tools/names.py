@@ -40,4 +40,5 @@ NOT_LOOKUPS = ('exit', 'wb')
 CLOCK = ('rect_queue', 'tick_channels', 'tick_channels_ptr', 'tick_counters', 'draw_base_seg', 'blit_dst_seg', 'page_blit_req', '_StartTime')   # and the C runtime's start time
 VIDEO_MODE = 'video_mode'              # The mode the video menu chose, 0..5
 ASM_PAIR = 'joy_stick_bits'    # Assembly functions without a frame that the menus call every
-ASM_BEFORE = 'page_flip'       # pass; their hold points are of the kinds 'pair' and 'before' (frames.hold_point)
+ASM_FAR = 'blit_page_to_page'  # pass; their hold points are of the kinds 'pair' and 'far-pair' (frames.hold_point)
+ASM_EXITS = 'music_stop'       # Three rets, so three hold points; called when the title ends

@@ -283,7 +283,12 @@ def hold_point(func, exe=None):
                 was), and an exit that jumps straight to the ret is not caught;
       'before2' as 'before', one instruction earlier, when the one before the ret is a single byte and
                 something jumps to the ret.
-    None: no near ret, a ret that is the function's first instruction, or no such instruction."""
+    None: no near ret, a ret that is the function's first instruction, or no such instruction.
+    'far-pair', 'far-before': FUNC ends in `call far X; ret` (a thunk): the hold point is at the exit of
+    the far routine X (its first retf, as above), after the work; IP is then a linear image address (segment
+    * 16 + offset, above FFFFh), which code_phys and Break turn into a physical address like any IP. Every
+    caller of X is held there, not only FUNC. If X's exit cannot be read, 'before' (the call itself) stays.
+    A function with several rets: this is the last one's hold point; hold_points gives them all."""
     import bisect
     fn = functions(); ip = {v: k for k, v in fn.items()}.get(func)
     if ip is None: return None
@@ -293,27 +298,74 @@ def hold_point(func, exe=None):
     if i >= 0: return ip + i, 'frame'
     i = t.rfind(b'\x5d\xc3')
     if i >= 0: return ip + i, 'pop-ret'
+    return (_asm_holds(t, ip, open(exe or EXE, 'rb').read()[HEADER:]) or [None])[-1]
+
+
+def _iced():
     try: import iced_x86
     except ImportError:               # the play tools run under the system python; the decoder is in Exhume's venv
         import glob
         sys.path += glob.glob(os.path.join(os.path.expanduser(os.environ.get('EXHUME', '~/Exhume')), '.venv', 'lib', 'python*', 'site-packages'))
-    from iced_x86 import Decoder, Mnemonic, OpKind
+        import iced_x86
+    return iced_x86
+
+
+def _far_hold(image, seg, off):
+    """The hold point at the exit of the far routine at SEG:OFF (image values): decoded from its entry
+    to its first retf; (linear image address, 'pair' | 'before') or None"""
+    X = _iced(); lin = seg * 16 + off; dec = X.Decoder(16, image[lin:lin + 0x4000], ip=off); ins = []; targets = set()
+    while dec.can_decode:
+        x = dec.decode()
+        if x.is_invalid or x.ip < off: return None
+        ins.append(x)
+        if x.op_count and x.op0_kind == X.OpKind.NEAR_BRANCH16: targets.add(x.near_branch16)
+        if x.mnemonic == X.Mnemonic.RETF and x.len == 1: break
+    else: return None
+    if len(ins) < 2 or max(targets, default=0) > ins[-1].ip: return None      # code beyond the first retf is jumped to
+    ret, prev = ins[-1], ins[-2]
+    if prev.len == 1: return (seg * 16 + prev.ip, 'pair') if ret.ip not in targets else None
+    return seg * 16 + prev.ip, 'before'
+
+
+def _asm_holds(t, ip, image=None):
+    """the hold points of the frameless function whose bytes are T (at IP), one per near ret, in address order"""
+    X = _iced(); Decoder, Mnemonic, OpKind = X.Decoder, X.Mnemonic, X.OpKind
     dec = Decoder(16, t, ip=ip); ins = []; targets = set()
     while dec.can_decode:
         x = dec.decode()
         if x.is_invalid: break
         ins.append(x)
         if x.op_count and x.op0_kind == OpKind.NEAR_BRANCH16: targets.add(x.near_branch16)
-    rets = [n for n, x in enumerate(ins) if x.mnemonic == Mnemonic.RET and x.len == 1]
-    while rets and rets[-1] > 0 and ins[rets[-1] - 1].mnemonic == Mnemonic.RET: rets.pop()    # `ret; ret`: the first one
-    if not rets or rets[-1] == 0: return None
-    n = rets[-1]; ret, prev = ins[n], ins[n - 1]
-    if prev.len == 1:
-        if prev.mnemonic in (Mnemonic.RETF, Mnemonic.IRET): return None
-        if ret.ip not in targets: return prev.ip, 'pair'
-        if n >= 2 and ins[n - 2].len >= 2: return ins[n - 2].ip, 'before2'
-        return None
-    return prev.ip, 'before'
+    out = []
+    for n, ret in enumerate(ins):
+        if not (ret.mnemonic == Mnemonic.RET and ret.len == 1) or n == 0: continue
+        prev = ins[n - 1]; h = None
+        if prev.mnemonic == Mnemonic.RET: continue                                   # `ret; ret`: the first one
+        if prev.len == 1:
+            if prev.mnemonic in (Mnemonic.RETF, Mnemonic.IRET): continue
+            if ret.ip not in targets: h = (prev.ip, 'pair')
+            elif n >= 2 and ins[n - 2].len >= 2: h = (ins[n - 2].ip, 'before2')
+        else:
+            h = (prev.ip, 'before')
+            if image is not None and prev.mnemonic == Mnemonic.CALL and prev.op0_kind == OpKind.FAR_BRANCH16:
+                # A thunk, `call far X; ret`: hold at the far routine's exit, after its work
+                f = _far_hold(image, prev.far_branch_selector, prev.far_branch16)
+                if f: h = (f[0], 'far-' + f[1])
+        if h and h not in out: out.append(h)
+    return out
+
+
+def hold_points(func, exe=None):
+    """Every hold point of FUNC, [(IP, KIND)...]: one for a function with a frame (hold_point); for a
+    function without one, one per near ret, so every exit is caught (but for an exit that jumps straight to
+    a ret whose hold point is 'before'). Set a break on each; Session.stopped_at tells which one holds."""
+    import bisect
+    h = hold_point(func, exe)
+    if not h or h[1] in ('frame', 'pop-ret'): return [h] if h else []
+    fn = functions(); ip = {v: k for k, v in fn.items()}[func]
+    starts = sorted(fn); k = bisect.bisect_right(starts, ip); end = starts[k] if k < len(starts) else 0x10000
+    image = open(exe or EXE, 'rb').read()[HEADER:]
+    return _asm_holds(image[ip:end], ip, image)
 
 
 def exit_ip(func, exe=None):
