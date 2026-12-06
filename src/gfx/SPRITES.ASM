@@ -30,6 +30,52 @@
 ;   _tdy_blit, _sprite_bank_fixup_far, _blit_desc_draw_far, _rect_show_far, _sprite_list_draw_far,
 ;   _clip_rect_set_far, _draw_page_set_far, _sprite_list_prep_far, _flip_table_init_far, _sprite_draw_far.
 ; Needs: _video_mode, _screen_pages.
+; named constants (each proved by the code that uses it)
+BLITD_SRC_STRIDE  	equ	0Ch	; Blit descriptor field (si -> _blit_desc): the word at _blit_src_stride.
+BLITD_DST_STRIDE  	equ	0Eh	; Blit descriptor field (si -> _blit_desc): the word at _blit_dst_stride.
+BLITD_WIDTH       	equ	10h	; Blit descriptor field (si -> _blit_desc): the word at _blit_width.
+BLITD_ROWS        	equ	12h	; Blit descriptor field (si -> _blit_desc): the word at _blit_rows, loaded into blt_rows_left.
+BLITD_MODE        	equ	15h	; Blit descriptor field (si -> _blit_desc): the byte at _blit_mode, the index into the step-mode table.
+BLITD_SHIFT       	equ	16h	; Blit descriptor field (si -> _blit_desc): the byte at _blit_shift, loaded into blt_x_shift.
+BLITD_CLIP_FLAGS  	equ	17h	; Blit descriptor field (si -> _blit_desc): the byte at _blit_clip_flags, loaded into blt_clip_bits.
+CGA_ROW_BYTES     	equ	50h	; Bytes per row of the CGA draw page: row * 80 gives the offset, and it is stored in _blit_dst_stride.
+DOS_PRINT_CHAR    	equ	2h	; ah for int 21h in spr_mode_abort: function 2 prints the character in dl.
+EGA_ROW_BYTES     	equ	28h	; Bytes per row of an EGA/VGA plane: row * 40 gives the offset, and it is stored in _blit_dst_stride.
+GC_IX_DATA_ROTATE 	equ	3h	; Graphics controller index 3 (data rotate / function): out to port 3CEh, then 0 to the data port.
+GC_IX_MODE        	equ	5h	; Graphics controller index 5 (mode): out to port 3CEh, then 0 to the data port.
+GC_IX_BIT_MASK    	equ	8h	; Graphics controller index 8 (bit mask): in al for the word out to port 3CEh, the mask in ah.
+GC_BITMASK_ALL    	equ	0FF08h	; Word out to the graphics controller at the end of _ega_blit: index 8 (bit mask) in al, 0FFh (all bits) in ah.
+IMG_HEADER_SIZE   	equ	0Ch	; Size of the image header: six words are copied to the work buffer and the image pointer is set this far past them.
+IMGF_PACKED       	equ	40h	; Bit of the image header format byte: the image is packed and is unpacked into the work buffer (unpack_packed).
+IMGF_FORMAT_MASK  	equ	0C0h	; Bits of the image header format byte: either one set means the image is not plain (prep_packed).
+INT_VIDEO         	equ	10h	; BIOS video interrupt: spr_mode_abort sets text mode 3 through it.
+INT_DOS_TERMINATE 	equ	20h	; DOS terminate interrupt: spr_mode_abort ends the program with it.
+INT_DOS           	equ	21h	; DOS interrupt: spr_mode_abort prints dl with ah = 2 through it.
+MAPMASK_PLANES_0_1	equ	3h	; Byte out to the sequencer data port (3C4h + 1) with index 2 (map mask) selected: planes 0 and 1, then 0 is stored.
+MAPMASK_PLANE3    	equ	8h	; Byte out to the sequencer data port (3C4h + 1) with index 2 (map mask) selected: plane 3 only, then bh is stored.
+MAPMASK_ALL_PLANES	equ	0Fh	; Byte out to the sequencer data port after index 2 (map mask): all four planes enabled.
+PORT_SEQ_INDEX    	equ	3C4h	; EGA/VGA sequencer index port: index 2 (map mask) goes out here, the plane mask to the next port.
+PORT_GC_INDEX     	equ	3CEh	; EGA/VGA graphics controller index port: index 8 (bit mask), 5 (mode) and 3 (rotate) go out here, data to the next port.
+SEG_COLOR_VIDEO   	equ	0B800h	; Video memory segment loaded into es as the rep movsw destination of the CGA and Tandy rect_show.
+SEQ_IX_MAP_MASK   	equ	2h	; Sequencer index 2 (map mask): out to port 3C4h, then the plane mask to the data port.
+SEQ_MAPMASK_PLANE2	equ	402h	; Word out to the sequencer port: index 2 (map mask) in al, plane mask 4 (plane 2) in ah.
+SPR_FLAGS         	equ	0Ah	; Sprite object field: flag byte; bit 80h must be set for the list walkers to draw it, bit 20h mirrors it.
+SPR_IMG_FLAGS     	equ	0Bh	; Sprite object field: _sprite_list_prep_far stores the image header format byte ([di-0Ah]) here.
+SPR_IMAGE         	equ	0Ch	; Sprite object field: far pointer to the image, set by _sprite_list_prep_far and loaded by les for the blit source.
+SPR_IMAGE_SEG     	equ	0Eh	; Sprite object field: segment word of the image far pointer at SPR_IMAGE.
+SPR_WIDTH         	equ	10h	; Sprite object field: image width copied from the image header; culled against the clip and used as the source stride.
+SPR_HEIGHT        	equ	12h	; Sprite object field: image height in rows copied from the image header; culled and clipped against the clip rows.
+SPR_ORIGIN_X      	equ	14h	; Sprite object field: subtracted from the x at [di] to get the left edge (copied from the image header).
+SPR_ORIGIN_Y      	equ	16h	; Sprite object field: subtracted from the y at [di+2] to get the top row (copied from the image header).
+SPR_REC_COUNT     	equ	18h	; Sprite object field: count from the image header, clamped to 3, of three-word records copied to SPR_RECS.
+SPR_RECS          	equ	1Ah	; Sprite object field: where _sprite_list_prep_far copies up to three three-word records of the image header.
+SPR_ROWS_LIMIT    	equ	64h	; A sprite of 100 rows or more is rejected by the EGA and Tandy clip (cmp / jge reject).
+SPRF_FLIP         	equ	20h	; Bit of SPR_FLAGS: the walker mirrors the x origin and the unpacker writes the mirror image through _flip_table.
+SPRF_DRAW         	equ	80h	; Bit of SPR_FLAGS: the list walkers skip an object without it.
+TDY_ROW_BYTES     	equ	0A0h	; Bytes per row of the Tandy draw page: row * 160 gives the offset, and it is stored in _blit_dst_stride.
+TDY_BANK_STEP     	equ	2000h	; Distance between the four interleaved row banks of Tandy video memory: added after each of three rows, 6000h taken back after the fourth.
+VID_SET_TEXT_MODE3	equ	3h	; ax for int 10h in spr_mode_abort: ah = 0 (set video mode), al = 3 (80x25 colour text).
+
 		JUMPS
 _DATA		segment word public 'DATA'
 _DATA		ends
@@ -140,7 +186,7 @@ _cga_rect_show	label	far
 		mov	dx,[bp+0Ah]
 		sub	dx,bx
 		shr	dx,1
-		mov	ax,0B800h
+		mov	ax,SEG_COLOR_VIDEO
 		mov	es,ax
 		mov	al,28h
 		mul	bl
@@ -154,7 +200,7 @@ _cga_rect_show	label	far
 		add	si,ax
 		mov	ax,bx
 		add	ax,ax
-		mov	bp,50h
+		mov	bp,CGA_ROW_BYTES
 cga_show_row_pair:
 		mov	cx,bx
 		rep	movsw
@@ -473,11 +519,11 @@ cga_walk_end_j:
 cga_walk_next_j:
 		jmp	cga_walk_next
 cga_walk_test:
-		mov	al,es:[di+0Ah]
-		test	al,80h
+		mov	al,es:[di+SPR_FLAGS]
+		test	al,SPRF_DRAW
 		je	cga_walk_next_j
 		mov	ax,es:[di]
-		sub	ax,es:[di+14h]
+		sub	ax,es:[di+SPR_ORIGIN_X]
 		mov	bx,ax
 		and	bx,3
 		add	bx,bx
@@ -486,7 +532,7 @@ cga_walk_test:
 		sar	ax,1
 		mov	word ptr _spr_col,ax
 		mov	ax,es:[di+2]
-		sub	ax,es:[di+16h]
+		sub	ax,es:[di+SPR_ORIGIN_Y]
 		mov	word ptr _spr_row,ax
 		mov	dx,word ptr _clip_h_or_y2
 		mov	ax,word ptr _spr_row
@@ -497,7 +543,7 @@ cga_walk_test:
 		cmp	dx,ax
 		jle	short cga_walk_culled_j
 		mov	dx,ax
-		mov	ax,es:[di+10h]
+		mov	ax,es:[di+SPR_WIDTH]
 		add	dx,ax
 		js	cga_walk_next_j
 		mov	ax,word ptr _clip_left
@@ -505,7 +551,7 @@ cga_walk_test:
 		jle	short cga_walk_culled_j
 		mov	ax,word ptr _spr_row
 		mov	dx,ax
-		mov	ax,es:[di+12h]
+		mov	ax,es:[di+SPR_HEIGHT]
 		add	dx,ax
 		js	short cga_walk_culled_j
 		mov	ax,word ptr _clip_top
@@ -527,18 +573,18 @@ cga_walk_done:
 		pop	es
 		retn
 ; dead code: nothing reaches this alternate cull entry (it would fall into _cga_spr_clip).
-		test	byte ptr es:[di+0Ah],80h
+		test	byte ptr es:[di+SPR_FLAGS],SPRF_DRAW
 		jne	short cga_dead_cull_test
 cga_dead_cull_out_j:
 		jmp	cga_clip_reject
 cga_dead_cull_test:
 		mov	ax,word ptr _spr_col
-		add	ax,es:[di+10h]
+		add	ax,es:[di+SPR_WIDTH]
 		js	cga_dead_cull_out_j
 		cmp	ax,word ptr _clip_left
 		jle	cga_dead_cull_out_j
 		mov	ax,word ptr _spr_row
-		add	ax,es:[di+12h]
+		add	ax,es:[di+SPR_HEIGHT]
 		js	short cga_clip_reject
 		cmp	ax,word ptr _clip_top
 		jle	short cga_clip_reject
@@ -567,12 +613,12 @@ cga_clip_right:
 		mov	ax,word ptr _clip_w_or_x2
 		sub	ax,word ptr _spr_col
 		js	short cga_clip_right_cut
-		sub	ax,es:[di+10h]
+		sub	ax,es:[di+SPR_WIDTH]
 		js	short cga_clip_right_cut
 		or	byte ptr _blit_clip_flags,1
 		mov	ax,word ptr _spr_skip_cols
 		neg	ax
-		add	ax,es:[di+10h]
+		add	ax,es:[di+SPR_WIDTH]
 		mov	word ptr _blit_width,ax
 		jmp	short cga_clip_width_set
 cga_clip_reject:
@@ -598,11 +644,11 @@ cga_clip_skipr_set:
 		mov	ax,word ptr _clip_h_or_y2
 		sub	ax,word ptr _spr_row
 		js	short cga_clip_bottom_cut
-		sub	ax,es:[di+12h]
+		sub	ax,es:[di+SPR_HEIGHT]
 		js	short cga_clip_bottom_cut
 		mov	ax,word ptr _spr_skip_rows
 		neg	ax
-		add	ax,es:[di+12h]
+		add	ax,es:[di+SPR_HEIGHT]
 		jmp	short cga_clip_rows_set
 cga_clip_bottom_cut:
 		mov	ax,word ptr _spr_skip_rows
@@ -615,7 +661,7 @@ cga_clip_rows_set:
 		add	ax,word ptr _clip_top
 		test	ax,ax
 		je	short cga_clip_dst_off
-		mov	bl,50h
+		mov	bl,CGA_ROW_BYTES
 		mul	bl
 cga_clip_dst_off:
 		add	ax,si
@@ -643,7 +689,7 @@ _cga_spr_draw	label	far
 		mov	ax,_spr_skip_rows
 		test	ax,ax
 		je	short cga_draw_src_off
-		mov	bl,es:[di+10h]
+		mov	bl,es:[di+SPR_WIDTH]
 		mul	bl
 cga_draw_src_off:
 		add	ax,_spr_skip_cols
@@ -651,14 +697,14 @@ cga_draw_src_off:
 		mov	ax,_blit_rows
 		mov	_blit_rows,ax
 		mov	ax,_blit_width
-		mov	dx,es:[di+10h]
+		mov	dx,es:[di+SPR_WIDTH]
 		mov	_blit_src_stride,dx
-		mov	cx,50h
+		mov	cx,CGA_ROW_BYTES
 		mov	_blit_dst_stride,cx
 		mov	_blit_width,ax
 ; original's bug (latent: the menu only selects EGA/VGA): no es: override here or on [di+8] below,
 ; so the sprite struct is read through DS (the EGA twin at ega_draw_desc uses es:[di+0Ch]).
-		les	di,[di+0Ch]
+		les	di,[di+SPR_IMAGE]
 		mov	ax,es
 		mov	_blit_src_seg,ax
 ; original's bug: read through DS, as above.
@@ -680,16 +726,16 @@ cga_draw_src_off:
 		pop	es
 		retn
 cga_blit:
-		mov	ax,[si+12h]
+		mov	ax,[si+BLITD_ROWS]
 		dec	ax
 		mov	cs:blt_rows_left,ax
-		mov	al,[si+17h]
+		mov	al,[si+BLITD_CLIP_FLAGS]
 		mov	cs:blt_clip_bits,al
-		mov	bx,[si+0Ch]
-		mov	ax,[si+10h]
+		mov	bx,[si+BLITD_SRC_STRIDE]
+		mov	ax,[si+BLITD_WIDTH]
 		sub	bx,ax
 		mov	cs:blt_dst_row_step,bx
-		mov	bx,[si+0Eh]
+		mov	bx,[si+BLITD_DST_STRIDE]
 		sub	bx,ax
 		mov	cs:blt_src_row_step,bx
 		test	ax,1
@@ -714,7 +760,7 @@ cblt_or_entry_set:
 		push	ds
 		push	si
 		les	bp,[si+4]
-		mov	bl,[si+16h]
+		mov	bl,[si+BLITD_SHIFT]
 		mov	cl,bl
 		xor	bh,bh
 		mov	di,word ptr cs:cblt_edge_masks[bx]
@@ -1226,7 +1272,7 @@ cblt_or_setup:
 		pop	si
 		pop	ds
 		pop	word ptr cs:blt_rows_left
-		mov	cl,[si+16h]
+		mov	cl,[si+BLITD_SHIFT]
 		les	bp,[si]
 		lds	si,[si+8]
 cblt_or_row:
@@ -1737,13 +1783,13 @@ cblt_done:
 ; character printed is then whatever AL held.
 spr_mode_abort:
 		push	ax
-		mov	ax,3
-		int	10h
+		mov	ax,VID_SET_TEXT_MODE3
+		int	INT_VIDEO
 		pop	ax
 		mov	dl,al
-		mov	ah,2
-		int	21h
-		int	20h
+		mov	ah,DOS_PRINT_CHAR
+		int	INT_DOS
+		int	INT_DOS_TERMINATE
 ; ega_rect_show_ret: EGA/VGA rect_show: nothing to do.
 ega_rect_show_ret:
 		retn
@@ -1816,7 +1862,7 @@ efix_header:
 		mov	ax,[di-0Ah]
 		xchg	al,ah
 		mov	[di-0Ah],ax
-		and	al,0C0h
+		and	al,IMGF_FORMAT_MASK
 		jne	efix_exit_j
 		mov	si,di
 ; video_mode 0 falls into efix_dead_cga_row: never reached (see above).
@@ -2020,22 +2066,22 @@ ega_walk_end_j:
 ega_walk_next_j:
 		jmp	ega_walk_next
 ega_walk_test:
-		mov	al,es:[di+0Ah]
-		test	al,80h
+		mov	al,es:[di+SPR_FLAGS]
+		test	al,SPRF_DRAW
 		je	ega_walk_next_j
 		mov	ax,es:[di]
-		test	byte ptr es:[di+0Ah],20h
+		test	byte ptr es:[di+SPR_FLAGS],SPRF_FLIP
 		je	short ega_walk_x_noflip
-		mov	bx,es:[di+10h]
+		mov	bx,es:[di+SPR_WIDTH]
 		shl	bx,1
 		shl	bx,1
 		sub	ax,bx
-		add	ax,es:[di+14h]
+		add	ax,es:[di+SPR_ORIGIN_X]
 		jmp	short ega_walk_x_snap
 ega_walk_x_noflip:
-		sub	ax,es:[di+14h]
+		sub	ax,es:[di+SPR_ORIGIN_X]
 ega_walk_x_snap:
-		test	byte ptr es:[di+0Ah],1
+		test	byte ptr es:[di+SPR_FLAGS],1
 		je	short ega_walk_cull
 		add	ax,4
 		and	ax,0FFF8h
@@ -2048,7 +2094,7 @@ ega_walk_cull:
 		sar	ax,1
 		mov	_spr_col,ax
 		mov	ax,es:[di+2]
-		sub	ax,es:[di+16h]
+		sub	ax,es:[di+SPR_ORIGIN_Y]
 		mov	_spr_row,ax
 		mov	dx,_clip_y2_or_h
 		mov	ax,_spr_row
@@ -2059,7 +2105,7 @@ ega_walk_cull:
 		cmp	dx,ax
 		jle	ega_walk_next_j
 		mov	dx,ax
-		mov	ax,es:[di+10h]
+		mov	ax,es:[di+SPR_WIDTH]
 		shr	ax,1
 		add	dx,ax
 		js	ega_walk_next_j
@@ -2068,7 +2114,7 @@ ega_walk_cull:
 		jl	ega_walk_next_j
 		mov	ax,_spr_row
 		mov	dx,ax
-		mov	ax,es:[di+12h]
+		mov	ax,es:[di+SPR_HEIGHT]
 		add	dx,ax
 		js	short ega_walk_next
 		mov	ax,_clip_top
@@ -2089,19 +2135,19 @@ ega_walk_done:
 		pop	es
 		retn
 ; dead code: nothing reaches this alternate cull entry (it would fall into _ega_spr_clip).
-		test	byte ptr es:[di+0Ah],80h
+		test	byte ptr es:[di+SPR_FLAGS],SPRF_DRAW
 		jne	short ega_dead_cull_test
 ega_dead_cull_out_j:
 		jmp	ega_clip_reject
 ega_dead_cull_test:
-		mov	ax,es:[di+10h]
+		mov	ax,es:[di+SPR_WIDTH]
 		shr	ax,1
 		add	ax,_spr_col
 		js	ega_dead_cull_out_j
 		cmp	ax,_clip_left
 		jle	ega_dead_cull_out_j
-		mov	ax,es:[di+12h]
-		cmp	ax,64h
+		mov	ax,es:[di+SPR_HEIGHT]
+		cmp	ax,SPR_ROWS_LIMIT
 		jge	ega_dead_cull_out_j
 		add	ax,_spr_row
 		js	ega_clip_reject
@@ -2135,12 +2181,12 @@ ega_clip_right:
 		mov	ax,word ptr _clip_x2_or_w
 		sub	ax,word ptr _spr_col
 		js	short ega_clip_right_cut
-		mov	bx,es:[di+10h]
+		mov	bx,es:[di+SPR_WIDTH]
 		shr	bx,1
 		inc	bx
 		sub	ax,bx
 		js	short ega_clip_right_cut
-		mov	ax,es:[di+10h]
+		mov	ax,es:[di+SPR_WIDTH]
 		shr	ax,1
 		sub	ax,word ptr _spr_skip_cols
 		jns	short ega_clip_width_pos
@@ -2172,11 +2218,11 @@ ega_clip_skipr_set:
 		add	ax,word ptr _clip_h_or_y2
 		sub	ax,word ptr _spr_row
 		js	short ega_clip_bottom_cut
-		sub	ax,es:[di+12h]
+		sub	ax,es:[di+SPR_HEIGHT]
 		js	short ega_clip_bottom_cut
 		mov	ax,word ptr _spr_skip_rows
 		neg	ax
-		add	ax,es:[di+12h]
+		add	ax,es:[di+SPR_HEIGHT]
 		jmp	short ega_clip_rows_set
 ega_clip_bottom_cut:
 		mov	ax,word ptr _spr_skip_rows
@@ -2190,7 +2236,7 @@ ega_clip_rows_set:
 		add	ax,word ptr _clip_top
 		test	ax,ax
 		je	short ega_clip_dst_off
-		mov	bl,28h
+		mov	bl,EGA_ROW_BYTES
 		mul	bl
 ega_clip_dst_off:
 		add	ax,word ptr _draw_base_off
@@ -2205,7 +2251,7 @@ ega_clip_dst_off:
 		and	ax,ax
 		je	short ega_clip_reject_j
 		js	short ega_clip_reject_j
-		cmp	ax,64h
+		cmp	ax,SPR_ROWS_LIMIT
 		jge	short ega_clip_reject_j
 		or	ax,1
 		retn
@@ -2218,7 +2264,7 @@ _ega_spr_draw	label	far
 		mov	ax,word ptr _spr_skip_rows
 		test	ax,ax
 		je	short ega_draw_src_off
-		mov	bl,es:[di+10h]
+		mov	bl,es:[di+SPR_WIDTH]
 		add	bl,bl
 		mul	bl
 ega_draw_src_off:
@@ -2228,9 +2274,9 @@ ega_draw_src_off:
 		add	ax,word ptr _spr_skip_cols
 		mov	word ptr _spr_src_off,ax
 		mov	ax,word ptr _blit_width
-		mov	dx,es:[di+10h]
+		mov	dx,es:[di+SPR_WIDTH]
 		shr	dx,1
-		mov	cl,28h
+		mov	cl,EGA_ROW_BYTES
 		sub	cl,al
 		xor	ch,ch
 		mov	dh,ch
@@ -2240,16 +2286,16 @@ ega_draw_src_off:
 		mov	ax,word ptr _spr_skip_rows
 		test	ax,ax
 		je	short ega_dead_m1_src_off
-		mov	bl,es:[di+10h]
+		mov	bl,es:[di+SPR_WIDTH]
 		mul	bl
 ega_dead_m1_src_off:
 		add	ax,word ptr _spr_skip_cols
 		add	ax,word ptr _spr_skip_cols
 		mov	word ptr _spr_src_off,ax
 		mov	ax,word ptr _blit_width
-		mov	dx,es:[di+10h]
+		mov	dx,es:[di+SPR_WIDTH]
 		shr	dx,1
-		mov	cl,28h
+		mov	cl,EGA_ROW_BYTES
 		sub	cl,al
 		xor	ch,ch
 		mov	byte ptr _blit_mode,1
@@ -2258,7 +2304,7 @@ ega_draw_desc:
 		push	di
 		mov	al,cs:blt_x_shift
 		mov	byte ptr _blit_shift,al
-		les	bp,es:[di+0Ch]
+		les	bp,es:[di+SPR_IMAGE]
 		add	bp,word ptr _spr_src_off
 		mov	word ptr _blit_desc,bp
 		mov	ax,es
@@ -2267,7 +2313,7 @@ ega_draw_desc:
 		mov	word ptr _blit_dst_off,si
 		mov	ax,word ptr _draw_base_seg
 		mov	word ptr _blit_dst_seg,ax
-		mov	word ptr _blit_dst_stride,28h
+		mov	word ptr _blit_dst_stride,EGA_ROW_BYTES
 		mov	word ptr _blit_src_stride,dx
 		mov	si,offset _blit_desc
 		call	near ptr _ega_blit
@@ -2280,26 +2326,26 @@ ega_draw_desc:
 ; the plane pattern words below, then runs the row handlers (eblt_col_40 on).
 _ega_blit	label	far
 		push	ds
-		mov	al,[si+17h]
+		mov	al,[si+BLITD_CLIP_FLAGS]
 		mov	cs:blt_clip_bits,al
-		mov	al,[si+16h]
+		mov	al,[si+BLITD_SHIFT]
 		mov	cs:blt_x_shift,al
-		mov	ax,[si+12h]
+		mov	ax,[si+BLITD_ROWS]
 		dec	ax
 		mov	cs:blt_rows_left,ax
 		js	eblt_done
 eblt_setup:
-		mov	bx,[si+10h]
-		mov	ax,[si+0Eh]
+		mov	bx,[si+BLITD_WIDTH]
+		mov	ax,[si+BLITD_DST_STRIDE]
 		sub	ax,bx
 		mov	cs:blt_src_row_step,ax
-		mov	cx,[si+0Ch]
+		mov	cx,[si+BLITD_SRC_STRIDE]
 		sub	cx,bx
-		mov	al,[si+15h]
+		mov	al,[si+BLITD_MODE]
 		push	dx
 		push	ax
-		mov	dx,3CEh
-		mov	al,5
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_MODE
 		out	dx,al
 		jmp	short eblt_gc5_delay
 eblt_gc5_delay:
@@ -2312,8 +2358,8 @@ eblt_gc5_data:
 		pop	dx
 		push	dx
 		push	ax
-		mov	dx,3CEh
-		mov	al,3
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_DATA_ROTATE
 		out	dx,al
 		jmp	short eblt_gc3_delay
 eblt_gc3_delay:
@@ -2326,15 +2372,15 @@ eblt_gc3_data:
 		pop	dx
 		push	dx
 		push	ax
-		mov	dx,3C4h
-		mov	al,2
+		mov	dx,PORT_SEQ_INDEX
+		mov	al,SEQ_IX_MAP_MASK
 		out	dx,al
 		jmp	short eblt_seq2_delay
 eblt_seq2_delay:
 		jmp	short eblt_seq2_data
 eblt_seq2_data:
 		inc	dx
-		mov	al,0Fh
+		mov	al,MAPMASK_ALL_PLANES
 		out	dx,al
 		pop	ax
 		pop	dx
@@ -2419,10 +2465,10 @@ eblt_col_40:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -2465,10 +2511,10 @@ eblt_col_39:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -2511,10 +2557,10 @@ eblt_col_38:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -2557,10 +2603,10 @@ eblt_col_37:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -2603,10 +2649,10 @@ eblt_col_36:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -2649,10 +2695,10 @@ eblt_col_35:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -2695,10 +2741,10 @@ eblt_col_34:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -2741,10 +2787,10 @@ eblt_col_33:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -2787,10 +2833,10 @@ eblt_col_32:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -2833,10 +2879,10 @@ eblt_col_31:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -2879,10 +2925,10 @@ eblt_col_30:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -2925,10 +2971,10 @@ eblt_col_29:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -2971,10 +3017,10 @@ eblt_col_28:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -3017,10 +3063,10 @@ eblt_col_27:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -3063,10 +3109,10 @@ eblt_col_26:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -3109,10 +3155,10 @@ eblt_col_25:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -3155,10 +3201,10 @@ eblt_col_24:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -3201,10 +3247,10 @@ eblt_col_23:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -3247,10 +3293,10 @@ eblt_col_22:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -3293,10 +3339,10 @@ eblt_col_21:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -3339,10 +3385,10 @@ eblt_col_20:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -3385,10 +3431,10 @@ eblt_col_19:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -3431,10 +3477,10 @@ eblt_col_18:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -3477,10 +3523,10 @@ eblt_col_17:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -3523,10 +3569,10 @@ eblt_col_16:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -3569,10 +3615,10 @@ eblt_col_15:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -3615,10 +3661,10 @@ eblt_col_14:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -3661,10 +3707,10 @@ eblt_col_13:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -3707,10 +3753,10 @@ eblt_col_12:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -3753,10 +3799,10 @@ eblt_col_11:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -3799,10 +3845,10 @@ eblt_col_10:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -3845,10 +3891,10 @@ eblt_col_9:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -3891,10 +3937,10 @@ eblt_col_8:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -3937,10 +3983,10 @@ eblt_col_7:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -3983,10 +4029,10 @@ eblt_col_6:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -4029,10 +4075,10 @@ eblt_col_5:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -4075,10 +4121,10 @@ eblt_col_4:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -4121,10 +4167,10 @@ eblt_col_3:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -4167,10 +4213,10 @@ eblt_col_2:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -4213,10 +4259,10 @@ eblt_col_1:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -4247,10 +4293,10 @@ eblt_col_1:
 		mov	ax,bx
 		or	ax,cx
 		or	ah,al
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,cs:eblt_mapmask_first
 		out	dx,ax
 		mov	al,ah
@@ -4292,8 +4338,8 @@ eblt_row_start:
 eblt_row_go:
 		jmp	eblt_handler_patch
 eblt_done:
-		mov	dx,3CEh
-		mov	ax,0FF08h
+		mov	dx,PORT_GC_INDEX
+		mov	ax,GC_BITMASK_ALL
 		out	dx,ax
 		pop	ds
 		retn
@@ -4303,19 +4349,19 @@ eblt_m1_col_27:
 		or	ah,al
 		add	bp,2
 		push	dx
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
-		mov	ax,402h
+		mov	dx,PORT_SEQ_INDEX
+		mov	ax,SEQ_MAPMASK_PLANE2
 		out	dx,ax
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,8
+		mov	al,MAPMASK_PLANE3
 		out	dx,al
 		mov	[si],bh
-		mov	al,3
+		mov	al,MAPMASK_PLANES_0_1
 		out	dx,al
 		mov	byte ptr [si],0
 		inc	si
@@ -4326,19 +4372,19 @@ eblt_m1_col_26:
 		or	ah,al
 		add	bp,2
 		push	dx
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
-		mov	ax,402h
+		mov	dx,PORT_SEQ_INDEX
+		mov	ax,SEQ_MAPMASK_PLANE2
 		out	dx,ax
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,8
+		mov	al,MAPMASK_PLANE3
 		out	dx,al
 		mov	[si],bh
-		mov	al,3
+		mov	al,MAPMASK_PLANES_0_1
 		out	dx,al
 		mov	byte ptr [si],0
 		inc	si
@@ -4349,19 +4395,19 @@ eblt_m1_col_25:
 		or	ah,al
 		add	bp,2
 		push	dx
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
-		mov	ax,402h
+		mov	dx,PORT_SEQ_INDEX
+		mov	ax,SEQ_MAPMASK_PLANE2
 		out	dx,ax
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,8
+		mov	al,MAPMASK_PLANE3
 		out	dx,al
 		mov	[si],bh
-		mov	al,3
+		mov	al,MAPMASK_PLANES_0_1
 		out	dx,al
 		mov	byte ptr [si],0
 		inc	si
@@ -4372,19 +4418,19 @@ eblt_m1_col_24:
 		or	ah,al
 		add	bp,2
 		push	dx
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
-		mov	ax,402h
+		mov	dx,PORT_SEQ_INDEX
+		mov	ax,SEQ_MAPMASK_PLANE2
 		out	dx,ax
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,8
+		mov	al,MAPMASK_PLANE3
 		out	dx,al
 		mov	[si],bh
-		mov	al,3
+		mov	al,MAPMASK_PLANES_0_1
 		out	dx,al
 		mov	byte ptr [si],0
 		inc	si
@@ -4395,19 +4441,19 @@ eblt_m1_col_23:
 		or	ah,al
 		add	bp,2
 		push	dx
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
-		mov	ax,402h
+		mov	dx,PORT_SEQ_INDEX
+		mov	ax,SEQ_MAPMASK_PLANE2
 		out	dx,ax
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,8
+		mov	al,MAPMASK_PLANE3
 		out	dx,al
 		mov	[si],bh
-		mov	al,3
+		mov	al,MAPMASK_PLANES_0_1
 		out	dx,al
 		mov	byte ptr [si],0
 		inc	si
@@ -4418,19 +4464,19 @@ eblt_m1_col_22:
 		or	ah,al
 		add	bp,2
 		push	dx
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
-		mov	ax,402h
+		mov	dx,PORT_SEQ_INDEX
+		mov	ax,SEQ_MAPMASK_PLANE2
 		out	dx,ax
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,8
+		mov	al,MAPMASK_PLANE3
 		out	dx,al
 		mov	[si],bh
-		mov	al,3
+		mov	al,MAPMASK_PLANES_0_1
 		out	dx,al
 		mov	byte ptr [si],0
 		inc	si
@@ -4441,19 +4487,19 @@ eblt_m1_col_21:
 		or	ah,al
 		add	bp,2
 		push	dx
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
-		mov	ax,402h
+		mov	dx,PORT_SEQ_INDEX
+		mov	ax,SEQ_MAPMASK_PLANE2
 		out	dx,ax
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,8
+		mov	al,MAPMASK_PLANE3
 		out	dx,al
 		mov	[si],bh
-		mov	al,3
+		mov	al,MAPMASK_PLANES_0_1
 		out	dx,al
 		mov	byte ptr [si],0
 		inc	si
@@ -4464,19 +4510,19 @@ eblt_m1_col_20:
 		or	ah,al
 		add	bp,2
 		push	dx
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
-		mov	ax,402h
+		mov	dx,PORT_SEQ_INDEX
+		mov	ax,SEQ_MAPMASK_PLANE2
 		out	dx,ax
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,8
+		mov	al,MAPMASK_PLANE3
 		out	dx,al
 		mov	[si],bh
-		mov	al,3
+		mov	al,MAPMASK_PLANES_0_1
 		out	dx,al
 		mov	byte ptr [si],0
 		inc	si
@@ -4487,19 +4533,19 @@ eblt_m1_col_19:
 		or	ah,al
 		add	bp,2
 		push	dx
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
-		mov	ax,402h
+		mov	dx,PORT_SEQ_INDEX
+		mov	ax,SEQ_MAPMASK_PLANE2
 		out	dx,ax
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,8
+		mov	al,MAPMASK_PLANE3
 		out	dx,al
 		mov	[si],bh
-		mov	al,3
+		mov	al,MAPMASK_PLANES_0_1
 		out	dx,al
 		mov	byte ptr [si],0
 		inc	si
@@ -4510,19 +4556,19 @@ eblt_m1_col_18:
 		or	ah,al
 		add	bp,2
 		push	dx
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
-		mov	ax,402h
+		mov	dx,PORT_SEQ_INDEX
+		mov	ax,SEQ_MAPMASK_PLANE2
 		out	dx,ax
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,8
+		mov	al,MAPMASK_PLANE3
 		out	dx,al
 		mov	[si],bh
-		mov	al,3
+		mov	al,MAPMASK_PLANES_0_1
 		out	dx,al
 		mov	byte ptr [si],0
 		inc	si
@@ -4533,19 +4579,19 @@ eblt_m1_col_17:
 		or	ah,al
 		add	bp,2
 		push	dx
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
-		mov	ax,402h
+		mov	dx,PORT_SEQ_INDEX
+		mov	ax,SEQ_MAPMASK_PLANE2
 		out	dx,ax
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,8
+		mov	al,MAPMASK_PLANE3
 		out	dx,al
 		mov	[si],bh
-		mov	al,3
+		mov	al,MAPMASK_PLANES_0_1
 		out	dx,al
 		mov	byte ptr [si],0
 		inc	si
@@ -4556,19 +4602,19 @@ eblt_m1_col_16:
 		or	ah,al
 		add	bp,2
 		push	dx
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
-		mov	ax,402h
+		mov	dx,PORT_SEQ_INDEX
+		mov	ax,SEQ_MAPMASK_PLANE2
 		out	dx,ax
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,8
+		mov	al,MAPMASK_PLANE3
 		out	dx,al
 		mov	[si],bh
-		mov	al,3
+		mov	al,MAPMASK_PLANES_0_1
 		out	dx,al
 		mov	byte ptr [si],0
 		inc	si
@@ -4579,19 +4625,19 @@ eblt_m1_col_15:
 		or	ah,al
 		add	bp,2
 		push	dx
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
-		mov	ax,402h
+		mov	dx,PORT_SEQ_INDEX
+		mov	ax,SEQ_MAPMASK_PLANE2
 		out	dx,ax
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,8
+		mov	al,MAPMASK_PLANE3
 		out	dx,al
 		mov	[si],bh
-		mov	al,3
+		mov	al,MAPMASK_PLANES_0_1
 		out	dx,al
 		mov	byte ptr [si],0
 		inc	si
@@ -4602,19 +4648,19 @@ eblt_m1_col_14:
 		or	ah,al
 		add	bp,2
 		push	dx
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
-		mov	ax,402h
+		mov	dx,PORT_SEQ_INDEX
+		mov	ax,SEQ_MAPMASK_PLANE2
 		out	dx,ax
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,8
+		mov	al,MAPMASK_PLANE3
 		out	dx,al
 		mov	[si],bh
-		mov	al,3
+		mov	al,MAPMASK_PLANES_0_1
 		out	dx,al
 		mov	byte ptr [si],0
 		inc	si
@@ -4625,19 +4671,19 @@ eblt_m1_col_13:
 		or	ah,al
 		add	bp,2
 		push	dx
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
-		mov	ax,402h
+		mov	dx,PORT_SEQ_INDEX
+		mov	ax,SEQ_MAPMASK_PLANE2
 		out	dx,ax
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,8
+		mov	al,MAPMASK_PLANE3
 		out	dx,al
 		mov	[si],bh
-		mov	al,3
+		mov	al,MAPMASK_PLANES_0_1
 		out	dx,al
 		mov	byte ptr [si],0
 		inc	si
@@ -4648,19 +4694,19 @@ eblt_m1_col_12:
 		or	ah,al
 		add	bp,2
 		push	dx
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
-		mov	ax,402h
+		mov	dx,PORT_SEQ_INDEX
+		mov	ax,SEQ_MAPMASK_PLANE2
 		out	dx,ax
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,8
+		mov	al,MAPMASK_PLANE3
 		out	dx,al
 		mov	[si],bh
-		mov	al,3
+		mov	al,MAPMASK_PLANES_0_1
 		out	dx,al
 		mov	byte ptr [si],0
 		inc	si
@@ -4671,19 +4717,19 @@ eblt_m1_col_11:
 		or	ah,al
 		add	bp,2
 		push	dx
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
-		mov	ax,402h
+		mov	dx,PORT_SEQ_INDEX
+		mov	ax,SEQ_MAPMASK_PLANE2
 		out	dx,ax
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,8
+		mov	al,MAPMASK_PLANE3
 		out	dx,al
 		mov	[si],bh
-		mov	al,3
+		mov	al,MAPMASK_PLANES_0_1
 		out	dx,al
 		mov	byte ptr [si],0
 		inc	si
@@ -4694,19 +4740,19 @@ eblt_m1_col_10:
 		or	ah,al
 		add	bp,2
 		push	dx
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
-		mov	ax,402h
+		mov	dx,PORT_SEQ_INDEX
+		mov	ax,SEQ_MAPMASK_PLANE2
 		out	dx,ax
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,8
+		mov	al,MAPMASK_PLANE3
 		out	dx,al
 		mov	[si],bh
-		mov	al,3
+		mov	al,MAPMASK_PLANES_0_1
 		out	dx,al
 		mov	byte ptr [si],0
 		inc	si
@@ -4717,19 +4763,19 @@ eblt_m1_col_9:
 		or	ah,al
 		add	bp,2
 		push	dx
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
-		mov	ax,402h
+		mov	dx,PORT_SEQ_INDEX
+		mov	ax,SEQ_MAPMASK_PLANE2
 		out	dx,ax
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,8
+		mov	al,MAPMASK_PLANE3
 		out	dx,al
 		mov	[si],bh
-		mov	al,3
+		mov	al,MAPMASK_PLANES_0_1
 		out	dx,al
 		mov	byte ptr [si],0
 		inc	si
@@ -4740,19 +4786,19 @@ eblt_m1_col_8:
 		or	ah,al
 		add	bp,2
 		push	dx
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
-		mov	ax,402h
+		mov	dx,PORT_SEQ_INDEX
+		mov	ax,SEQ_MAPMASK_PLANE2
 		out	dx,ax
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,8
+		mov	al,MAPMASK_PLANE3
 		out	dx,al
 		mov	[si],bh
-		mov	al,3
+		mov	al,MAPMASK_PLANES_0_1
 		out	dx,al
 		mov	byte ptr [si],0
 		inc	si
@@ -4763,19 +4809,19 @@ eblt_m1_col_7:
 		or	ah,al
 		add	bp,2
 		push	dx
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
-		mov	ax,402h
+		mov	dx,PORT_SEQ_INDEX
+		mov	ax,SEQ_MAPMASK_PLANE2
 		out	dx,ax
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,8
+		mov	al,MAPMASK_PLANE3
 		out	dx,al
 		mov	[si],bh
-		mov	al,3
+		mov	al,MAPMASK_PLANES_0_1
 		out	dx,al
 		mov	byte ptr [si],0
 		inc	si
@@ -4786,19 +4832,19 @@ eblt_m1_col_6:
 		or	ah,al
 		add	bp,2
 		push	dx
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
-		mov	ax,402h
+		mov	dx,PORT_SEQ_INDEX
+		mov	ax,SEQ_MAPMASK_PLANE2
 		out	dx,ax
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,8
+		mov	al,MAPMASK_PLANE3
 		out	dx,al
 		mov	[si],bh
-		mov	al,3
+		mov	al,MAPMASK_PLANES_0_1
 		out	dx,al
 		mov	byte ptr [si],0
 		inc	si
@@ -4809,19 +4855,19 @@ eblt_m1_col_5:
 		or	ah,al
 		add	bp,2
 		push	dx
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
-		mov	ax,402h
+		mov	dx,PORT_SEQ_INDEX
+		mov	ax,SEQ_MAPMASK_PLANE2
 		out	dx,ax
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,8
+		mov	al,MAPMASK_PLANE3
 		out	dx,al
 		mov	[si],bh
-		mov	al,3
+		mov	al,MAPMASK_PLANES_0_1
 		out	dx,al
 		mov	byte ptr [si],0
 		inc	si
@@ -4832,19 +4878,19 @@ eblt_m1_col_4:
 		or	ah,al
 		add	bp,2
 		push	dx
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
-		mov	ax,402h
+		mov	dx,PORT_SEQ_INDEX
+		mov	ax,SEQ_MAPMASK_PLANE2
 		out	dx,ax
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,8
+		mov	al,MAPMASK_PLANE3
 		out	dx,al
 		mov	[si],bh
-		mov	al,3
+		mov	al,MAPMASK_PLANES_0_1
 		out	dx,al
 		mov	byte ptr [si],0
 		inc	si
@@ -4855,19 +4901,19 @@ eblt_m1_col_3:
 		or	ah,al
 		add	bp,2
 		push	dx
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
-		mov	ax,402h
+		mov	dx,PORT_SEQ_INDEX
+		mov	ax,SEQ_MAPMASK_PLANE2
 		out	dx,ax
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,8
+		mov	al,MAPMASK_PLANE3
 		out	dx,al
 		mov	[si],bh
-		mov	al,3
+		mov	al,MAPMASK_PLANES_0_1
 		out	dx,al
 		mov	byte ptr [si],0
 		inc	si
@@ -4878,19 +4924,19 @@ eblt_m1_col_2:
 		or	ah,al
 		add	bp,2
 		push	dx
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
-		mov	ax,402h
+		mov	dx,PORT_SEQ_INDEX
+		mov	ax,SEQ_MAPMASK_PLANE2
 		out	dx,ax
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,8
+		mov	al,MAPMASK_PLANE3
 		out	dx,al
 		mov	[si],bh
-		mov	al,3
+		mov	al,MAPMASK_PLANES_0_1
 		out	dx,al
 		mov	byte ptr [si],0
 		inc	si
@@ -4901,19 +4947,19 @@ eblt_m1_col_1:
 		or	ah,al
 		add	bp,2
 		push	dx
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_IX_BIT_MASK
 		out	dx,ax
-		mov	dx,3C4h
-		mov	ax,402h
+		mov	dx,PORT_SEQ_INDEX
+		mov	ax,SEQ_MAPMASK_PLANE2
 		out	dx,ax
 		inc	dx
 		mov	ah,[si]
 		mov	[si],bl
-		mov	al,8
+		mov	al,MAPMASK_PLANE3
 		out	dx,al
 		mov	[si],bh
-		mov	al,3
+		mov	al,MAPMASK_PLANES_0_1
 		out	dx,al
 		mov	byte ptr [si],0
 		inc	si
@@ -4951,7 +4997,7 @@ tdy_rect_show:
 		sub	dx,bx
 		shr	dx,1
 		shr	dx,1
-		mov	ax,0B800h
+		mov	ax,SEG_COLOR_VIDEO
 		mov	es,ax
 		mov	al,28h
 		mul	bl
@@ -4965,25 +5011,25 @@ tdy_rect_show:
 		add	si,ax
 		mov	ax,bx
 		add	ax,ax
-		mov	bp,0A0h
+		mov	bp,TDY_ROW_BYTES
 tdy_show_row_quad:
 		mov	cx,bx
 		rep	movsw
 		sub	si,ax
 		sub	di,ax
-		add	di,2000h
+		add	di,TDY_BANK_STEP
 		add	si,bp
 		mov	cx,bx
 		rep	movsw
 		sub	si,ax
 		sub	di,ax
-		add	di,2000h
+		add	di,TDY_BANK_STEP
 		add	si,bp
 		mov	cx,bx
 		rep	movsw
 		sub	si,ax
 		sub	di,ax
-		add	di,2000h
+		add	di,TDY_BANK_STEP
 		add	si,bp
 		mov	cx,bx
 		rep	movsw
@@ -5294,11 +5340,11 @@ tdy_walk_end_j:
 tdy_walk_next_j:
 		jmp	tdy_walk_next
 tdy_walk_test:
-		mov	al,es:[di+0Ah]
-		test	al,80h
+		mov	al,es:[di+SPR_FLAGS]
+		test	al,SPRF_DRAW
 		je	tdy_walk_next_j
 		mov	ax,es:[di]
-		sub	ax,es:[di+14h]
+		sub	ax,es:[di+SPR_ORIGIN_X]
 		mov	bx,ax
 		and	bl,1
 		add	bl,bl
@@ -5307,12 +5353,12 @@ tdy_walk_test:
 		sar	ax,1
 		mov	_spr_col,ax
 		mov	ax,es:[di+2]
-		sub	ax,es:[di+16h]
+		sub	ax,es:[di+SPR_ORIGIN_Y]
 		mov	_spr_row,ax
-		mov	ax,es:[di+10h]
+		mov	ax,es:[di+SPR_WIDTH]
 		shr	ax,1
 		je	tdy_walk_next_j
-		mov	ax,es:[di+12h]
+		mov	ax,es:[di+SPR_HEIGHT]
 		and	ax,ax
 		je	tdy_walk_next_j
 		mov	dx,_clip_h_or_y2
@@ -5324,7 +5370,7 @@ tdy_walk_test:
 		cmp	dx,ax
 		jle	tdy_walk_next_j
 		mov	dx,ax
-		mov	ax,es:[di+10h]
+		mov	ax,es:[di+SPR_WIDTH]
 		shr	ax,1
 		add	dx,ax
 		js	tdy_walk_next_j
@@ -5333,7 +5379,7 @@ tdy_walk_test:
 		jle	tdy_walk_next_j
 		mov	ax,_spr_row
 		mov	dx,ax
-		mov	ax,es:[di+12h]
+		mov	ax,es:[di+SPR_HEIGHT]
 		add	dx,ax
 		js	short tdy_walk_next
 		mov	ax,_clip_top
@@ -5354,19 +5400,19 @@ tdy_walk_done:
 		pop	es
 		retn
 ; dead code: nothing reaches this alternate cull entry (it would fall into tdy_spr_clip).
-		test	byte ptr es:[di+0Ah],80h
+		test	byte ptr es:[di+SPR_FLAGS],SPRF_DRAW
 		jne	short tdy_dead_cull_test
 tdy_dead_cull_out_j:
 		jmp	tdy_clip_reject
 tdy_dead_cull_test:
-		mov	ax,es:[di+10h]
+		mov	ax,es:[di+SPR_WIDTH]
 		shr	ax,1
 		add	ax,_spr_col
 		js	tdy_dead_cull_out_j
 		cmp	ax,_clip_left
 		jle	tdy_dead_cull_out_j
-		mov	ax,es:[di+12h]
-		cmp	ax,64h
+		mov	ax,es:[di+SPR_HEIGHT]
+		cmp	ax,SPR_ROWS_LIMIT
 		jge	tdy_dead_cull_out_j
 		add	ax,_spr_row
 		js	tdy_clip_reject
@@ -5396,12 +5442,12 @@ tdy_clip_right:
 		mov	ax,_clip_w_or_x2
 		sub	ax,_spr_col
 		js	short tdy_clip_right_cut
-		mov	bx,es:[di+10h]
+		mov	bx,es:[di+SPR_WIDTH]
 		shr	bx,1
 		inc	bx
 		sub	ax,bx
 		js	short tdy_clip_right_cut
-		mov	ax,es:[di+10h]
+		mov	ax,es:[di+SPR_WIDTH]
 		shr	ax,1
 		sub	ax,_spr_skip_cols
 		jns	short tdy_clip_width_pos
@@ -5432,11 +5478,11 @@ tdy_clip_skipr_set:
 		mov	ax,_clip_h_or_y2
 		sub	ax,_spr_row
 		js	short tdy_clip_bottom_cut
-		sub	ax,es:[di+12h]
+		sub	ax,es:[di+SPR_HEIGHT]
 		js	short tdy_clip_bottom_cut
 		mov	ax,_spr_skip_rows
 		neg	ax
-		add	ax,es:[di+12h]
+		add	ax,es:[di+SPR_HEIGHT]
 		jmp	short tdy_clip_rows_set
 tdy_clip_bottom_cut:
 		mov	ax,_spr_skip_rows
@@ -5449,7 +5495,7 @@ tdy_clip_rows_set:
 		add	ax,_clip_top
 		test	ax,ax
 		je	short tdy_clip_dst_off
-		mov	bl,0A0h
+		mov	bl,TDY_ROW_BYTES
 		mul	bl
 tdy_clip_dst_off:
 		add	ax,offset _draw_base_off
@@ -5464,7 +5510,7 @@ tdy_clip_dst_off:
 		and	ax,ax
 		je	short tdy_clip_reject_j
 		js	short tdy_clip_reject_j
-		cmp	ax,64h
+		cmp	ax,SPR_ROWS_LIMIT
 		jge	short tdy_clip_reject_j
 		or	ax,1
 		retn
@@ -5475,16 +5521,16 @@ tdy_spr_draw:
 		mov	ax,_spr_skip_rows
 		test	ax,ax
 		je	short tdy_draw_src_off
-		mov	bl,es:[di+10h]
+		mov	bl,es:[di+SPR_WIDTH]
 		shr	bl,1
 		mul	bl
 tdy_draw_src_off:
 		add	ax,_spr_skip_cols
 		mov	_spr_src_off,ax
 		mov	ax,_blit_width
-		mov	dx,es:[di+10h]
+		mov	dx,es:[di+SPR_WIDTH]
 		shr	dx,1
-		mov	cl,0A0h
+		mov	cl,TDY_ROW_BYTES
 		sub	cl,al
 		xor	ch,ch
 		mov	dh,ch
@@ -5494,16 +5540,16 @@ tdy_draw_src_off:
 		mov	ax,_spr_skip_rows
 		test	ax,ax
 		je	short tdy_dead_m1_src_off
-		mov	bl,es:[di+10h]
+		mov	bl,es:[di+SPR_WIDTH]
 		mul	bl
 tdy_dead_m1_src_off:
 		add	ax,_spr_skip_cols
 		add	ax,_spr_skip_cols
 		mov	_spr_src_off,ax
 		mov	ax,_blit_width
-		mov	dx,es:[di+10h]
+		mov	dx,es:[di+SPR_WIDTH]
 		shr	dx,1
-		mov	cl,0A0h
+		mov	cl,TDY_ROW_BYTES
 		sub	cl,al
 		xor	ch,ch
 		mov	byte ptr _blit_mode,1
@@ -5514,7 +5560,7 @@ tdy_draw_desc:
 		mov	byte ptr _blit_shift,al
 ; original's bug (latent: the menu only selects EGA/VGA): no es: override, so the sprite struct is
 ; read through DS (the EGA twin at ega_draw_desc uses es:[di+0Ch]).
-		les	bp,[di+0Ch]
+		les	bp,[di+SPR_IMAGE]
 		add	bp,_spr_src_off
 		mov	_blit_desc,bp
 		mov	ax,es
@@ -5523,7 +5569,7 @@ tdy_draw_desc:
 		mov	_blit_dst_off,si
 		mov	ax,DGROUP
 		mov	_blit_dst_seg,ax
-		mov	word ptr _blit_dst_stride,0A0h
+		mov	word ptr _blit_dst_stride,TDY_ROW_BYTES
 		mov	_blit_src_stride,dx
 		mov	si,offset _blit_desc
 		call	near ptr _tdy_blit
@@ -5536,22 +5582,22 @@ tdy_draw_desc:
 ; with the per-row handler, and loops blt_rows_left rows.
 _tdy_blit	label	far
 		push	ds
-		mov	al,[si+17h]
+		mov	al,[si+BLITD_CLIP_FLAGS]
 		mov	cs:blt_clip_bits,al
-		mov	al,[si+16h]
+		mov	al,[si+BLITD_SHIFT]
 		mov	cs:blt_x_shift,al
-		mov	ax,[si+12h]
+		mov	ax,[si+BLITD_ROWS]
 		dec	ax
 		mov	cs:blt_rows_left,ax
 		js	tblt_done
 tblt_setup:
-		mov	bx,[si+10h]
-		mov	ax,[si+0Eh]
+		mov	bx,[si+BLITD_WIDTH]
+		mov	ax,[si+BLITD_DST_STRIDE]
 		sub	ax,bx
 		mov	cs:blt_src_row_step,ax
-		mov	cx,[si+0Ch]
+		mov	cx,[si+BLITD_SRC_STRIDE]
 		sub	cx,bx
-		mov	al,[si+15h]
+		mov	al,[si+BLITD_MODE]
 		mov	dh,bl
 		add	bx,bx
 		xor	ah,ah
@@ -5848,28 +5894,28 @@ prep_have_obj:
 		lds	di,es:[bx+6]
 		add	di,ax
 		lds	di,[di]
-		mov	es:[bx+0Ch],di
+		mov	es:[bx+SPR_IMAGE],di
 		mov	ax,ds
-		mov	es:[bx+0Eh],ax
+		mov	es:[bx+SPR_IMAGE_SEG],ax
 		or	ax,di
 		jne	short prep_copy_header
-		mov	word ptr es:[bx+0Ah],0
+		mov	word ptr es:[bx+SPR_FLAGS],0
 prep_copy_header:
 		mov	ax,[di-2]
-		mov	es:[bx+12h],ax
+		mov	es:[bx+SPR_HEIGHT],ax
 		mov	ax,[di-4]
-		mov	es:[bx+10h],ax
+		mov	es:[bx+SPR_WIDTH],ax
 		mov	ax,[di-6]
-		mov	es:[bx+14h],ax
+		mov	es:[bx+SPR_ORIGIN_X],ax
 		mov	ax,[di-8]
-		mov	es:[bx+16h],ax
+		mov	es:[bx+SPR_ORIGIN_Y],ax
 		mov	ax,[di-0Ch]
-		mov	es:[bx+18h],ax
+		mov	es:[bx+SPR_REC_COUNT],ax
 		cmp	ax,3
 		jb	short prep_recs_clamped
 		mov	ax,3
 prep_recs_clamped:
-		mov	es:[bx+18h],ax
+		mov	es:[bx+SPR_REC_COUNT],ax
 		or	ax,ax
 		je	short prep_flags
 		push	ds
@@ -5879,7 +5925,7 @@ prep_recs_clamped:
 		push	cx
 		mov	cx,ax
 		lea	si,[di-0Ch]
-		lea	di,[bx+1Ah]
+		lea	di,[bx+SPR_RECS]
 prep_rec_copy:
 		dec	si
 		dec	si
@@ -5904,28 +5950,28 @@ prep_rec_copy:
 		pop	ds
 prep_flags:
 		mov	al,[di-0Ah]
-		mov	es:[bx+0Bh],al
-		and	al,0C0h
+		mov	es:[bx+SPR_IMG_FLAGS],al
+		and	al,IMGF_FORMAT_MASK
 		jne	short prep_packed
 prep_next:
 		add	si,4
 		pop	es
 		jmp	prep_sprite
 prep_packed:
-		test	al,40h
+		test	al,IMGF_PACKED
 		je	prep_plain_skip
 unpack_packed:
 		push	si
 		push	di
-		mov	dh,es:[bx+0Ah]
+		mov	dh,es:[bx+SPR_FLAGS]
 		mov	ax,es:_spr_work_ptr
 		mov	si,di
 		sub	si,12
 		mov	di,ax
-		add	ax,0Ch
-		mov	es:[bx+0Ch],ax
+		add	ax,IMG_HEADER_SIZE
+		mov	es:[bx+SPR_IMAGE],ax
 		mov	ax,DGROUP
-		mov	es:[bx+0Eh],ax
+		mov	es:[bx+SPR_IMAGE_SEG],ax
 		mov	es,ax
 		mov	cx,6
 		rep	movsw
@@ -5937,7 +5983,7 @@ unpack_packed:
 		mul	ah
 		add	si,ax
 		mov	cx,ax
-		test	dh,20h
+		test	dh,SPRF_FLIP
 		je	unpack_noflip_group
 unpack_flip:
 		mov	cx,[bx-4]
@@ -6169,10 +6215,10 @@ dead_mirror_plain:
 		mov	si,di
 		sub	si,12
 		mov	di,ax
-		add	ax,0Ch
-		mov	es:[bx+0Ch],ax
+		add	ax,IMG_HEADER_SIZE
+		mov	es:[bx+SPR_IMAGE],ax
 		mov	ax,DGROUP
-		mov	es:[bx+0Eh],ax
+		mov	es:[bx+SPR_IMAGE_SEG],ax
 		mov	es,ax
 		mov	cx,6
 		rep	movsw
@@ -6354,7 +6400,7 @@ _sprite_draw_far	label	far
 		mov	_spr_one_list_seg,dx
 		mov	es,dx
 		mov	di,ax
-		mov	al,es:[di+0Ah]
+		mov	al,es:[di+SPR_FLAGS]
 		mov	cs:spr_mode_byte,al
 		mov	bp,sp
 		mov	ax,DGROUP
