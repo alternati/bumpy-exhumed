@@ -137,6 +137,8 @@ struct s_pal { char hdr[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
 #define PATH_FELL_OFF   0x2D    /* set by ball_fall_off; ends in ball_fell_off_end */
 #define PATH_DYING      0x2E    /* set by the kill steps; ends in ball_dying_step */
 #define PATH_EXIT       0x30    /* ends in ball_exit_end */
+#define PATH_FLY_L_END  0x32    /* set by ball_fly_l_end on down or fire, with SFX_FLY_END */
+#define PATH_FLY_R_END  0x33    /* set by ball_fly_r_end, as PATH_FLY_L_END */
 #define PATH_LHOP_L_STOP2 0x34  /* set by ball_longhop_left: the board's edge or a wall (wallpath_1a2) after one cell */
 #define PATH_LHOP_R_STOP2 0x35  /* set by ball_longhop_right, as PATH_LHOP_L_STOP2 (wallpath_1b2) */
 #define PATH_LHOP_L_BLOCK2 0x36 /* set by ball_longhop_left: a TILE_BLOCK two cells to the left */

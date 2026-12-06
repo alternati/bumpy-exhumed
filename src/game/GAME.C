@@ -1289,7 +1289,7 @@ void ball_fly_l_end(void)
     the_wall = 0;
     if (cmd & (JOY_DOWN | JOY_FIRE)) {
         sfx_play(sound_dev != SND_MT32 ? SFX_FLY_END : SFXM_FLY_END);
-        ball_set_path(0x32);
+        ball_set_path(PATH_FLY_L_END);
     } else if (!column_of_ball) {
         the_wall = 0x1F;
         ball_set_path(PATH_FLY_L_STOP);
@@ -1318,7 +1318,7 @@ void ball_fly_r_end(void)
 
     if (cmd & (JOY_DOWN | JOY_FIRE)) {
         sfx_play(sound_dev != SND_MT32 ? SFX_FLY_END : SFXM_FLY_END);
-        ball_set_path(0x33);
+        ball_set_path(PATH_FLY_R_END);
     } else if (column_of_ball == BOARD_LAST_COL) {
         the_wall = 0x1F;
         ball_set_path(PATH_FLY_R_STOP);

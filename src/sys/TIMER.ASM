@@ -61,7 +61,7 @@ TMOSLOT		ends
 ; divisor 0951h: unlabelled, no reader found.
 		dd	_tick_chan_start	; the two channel setters (near procs, far pointers)
 		dd	_tick_chan_stop
-		dw	0951h
+		dw	PIT_DIV_500HZ
 _tick_channels		dw	24 dup (0)	; 6 tick channels of 8 bytes: rate, accumulator, handler (segment at +4, offset at +6)
 _tick_channels_ptr	dd	_tick_channels		; far pointer to the channel table
 old_int8_off	dw	0000h	; old int 8 vector (offset, segment)
