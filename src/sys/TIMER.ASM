@@ -335,13 +335,17 @@ _timer_remove	endp
 
 ; C entry of _tick_chan_start: (channel, rate, far handler).
 		public	_timer_chan_start
+; stack arguments of _timer_chan_start
+a_channel	=	4	; tick channel number
+a_rate	=	6	; handler calls per second
+a_handler	=	8	; far pointer to the handler
 _timer_chan_start	proc	near
 		push	bp
 		mov	bp,sp
-		mov	bx,[bp+4]
-		mov	ax,[bp+6]
+		mov	bx,[bp+a_channel]
+		mov	ax,[bp+a_rate]
 		push	ds
-		lds	cx,[bp+8]
+		lds	cx,[bp+a_handler]
 		mov	dx,ds
 		pop	ds
 		pop	bp
@@ -369,10 +373,12 @@ _tick_chan_start	endp
 
 ; C entry of _tick_chan_stop.
 		public	_timer_chan_stop
+; stack arguments of _timer_chan_stop
+a_channel	=	4	; tick channel number
 _timer_chan_stop	proc	near
 		push	bp
 		mov	bp,sp
-		mov	ax,[bp+4]
+		mov	ax,[bp+a_channel]
 		pop	bp
 _timer_chan_stop	endp
 
@@ -398,10 +404,12 @@ _tick_chan_stop	endp
 
 ; Rate of channel (arg) 0-3.
 		public	_timer_chan_rate
+; stack arguments of _timer_chan_rate
+a_channel	=	4	; tick channel number, 0-3
 _timer_chan_rate	proc	near
 		push	bp
 		mov	bp,sp
-		mov	ax,[bp+4]
+		mov	ax,[bp+a_channel]
 		pop	bp
 		mov	bx,ax
 		and	bx,bx
@@ -472,11 +480,14 @@ _tick_slot_set	endp
 
 ; Set counter (arg) 0-13 (as 2-15) to value.
 		public	_tick_counter_set
+; stack arguments of _tick_counter_set
+a_counter	=	4	; counter number, 0-13
+a_value	=	6	; the value to store
 _tick_counter_set	proc	near
 		push	bp
 		mov	bp,sp
-		mov	ax,[bp+4]
-		mov	cx,[bp+6]
+		mov	ax,[bp+a_counter]
+		mov	cx,[bp+a_value]
 		pop	bp
 		and	ax,ax
 		js	short cset_done
@@ -488,7 +499,7 @@ _tick_counter_set	proc	near
 		add	bx,ax
 ; original's bug: bp was popped above, so this reads through the caller's bp; harmless,
 ; ax is overwritten below.
-		mov	ax,[bp+6]
+		mov	ax,[bp+a_value]
 		mov	[bx],cx
 		mov	ax,1
 		ret
@@ -499,10 +510,12 @@ _tick_counter_set	endp
 
 ; Read counter (arg) 0-13.
 		public	_tick_counter_get
+; stack arguments of _tick_counter_get
+a_counter	=	4	; counter number, 0-13
 _tick_counter_get	proc	near
 		push	bp
 		mov	bp,sp
-		mov	ax,[bp+4]
+		mov	ax,[bp+a_counter]
 		pop	bp
 		and	ax,ax
 		js	short cget_done
@@ -521,10 +534,12 @@ _tick_counter_get	endp
 
 ; Wait until counter 0 is above (arg) (unsigned), then clear it.
 		public	_tick_sync
+; stack arguments of _tick_sync
+a_ticks	=	4	; wait until counter 0 is above this
 _tick_sync	proc	near
 		push	bp
 		mov	bp,sp
-		mov	ax,[bp+4]
+		mov	ax,[bp+a_ticks]
 		pop	bp
 tsync_wait:
 		mov	bx,_tick_counters
@@ -540,10 +555,12 @@ _tick_sync	endp
 
 ; Clear counter 1 and wait until it reaches (arg) (signed compare).
 		public	_tick_delay
+; stack arguments of _tick_delay
+a_ticks	=	4	; wait until counter 1 reaches this
 _tick_delay	proc	near
 		push	bp
 		mov	bp,sp
-		mov	ax,[bp+4]
+		mov	ax,[bp+a_ticks]
 		pop	bp
 		xor	bx,bx
 		mov	tick_counter_1,bx
@@ -555,11 +572,15 @@ _tick_delay	endp
 
 ; Arm timeout slot (arg) 0-3 with a limit and a far callback.
 		public	_timeout_set
+; stack arguments of _timeout_set
+a_slot	=	4	; timeout slot number, 0-3
+a_limit	=	6	; ticks until the handler is called
+a_handler	=	8	; far pointer to the handler
 _timeout_set	proc	near
 		push	bp
 		mov	bp,sp
 		mov	bx,offset DGROUP:_timeout_slots
-		mov	ax,[bp+4]
+		mov	ax,[bp+a_slot]
 		and	ax,ax
 		js	short tmo_set_fail
 		cmp	ax,4
@@ -568,12 +589,12 @@ _timeout_set	proc	near
 		add	ax,ax
 		add	ax,ax
 		add	bx,ax
-		mov	ax,[bp+6]
+		mov	ax,[bp+a_limit]
 		mov	[bx+TMO_LIMIT],ax
 		xor	ax,ax
 		mov	[bx+TMO_COUNT],ax
 		push	es
-		les	ax,[bp+8]
+		les	ax,[bp+a_handler]
 		mov	word ptr [bx+TMO_HANDLER],ax
 		mov	ax,es
 		mov	word ptr [bx+TMO_HANDLER+2],ax
@@ -589,11 +610,13 @@ _timeout_set	endp
 
 ; Disarm timeout slot (arg).
 		public	_timeout_cancel
+; stack arguments of _timeout_cancel
+a_slot	=	4	; timeout slot number
 _timeout_cancel	proc	near
 		push	bp
 		mov	bp,sp
 		mov	bx,offset DGROUP:_timeout_slots
-		mov	ax,[bp+4]
+		mov	ax,[bp+a_slot]
 		and	ax,ax
 		js	short tmo_cancel_fail
 		cmp	ax,4

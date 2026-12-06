@@ -111,6 +111,9 @@ _joy_init	endp
 
 ; DefJoy(int n, void far *def): C entry of _joy_def_set.
 		public	_joy_define
+; stack arguments of _joy_define
+a_n	=	4	; logical joystick number
+a_def	=	6	; far pointer to its definition
 _joy_define	proc	near
 		push	bp
 		mov	bp,sp
@@ -118,9 +121,9 @@ _joy_define	proc	near
 		push	es
 		push	si
 		push	di
-		mov	ax,[bp+4]
+		mov	ax,[bp+a_n]
 		xor	ah,ah
-		les	si,[bp+6]
+		les	si,[bp+a_def]
 		call	_joy_def_set
 		pop	di
 		pop	si
@@ -158,10 +161,12 @@ _joy_def_set	endp
 ; the OR of the matching bits (1 up, 2 down, 4 left, 8 right, 10h/20h fire, as
 ; joy0_def in ANIMSLOT.ASM pairs them with the arrow keys).
 		public	_joy_test
+; stack arguments of _joy_test
+a_n	=	4	; logical joystick number
 _joy_test	proc	near
 		push	bp
 		mov	bp,sp
-		mov	ax,[bp+4]
+		mov	ax,[bp+a_n]
 		pop	bp
 		push	ds
 		push	es
@@ -246,10 +251,12 @@ _joy_test	endp
 ; Returns the mode byte of joystick (arg & 1). AH is zeroed before the sign test, so the
 ; test is dead (original's): FFh comes back as 255, not 0.
 		public	_joy_status
+; stack arguments of _joy_status
+a_n	=	4	; joystick number
 _joy_status	proc	near
 		push	bp
 		mov	bp,sp
-		mov	ax,[bp+4]
+		mov	ax,[bp+a_n]
 		pop	bp
 		push	ds
 		push	bx
@@ -730,10 +737,12 @@ _kb_remove	endp
 
 ; Is key (scan code arg) down? C entry of _key_test.
 		public	_key_down
+; stack arguments of _key_down
+a_scan	=	4	; scan code
 _key_down	proc	near
 		push	bp
 		mov	bp,sp
-		mov	ax,[bp+4]
+		mov	ax,[bp+a_scan]
 		pop	bp
 _key_down	endp
 
@@ -759,10 +768,12 @@ _key_test	endp
 
 ; Wait until key (scan code arg) is down.
 		public	_key_wait_down
+; stack arguments of _key_wait_down
+a_scan	=	4	; scan code
 _key_wait_down	proc	near
 		push	bp
 		mov	bp,sp
-		mov	ax,[bp+4]
+		mov	ax,[bp+a_scan]
 		pop	bp
 @@wait:		push	ax
 		call	_key_test
@@ -818,6 +829,8 @@ _kbd_flush	endp
 
 ; Set kb_hook from a far pointer argument.
 		public	_kb_hook_set
+; stack arguments of _kb_hook_set
+a_hook	=	4	; far pointer to the hook
 _kb_hook_set	proc	near
 		push	bp
 		mov	bp,sp
@@ -825,9 +838,9 @@ _kb_hook_set	proc	near
 		push	ds
 		mov	ax,@code
 		mov	ds,ax
-		mov	ax,[bp+4]
+		mov	ax,[bp+a_hook]
 		mov	word ptr cs:kb_hook,ax
-		mov	ax,[bp+6]
+		mov	ax,[bp+a_hook+2]
 		mov	word ptr cs:kb_hook+2,ax
 		pop	ds
 		pop	ax

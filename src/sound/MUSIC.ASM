@@ -213,11 +213,13 @@ semitonetab	label	byte
 
 ; blit_mem_to_mem(two words): dx:ax = the argument ([bp+6]:[bp+4]), calls _blit_mem_to_mem_far.
 		public	_blit_mem_to_mem
+; stack arguments of _blit_mem_to_mem
+a_req	=	4	; far pointer to the blit request block
 _blit_mem_to_mem	proc	near
 		push	bp
 		mov	bp,sp
-		mov	dx,[bp+6]
-		mov	ax,[bp+4]
+		mov	dx,[bp+a_req+2]
+		mov	ax,[bp+a_req]
 		pop	bp
 		call	far ptr _blit_mem_to_mem_far
 		retn
@@ -225,11 +227,13 @@ _blit_mem_to_mem	endp
 
 ; blit_mem_to_page(two words): dx:ax = the argument, calls _blit_mem_to_page_far.
 		public	_blit_mem_to_page
+; stack arguments of _blit_mem_to_page
+a_req	=	4	; far pointer to the blit request block
 _blit_mem_to_page	proc	near
 		push	bp
 		mov	bp,sp
-		mov	dx,[bp+6]
-		mov	ax,[bp+4]
+		mov	dx,[bp+a_req+2]
+		mov	ax,[bp+a_req]
 		pop	bp
 		call	far ptr _blit_mem_to_page_far
 		retn
@@ -664,6 +668,10 @@ _song_tracks_prime	endp
 ; Parses the file and starts the timer. Returns ax = 1 if started, 0 if the file was refused.
 ; (A play count of 0 would be decremented to FFFFh by song_tick: 65536 plays.)
 		public	_song_start
+; stack arguments of _song_start
+a_song	=	4	; far pointer to the MIDI file
+a_bank	=	8	; far pointer to the AdLib patch bank
+a_plays	=	0Ch	; play count
 _song_start	proc	near
 		push	bp
 		mov	bp,sp
@@ -671,13 +679,13 @@ _song_start	proc	near
 		push	ds
 		push	si
 		push	di
-		mov	ax,[bp+0Ch]
+		mov	ax,[bp+a_plays]
 		mov	word ptr cs:song_plays_left,ax	; play count
-		les	si,[bp+8]
+		les	si,[bp+a_bank]
 		mov	word ptr adlib_bank_off,si
 		mov	si,es	; the patch bank
 		mov	word ptr adlib_bank_seg,si
-		lds	si,[bp+4]
+		lds	si,[bp+a_song]
 		mov	word ptr cs:song_base_off,si	; the song, kept for the replay
 		mov	ax,ds
 		mov	word ptr cs:song_base_seg,ax
@@ -871,10 +879,12 @@ _music_set_device	endp
 ; a mask of 0 chooses the PC speaker (0) and starts spk_tick on tick channel 1 at 100 Hz.
 ; Returns ax = cx = the device word, flags set from it. DS = DGROUP on entry.
 		public	_music_force_device
+; stack arguments of _music_force_device
+a_mask	=	4	; device mask
 _music_force_device	proc	near
 		push	bp
 		mov	bp,sp
-		mov	ax,[bp+4]
+		mov	ax,[bp+a_mask]
 		pop	bp
 		mov	cx,0
 ; cx = number of the lowest set bit
@@ -2057,6 +2067,11 @@ _adlib_status	endp
 ; velocity [bp+6], key-on bits [bp+4] (20h on, 0 off). Keeps bx, cx, dx, ds; ax, di lost.
 ; The note (0-95) is not range-checked against octavetab/semitonetab.
 		public	_adlib_note
+; stack arguments of _adlib_note
+a_voice	=	0Ah
+a_note	=	8
+a_velocity	=	6
+a_keyon	=	4	; key-on bits (20h on, 0 off)
 _adlib_note	proc	near
 		push	bp
 		mov	bp,sp
@@ -2075,7 +2090,7 @@ _adlib_note	proc	near
 		push	ax
 		mov	bx,DGROUP
 		mov	ds,bx
-		mov	bx,[bp+0Ah]
+		mov	bx,[bp+a_voice]
 		xor	bh,bh
 		mov	dl,[bx+_adlib_op_ofs]
 		add	dl,OPL_REG_LEVEL_CAR
@@ -2094,7 +2109,7 @@ _adlib_note	proc	near
 ; events dx is 0 (the zero delta just read), which gives 11h-18h for velocities 1-7Fh: the louder the
 ; velocity, the higher the attenuation.
 		mov	ah,20h
-		sub	dh,[bp+6]
+		sub	dh,[bp+a_velocity]
 		shr	dh,1
 		shr	dh,1
 		shr	dh,1
@@ -2118,7 +2133,7 @@ _adlib_note	proc	near
 ; pitch: block = octavetab[note] - 1 (a note below 12 gives -1, masked to 7 below), F-number = fnumtab[semitonetab[note]]
 		mov	ax,DGROUP
 		mov	ds,ax
-		mov	bx,[bp+8]
+		mov	bx,[bp+a_note]
 		mov	di,offset DGROUP:octavetab
 		mov	cl,[bx+di]
 		dec	cl
@@ -2134,7 +2149,7 @@ _adlib_note	proc	near
 		push	ax
 		mov	ah,al
 		mov	al,OPL_REG_FNUM_LO
-		add	al,[bp+0Ah]
+		add	al,[bp+a_voice]
 		xchg	ah,al
 		call	_adlib_write
 		pop	ax
@@ -2146,12 +2161,12 @@ _adlib_note	proc	near
 		shl	cl,1
 		shl	cl,1
 		add	al,cl
-		add	al,[bp+4]
+		add	al,[bp+a_keyon]
 		xor	ah,ah
 		push	ax
 		mov	ah,al
 		mov	al,OPL_REG_KEY_BLOCK
-		add	al,[bp+0Ah]
+		add	al,[bp+a_voice]
 		xchg	al,ah
 		call	_adlib_write
 		pop	ax
@@ -2369,6 +2384,10 @@ _spk_ev_program	endp
 ; adlib_sfx(patch, note, velocity): loads the bank patch on FM voice 1 and plays the note on it through
 ; adlib_ev_note_on, with the two data bytes put at cs:sfx_note_buf. No caller in src/.
 		public	_adlib_sfx
+; stack arguments of _adlib_sfx
+a_patch	=	4
+a_note	=	6
+a_velocity	=	8
 _adlib_sfx	proc	near
 		push	bp
 		mov	bp,sp
@@ -2377,15 +2396,15 @@ _adlib_sfx	proc	near
 		mov	ax,@code
 		mov	ds,ax
 		mov	si,offset sfx_note_buf
-		mov	bx,[bp+4]
+		mov	bx,[bp+a_patch]
 		mov	ah,1	; voice 1
 		call	_adlib_bank_patch
 		mov	ax,@code
 		mov	ds,ax
 		mov	si,offset sfx_note_buf
-		mov	al,[bp+6]
+		mov	al,[bp+a_note]
 		mov	[si],al
-		mov	al,[bp+8]
+		mov	al,[bp+a_velocity]
 		mov	[si+1],al
 		mov	al,1	; channel 1
 		call	_adlib_ev_note_on

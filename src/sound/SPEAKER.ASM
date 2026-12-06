@@ -103,6 +103,15 @@ _snd_silence	endp
 ; Start a tone sweep: (priority, count, freq, steps, fstep, rate, period, rstep).
 ; Returns 0, or -1 when a sound of higher priority (a lower number) is playing.
 		public	_snd_tone_sweep
+; stack arguments of _snd_tone_sweep
+a_priority	=	4
+a_count	=	6
+a_freq	=	8
+a_steps	=	0Ah
+a_fstep	=	0Ch
+a_rate	=	0Eh
+a_period	=	10h
+a_rstep	=	12h
 _snd_tone_sweep	proc	near
 		push	bp
 		mov	bp,sp
@@ -113,32 +122,32 @@ _snd_tone_sweep	proc	near
 		push	es
 		pushf
 		cli
-		mov	ax,[bp+4]
+		mov	ax,[bp+a_priority]
 		call	_snd_priority_claim
 		mov	ax,-1
 		jb	short @@done
-		mov	ax,[bp+6]
+		mov	ax,[bp+a_count]
 		mov	cs:count,ax
-		mov	ax,[bp+8]
+		mov	ax,[bp+a_freq]
 		mov	cs:freq,ax
-		mov	ax,[bp+0Ah]
+		mov	ax,[bp+a_steps]
 		mov	cs:steps,ax
 		mov	cs:steps0,ax
-		mov	ax,[bp+0Ch]
+		mov	ax,[bp+a_fstep]
 		mov	cs:fstep,ax
-		mov	ax,[bp+0Eh]
+		mov	ax,[bp+a_rate]
 		mov	cs:rate,ax
-		mov	ax,[bp+10h]
+		mov	ax,[bp+a_period]
 		mov	cs:period0,ax
 		mov	cs:period,ax
-		mov	ax,[bp+12h]
+		mov	ax,[bp+a_rstep]
 		mov	cs:rstep,ax
 		mov	byte ptr cs:tick,0Fh
 		mov	cx,offset sweep_isr
 		mov	cs:isr_off,cx
 		mov	dx,seg _snd_tone_sweep
 		mov	cs:isr_seg,dx
-		mov	ax,[bp+0Eh]
+		mov	ax,[bp+a_rate]
 		mov	bx,TICK_CHAN_SFX
 		call	_tick_chan_start
 		call	_snd_spk_on
@@ -155,6 +164,13 @@ _snd_tone_sweep	endp
 
 ; Start a noise sweep: (priority, count, freq, rate, period, rstep).
 		public	_snd_noise_sweep
+; stack arguments of _snd_noise_sweep
+a_priority	=	4
+a_count	=	6
+a_freq	=	8
+a_rate	=	0Ah
+a_period	=	0Ch
+a_rstep	=	0Eh
 _snd_noise_sweep	proc	near
 		push	bp
 		mov	bp,sp
@@ -165,28 +181,28 @@ _snd_noise_sweep	proc	near
 		push	es
 		pushf
 		cli
-		mov	ax,[bp+4]
+		mov	ax,[bp+a_priority]
 		call	_snd_priority_claim
 		mov	ax,-1
 		jb	short @@done
-		mov	ax,[bp+6]
+		mov	ax,[bp+a_count]
 		mov	cs:count,ax
-		mov	ax,[bp+8]
+		mov	ax,[bp+a_freq]
 		mov	cs:freq,ax
-		mov	ax,[bp+0Ah]
-		mov	ax,[bp+0Ah]		; (sic) loaded twice
+		mov	ax,[bp+a_rate]
+		mov	ax,[bp+a_rate]		; (sic) loaded twice
 		mov	cs:rate,ax
-		mov	ax,[bp+0Ch]
+		mov	ax,[bp+a_period]
 		mov	cs:period0,ax
 		mov	cs:period,ax
-		mov	ax,[bp+0Eh]
+		mov	ax,[bp+a_rstep]
 		mov	cs:rstep,ax
 		mov	byte ptr cs:tick,0Fh
 		mov	cx,offset nsweep_isr
 		mov	cs:isr_off,cx
 		mov	dx,seg _snd_noise_sweep
 		mov	cs:isr_seg,dx
-		mov	ax,[bp+0Ah]
+		mov	ax,[bp+a_rate]
 		mov	bx,TICK_CHAN_SFX
 		call	_tick_chan_start
 		call	_snd_spk_on
@@ -203,6 +219,10 @@ _snd_noise_sweep	endp
 
 ; Start noise: (priority, freq, rate). The tick handlers follow.
 		public	_snd_noise
+; stack arguments of _snd_noise
+a_priority	=	4
+a_freq	=	6
+a_rate	=	8
 _snd_noise	proc	near
 		push	bp
 		mov	bp,sp
@@ -213,18 +233,18 @@ _snd_noise	proc	near
 		push	es
 		pushf
 		cli
-		mov	ax,[bp+4]
+		mov	ax,[bp+a_priority]
 		call	_snd_priority_claim
 		mov	ax,-1
 		jb	short @@done
 		mov	byte ptr cs:tick,0Fh
-		mov	ax,[bp+6]
+		mov	ax,[bp+a_freq]
 		mov	cs:freq,ax
 		mov	cx,offset noise_isr
 		mov	cs:isr_off,cx
 		mov	dx,seg _snd_noise
 		mov	cs:isr_seg,dx
-		mov	ax,[bp+8]
+		mov	ax,[bp+a_rate]
 		mov	bx,TICK_CHAN_SFX
 		call	_tick_chan_start
 		call	_snd_spk_on
