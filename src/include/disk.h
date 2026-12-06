@@ -4,7 +4,7 @@
 
 struct fileent;
 
-/* DISKIO.C */
+/* DISKIO.C: DISKIO */
 void disk_err_install(int (*handler)(), void (*cb)());
 int disk_check(unsigned char drive, int mode);
 int file_open(int idx, int mode);

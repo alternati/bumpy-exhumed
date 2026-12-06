@@ -57,7 +57,6 @@ extern unsigned char wasel_09[32];
 
 #define OBJ(p) ((struct s_obj *)(p))
 
-
 /* Unless sound is off (0x8000), masks the chosen device with the detected ones and starts it (music_detect,
    music_set_device). */
 void sound_dev_setup(void)

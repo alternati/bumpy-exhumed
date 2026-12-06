@@ -57,7 +57,6 @@ extern unsigned char wasel_09[32];
 
 #define OBJ(p) ((struct s_obj *)(p))
 
-
 /* Tile anim a at the ball's cell, marking the jump (jump_fx_val: ball_path_end then goes up). */
 void tileanim_jump(unsigned char anim)
 {

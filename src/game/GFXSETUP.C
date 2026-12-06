@@ -57,7 +57,6 @@ extern unsigned char wasel_09[32];
 
 #define OBJ(p) ((struct s_obj *)(p))
 
-
 #pragma option -a  /* as in the second half of GAME.C, where this code was */
 
 /* Copies the whole of page src_page to page dst_page. */

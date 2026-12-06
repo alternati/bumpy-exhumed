@@ -1,5 +1,5 @@
-/* anim.h: board animations and sound effects (STEPS), and the data tables (GAMEDAT1,
-   GAMEDAT2, ANIMSLOT). */
+/* anim.h: board animations and sound effects (STEPS, BOARDFX, SFX), and the data tables
+   (GAMEDAT1, GAMEDAT2, ANIMSLOT). */
 #ifndef ANIM_H
 #define ANIM_H
 
@@ -7,27 +7,16 @@ struct s_anim;
 struct s_animslot;
 struct s_path;
 
-/* STEPS.C */
+/* STEPS.C: STEPS */
 void step_keys_no_fire(void);
 void step_wall_25(void);
 void step_wall_26(void);
 void wallanim_by_wall(unsigned char *p);
 void step_wall_1a(void);
 void step_wall_1b(void);
-void tileanim_start(unsigned char a);
-void wallanim_start(unsigned char a);
-void cell_get_item(unsigned char i);
-void item_collect(void);
-void ball_tile_enter(void);
-void sfx_play(unsigned char a);
-void sfx_out(unsigned char a);
-void tileanim_jump(unsigned char a);
-void tileanim_at_ball_nz(unsigned char a);
-void cell_get_tile(unsigned char i);
-void tileanim_at_ball(unsigned char a);
 extern struct s_path *monpaths[10];
 extern char * passwords[8];
-void letter_entry_draw(unsigned char a, unsigned char b, int c, unsigned char d);
+void letter_entry_draw(unsigned char y, unsigned char x, int sprite, unsigned char draw);
 unsigned char password_input(unsigned char row, unsigned char col);
 void wall_open_step(void);
 void num_sprite_draw(unsigned long n, unsigned char digits, int x, int y);
@@ -36,9 +25,7 @@ extern int ball_reset_path[30];
 extern int unstick_l_path[12];
 extern int lift_idle_sprites[22];
 extern struct s_path * ballpaths[5];
-void item_score(void);
 void ball_hop_sound(void);
-void cell_get_wall(unsigned char i);
 void step_keys_no_down(void);
 void wall_match_check(void);
 extern int unstick_r_path[12];
@@ -46,9 +33,7 @@ extern int rest_sprites[33];
 extern int hang_sprites[37];
 extern int stuck_r_sprites[11];
 extern int stuck_l_sprites[11];
-void tileanim_ball_sel(unsigned char *p);
 void step_jump_key(void);
-void step_none(void);
 void step_kill_sound(void);
 void step_wall_hit(void);
 void step_sound_b(void);
@@ -75,14 +60,33 @@ void step_wall_38(void);
 void step_wall_39(void);
 void step_wall_34(void);
 void step_wall_35(void);
-void ball_left_enter(void);
-void ball_right_enter(void);
 extern int monsprbase[17];  /* DS:2548, defined in STEPS */
 void step_wall_right_kill(void);
 void step_above_sound(void);
+
+/* BOARDFX.C: BOARDFX */
+void tileanim_start(unsigned char anim);
+void wallanim_start(unsigned char anim);
+void cell_get_item(unsigned char i);
+void item_collect(void);
+void ball_tile_enter(void);
+void tileanim_jump(unsigned char anim);
+void tileanim_at_ball_nz(unsigned char anim);
+void cell_get_tile(unsigned char i);
+void tileanim_at_ball(unsigned char anim);
+void item_score(void);
+void cell_get_wall(unsigned char i);
+void tileanim_ball_sel(unsigned char *p);
+void ball_left_enter(void);
+void ball_right_enter(void);
+
+/* SFX.C */
+void sfx_play(unsigned char effect);
+void sfx_out(unsigned char effect);
+void step_none(void);
 void sound_dev_setup(void);
 
-/* GAMEDAT1.C */
+/* GAMEDAT1.C: GAMEDAT1 */
 extern unsigned char bouncesnd_midi[48];
 extern unsigned char bouncesnd_spk[48];
 extern unsigned char hopsnd_midi[48];
@@ -108,7 +112,7 @@ extern unsigned char tilemove_r[48];
 extern unsigned char ceilpath[48];
 extern unsigned char tile0a_next_move[64];
 
-/* GAMEDAT2.C */
+/* GAMEDAT2.C: GAMEDAT2 */
 extern unsigned char tasel_01[48];
 extern unsigned char tasel_02[48];
 extern unsigned char tasel_jump[48];

@@ -1,4 +1,5 @@
-/* game.h: the game: the board, the ball, the monster, drawing them (GAME). */
+/* game.h: the game: the board, the ball, the monster, drawing them (GAME and the modules
+   split from it). */
 #ifndef GAME_H
 #define GAME_H
 
@@ -8,28 +9,14 @@ struct s_level;
 struct s_obj;
 struct s_pal;
 
-/* GAME.C */
+/* GAME.C: GAME */
 void ball_path_handler(void);
 char life_lose(void);
 void ball_land_keys(void);
 void ball_reset(void);
 void level_copy(void);
 void map_entry_set(void);
-void ball_set_path(unsigned char a);
-void ball_lift_fire(void);
-void ball_lift_idle(void);
-void ball_lift_keys(void);
-void ball_lift_try_dn(void);
-void ball_lift_try_l(void);
-void ball_lift_try_r(void);
-void ball_lift_stop(void);
-void ball_lift_up(void);
-void ball_lift_down(void);
-void ball_lift_left(void);
-void ball_lift_right(void);
-void ball_do_move(unsigned char a);
 void speed_wait(void);
-void ball_place(void);
 void ball_hop_left_8(void);
 void ball_on_keys(void);
 void ball_go_up(void);
@@ -41,17 +28,7 @@ void ball_stay_down(void);
 void ball_hop_left(void);
 void ball_hop_right(void);
 void ball_up_path(void);
-void ball_anim_tick(unsigned char nframes, unsigned char ticks, int *sprites);
-void ball_anim_next(unsigned char nframes, int *sprites);
-void mon_set_path(unsigned char a);
-void mon_try_up(void);
-void mon_try_left(void);
-void mon_try_right(void);
-char cell_has_tile(unsigned char i);
-char cell_has_wall(unsigned char i);
-void ball_lift_go(unsigned char a);
 void ball_read_tile(void);
-void ball_lift_start(void);
 void ball_restore_bg(void);
 void ball_draw(void);
 void ball_keep_rect(void);
@@ -59,7 +36,6 @@ extern struct s_obj *blt_restarea;
 extern struct s_obj *blt_cell_bg;
 extern struct s_obj *blt_tile_bg_tmp;
 extern struct s_obj *blt_tile_mask;
-void board_draw_save(void);
 extern unsigned char ega_map_menu[16];
 extern unsigned char *menu_speed_imgs[3];
 extern unsigned char *ega_map_world_tab[9];
@@ -81,38 +57,26 @@ unsigned char menu_run(void);
 void map_run(void);
 void gameover_show(void);
 void level_setup(void);
-void page_copy(int a, int b);
 void mon_keep_rect(void);
 void mon_save_bg(void);
 void mon_restore_bg(void);
-void mon_calc_rect(void);
 void ball_path_step(void);
-void mon_path_step(void);
 void tileanim_step(void);
 void wallanim_step(void);
 void cell_refresh(void);
 void tileanim_render(void);
 void wallanim_render(void);
-void ball_hitbox(void);
-void mon_hitbox(void);
 void tileanim_show(void);
 void wallanim_show(void);
 void mon_draw(void);
 void game_keys(void);
-void mon_think(void);
-void mon_check_catch(void);
 void exit_blink_tick(void);
-void game_pause(void);
 unsigned char world_all_done(void);
 void game_won_show(void);
 void password_show(void);
 void world_load(void);
-void hiscore_name_enter(unsigned char row);
-void hiscore_show(void);
 void key_wait(void);
 extern void (*mon_after_path[11])(void);
-void mon_boxed_in(void);
-void mon_cell_update(void);
 extern struct s_obj *blt_tile_bg;
 extern struct s_obj *blt_save70;
 void screen_wipe(void);
@@ -122,40 +86,28 @@ extern struct s_obj *blt_save71;
 extern unsigned char ega_map_title[16];
 void title_music(void);
 extern unsigned char ega_map_score[16];
-void hiscore_list(void);
 extern int map_enter_path[67];
 void map_ball_rect(void);
 extern int title_wait_seed;
 extern struct s_obj *blt_rest70;
 void title_show(void);
-void tiles_cut(void);
 void ball_path_end(void);
 void ball_caught(void);
 void input_poll(void);
-void mon_place(void);
 void ball_longhop_left(void);
 extern struct s_obj *blt_rest71;
 extern struct s_obj *blt_restl3;
 extern void (*ball_after_path[65])(void);
 void ball_left_25(void);
 void ball_right_26(void);
-void ball_path_go(unsigned char a);
 extern struct s_obj *blt_savel3;
 extern struct s_obj *blt_savearea;
 extern unsigned char wall_open_queue[50];
-void ball_bounce(void);
 void board_draw_bg(void);
-void ball_fall_off(void);
-void ball_land_rest(void);
-void ball_tile_move(void);
 void map_ball_frame(void);
 void ball_unstick_l(void);
-void ball_tile_move_r(void);
-void ball_end_tile0a(void);
-void ball_enter_teleport(void);
 void ball_land_nokey(void);
 void map_mark_draw(void);
-void ball_lift_hop_l(void);
 extern void (*mon_cell_by_path[10])(void);
 void ball_exit_end(void);
 void ball_wall_l_end(void);
@@ -171,16 +123,6 @@ void ball_hang_wait(void);
 void ball_unhang_end(void);
 void ball_teleport(void);
 void ball_land(void);
-void ball_lift_wait(void);
-void ball_lift_move_end(void);
-void mon_after_up(void);
-void mon_after_down(void);
-void mon_after_left(void);
-void mon_after_right(void);
-void mon_cell_up(void);
-void mon_cell_down(void);
-void mon_cell_left(void);
-void mon_cell_right(void);
 extern unsigned char cur_life_ball;  /* DS:791A, name chosen */
 extern char c_pad0[1];  /* DS:791B, name chosen */
 extern int map_xpos_cur;  /* DS:791C, name chosen */
@@ -348,21 +290,88 @@ extern unsigned char map_nodes_w4[126];
 void board_draw(void);
 void ball_hop_right_9(void);
 void ball_calc_rect(void);
-void mon_try_down(void);
 void password_enter(void);
 void pause_50(void);
 void ball_longhop_right(void);
 void ball_unstick_r(void);
-void ball_tile_move_l(void);
-void ball_lift_hop_r(void);
 void ball_hang_end(void);
 void game_run(void);
-void blit_setup(void);
 extern unsigned char g_row_of_ball;  /* DS:855C, name chosen */
 extern unsigned char s_anim_timer0;  /* DS:855D, name chosen */
 extern unsigned char column_of_ball;  /* DS:855E, name chosen */
 extern int save_col0;  /* DS:A0CA, name chosen */
 extern int cur_y_cnt;  /* DS:A0CC, name chosen */
 extern unsigned char cur_path_step_ch;  /* DS:792A, name chosen */
+
+/* BALLMOVE.C: BALLMOVE */
+void ball_set_path(unsigned char path);
+void ball_lift_fire(void);
+void ball_lift_idle(void);
+void ball_lift_keys(void);
+void ball_lift_try_dn(void);
+void ball_lift_try_l(void);
+void ball_lift_try_r(void);
+void ball_lift_stop(void);
+void ball_lift_up(void);
+void ball_lift_down(void);
+void ball_lift_left(void);
+void ball_lift_right(void);
+void ball_do_move(unsigned char move);
+void ball_place(void);
+void ball_anim_tick(unsigned char nframes, unsigned char ticks, int *sprites);
+void ball_anim_next(unsigned char nframes, int *sprites);
+char cell_has_tile(unsigned char i);
+char cell_has_wall(unsigned char i);
+void ball_lift_go(unsigned char path);
+void ball_lift_start(void);
+void board_draw_save(void);
+void game_pause(void);
+void mon_place(void);
+void ball_path_go(unsigned char path);
+void ball_bounce(void);
+void ball_fall_off(void);
+void ball_land_rest(void);
+void ball_tile_move(void);
+void ball_tile_move_r(void);
+void ball_end_tile0a(void);
+void ball_enter_teleport(void);
+void ball_lift_hop_l(void);
+void ball_lift_wait(void);
+void ball_lift_move_end(void);
+void ball_tile_move_l(void);
+void ball_lift_hop_r(void);
+
+/* MONSTER.C: MONSTER */
+void mon_set_path(unsigned char path);
+void mon_try_up(void);
+void mon_try_left(void);
+void mon_try_right(void);
+void mon_calc_rect(void);
+void mon_path_step(void);
+void ball_hitbox(void);
+void mon_hitbox(void);
+void mon_think(void);
+void mon_check_catch(void);
+void mon_boxed_in(void);
+void mon_cell_update(void);
+void mon_after_up(void);
+void mon_after_down(void);
+void mon_after_left(void);
+void mon_after_right(void);
+void mon_cell_up(void);
+void mon_cell_down(void);
+void mon_cell_left(void);
+void mon_cell_right(void);
+void mon_try_down(void);
+
+/* GFXSETUP.C: GFXSETUP */
+void page_copy(int src_page, int dst_page);
+void tiles_cut(void);
+void blit_setup(void);
+
+/* HISCORE.C: HISCORE */
+void hiscore_name_enter(unsigned char row);
+void hiscore_show(void);
+void hiscore_list(void);
 
 #endif
