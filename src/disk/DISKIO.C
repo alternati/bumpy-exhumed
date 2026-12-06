@@ -11,7 +11,7 @@
    port: dos-only: it advances a far pointer by its words and calls DOS directly; the port's
    src/port/diskio.c gives the same functions on the host's files. */
 /* Boundary: PROVED by the bytes: compiled without the stack check, unlike the code before it, and word-aligned after the pad byte at 711Fh. */
-/* Neighbours: uses nothing; used by STARTUP (5), GAME (4), HISCORE (4). */
+/* Neighbours: uses nothing; used by STARTUP (6), GAME (4), HISCORE (4). */
 #include "bumpy.h"
 #include <dos.h>
 #include <dir.h>

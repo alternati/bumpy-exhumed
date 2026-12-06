@@ -14,4 +14,4 @@ TEXT = r'''/* a sprite to draw (txt_sprite, the_mon_spr, hud_icons; SPRITES's sp
    only a packed sprite (format byte bit 40h) as it unpacks it, its mirror path for plain images is
    dead code, and the game's one sheet, BUMSPJEU.BIN, holds no packed sprite (511 sprites, all
    format 00h on disk, 03h after sprite_bank_fixup). A packed copy made in memory is mirrored on screen. */
-struct s_drawspr { int x, y, spr; void *bank; unsigned snap8:1, b1:2, b3:1, b4:1, flip:1, swap23:1, shown:1; char pad[9]; int hx, hy; };'''
+struct s_drawspr { int16 x, y, spr; void *bank; uint16 snap8:1, b1:2, b3:1, b4:1, flip:1, swap23:1, shown:1; char pad[9]; int16 hx, hy; };'''

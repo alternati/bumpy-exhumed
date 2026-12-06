@@ -8,4 +8,4 @@ TEXT = r'''/* a level's scenery (decor), 0x32C bytes: one record per level in th
    y in 0..25 (8-pixel text rows, 16-pixel cells): a tile number + 1 of the D1.PAV tile sheet
    (ptr_tiles; 0: none). If bg[x][y][0] is above 240, layers 1 .. 250 - bg[x][y][0] are drawn
    instead (bgcell_draw, board_draw_bg). */
-struct s_decor { unsigned pal[16]; unsigned char bg[20][13][3]; };'''
+struct s_decor { uint16 pal[16]; unsigned char bg[20][13][3]; };'''

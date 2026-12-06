@@ -9,4 +9,4 @@ TEXT = r'''/* a blit descriptor (STARTUP's blitdesc), 0x26 bytes, read by blt_se
    The high flags are cleared after use: 0x200 source x + 1 byte, 0x400 destination x + 1 byte,
    0x100 adds the word at +0x26 to source y (past the record; cleared by `and 0FEh`, an original bug?).
    c0-c3: four colour numbers of the pattern the rectangle fill uses (likely). */
-struct s_obj { int spage; void *img; int sx, sy, w, h, dpage; void *dst; int x, y, dstw, dsth, mode, cw, ch; unsigned char c0, c1, c2, c3; };'''
+struct s_obj { int16 spage; void *img; int16 sx, sy, w, h, dpage; void *dst; int16 x, y, dstw, dsth, mode, cw, ch; unsigned char c0, c1, c2, c3; };'''

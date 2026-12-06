@@ -43,7 +43,8 @@ import names                 # Symbol names, carried by make rename ([rename] al
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DGROUP_END = 0xA202          # exhume.toml [layout] dgroup_end
-SIZES = {'char': 1, 'int': 2, 'short': 2, 'long': 4}
+SIZES = {'char': 1, 'int': 2, 'short': 2, 'long': 4,
+         'int16': 2, 'uint16': 2, 'int32': 4, 'uint32': 4}   # portable.h's widths
 
 
 def function_body(func):
@@ -63,7 +64,7 @@ def arrays(func):
     _, body = function_body(func)
     if body is None: return []
     out = []
-    for m in re.finditer(r'^\s*((?:unsigned\s+|signed\s+)?(char|int|short|long))\s+(\w+)\s*\[[^\]]*\]\s*=\s*\{([^}]*)\}\s*;',
+    for m in re.finditer(r'^\s*((?:unsigned\s+|signed\s+)?(char|int|short|long|u?int16|u?int32))\s+(\w+)\s*\[[^\]]*\]\s*=\s*\{([^}]*)\}\s*;',
                          body, re.M):
         try: vals = [int(v.strip(), 0) for v in m.group(4).split(',') if v.strip()]
         except ValueError: continue
@@ -275,8 +276,8 @@ def globals_of(func):
     out = []
     for w in dict.fromkeys(re.findall(r'\b[A-Za-z_]\w*\b', body)):
         if w not in ds: continue
-        m = re.search(r'^(?:extern\s+)?(?:unsigned\s+|signed\s+)?(char|int|short|long)\b[^;(]*\b%s\b\s*[;,=]' % re.escape(w), src, re.M)
-        out.append((w, ds[w], {'char': 1, 'long': 4}.get(m.group(1), 2) if m else 1))
+        m = re.search(r'^(?:extern\s+)?(?:unsigned\s+|signed\s+)?(char|int|short|long|u?int16|u?int32)\b[^;(]*\b%s\b\s*[;,=]' % re.escape(w), src, re.M)
+        out.append((w, ds[w], SIZES.get(m.group(1), 2) if m else 1))
     return out
 
 
