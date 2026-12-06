@@ -1317,6 +1317,7 @@ _timer_chan_rate	0000:7E3D	provisional
 _timer_chan_start	0000:7DE8	provisional
 _timer_chan_stop	0000:7E18	provisional
 _timer_install	0000:7CDE	provisional
+_timer_int8	0000:7C02	provisional
 _timer_int8_replace	0000:7FDE	provisional
 _timer_remove	0000:7DB9	provisional
 _title_music	0000:30DD	provisional

@@ -1,0 +1,26 @@
+# segment TIMER base 0x8E02 size 0x48B org 0x7C02
+# asm unit at 0000:7C02-808C (map/units.tsv); names are listing-style placeholders
+timer_int8	sub_17C02	0x0	0xDC
+timer_install	sub_17CDE	0xDC	0xD4
+pit_set_500hz	sub_17DB2	0x1B0	0x7
+timer_remove	sub_17DB9	0x1B7	0x2F
+timer_chan_start	sub_17DE8	0x1E6	0x11
+tick_chan_start	sub_17DF9	0x1F7	0x1F
+timer_chan_stop	sub_17E18	0x216	0x7
+tick_chan_stop	sub_17E1F	0x21D	0x1E
+timer_chan_rate	sub_17E3D	0x23B	0x25
+tick_slot_set	sub_17E62	0x260	0x53
+tick_counter_set	sub_17EB5	0x2B3	0x29
+tick_counter_get	sub_17EDE	0x2DC	0x20
+tick_sync	sub_17EFE	0x2FC	0x19
+tick_delay	sub_17F17	0x315	0x14
+timeout_set	sub_17F2B	0x329	0x3A
+timeout_cancel	sub_17F65	0x363	0x2B
+pit_io_delay	sub_17F90	0x38E	0x3
+pit_io_delay_2	sub_17F93	0x391	0x3
+pit_io_delay_3	sub_17F96	0x394	0x3
+pit_io_delay_ret	sub_17F99	0x397	0x1
+pit_set_divisor	sub_17F9A	0x398	0x16
+pit_measure	sub_17FB0	0x3AE	0x2E
+timer_int8_replace	sub_17FDE	0x3DC	0x11
+tick_int8_replace	sub_17FEF	0x3ED	0x9E

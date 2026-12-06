@@ -40,7 +40,7 @@ def module_order():
     # GFXRECT 4DCC, UNPACK 4DF6, DOSMEM 529C, GFXSTUBS 5492, HUGEPTR 5536 (second agent)
     # Seg 0AB9h is seven modules GFXRECT, GFXMODE..GFXTEXT (paragraph pads between their code), each
     # with its own _DATA; this order places every _DATA (identical link)
-    tail = ['JOYKEY', 'GFXRECT', 'UNPACK', 'GFXMODE', 'DOSMEM', 'GFXSTUBS', 'HUGEPTR', 'GFXBLTMM', 'GFXBLTMP',
+    tail = ['JOYKEY', 'GFXRECT', 'UNPACK', 'GFXMODE', 'DOSMEM', 'GFXSTUBS', 'TIMER', 'HUGEPTR', 'GFXBLTMM', 'GFXBLTMP',
             'MEMSTUBS', 'MUSIC', 'MOUSE', 'PTRSTUBS', 'RANDOM', 'GFXBLTPM', 'GFXBLTPP', 'SPRITES', 'BLITSTUB', 'SPEAKER', 'SNDMENU',
             'GFXTEXT', 'VSYNC', 'FARSTUBS']
     order = [m for m in order if m not in tail] + tail

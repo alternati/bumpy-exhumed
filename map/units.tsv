@@ -17,7 +17,8 @@ GAMEDAT2	data	-	-	-	data-only C file(s) (provisional): _DATA DS:37BE-4C3F, far-p
 ANIMSLOT	data	-	-	-	data-only C file (provisional): _DATA DS:4C40-4CE5, far-pointer table DS:4C70-4CCF into DS:4C40-4CB0
 DISKIO	c	0000	7120	7531	file N: C without -N (TCC idioms: ffblk on the stack, dec sp x2 frames); word-aligned start after a pad byte at 0x711F, so its _TEXT is word-aligned (-a); 0x721D has no frame (-k-?). _DATA DS:4CE6- ('aQUELDISK'), BSS DS:A1B4-A1BD, both after every game file's
 JOYKEY	asm	0000	7532	7B49	assembly (pushf/cli, DS loaded with DGROUP by hand); pad byte at 0x7531 before it and at 0x7B49 after it; data DS:4D32-4DCB, cs: variables 0x7A6D-0x7A75
-GFXSTUBS	asm	0000	7B4A	808D	assembly: C-callable wrappers for seg 0AB9h, timer and keyboard handlers; pad bytes at 0x7B49 and 0x808D; data DS:54CC-54F8, cs: variables 0x7CCE-0x7CDC
+GFXSTUBS	asm	0000	7B4A	7C02	assembly: C-callable wrappers for seg 0AB9h, timer and keyboard handlers; pad bytes at 0x7B49 and 0x808D; data DS:54CC-54F8, cs: variables 0x7CCE-0x7CDC
+TIMER	asm	0000	7C02	808D	split from GFXSTUBS at the int 8 handler (the timer driver, with all of the module's data DS:5492)
 MEMSTUBS	asm	0000	808E	80AB	assembly: two wrappers for seg 0CD5h; pad bytes at 0x808D and 0x80AB
 MUSIC	asm	0000	80AC	927C	assembly: MIDI/AdLib player (ports 331h, 388h) with a 1.2 KB buffer in code at 0x80CC; pad at 0x80AB before it; ends with zeros 0x9272-0x927B before the next word-aligned module; data DS:557A-5586
 MOUSE	asm	0000	927C	935C	assembly: mouse (int 33h), data DS:5674; pad byte at 0x93B7

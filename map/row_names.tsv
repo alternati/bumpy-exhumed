@@ -528,3 +528,4 @@ C197	text_char_planar	text_char_fns entry for modes 1,2,5: renders one character
 CE50	rnd_seed_far	far entry 0CE5:0000: seeds the pseudo-random generator with AX and clears the two other state words; called by the near stub rnd_seed RANDOM.ASM:21-38; MOUSE.ASM:246-254 sure
 CE6F	rnd_word_far	far entry: steps the generator and returns the next pseudo-random word in AX; called by the near stub rnd_word RANDOM.ASM:41-76; MOUSE.ASM:256-260 sure
 102C0	sound_menu_far	far entry 102C:0000: text mode, prints the title and the shown sound menu lines, waits for F5..F8 and stores the sound device; called by the near stub sound_menu (parallel to video_menu_far) SNDMENU.ASM:27-94; FARSTUBS.ASM:37-42; GFXMODE.ASM:248 sure
+7C02	timer_int8	the int 8 handler of the timer driver: advances the six tick channels and queues their handlers
