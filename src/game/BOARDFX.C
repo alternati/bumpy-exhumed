@@ -178,13 +178,13 @@ void item_collect(void)
     if (cur_cell_item_no != 1 && cur_cell_item_no != 0x23) {
         num_items--;
         if (!num_items) {
-            sfx_play(sound_dev != SND_MT32 ? 0x0B : 0x2C);
+            sfx_play(sound_dev != SND_MT32 ? SFX_ALL_ITEMS : SFXM_ALL_ITEMS);
             g_tanim_cell_ix = exitsquare;
             tileanim_start(0x59);
             exit_open_cur = 1;
             s_exit_cnt0 = 0xF2;
         } else
-            sfx_play(sound_dev != SND_MT32 ? 0x0E : 0x21);
+            sfx_play(sound_dev != SND_MT32 ? SFX_ITEM : SFXM_ITEM);
     }
 }
 

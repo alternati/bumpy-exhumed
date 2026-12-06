@@ -1146,7 +1146,7 @@ void ball_exit_end(void)
 void ball_wall_l_end(void)
 {
     if (the_wall == 8) {
-        sfx_play(sound_dev != SND_MT32 ? 0x0F : 0x2B);
+        sfx_play(sound_dev != SND_MT32 ? SFX_WALL_BUMP : SFXM_WALL_BUMP);
         ball_fly_r_end();
     } else
         g_path = 0x24;
@@ -1156,7 +1156,7 @@ void ball_wall_l_end(void)
 void ball_wall_r_end(void)
 {
     if (the_wall == 8) {
-        sfx_play(sound_dev != SND_MT32 ? 0x0F : 0x2B);
+        sfx_play(sound_dev != SND_MT32 ? SFX_WALL_BUMP : SFXM_WALL_BUMP);
         ball_fly_l_end();
     } else
         g_path = 0x23;
@@ -1219,7 +1219,7 @@ void ball_unstick_r(void)
 void ball_longhop_left(void)
 {
     the_wall = 0;
-    sfx_play(sound_dev != SND_MT32 ? 2 : 0x26);
+    sfx_play(sound_dev != SND_MT32 ? SFX_LONGHOP : SFXM_LONGHOP);
     if (!column_of_ball) {
         the_wall = 0x1F;
         ball_set_path(0x38);
@@ -1252,7 +1252,7 @@ void ball_longhop_left(void)
 void ball_longhop_right(void)
 {
     the_wall = 0;
-    sfx_play(sound_dev != SND_MT32 ? 2 : 0x26);
+    sfx_play(sound_dev != SND_MT32 ? SFX_LONGHOP : SFXM_LONGHOP);
     if (column_of_ball == 7) {
         the_wall = 0x1F;
         ball_set_path(0x39);
@@ -1288,7 +1288,7 @@ void ball_fly_l_end(void)
 
     the_wall = 0;
     if (cmd & (JOY_DOWN | JOY_FIRE)) {
-        sfx_play(sound_dev != SND_MT32 ? 0x15 : 0x2A);
+        sfx_play(sound_dev != SND_MT32 ? SFX_FLY_END : SFXM_FLY_END);
         ball_set_path(0x32);
     } else if (!column_of_ball) {
         the_wall = 0x1F;
@@ -1317,7 +1317,7 @@ void ball_fly_r_end(void)
     unsigned char wpath;
 
     if (cmd & (JOY_DOWN | JOY_FIRE)) {
-        sfx_play(sound_dev != SND_MT32 ? 0x15 : 0x2A);
+        sfx_play(sound_dev != SND_MT32 ? SFX_FLY_END : SFXM_FLY_END);
         ball_set_path(0x33);
     } else if (column_of_ball == 7) {
         the_wall = 0x1F;
@@ -1426,9 +1426,9 @@ void ball_rise_end(void)
     else if (cmd & JOY_DOWN) {
         ball_bounce();
         if (sound_dev != SND_MT32)
-            sfx_play(0x14);
+            sfx_play(SFX_BOUNCE);
         else
-            sfx_play(0x2A);
+            sfx_play(SFXM_FLY_END);
     } else
         ball_go_up();
 }
@@ -1505,7 +1505,7 @@ void ball_stay_down(void)
     else if (g_tileu == TILE_KILL_B)
         ball_burst_end();
     step_keys_no_down();
-    sfx_play(sound_dev != SND_MT32 ? 0x14 : 9);
+    sfx_play(sound_dev != SND_MT32 ? SFX_BOUNCE : SFXM_BOUNCE);
     s_cnt_down++;
     if (s_cnt_down == 9) {
         g_tanim_cell_ix = cell_ix - BOARD_COLS;
@@ -1531,7 +1531,7 @@ void ball_teleport(void)
             ball_place();
             the_by_cur = the_by_cur + 0x0D;
             tileanim_start(0x27);
-            sfx_play(sound_dev != SND_MT32 ? 3 : 0x28);
+            sfx_play(sound_dev != SND_MT32 ? SFX_FALL : SFXM_TELEPORT);
             ball_set_path(0x0F);
             ball_path_handler();
             done = 1;
@@ -1655,7 +1655,7 @@ void ball_up_path(void)
         tanim = tilefx[above].anim;
         ball_set_path(bounce);
         if (g_path == 0x0A)
-            sfx_play(sound_dev != SND_MT32 ? 0x14 : 9);
+            sfx_play(sound_dev != SND_MT32 ? SFX_BOUNCE : SFXM_BOUNCE);
         if (tanim)
             tileanim_start(tanim);
     }
@@ -1680,7 +1680,7 @@ void ball_land(void)
             ball_fall_off();
     } else {
         if (g_tileu == 0x20)
-            sfx_play(sound_dev != SND_MT32 ? 3 : 0x28);
+            sfx_play(sound_dev != SND_MT32 ? SFX_FALL : SFXM_TELEPORT);
         if (g_tileu == TILE_LIFT)
             ball_lift_start();
         else if (g_tileu == 3)
@@ -1715,7 +1715,7 @@ void ball_land_nokey(void)
     else if (cmd & JOY_DOWN)
         ball_stay_down();
     else {
-        sfx_play(sound_dev != SND_MT32 ? 0x14 : 9);
+        sfx_play(sound_dev != SND_MT32 ? SFX_BOUNCE : SFXM_BOUNCE);
         tileanim_start(0x24);
         ball_set_path(0x0A);
     }
@@ -2392,7 +2392,7 @@ unsigned char map_enter_level(void)
     map_entry_set();
     p = map_spot;
     if (!*p) {
-        sfx_play(sound_dev != SND_MT32 ? 3 : 0x28);
+        sfx_play(sound_dev != SND_MT32 ? SFX_FALL : SFXM_TELEPORT);
         s_slow_bits = 0xAA;
         map_ypos_cur = the_by_cur;
         map_xpos_cur = the_bx_cur;

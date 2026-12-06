@@ -67,6 +67,30 @@ enum joy_bits { JOY_UP = 1, JOY_DOWN = 2, JOY_LEFT = 4, JOY_RIGHT = 8, JOY_FIRE 
    palette_apply_vga, + 0x33; pal_set writes 6-bit values, nibble << 3). */
 struct s_pal { char hdr[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; };
 
+/* Sound effects: what the game code passes to sfx_play. Two number spaces (SFX.C, sfx_out): on the
+   PC speaker and the AdLib the number is a case of sfx_out's switch (SFX_*); on the MT-32 it is an index
+   into the table drums[] (SFXM_*). Named after the handlers that play them; the numbers that only tables
+   hold (tile and wall animations' sounds) are not named. */
+#define SFX_LONGHOP     2       /* ball_longhop_left, ball_longhop_right */
+#define SFX_FALL        3       /* a long falling tone: every death (SFXM_DEATH), and the teleport, landing on tile 20h and map_enter_level (SFXM_TELEPORT) */
+#define SFX_HOP         8       /* step_hop_left_8, step_hop_right_9 */
+#define SFX_ALL_ITEMS   0x0B    /* item_collect: the last item (the exit opens); step_sound_b */
+#define SFX_ITEM        0x0E    /* item_collect: any other item; step_sound_e */
+#define SFX_WALL_BUMP   0x0F    /* ball_wall_l_end, ball_wall_r_end */
+#define SFX_WALL_OPEN   0x11    /* wall_open_step */
+#define SFX_BOUNCE      0x14    /* ball_rise_end, ball_stay_down, ball_up_path, ball_land_nokey */
+#define SFX_FLY_END     0x15    /* ball_fly_l_end, ball_fly_r_end */
+#define SFXM_BOUNCE     9       /* MT-32: with SFX_BOUNCE */
+#define SFXM_DEATH      0x0D    /* MT-32: ball_fall_off, mon_check_catch and the kill steps (the speaker plays SFX_FALL) */
+#define SFXM_WALL_OPEN  0x0E    /* MT-32: with SFX_WALL_OPEN */
+#define SFXM_ITEM       0x21    /* MT-32: with SFX_ITEM */
+#define SFXM_LONGHOP    0x26    /* MT-32: with SFX_LONGHOP */
+#define SFXM_TELEPORT   0x28    /* MT-32: the teleport, landing on tile 20h, map_enter_level (the speaker plays SFX_FALL) */
+#define SFXM_FLY_END    0x2A    /* MT-32: with SFX_FLY_END; ball_rise_end plays it with SFX_BOUNCE */
+#define SFXM_WALL_BUMP  0x2B    /* MT-32: with SFX_WALL_BUMP */
+#define SFXM_ALL_ITEMS  0x2C    /* MT-32: with SFX_ALL_ITEMS */
+#define SFXM_HOP        0x2F    /* MT-32: with SFX_HOP */
+
 /* The board: 8 columns by 6 rows of cells, numbered row by row from the top left. Proved by struct
    s_level's arrays, by the steps of 8 to the cell above or below, by ball_teleport's wrap at 30h and by
    ball_land (a ball with nothing under it in the last row falls off the board). */

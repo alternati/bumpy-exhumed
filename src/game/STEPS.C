@@ -1212,7 +1212,7 @@ void wall_open_step(void)
         cur_open_wait_no = 0x0A;
         b_wanim_square = *the_wall_open;
         wallanim_start(0x18);
-        sfx_play(sound_dev != SND_MT32 ? 0x11 : 0x0E);
+        sfx_play(sound_dev != SND_MT32 ? SFX_WALL_OPEN : SFXM_WALL_OPEN);
         the_wall_open++;
     } else
         cur_open_wait_no--;
