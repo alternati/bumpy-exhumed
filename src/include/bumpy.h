@@ -18,23 +18,15 @@ struct s_obj { int spage; void *img; int sx, sy, w, h, dpage; void *dst; int x, 
 
 /* Named constants, each proved by the assembly the C calls.
    video_mode: the order of the start-up menu's lines in GFXMODE.ASM (F1..F6 store 0..5) */
-#define VIDEO_CGA    0
-#define VIDEO_EGA    1
-#define VIDEO_VGA    2
-#define VIDEO_TANDY  3
-#define VIDEO_MCGA   4
-#define VIDEO_VGA256 5
+enum video_mode_no { VIDEO_CGA, VIDEO_EGA, VIDEO_VGA, VIDEO_TANDY, VIDEO_MCGA, VIDEO_VGA256 };   /* an enum: Turbo C++ 1.01
+   gives the same bytes as with #define (proved by the gate) */
 /* sound_dev: what SNDMENU.ASM stores for F5..F8 (music_set_device takes it as a device mask) */
 #define SND_NONE     0x8000     /* F5: no sound */
 #define SND_SPEAKER  0          /* F6: PC speaker */
 #define SND_ADLIB    1          /* F7 */
 #define SND_MT32     4          /* F8: an MPU-401 MIDI device */
 /* joy_test()'s result bits and the input byte cmd (JOYKEY.ASM, _joy_stick_bits) */
-#define JOY_UP       1
-#define JOY_DOWN     2
-#define JOY_LEFT     4
-#define JOY_RIGHT    8
-#define JOY_FIRE     0x10
+enum joy_bits { JOY_UP = 1, JOY_DOWN = 2, JOY_LEFT = 4, JOY_RIGHT = 8, JOY_FIRE = 0x10 };
 /* key_down()'s argument: a keyboard scan code (JOYKEY.ASM's key table is indexed by it) */
 #define SCAN_ESC     1
 #define SCAN_P       0x19
