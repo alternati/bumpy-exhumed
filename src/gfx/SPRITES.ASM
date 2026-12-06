@@ -55,6 +55,14 @@ GC_IX_DATA_ROTATE 	equ	3h	; Graphics controller index 3 (data rotate / function)
 GC_IX_MODE        	equ	5h	; Graphics controller index 5 (mode): out to port 3CEh, then 0 to the data port.
 GC_IX_BIT_MASK    	equ	8h	; Graphics controller index 8 (bit mask): in al for the word out to port 3CEh, the mask in ah.
 GC_BITMASK_ALL    	equ	0FF08h	; Word out to the graphics controller at the end of _ega_blit: index 8 (bit mask) in al, 0FFh (all bits) in ah.
+; The image header: the six words before an image's pixels, at negative offsets from the image pointer
+;. _sprite_list_prep_far copies them into the sprite object; _ega_spr_image_fixup swaps their bytes.
+IMGH_REC_COUNT	equ	-0Ch	; count of three-word records (copied to SPR_REC_COUNT, clamped to 3)
+IMGH_FLAGS	equ	-0Ah	; format word: the low byte goes to SPR_IMG_FLAGS (IMGF_PACKED, IMGF_FORMAT_MASK)
+IMGH_ORIGIN_Y	equ	-8	; copied to SPR_ORIGIN_Y
+IMGH_ORIGIN_X	equ	-6	; copied to SPR_ORIGIN_X
+IMGH_WIDTH	equ	-4	; width (copied to SPR_WIDTH; width * height is the size of a plane)
+IMGH_HEIGHT	equ	-2	; height in rows (copied to SPR_HEIGHT)
 IMG_HEADER_SIZE   	equ	0Ch	; Size of the image header: six words are copied to the work buffer and the image pointer is set this far past them.
 IMGF_PACKED       	equ	40h	; Bit of the image header format byte: the image is packed and is unpacked into the work buffer (unpack_packed).
 IMGF_FORMAT_MASK  	equ	0C0h	; Bits of the image header format byte: either one set means the image is not plain (prep_packed).
@@ -74,7 +82,8 @@ SEQ_MAPMASK_PLANE2	equ	402h	; Word out to the sequencer port: index 2 (map mask)
 SPROBJ		struc
 SPR_X		dw	?	; +00: x of the origin on the page
 SPR_Y		dw	?	; +02: y of the origin
-		db	6 dup (?)	; +04..+09: not used by this file
+SPR_IMG_NO	dw	?	; +04: number of the image: _sprite_list_prep_far takes entry SPR_IMG_NO of the table below
+SPR_IMG_TABLE	dd	?	; +06: far pointer to a table of far pointers to images
 SPR_FLAGS	db	?	; +0A: flag byte; SPRF_DRAW must be set for the list walkers to draw it, SPRF_FLIP mirrors it
 SPR_IMG_FLAGS	db	?	; +0B: _sprite_list_prep_far stores the image header format byte ([di-0Ah]) here
 SPR_IMAGE	dd	?	; +0C: far pointer to the image, set by _sprite_list_prep_far and loaded by les for the blit source
@@ -276,8 +285,8 @@ cga_bank_done:
 		push	es
 		lds	si,[bp+4]
 		les	di,[bp+8]
-		mov	ax,[si-4]
-		mov	bx,[si-2]
+		mov	ax,[si+IMGH_WIDTH]
+		mov	bx,[si+IMGH_HEIGHT]
 		mul	bx
 		shr	ax,1
 		shr	ax,1
@@ -380,8 +389,8 @@ dead_c2p_done:
 		lds	si,[bp+4]
 		les	di,[bp+8]
 		mov	bx,si
-		mov	al,[si-4]
-		mov	ah,[si-2]
+		mov	al,[si+IMGH_WIDTH]
+		mov	ah,[si+IMGH_HEIGHT]
 		mul	ah
 		shr	ax,1
 		shr	ax,1
@@ -420,8 +429,8 @@ dead_expand_store:
 		les	di,[bp+4]
 		lds	si,[bp+8]
 		mov	bx,di
-		mov	al,es:[di-4]
-		mov	ah,es:[di-2]
+		mov	al,es:[di+IMGH_WIDTH]
+		mov	ah,es:[di+IMGH_HEIGHT]
 		mul	ah
 		shr	ax,1
 		shr	ax,1
@@ -539,7 +548,7 @@ cga_walk_test:
 		mov	al,es:[di+SPR_FLAGS]
 		test	al,SPRF_DRAW
 		je	cga_walk_next_j
-		mov	ax,es:[di]
+		mov	ax,es:[di+SPR_X]
 		sub	ax,es:[di+SPR_ORIGIN_X]
 		mov	bx,ax
 		and	bx,3
@@ -548,7 +557,7 @@ cga_walk_test:
 		sar	ax,1
 		sar	ax,1
 		mov	word ptr _spr_col,ax
-		mov	ax,es:[di+2]
+		mov	ax,es:[di+SPR_Y]
 		sub	ax,es:[di+SPR_ORIGIN_Y]
 		mov	word ptr _spr_row,ax
 		mov	dx,word ptr _clip_h_or_y2
@@ -1854,9 +1863,9 @@ _ega_spr_image_fixup	label	far
 		mov	ax,word ptr _video_mode
 		mov	cs:spr_video_mode_save,ax
 		lds	di,es:[di]
-		mov	cx,[di-2]
+		mov	cx,[di+IMGH_HEIGHT]
 		xchg	ch,cl
-		mov	[di-2],cx
+		mov	[di+IMGH_HEIGHT],cx
 		and	cx,cx
 		js	short efix_exit_j
 		je	short efix_exit_j
@@ -1864,21 +1873,21 @@ _ega_spr_image_fixup	label	far
 efix_exit_j:
 		jmp	efix_exit
 efix_header:
-		mov	ax,[di-4]
+		mov	ax,[di+IMGH_WIDTH]
 		xchg	ah,al
-		mov	[di-4],ax
-		mov	ax,[di-6]
+		mov	[di+IMGH_WIDTH],ax
+		mov	ax,[di+IMGH_ORIGIN_X]
 		xchg	ah,al
-		mov	[di-6],ax
-		mov	ax,[di-8]
+		mov	[di+IMGH_ORIGIN_X],ax
+		mov	ax,[di+IMGH_ORIGIN_Y]
 		xchg	ah,al
-		mov	[di-8],ax
-		mov	ax,[di-0Ch]
+		mov	[di+IMGH_ORIGIN_Y],ax
+		mov	ax,[di+IMGH_REC_COUNT]
 		xchg	ah,al
-		mov	[di-0Ch],ax
-		mov	ax,[di-0Ah]
+		mov	[di+IMGH_REC_COUNT],ax
+		mov	ax,[di+IMGH_FLAGS]
 		xchg	al,ah
-		mov	[di-0Ah],ax
+		mov	[di+IMGH_FLAGS],ax
 		and	al,IMGF_FORMAT_MASK
 		jne	efix_exit_j
 		mov	si,di
@@ -1887,7 +1896,7 @@ efix_header:
 		cmp	ax,0
 		jne	efix_row
 efix_dead_cga_row:
-		mov	ax,[di-4]
+		mov	ax,[di+IMGH_WIDTH]
 		shr	ax,1
 		shr	ax,1
 		mov	dx,ax
@@ -1990,7 +1999,7 @@ efix_dead_group_j:
 efix_dead_row_j:
 		jmp	efix_dead_cga_row
 efix_row:
-		mov	ax,[di-4]
+		mov	ax,[di+IMGH_WIDTH]
 		shr	ax,1
 		shr	ax,1
 		mov	dx,ax
@@ -2086,7 +2095,7 @@ ega_walk_test:
 		mov	al,es:[di+SPR_FLAGS]
 		test	al,SPRF_DRAW
 		je	ega_walk_next_j
-		mov	ax,es:[di]
+		mov	ax,es:[di+SPR_X]
 		test	byte ptr es:[di+SPR_FLAGS],SPRF_FLIP
 		je	short ega_walk_x_noflip
 		mov	bx,es:[di+SPR_WIDTH]
@@ -2110,7 +2119,7 @@ ega_walk_cull:
 		sar	ax,1
 		sar	ax,1
 		mov	_spr_col,ax
-		mov	ax,es:[di+2]
+		mov	ax,es:[di+SPR_Y]
 		sub	ax,es:[di+SPR_ORIGIN_Y]
 		mov	_spr_row,ax
 		mov	dx,_clip_y2_or_h
@@ -5360,7 +5369,7 @@ tdy_walk_test:
 		mov	al,es:[di+SPR_FLAGS]
 		test	al,SPRF_DRAW
 		je	tdy_walk_next_j
-		mov	ax,es:[di]
+		mov	ax,es:[di+SPR_X]
 		sub	ax,es:[di+SPR_ORIGIN_X]
 		mov	bx,ax
 		and	bl,1
@@ -5369,7 +5378,7 @@ tdy_walk_test:
 		mov	cs:blt_x_shift,bl
 		sar	ax,1
 		mov	_spr_col,ax
-		mov	ax,es:[di+2]
+		mov	ax,es:[di+SPR_Y]
 		sub	ax,es:[di+SPR_ORIGIN_Y]
 		mov	_spr_row,ax
 		mov	ax,es:[di+SPR_WIDTH]
@@ -5903,12 +5912,12 @@ prep_sprite:
 		pop	di
 		retf
 prep_have_obj:
-		mov	ax,es:[bx+4]
+		mov	ax,es:[bx+SPR_IMG_NO]
 		shl	ax,1
 		shl	ax,1
 		mov	di,DGROUP
 		mov	ds,di
-		lds	di,es:[bx+6]
+		lds	di,es:[bx+SPR_IMG_TABLE]
 		add	di,ax
 		lds	di,[di]
 		mov	word ptr es:[bx+SPR_IMAGE],di
@@ -5918,15 +5927,15 @@ prep_have_obj:
 		jne	short prep_copy_header
 		mov	word ptr es:[bx+SPR_FLAGS],0
 prep_copy_header:
-		mov	ax,[di-2]
+		mov	ax,[di+IMGH_HEIGHT]
 		mov	es:[bx+SPR_HEIGHT],ax
-		mov	ax,[di-4]
+		mov	ax,[di+IMGH_WIDTH]
 		mov	es:[bx+SPR_WIDTH],ax
-		mov	ax,[di-6]
+		mov	ax,[di+IMGH_ORIGIN_X]
 		mov	es:[bx+SPR_ORIGIN_X],ax
-		mov	ax,[di-8]
+		mov	ax,[di+IMGH_ORIGIN_Y]
 		mov	es:[bx+SPR_ORIGIN_Y],ax
-		mov	ax,[di-0Ch]
+		mov	ax,[di+IMGH_REC_COUNT]
 		mov	es:[bx+SPR_REC_COUNT],ax
 		cmp	ax,3
 		jb	short prep_recs_clamped
@@ -5941,7 +5950,7 @@ prep_recs_clamped:
 		push	si
 		push	cx
 		mov	cx,ax
-		lea	si,[di-0Ch]
+		lea	si,[di+IMGH_REC_COUNT]
 		lea	di,[bx+SPR_RECS]
 prep_rec_copy:
 		dec	si
@@ -5966,7 +5975,7 @@ prep_rec_copy:
 		pop	di
 		pop	ds
 prep_flags:
-		mov	al,[di-0Ah]
+		mov	al,[di+IMGH_FLAGS]
 		mov	es:[bx+SPR_IMG_FLAGS],al
 		and	al,IMGF_FORMAT_MASK
 		jne	short prep_packed
@@ -5993,22 +6002,22 @@ unpack_packed:
 		mov	cx,6
 		rep	movsw
 		mov	bx,si
-		mov	al,[si-4]
+		mov	al,[si+IMGH_WIDTH]
 		shr	al,1
 		shr	al,1
-		mov	ah,[si-2]
+		mov	ah,[si+IMGH_HEIGHT]
 		mul	ah
 		add	si,ax
 		mov	cx,ax
 		test	dh,SPRF_FLIP
 		je	unpack_noflip_group
 unpack_flip:
-		mov	cx,[bx-4]
+		mov	cx,[bx+IMGH_WIDTH]
 		mov	bp,cx
 		shl	cx,1
 		sub	di,cx
 		sub	di,8
-		mov	cx,[bx-2]
+		mov	cx,[bx+IMGH_HEIGHT]
 unpack_flip_row:
 		push	cx
 		mov	cx,bp
@@ -6109,12 +6118,12 @@ unpack_flip_order:
 		mov	ax,cs:spr_video_mode_save
 		cmp	ax,0
 		jne	short unpack_flip_store
-		mov	ax,es:[di-2]
+		mov	ax,es:[di+IMGH_HEIGHT]
 		xchg	ah,al
-		mov	es:[di-2],ax
-		mov	ax,es:[di-4]
+		mov	es:[di+IMGH_HEIGHT],ax
+		mov	ax,es:[di+IMGH_WIDTH]
 		xchg	ah,al
-		mov	es:[di-4],ax
+		mov	es:[di+IMGH_WIDTH],ax
 		xchg	ch,dl
 		xchg	dh,cl
 unpack_flip_store:
@@ -6239,12 +6248,12 @@ dead_mirror_plain:
 		mov	es,ax
 		mov	cx,6
 		rep	movsw
-		mov	cx,[si-4]
+		mov	cx,[si+IMGH_WIDTH]
 		mov	bp,cx
 		shl	cx,1
 		sub	di,cx
 		sub	di,8
-		mov	cx,[si-2]
+		mov	cx,[si+IMGH_HEIGHT]
 		mov	ax,es
 		mov	dx,ds
 		mov	es,dx
@@ -6300,12 +6309,12 @@ dead_mirror_group:
 		mov	ax,cs:spr_video_mode_save
 		cmp	ax,0
 		jne	short dead_mirror_store
-		mov	ax,[di-2]
+		mov	ax,[di+IMGH_HEIGHT]
 		xchg	ah,al
-		mov	[di-2],ax
-		mov	ax,[di-4]
+		mov	[di+IMGH_HEIGHT],ax
+		mov	ax,[di+IMGH_WIDTH]
 		xchg	ah,al
-		mov	[di-4],ax
+		mov	[di+IMGH_WIDTH],ax
 		xchg	dh,dl
 		xchg	ch,cl
 dead_mirror_store:
