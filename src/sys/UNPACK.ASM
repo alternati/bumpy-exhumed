@@ -139,12 +139,12 @@ _unpack_chunks_far	proc	far
 		call	far ptr _farptr_add_far
 		mov	_upk_limit_seg,dx
 		mov	_upk_limit_off,ax
-uc_pass_loop:
+uc_pass_loop:	; one pass: check the header at the start of the buffer
 		call	_upk_check_header
 		jae	short uc_header_ok
 		mov	ax,UPK_ERR_HEADER
 		jmp	short uc_exit
-uc_header_ok:
+uc_header_ok:	; bp = the handler of the type, _upk_handlers[(type & 7FFFh) - 1], called near
 		push	si
 		push	ds
 		mov	bp,DGROUP
@@ -169,7 +169,7 @@ uc_header_ok:
 		mov	_upk_inlen_lo,ax
 		cmp	_upk_type,0
 		jg	uc_pass_loop
-uc_exit:
+uc_exit:	; restore and return far
 		pop	es
 		pop	ds
 		pop	bp
@@ -183,7 +183,7 @@ _unpack_chunks_far	endp
 ; Result in _upk_n_hi:_upk_n_lo: 0:2 when the data does not fit, 0:1 when done.
 		public	_upk_move_to_top
 _upk_move_to_top	proc	near
-mt_entry:
+mt_entry:	; _upk_n = the unpacked size with its low 4 bits cleared
 		mov	dx,_upk_size_hi
 		mov	_upk_n_hi,dx
 		mov	ax,_upk_size_lo
@@ -193,11 +193,11 @@ mt_entry:
 		jne	short mt_round_up
 		cmp	ax,_upk_n_lo
 		je	short mt_rounded
-mt_round_up:
+mt_round_up:	; the size was not a multiple of 16: 16 more
 		add	_upk_n_lo,16
 		jae	short mt_rounded
 		inc	_upk_n_hi
-mt_rounded:
+mt_rounded:	; _upk_src = the limit - n, made even; _upk_ptr_b = _upk_src + n; _upk_ptr_a = the buffer + n; _upk_ptr_c = _upk_ptr_a + 16. With _upk_ptr_c above _upk_ptr_b there is no room
 		mov	ax,_upk_limit_seg
 		mov	_upk_tmp_hi,ax
 		mov	ax,_upk_limit_off
@@ -238,11 +238,11 @@ mt_rounded:
 		jne	short mt_no_room
 		cmp	ax,_upk_ptr_b_off
 		jbe	short mt_copy_setup
-mt_no_room:
+mt_no_room:	; result 0:2: no room
 		mov	_upk_n_hi,0
 		mov	_upk_n_lo,2
 		retn
-mt_copy_setup:
+mt_copy_setup:	; cx:bx = n; es:di = _upk_ptr_b, ds:si = _upk_ptr_a: copy downwards, a word at a time
 		mov	cx,_upk_n_hi
 		mov	bx,_upk_n_lo
 		mov	ax,_upk_ptr_b_seg
@@ -251,21 +251,21 @@ mt_copy_setup:
 		mov	si,_upk_ptr_a_off
 		mov	ax,_upk_ptr_a_seg
 		mov	ds,ax
-mt_copy_loop:
+mt_copy_loop:	; the source down 2 bytes; a borrow goes to the segment (16 more in the offset, one paragraph less)
 		sub	si,2
 		jae	short mt_src_stepped
 		add	si,16
 		mov	ax,ds
 		dec	ax
 		mov	ds,ax
-mt_src_stepped:
+mt_src_stepped:	; the same for the destination
 		sub	di,2
 		jae	short mt_copy_word
 		add	di,16
 		mov	ax,es
 		dec	ax
 		mov	es,ax
-mt_copy_word:
+mt_copy_word:	; one word
 		mov	ax,[si]
 		mov	es:[di],ax
 ; Read from the code: the count cx:bx is stepped like the two pointers (a borrow adds 16 to
@@ -277,7 +277,7 @@ mt_copy_word:
 		jae	short mt_count_test
 		add	bx,16
 		dec	cx
-mt_count_test:
+mt_count_test:	; until the count is 0; then ds = DGROUP and result 0:1
 		cmp	cx,0
 		jne	mt_copy_loop
 		cmp	bx,0
@@ -342,21 +342,21 @@ _upk_type4_rle	proc	near
 		mov	ax,_upk_ptr_b_seg
 		mov	ds,ax
 		mov	cx,UPK_TAIL_SIZE
-rle_tail_loop:
+rle_tail_loop:	; the last 400h packed bytes go to _upk_tail_buf, copied backwards from the end of the packed data (_upk_ptr_b = the buffer + the packed length): the source down one byte
 		sub	si,1
 		jae	short rle_tail_src_ok
 		add	si,16
 		mov	ax,ds
 		dec	ax
 		mov	ds,ax
-rle_tail_src_ok:
+rle_tail_src_ok:	; the destination down one byte
 		sub	di,1
 		jae	short rle_tail_store
 		add	di,16
 		mov	ax,es
 		dec	ax
 		mov	es,ax
-rle_tail_store:
+rle_tail_store:	; copy the byte. If the source has come down to the first packed byte (_upk_src), all the data is in the tail buffer: decode
 		mov	al,[si]
 		mov	es:[di],al
 		mov	ax,ds
@@ -370,7 +370,7 @@ rle_tail_store:
 		jne	short rle_tail_next
 		cmp	si,cx
 		je	short rle_decode_start
-rle_tail_next:
+rle_tail_next:	; 400h bytes; then the rest is moved up to end at _upk_ptr_a, the buffer + the unpacked size
 		mov	cx,bp
 		loop	rle_tail_loop
 		mov	bp,ds
@@ -382,21 +382,21 @@ rle_tail_next:
 		mov	_upk_srcend_off,di
 		mov	es,ax
 		mov	ds,bp
-rle_body_loop:
+rle_body_loop:	; the source down one byte
 		sub	si,1
 		jae	short rle_body_src_ok
 		add	si,16
 		mov	ax,ds
 		dec	ax
 		mov	ds,ax
-rle_body_src_ok:
+rle_body_src_ok:	; the destination down one byte
 		sub	di,1
 		jae	short rle_body_store
 		add	di,16
 		mov	ax,es
 		dec	ax
 		mov	es,ax
-rle_body_store:
+rle_body_store:	; copy the byte, until the source is down at _upk_src
 		mov	al,[si]
 		mov	es:[di],al
 		mov	ax,ds
@@ -409,7 +409,7 @@ rle_body_store:
 		jne	rle_body_loop
 		cmp	si,cx
 		jne	rle_body_loop
-rle_decode_start:
+rle_decode_start:	; the output pointer _upk_ptr_c starts at the buffer; ds:si = the moved packed data
 		mov	ax,DGROUP
 		mov	ds,ax
 		mov	ax,_upk_buf_seg
@@ -419,7 +419,7 @@ rle_decode_start:
 		mov	ax,es
 		mov	ds,ax
 		mov	si,di
-rle_next_byte:
+rle_next_byte:	; read a byte into _upk_cur_byte and normalise the pointer; at _upk_ptr_a the reading goes on in _upk_tail_buf
 		mov	al,[si]
 		mov	bp,ds
 		mov	bx,DGROUP
@@ -455,7 +455,7 @@ rle_next_byte:
 		mov	si,offset DGROUP:_upk_tail_buf
 		mov	_upk_srcend_off,si
 		mov	ds,ax
-rle_test_escape:
+rle_test_escape:	; is it the key? if not, a literal
 		mov	bp,ds
 		mov	bx,DGROUP
 		mov	ds,bx
@@ -464,7 +464,7 @@ rle_test_escape:
 		mov	ds,bp
 		cmp	al,ah
 		jne	rle_put_literal
-rle_read_value:
+rle_read_value:	; the byte after the key, into _upk_aux_lo, with the same step and the same switch to the tail buffer
 		mov	al,[si]
 		mov	ds,bx
 		mov	byte ptr _upk_aux_lo,al
@@ -498,7 +498,7 @@ rle_read_value:
 		mov	si,offset DGROUP:_upk_tail_buf
 		mov	_upk_srcend_off,si
 		mov	ds,ax
-rle_test_literal:
+rle_test_literal:	; key, key: the key itself, as a literal
 		mov	bp,ds
 		mov	bx,DGROUP
 		mov	ds,bx
@@ -507,7 +507,7 @@ rle_test_literal:
 		mov	ds,bp
 		cmp	al,ah
 		je	rle_put_literal
-rle_read_count:
+rle_read_count:	; the run length, into _upk_tmp_lo, read the same way
 		mov	al,[si]
 		mov	ds,bx
 		mov	byte ptr _upk_tmp_lo,al
@@ -541,7 +541,7 @@ rle_read_count:
 		mov	si,offset DGROUP:_upk_tail_buf
 		mov	_upk_srcend_off,si
 		mov	ds,ax
-rle_run_loop:
+rle_run_loop:	; store the value at _upk_ptr_c; an output pointer that reaches the source pointer is an overrun
 		mov	bp,ds
 		mov	bx,DGROUP
 		mov	ds,bx
@@ -560,12 +560,12 @@ rle_run_loop:
 		jne	short rle_run_dec
 		cmp	si,di
 		je	rle_overrun_ret
-rle_run_dec:
+rle_run_dec:	; count down (a count byte of 0 gives 256)
 		dec	byte ptr _upk_tmp_lo
 		mov	ds,bp
 		jne	rle_run_loop
 		jmp	short rle_test_overrun
-rle_put_literal:
+rle_put_literal:	; store _upk_cur_byte at _upk_ptr_c
 		mov	bp,ds
 		mov	ax,DGROUP
 		mov	ds,ax
@@ -581,14 +581,14 @@ rle_put_literal:
 		mov	_upk_ptr_c_seg,dx
 		mov	_upk_ptr_c_off,ax
 		mov	ds,bp
-rle_test_overrun:
+rle_test_overrun:	; the output has reached the source: give up
 		mov	bp,ds
 		mov	dx,es
 		cmp	bp,dx
 		jne	short rle_test_stop
 		cmp	si,di
 		je	short rle_overrun_ret
-rle_test_stop:
+rle_test_stop:	; has the source reached _upk_stop, the end of the tail buffer? the segments first
 		mov	bx,DGROUP
 		mov	ds,bx
 		mov	dx,_upk_stop_seg
@@ -597,11 +597,11 @@ rle_test_stop:
 		cmp	bp,dx
 		je	short rle_test_stop_off
 		jmp	rle_next_byte
-rle_test_stop_off:
+rle_test_stop_off:	; then the offsets; if not, the next byte
 		cmp	si,cx
 		je	short rle_finished
 		jmp	rle_next_byte
-rle_finished:
+rle_finished:	; the header's size goes through _farptr_norm_far and back; di = the output offset - the buffer's offset (a borrow takes a paragraph)
 		mov	ax,DGROUP
 		mov	ds,ax
 		push	di
@@ -621,7 +621,7 @@ rle_finished:
 		mov	ax,es
 		dec	ax
 		mov	es,ax
-rle_len_compare:
+rle_len_compare:	; ax = 1 only if the output length is the header's size
 		mov	bx,_upk_buf_seg
 		mov	ax,es
 		sub	ax,bx
@@ -631,9 +631,9 @@ rle_len_compare:
 		jne	short rle_badlen_ret
 		mov	ax,1
 		retn
-rle_overrun_ret:
+rle_overrun_ret:	; overrun: return with ax as it is
 		retn
-rle_badlen_ret:
+rle_badlen_ret:	; wrong length: return with ax as it is
 		retn
 _upk_type4_rle	endp
 
