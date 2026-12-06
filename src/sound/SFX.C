@@ -72,14 +72,14 @@ void sound_dev_setup(void)
     }
 }
 
-/* Plays sound effect a unless sound is off. */
+/* Plays sound effect `effect` unless sound is off. */
 void sfx_play(unsigned char effect)
 {
     if (sound_dev != SND_NONE)
         sfx_out(effect);
 }
 
-/* Sound effect a: a MIDI drum note (sound_dev == 4) or a PC-speaker sweep. */
+/* Sound effect `effect`: a MIDI drum note (sound_dev == 4) or a PC-speaker sweep. */
 void sfx_out(unsigned char effect)
 {
     /* On a MIDI device every effect is one drum note from the table drums. Otherwise the PC speaker plays
@@ -93,13 +93,13 @@ void sfx_out(unsigned char effect)
         case 1:
             snd_tone_sweep(2, 30, 1000, 1, 10, 450, 1, 1);
             break;
-        case 2:
+        case SFX_LONGHOP:
             snd_tone_sweep(2, 40, 800, 1, -10, 450, 1, 1);
             break;
-        case 3:
+        case SFX_FALL:
             snd_tone_sweep(2, 400, 440, 1, -1, 499, 4, -1);
             break;
-        case 4:
+        case SFX_TILE_DROP:
             snd_tone_sweep(2, 90, 220, 1, -1, 100, 1, 4);
             break;
         case 5:
@@ -111,7 +111,7 @@ void sfx_out(unsigned char effect)
         case 7:
             snd_tone_sweep(2, 15, 1200, 1, 10, 440, 1, 3);
             break;
-        case 8:
+        case SFX_HOP:
             snd_tone_sweep(2, 40, 220, 1, -5, 100, 1, 5);
             break;
         case 9:
@@ -120,7 +120,7 @@ void sfx_out(unsigned char effect)
         case 10:
             snd_tone_sweep(2, 15, 200, 1, 50, 349, 1, 10);
             break;
-        case 11:
+        case SFX_ALL_ITEMS:
             snd_noise_sweep(2, 40, 20, 499, 1, -4);
             break;
         case 12:
@@ -129,16 +129,16 @@ void sfx_out(unsigned char effect)
         case 13:
             snd_tone_sweep(2, 20, 200, 1, 50, 349, 2, 15);
             break;
-        case 14:
+        case SFX_ITEM:
             snd_tone_sweep(2, 50, 10, 1, 4, 200, 10, 0);
             break;
-        case 15:
+        case SFX_WALL_BUMP:
             snd_tone_sweep(2, 400, 300, 1, 2, 100, 2, 1);
             break;
         case 16:
             snd_tone_sweep(2, 30, 1200, 1, 10, 420, 1, 2);
             break;
-        case 17:
+        case SFX_WALL_OPEN:
             snd_noise_sweep(2, 40, 20, 499, 1, -4);
             break;
         case 18:
@@ -147,10 +147,10 @@ void sfx_out(unsigned char effect)
         case 19:
             snd_tone_sweep(2, 800, 300, 1, 1, 100, 2, 1);
             break;
-        case 20:
+        case SFX_BOUNCE:
             snd_tone_sweep(2, 50, 10, 1, 4, 200, 10, 0);
             break;
-        case 21:
+        case SFX_FLY_END:
             snd_tone_sweep(2, 30, 600, 1, 10, 450, 1, 1);
             break;
         }
