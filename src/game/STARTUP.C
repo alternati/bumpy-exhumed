@@ -496,7 +496,7 @@ void pal_set(uint16 *pal)
     } else {
         for (j = 0; j < 16; j++) {
             r = pal[j] >> 8;
-            g = (pal[j] - (col_r << 8)) >> 4;
+            g = (uint16)(pal[j] - (col_r << 8)) >> 4;   /* unsigned 16-bit in DOS: the cast keeps it so on the host */
             b = pal[j] - ((col_r << 8) + (col_g << 4));
             p->rgb[j][0] = r << 3;
             p->rgb[j][1] = g << 3;
