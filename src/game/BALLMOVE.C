@@ -36,26 +36,6 @@ struct s_obj;
 struct s_pal;
 struct s_drawspr;
 
-/* STARTUP.C: three tables of 96 (x, y) points */
-extern struct fileent levelfiles[10];
-extern struct s_pt tile_spr_xy[96];
-extern struct s_pt cellxy[96];
-extern struct s_pt wall_spr_xy[96];
-extern struct s_obj blitdesc;
-
-/* GAME.C */
-extern struct s_tilefx tilefx[48];  /* per tile type: the ball's bounce and the tile's animation (ball_up_path) */
-extern struct s_hs hiscores[7];
-extern struct fileent gamefiles[19];
-
-/* GAMEDAT1.C */
-extern struct s_drum drums[49];  /* sound effect n on a MIDI device (sound_dev == 4): a drum note (sfx_out) */
-extern struct s_pt tilexy[96];
-extern struct s_pt wallxy[96];
-extern unsigned char wasel_01[32];
-extern unsigned char wasel_02[32];
-extern unsigned char wasel_08[32];
-extern unsigned char wasel_09[32];
 
 #define OBJ(p) ((struct s_obj *)(p))
 

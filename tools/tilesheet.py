@@ -8,7 +8,9 @@ frames for tiles, wallframe0 -> wallframes for walls, sprite 179h + n for items:
 Writes a PNG (default build/tilesheet.png): three bands, tiles 1..21h, walls 1..15h, items 1..30h, 12 to a
 row in number order (PER), each in a 40 x 40 pixel box drawn 3 times enlarged (ZOOM); TILES='5 6 13' draws
 only those tiles, with the standard 16 EGA
-colours (the game's own palettes are not applied). The picture is game data: it stays in build/."""
+colours (the game's own palettes are not applied). The wall band is NOT right: the wall frames' sprite numbers
+are not numbers of this bank (an earlier pass did not find where walls take their images); tiles and items are.
+The picture is game data: it stays in build/."""
 import os, re, struct, sys, zlib, glob
 out = sys.argv[1] if len(sys.argv) > 1 else 'build/tilesheet.png'
 bank = open(os.path.expanduser('~/game/data/BUMSPJEU.BIN'), 'rb').read()

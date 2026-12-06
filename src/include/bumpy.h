@@ -275,4 +275,28 @@ struct s_path { unsigned char n, flip; void *steps; };     /* a movement script:
 struct s_drawspr { int x, y, spr; void *bank; unsigned snap8:1, b1:2, b3:1, b4:1, flip:1, swap23:1, shown:1; char pad[9]; int hx, hy; };
 struct s_hs { char *name; unsigned long score; };              /* a high-score entry */
 struct s_animslot { unsigned char state, cell; unsigned char *script; unsigned char frame, pad; int dy, spr; };   /* an animation slot: 0 free / 1 running / 0xFF end of table; the grid cell; the frame script and current frame; y offset and sprite of the frame (bit 0x200: not drawn) */
+/* Tables that every C source declares the same way (this block stood, word for word, in 13
+   sources; no generated header can own these names, so they are declared here, in the one header kept by
+   hand). */
+/* STARTUP.C: three tables of 96 (x, y) points */
+extern struct fileent levelfiles[10];
+extern struct s_pt tile_spr_xy[96];
+extern struct s_pt cellxy[96];
+extern struct s_pt wall_spr_xy[96];
+extern struct s_obj blitdesc;
+
+/* GAME.C */
+extern struct s_tilefx tilefx[48];  /* per tile type: the ball's bounce and the tile's animation (ball_up_path) */
+extern struct s_hs hiscores[7];
+extern struct fileent gamefiles[19];
+
+/* GAMEDAT1.C */
+extern struct s_drum drums[49];  /* sound effect n on a MIDI device (sound_dev == 4): a drum note (sfx_out) */
+extern struct s_pt tilexy[96];
+extern struct s_pt wallxy[96];
+extern unsigned char wasel_01[32];
+extern unsigned char wasel_02[32];
+extern unsigned char wasel_08[32];
+extern unsigned char wasel_09[32];
+
 #endif
