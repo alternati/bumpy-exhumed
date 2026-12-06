@@ -420,6 +420,9 @@ L0228:
 ; the first sprite_draw of menu_run never returns. The retf pops the near return IP and, as CS, the es
 ; that _sprite_list_draw_far pushed, so execution leaves the code segment. Only the timer's counters
 ; still change; no key is read. CGA is not just unoffered: it cannot pass the main menu.
+; Confirmed with breaks (tools/walker_ret.py): held at L0262 the stack holds 2D96h (the return
+; address in _sprite_list_draw_far) and above it the pushed es (DGROUP); let go, the game is next held at
+; DGROUP:2D96h, in the data, and never after the call. The EGA/VGA twin comes back to the caller.
 L0262:
 		les	bx,[bp+4]
 		or	bx,bx
