@@ -413,7 +413,8 @@ int title_wait_seed = 0x1E61;
    The level loop
    ==================================================================================================== */
 
-/* Copies the level, draws the board, resets the ball. */
+/* A level's start: copies it to the work board, draws the board, resets the ball and the monster, and
+   clears balldead and g_finished_board. */
 void level_setup(void)
 {
     level_copy();
@@ -422,7 +423,9 @@ void level_setup(void)
     balldead = g_finished_board = 0;
 }
 
-/* Main loop: menu, world map, level loop per frame, lose/win. */
+/* The game: the menu, then for each level the world map, the level's frame loop and its ending (out of
+   lives, or a finished world). Returns when a game ends in a level (lives, F10) or is won: main calls it again. A
+   game given up on the map starts again here, at `restart`. */
 void game_run(void)
 {
     unsigned char c;
@@ -540,7 +543,8 @@ restart:    /* goto kept: the original jumps back here from inside the loop belo
    Password and game-over screens
    ==================================================================================================== */
 
-/* Shows YOUR PASSWORD and the world's password. */
+/* On the palette of game file 3: YOUR PASSWORD and the six letters of passwords[world_id - 2] in sprite
+   letters, until fire. Sets the file table back to levelfiles. */
 void password_show(void)
 {
     char *msg[1] = { "YOUR PASSWORD" };
@@ -592,7 +596,8 @@ void password_show(void)
     file_table_set(levelfiles);
 }
 
-/* ENTER YOUR PASSWORD, checks it, sets world_id. */
+/* ENTER YOUR PASSWORD: password_input, then world_id = the world it opens with PASSWORD OK, or world 1
+   with PASSWORD ERROR, shown for 150 frames. */
 void password_enter(void)
 {
     char *m1[1] = { "ENTER YOUR PASSWORD" };
@@ -668,7 +673,7 @@ void password_enter(void)
     draw_page_set(1);
 }
 
-/* Shows GAME OVER. */
+/* GAME OVER in sprite letters on the palette of game file 3, for 100 frames. */
 void gameover_show(void)
 {
     char *msg[1] = { "GAME OVER" };
@@ -774,7 +779,9 @@ void ball_calc_rect(void)
         s_ball_save_row_at = 0x16;
 }
 
-/* Advances the 3 tile animation slots' frame scripts. */
+/* Each of the 3 tile animation slots that is active takes its script's next byte as its frame: FFh ends
+   the animation (state 0), 0 leaves dy and the sprite as they are, another number takes them from
+   animframes[]. */
 void tileanim_step(void)
 {
     int *q;
@@ -801,7 +808,7 @@ void tileanim_step(void)
     }
 }
 
-/* Advances the 4 wall animation slots' frame scripts. */
+/* The same for the 4 wall animation slots, with wallframes[]. */
 void wallanim_step(void)
 {
     int *q;
@@ -828,7 +835,10 @@ void wallanim_step(void)
     }
 }
 
-/* Redraws each active tile anim slot into page 1 and saves it to cur_glyph_imgs_id. */
+/* For each active tile animation slot, up to the slot whose state is FFh (the list's end): copies the
+   cell's background from the picture in iobuf to page 1, draws the frame's sprite over it at the cell's
+   tile_spr_xy plus dy (not if the sprite number has bit 200h: an empty frame), and saves the 3 x 2 units
+   from page 1 into cur_glyph_imgs_id[slot] for tileanim_show. Odd cells start half a unit in. */
 void tileanim_render(void)
 {
     unsigned char c, i, k;
@@ -869,7 +879,11 @@ void tileanim_render(void)
     } while (c != 0xFF);
 }
 
-/* Same for wall anim slots (masked), saved to cur_glyph_imgs2_at. */
+/* The same for the wall animation slots. The background strip (1 x 4 units of the picture in iobuf) goes
+   to tmp_blk and is ANDed there with one of the two masks tiles_cut took (the_img_cut_at, the_cut_part;
+   which one depends on the cell being odd); page 1 is ANDed with the other mask and tmp_blk ORed onto it;
+   then the frame's sprite, number + F1h in the bank, is drawn (not if bit 200h), and the strip saved into
+   cur_glyph_imgs2_at[slot] for wallanim_show. */
 void wallanim_render(void)
 {
     unsigned char c, i, k;
@@ -1004,7 +1018,8 @@ void wallanim_show(void)
     } while (c != 0xFF);
 }
 
-/* Saves the screen under the ball (blt_savel3), clipped. */
+/* Saves page 1 under the ball (blt_savel3): 4 x 4 units at the kept rectangle, less at the right and
+   bottom edges; the size is kept in cur_ball_w and wb for ball_restore_bg. */
 void ball_save_bg(void)
 {
     cur_ball_w = 4;
@@ -1020,7 +1035,7 @@ void ball_save_bg(void)
     blit_page_to_mem(blt_savel3);
 }
 
-/* Saves the screen under the monster (blt_savearea). */
+/* The same for the monster, if there is one (blt_savearea; rest_w_id, rest_h_id). */
 void mon_save_bg(void)
 {
     if (monster_cell_ix != MONSTER_NONE) {
@@ -1064,7 +1079,10 @@ void mon_draw(void)
    Keys
    ==================================================================================================== */
 
-/* F1-F5 speed, Esc lose a life, F10 quit; then caught/path step/path end. */
+/* F1 to F5 set the speed pattern (0, 88h, AAh, EEh, FFh: more bits, more two-frame waits), Esc loses a
+   life, F10 ends the game (gameend = 1). Then the ball: ball_caught if the monster caught it; else the
+   tile under it and the input are read and the path's step handler runs, or ball_path_end when the path
+   has no step left. */
 void game_keys(void)
 {
     if (key_down(SCAN_F1))
@@ -1202,7 +1220,9 @@ void ball_unstick_r(void)
     ball_path_handler();
 }
 
-/* Two-cell hop left, checking walls (paths 38h/3Ah/34h/36h/1Ah). */
+/* The long hop to the left, with its sound. Checked in order: the board's edge or a stopping wall beside
+   the ball (PATH_LHOP_L_STOP1), a TILE_BLOCK in the next cell (PATH_LHOP_L_BLOCK1), the edge or a stopping
+   wall one cell on (PATH_LHOP_L_STOP2), a TILE_BLOCK two cells on (PATH_LHOP_L_BLOCK2); else PATH_LHOP_L. */
 void ball_longhop_left(void)
 {
     the_wall = 0;
@@ -1235,7 +1255,7 @@ void ball_longhop_left(void)
     ball_path_handler();
 }
 
-/* Two-cell hop right (paths 39h/3Bh/35h/37h/1Bh). */
+/* The long hop to the right: the mirror of ball_longhop_left (PATH_LHOP_R_*; wallpath_1b1, wallpath_1b2). */
 void ball_longhop_right(void)
 {
     the_wall = 0;
@@ -1268,7 +1288,9 @@ void ball_longhop_right(void)
     ball_path_handler();
 }
 
-/* PATH_FLY_L (25h) end: down/fire (cmd & 0x12; was up/fire) -> 32h, else left with wall check. */
+/* PATH_FLY_L (25h) end: down or fire ends the flight (PATH_FLY_L_END, with a sound); at the left edge
+   PATH_FLY_L_STOP; else what wallpath_25 gives for the wall on the left, and with no stopping wall
+   ball_left_25 (the flight goes on). */
 void ball_fly_l_end(void)
 {
     unsigned char wpath;
@@ -1299,7 +1321,8 @@ void ball_left_25(void)
     ball_set_path(m_tile == TILE_BLOCK ? PATH_FLY_L_BLOCK : PATH_FLY_L);
 }
 
-/* PATH_FLY_R (26h) end: down/fire (cmd & 0x12; was up/fire) -> 33h, else right with wall check. */
+/* PATH_FLY_R (26h) end: the mirror of ball_fly_l_end (PATH_FLY_R_END, PATH_FLY_R_STOP, wallpath_26,
+   ball_right_26). Unlike it, the_wall is not cleared first. */
 void ball_fly_r_end(void)
 {
     unsigned char wpath;
@@ -1487,7 +1510,9 @@ void ball_on_keys(void)
         ball_go_up();
 }
 
-/* PATH_STAY_DOWN (0Dh) with sound and tile-above anim; deadly tiles kill. */
+/* The down key (ball_on_keys, ball_land_nokey): on a TILE_TELEPORT enters it, on TILE_KILL_A or TILE_KILL_B loses a life
+   (ball_burst_end); in every case it then goes on: the bounce sound, PATH_STAY_DOWN again, and on every
+   ninth call tile animation 24h on the tile above. */
 void ball_stay_down(void)
 {
     if (g_tileu == TILE_TELEPORT)
@@ -1508,7 +1533,9 @@ void ball_stay_down(void)
     ball_path_handler();
 }
 
-/* PATH_TELEPORT (0Eh) end: moves to the next tile 0Fh. */
+/* PATH_TELEPORT (0Eh) end: the ball goes to the next TILE_TELEPORT in cell order (wrapping; with one
+   teleport only, to itself), 13 pixels lower, with tile animation 27h and a sound, and rises from it
+   (PATH_RISE_B). */
 void ball_teleport(void)
 {
     unsigned char i, done;
@@ -1575,7 +1602,8 @@ void ball_hop_right(void)
     ball_path_handler();
 }
 
-/* Path 8 hop left (tilemove 8), wall check. */
+/* The hop to the left of PATH_HOP8_L: PATH_HOP8_L_STOP at the edge, else what wallpath_08 gives for the
+   wall on the left, else PATH_HOP8_L_BLOCK if that cell holds a TILE_BLOCK, else PATH_HOP8_L. */
 void ball_hop_left_8(void)
 {
     unsigned char wpath;
@@ -1596,7 +1624,7 @@ void ball_hop_left_8(void)
     ball_path_handler();
 }
 
-/* Path 9 hop right (tilemove 9), wall check. */
+/* The hop to the right of PATH_HOP9_R: the mirror of ball_hop_left_8 (wallpath_09). */
 void ball_hop_right_9(void)
 {
     unsigned char wpath;
@@ -1810,7 +1838,10 @@ void board_draw(void)
    Loading a world and the game files; title; reset; sprites; screen wipe
    ==================================================================================================== */
 
-/* Loads the world's level files. */
+/* Enters world world_id. From world 2 on, the copy protection question is asked first if it has not been
+   (protect_state 0); a failed one (FFh) sends the player to world 1. Then: the world's map tables, the
+   ball's first place on the map, the done marks cleared, and the world's three files (level files 0, 1
+   and 8, the world's digit set in their names) read and unpacked into ptr_tiles, decbuf60 and bumbufv0. */
 void world_load(void)
 {
     long n;
@@ -1850,7 +1881,9 @@ void world_load(void)
     unpack_chunks(bumbufv0, n, levelfiles[8].size);
 }
 
-/* Loads sprites and data, title, cut tables. */
+/* Once per program: the title screen with its music (title_music borrows game_sheet and iobuf), then
+   game file 0, the sprite bank, into game_sheet (sprite_bank_fixup), game file 1, a picture, unpacked into
+   iobuf, and tiles_cut on it. */
 void files_load_game(void)
 {
     long n;
@@ -1869,7 +1902,8 @@ void files_load_game(void)
     tiles_cut();
 }
 
-/* Shows the title screen. */
+/* The title: game file 2, a packed picture, on page 1 with its palette (EGA: ega_map_title), shown; then
+   title_music. */
 void title_show(void)
 {
     long n;
@@ -1905,7 +1939,9 @@ void title_show(void)
     title_music();
 }
 
-/* Plays the title music until fire. */
+/* Reads game files 4 (into iobuf) and 5 (into game_sheet) and plays them as the music, again each time
+   it ends, until fire; with no sound device, waits for any input. title_wait_seed grows by 7 per turn of
+   the wait: copy_protect seeds the random numbers with it. */
 void title_music(void)
 {
     unsigned char done;
@@ -1941,7 +1977,9 @@ void title_music(void)
     }
 }
 
-/* Resets ball state, places ball and monster. */
+/* A level's start: clears the ball's, the animations' and the monster's counters and the queue of opening
+   walls, places the ball and the monster on their cells, and starts the ball 12 pixels higher on the ten
+   steps of ball_reset_path (g_path 0, from step 4). */
 void ball_reset(void)
 {
     cur_land_rest_cnt = 0;
@@ -2003,7 +2041,8 @@ void level_copy(void)
     level_now->monturn = cur_bum->monturn;
 }
 
-/* Sets up the three sprite descriptors. */
+/* The three sprite descriptors (txt_sprite: letters, items and the ball; the_mon_spr; hud_icons), all on
+   the bank game_sheet, shown, not flipped. */
 void sprites_setup(void)
 {
     txt_sprite = (struct s_drawspr *)b_glyph;
@@ -2029,7 +2068,8 @@ void sprites_setup(void)
     hud_icons->b3 = 0;
 }
 
-/* Wipes the screen from the edges in, black palette. */
+/* Blacks out page 0 from the edges in: ten rings, each four lines one unit thick with a frame's wait
+   after each; then an all-zero palette. */
 void screen_wipe(void)
 {
     unsigned char i, w, h;
@@ -2076,7 +2116,8 @@ void screen_wipe(void)
    The main menu
    ==================================================================================================== */
 
-/* Main menu (start/password/speed/quit), returns choice. */
+/* The main menu: four lines, 0 play, 1 high scores, 2 the speed option (stepped in place), 3 password.
+   Returns 0, 1 or 3. */
 unsigned char menu_run(void)
 {
     long n;
@@ -2174,7 +2215,8 @@ unsigned char menu_run(void)
    The world map
    ==================================================================================================== */
 
-/* World map: move between levels, pick one. */
+/* The world map: the ball moves between the levels' places with the arrows; fire on a level not yet done
+   enters it (choiceno is the level, from 1); Esc gives the game up (gameend = FFh). */
 void map_run(void)
 {
     long n;
@@ -2261,7 +2303,8 @@ void map_entry_set(void)
     map_spot = s_map_table + choiceno * 9;
 }
 
-/* Moves up on the map. */
+/* Up on the map: byte 1 of the map entry is the entry above (0: none) and byte 2 the way there in
+   pixels, walked 4 a frame. */
 void map_go_up(void)
 {
     unsigned char c;
@@ -2279,7 +2322,7 @@ void map_go_up(void)
     }
 }
 
-/* Moves down on the map. */
+/* Down: bytes 3 and 4 of the entry. */
 void map_go_down(void)
 {
     unsigned char c;
@@ -2297,7 +2340,7 @@ void map_go_down(void)
     }
 }
 
-/* Moves left on the map. */
+/* Left: bytes 5 and 6 of the entry. */
 void map_go_left(void)
 {
     unsigned char c;
@@ -2315,7 +2358,7 @@ void map_go_left(void)
     }
 }
 
-/* Moves right on the map. */
+/* Right: bytes 7 and 8 of the entry. */
 void map_go_right(void)
 {
     unsigned char c;
@@ -2373,7 +2416,9 @@ void map_mark_draw(void)
     sprite_draw(b_glyph);
 }
 
-/* Enters an undone level with a ball animation. */
+/* Fire on the map: if the level under the ball is not done (byte 0 of its entry is 0), keeps the ball's
+   map position, plays the entry (a sound, sprite CBh under the ball, the 22 steps of map_enter_path at
+   speed AAh, a 50-frame pause) and returns 1; else returns 0. */
 unsigned char map_enter_level(void)
 {
     unsigned char *p;
@@ -2467,7 +2512,8 @@ unsigned char world_all_done(void)
     return r;
 }
 
-/* Final screen after world 10. */
+/* The game is won (world 9 finished: world_id reached 0Ah): the high scores, then game file 17, the end
+   picture, until a key; gameend = 1 and world_id = 1. */
 void game_won_show(void)
 {
     long n;
@@ -2506,7 +2552,9 @@ void game_won_show(void)
     gameend = world_id = 1;
 }
 
-/* Platform number check from the manual. */
+/* The copy protection question, up to three times: a platform's sprite is shown and its number asked
+   (left and right change it, fire accepts). A right answer leaves protect_state 1; three wrong ones leave
+   FFh, and world_load then goes back to world 1. */
 void copy_protect(void)
 {
     unsigned char i, val, done, want;
@@ -2566,8 +2614,8 @@ void copy_protect(void)
             num_text_draw(val, 2, 0x98, 0x96);
             frames_wait(4);
         }
-        /* A wrong answer leaves protect_state at FFh (world_load then sends the player back to world 1)
-           and asks again; a right one ends the loop. */
+        /* A wrong answer sets protect_state to FFh and asks again (the next question sets it to 1 again);
+           a right one ends the loop. */
         if (val != want) {
             text_at("ERROR", 0x8C, 0xA8);
             protect_state = 0xFF;
