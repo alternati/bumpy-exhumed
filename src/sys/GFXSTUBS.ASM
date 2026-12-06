@@ -212,10 +212,10 @@ _kbd_flush_retf	proc	near
 		call	_kbd_flush
 		retf
 ; int 8 handler: advance the six tick channels; for each channel whose accumulator reaches
-; 500, push its handler's address and the trampoline L7C87 above the interrupted cs:ip.
-; Then EOI, restore the flags and retf: through each L7C87 in turn (the last channel
+; 500, push its handler's address and the trampoline tick_trampoline above the interrupted cs:ip.
+; Then EOI, restore the flags and retf: through each tick_trampoline in turn (the last channel
 ; queued runs first) and at the end into the interrupted code.
-L7C02:
+int8_handler:
 		pop	word ptr cs:v_7CDA
 		pop	word ptr cs:v_7CDC
 		pop	word ptr cs:v_7CD8
@@ -231,22 +231,22 @@ L7C02:
 		mov	ds,ax
 		lds	bx,dword ptr _tick_channels_ptr
 		mov	cx,6
-L7C40:
+int8_chan_loop:
 		mov	ax,[bx]
 		add	ax,[bx+2]
 		cmp	ax,1F4h
-		jl	short L7C5B
+		jl	short int8_chan_next
 		sub	ax,1F4h
 		push	word ptr [bx+4]
 		push	word ptr [bx+6]
 		mov	dx,_TEXT
 		push	dx
-		mov	dx,offset L7C87
+		mov	dx,offset tick_trampoline
 		push	dx
-L7C5B:
+int8_chan_next:
 		mov	[bx+2],ax
 		add	bx,8
-		loop	L7C40
+		loop	int8_chan_loop
 		mov	ax,cs:v_7CD6
 		mov	ds,ax
 		mov	bx,cs:v_7CD0
@@ -260,8 +260,8 @@ L7C5B:
 		mov	ax,cs:v_7CCE
 		retf
 ; Trampoline, runs BEFORE each queued handler: pops the handler's address, saves flags and
-; registers, pushes the return to L7CB9 and retfs into the handler with DS = DGROUP.
-L7C87:
+; registers, pushes the return to tick_handler_back and retfs into the handler with DS = DGROUP.
+tick_trampoline:
 		cli
 		pop	word ptr cs:v_7CDA
 		pop	word ptr cs:v_7CDC
@@ -277,7 +277,7 @@ L7C87:
 		push	dx
 		mov	dx,_TEXT
 		push	dx
-		mov	dx,offset L7CB9
+		mov	dx,offset tick_handler_back
 		push	dx
 		push	word ptr cs:v_7CDC
 		push	word ptr cs:v_7CDA
@@ -286,9 +286,9 @@ L7C87:
 		sti
 		inc	byte ptr _g_54D5
 		retf
-; The handlers return here: restore what L7C87 saved, then retf to the next trampoline
+; The handlers return here: restore what tick_trampoline saved, then retf to the next trampoline
 ; or to the interrupted code.
-L7CB9:
+tick_handler_back:
 		mov	ax,DGROUP
 		mov	ds,ax
 		dec	byte ptr _g_54D5
@@ -311,7 +311,7 @@ v_7CD2	dw	0000h	; cx
 v_7CD4	dw	0000h	; dx
 v_7CD6	dw	0000h	; ds
 v_7CD8	dw	0000h	; flags
-v_7CDA	dw	0000h	; offset: the interrupted ip in L7C02, the handler's in L7C87
+v_7CDA	dw	0000h	; offset: the interrupted ip in int8_handler, the handler's in tick_trampoline
 v_7CDC	dw	0000h	; segment, likewise
 _kbd_flush_retf	endp
 
@@ -322,42 +322,42 @@ _timer_install	proc	near
 		mov	al,_g_54D4
 		xor	ah,ah
 		and	al,al
-		je	short L7CEA
-		jmp	L7DB1
-L7CEA:
+		je	short tinst_do
+		jmp	tinst_done
+tinst_do:
 		call	_pit_measure
 		mov	_g_54D6,ax
 		mov	cx,6
-L7CF3:
+tinst_clear_chans:
 		push	cx
 		mov	ax,0
 		mov	bx,cx
 		dec	bx
 		call	_tick_slot_set
 		pop	cx
-		loop	L7CF3
+		loop	tinst_clear_chans
 		mov	bx,offset DGROUP:_tick_counters
 		mov	cx,10h
 		xor	ax,ax
-L7D08:
+tinst_clear_counters:
 		mov	[bx],ax
 		add	bx,2
-		loop	L7D08
+		loop	tinst_clear_counters
 		mov	bx,offset DGROUP:_timeout_slots
 		mov	cx,10h
 		mov	ax,0FFFFh
-L7D18:
+tinst_clear_timeouts:
 		mov	[bx],ax
 		add	bx,2
-		loop	L7D18
+		loop	tinst_clear_timeouts
 		mov	cx,12h
 		mov	ax,_g_54D6
 		and	ax,ax
-		je	short L7D52
+		je	short tinst_set_chans
 		cmp	ax,0F800h
-		jae	short L7D52
+		jae	short tinst_set_chans
 		cmp	ax,951h
-		jb	short L7D52
+		jb	short tinst_set_chans
 		mov	cx,ax
 		shr	cx,1
 		shr	cx,1
@@ -373,16 +373,16 @@ L7D18:
 		shr	ax,1
 		shr	ax,1
 		mov	cx,ax
-L7D52:
+tinst_set_chans:
 		mov	ax,cx
 		mov	bx,0
 		mov	dx,_TEXT
-		mov	cx,offset L7E7A
+		mov	cx,offset tick_chain_old_int8
 		call	_tick_slot_set
 		mov	ax,32h
 		mov	bx,1
 		mov	dx,_TEXT
-		mov	cx,offset L7E80
+		mov	cx,offset tick_counters_tick
 		call	_tick_slot_set
 		push	es
 		mov	ah,35h
@@ -399,7 +399,7 @@ L7D52:
 		push	ds
 		mov	ax,_TEXT
 		mov	ds,ax
-		mov	dx,offset L7C02
+		mov	dx,offset int8_handler
 		mov	ah,25h
 		mov	al,8
 		int	21h
@@ -414,7 +414,7 @@ L7D52:
 		mov	_g_54DA,bx
 		pop	es
 		mov	ax,1
-L7DB1:
+tinst_done:
 		ret
 _timer_install	endp
 
@@ -433,7 +433,7 @@ _timer_remove	proc	near
 		mov	al,_g_54D4
 		xor	ah,ah
 		and	al,al
-		je	short L7DE7
+		je	short tremove_done
 		push	ds
 		lds	dx,dword ptr _g_54D8
 		mov	ah,25h
@@ -450,7 +450,7 @@ _timer_remove	proc	near
 		mov	ax,0
 		mov	_g_54D4,al
 		mov	ax,1
-L7DE7:
+tremove_done:
 		ret
 _timer_remove	endp
 
@@ -472,18 +472,18 @@ _timer_chan_start	endp
 		public	_tick_chan_start
 _tick_chan_start	proc	near
 		and	bx,bx
-		js	short L7E15
+		js	short chstart_done
 		cmp	bx,4
-		jge	short L7E15
+		jge	short chstart_done
 		add	bx,2
 		and	ax,ax
-		js	short L7E15
+		js	short chstart_done
 		cmp	ax,1F4h
-		jge	short L7E15
+		jge	short chstart_done
 		call	_tick_slot_set
 		mov	ax,1
 		ret
-L7E15:
+chstart_done:
 		xor	ax,ax
 		ret
 _tick_chan_start	endp
@@ -502,9 +502,9 @@ _timer_chan_stop	endp
 _tick_chan_stop	proc	near
 		mov	bx,ax
 		and	bx,bx
-		js	short L7E3A
+		js	short chstop_done
 		cmp	bx,4
-		jge	short L7E3A
+		jge	short chstop_done
 		add	bx,2
 		xor	ax,ax
 		mov	cx,ax
@@ -512,7 +512,7 @@ _tick_chan_stop	proc	near
 		call	_tick_slot_set
 		mov	ax,1
 		ret
-L7E3A:
+chstop_done:
 		xor	ax,ax
 		ret
 _tick_chan_stop	endp
@@ -526,9 +526,9 @@ _timer_chan_rate	proc	near
 		pop	bp
 		mov	bx,ax
 		and	bx,bx
-		js	short L7E5F
+		js	short chrate_done
 		cmp	bx,4
-		jge	short L7E5F
+		jge	short chrate_done
 		add	bx,2
 		add	bx,bx
 		add	bx,bx
@@ -536,7 +536,7 @@ _timer_chan_rate	proc	near
 		add	bx,offset DGROUP:_tick_channels
 		mov	ax,[bx]
 		ret
-L7E5F:
+chrate_done:
 		xor	ax,ax
 		ret
 _timer_chan_rate	endp
@@ -555,32 +555,32 @@ _tick_slot_set	proc	near
 		mov	[bx+4],dx
 		ret
 ; Channel 0 handler: chain to the old int 8.
-L7E7A:
+tick_chain_old_int8:
 		pushf
 		call	dword ptr _g_54D0
 		retf
 ; Channel 1 handler: bump the 16 counters and run the timeout slots.
-L7E80:
+tick_counters_tick:
 		mov	bx,offset DGROUP:_tick_counters
 		mov	cx,10h
-L7E86:
+ctick_counter_next:
 		inc	word ptr [bx]
 		add	bx,2
-		loop	L7E86
+		loop	ctick_counter_next
 		mov	cx,4
 		mov	bx,offset DGROUP:_timeout_slots
-L7E93:
+ctick_timeout_loop:
 		mov	ax,[bx]
 		cmp	ax,0FFFFh
-		je	short L7EA1
+		je	short ctick_timeout_next
 		inc	word ptr [bx]
 		cmp	ax,[bx+2]
-		jge	short L7EA7
-L7EA1:
+		jge	short ctick_timeout_fire
+ctick_timeout_next:
 		add	bx,8
-		loop	L7E93
+		loop	ctick_timeout_loop
 		retf
-L7EA7:
+ctick_timeout_fire:
 		mov	ax,0FFFFh
 		mov	[bx],ax
 		push	cx
@@ -588,7 +588,7 @@ L7EA7:
 		call	dword ptr [bx+4]
 		pop	bx
 		pop	cx
-		jmp	L7EA1
+		jmp	ctick_timeout_next
 _tick_slot_set	endp
 
 ; Set counter (arg) 0-13 (as 2-15) to value.
@@ -600,9 +600,9 @@ _tick_counter_set	proc	near
 		mov	cx,[bp+6]
 		pop	bp
 		and	ax,ax
-		js	short L7EDB
+		js	short cset_done
 		cmp	ax,0Eh
-		jge	short L7EDB
+		jge	short cset_done
 		add	ax,2
 		add	ax,ax
 		mov	bx,offset DGROUP:_tick_counters
@@ -613,7 +613,7 @@ _tick_counter_set	proc	near
 		mov	[bx],cx
 		mov	ax,1
 		ret
-L7EDB:
+cset_done:
 		xor	ax,ax
 		ret
 _tick_counter_set	endp
@@ -626,16 +626,16 @@ _tick_counter_get	proc	near
 		mov	ax,[bp+4]
 		pop	bp
 		and	ax,ax
-		js	short L7EFB
+		js	short cget_done
 		cmp	ax,0Eh
-		jge	short L7EFB
+		jge	short cget_done
 		add	ax,2
 		add	ax,ax
 		mov	bx,offset DGROUP:_tick_counters
 		add	bx,ax
 		mov	ax,[bx]
 		ret
-L7EFB:
+cget_done:
 		xor	ax,ax
 		ret
 _tick_counter_get	endp
@@ -647,10 +647,10 @@ _tick_sync	proc	near
 		mov	bp,sp
 		mov	ax,[bp+4]
 		pop	bp
-L7F05:
+tsync_wait:
 		mov	bx,_tick_counters
 		cmp	ax,bx
-		jae	L7F05
+		jae	tsync_wait
 		xor	ax,ax
 		mov	_tick_counters,ax
 		ret
@@ -668,9 +668,9 @@ _tick_delay	proc	near
 		pop	bp
 		xor	bx,bx
 		mov	_g_54F8,bx
-L7F24:
+tdelay_wait:
 		cmp	ax,_g_54F8
-		jg	L7F24
+		jg	tdelay_wait
 		ret
 _tick_delay	endp
 
@@ -682,9 +682,9 @@ _timeout_set	proc	near
 		mov	bx,offset DGROUP:_timeout_slots
 		mov	ax,[bp+4]
 		and	ax,ax
-		js	short L7F61
+		js	short tmo_set_fail
 		cmp	ax,4
-		jge	short L7F61
+		jge	short tmo_set_fail
 		add	ax,ax
 		add	ax,ax
 		add	ax,ax
@@ -702,7 +702,7 @@ _timeout_set	proc	near
 		mov	ax,1
 		pop	bp
 		ret
-L7F61:
+tmo_set_fail:
 		xor	ax,ax
 		pop	bp
 		ret
@@ -716,9 +716,9 @@ _timeout_cancel	proc	near
 		mov	bx,offset DGROUP:_timeout_slots
 		mov	ax,[bp+4]
 		and	ax,ax
-		js	short L7F8C
+		js	short tmo_cancel_fail
 		cmp	ax,4
-		jge	short L7F8C
+		jge	short tmo_cancel_fail
 		add	ax,ax
 		add	ax,ax
 		add	ax,ax
@@ -729,7 +729,7 @@ _timeout_cancel	proc	near
 		mov	ax,1
 		pop	bp
 		ret
-L7F8C:
+tmo_cancel_fail:
 		xor	ax,ax
 		pop	bp
 		ret
@@ -785,7 +785,7 @@ _pit_measure	proc	near
 		mov	al,6
 		out	43h,al
 		call	_pit_io_delay
-L7FBE:
+pitm_read:
 		cli
 		in	al,40h
 		mov	ah,al
@@ -793,15 +793,15 @@ L7FBE:
 		in	al,40h
 		sti
 		cmp	al,bh
-		jb	L7FBE
-		jne	short L7FD3
+		jb	pitm_read
+		jne	short pitm_keep_high
 		cmp	bl,ah
-		jae	short L7FD5
-L7FD3:
+		jae	short pitm_next
+pitm_keep_high:
 		mov	bl,ah
-L7FD5:
+pitm_next:
 		mov	bh,al
-		loop	L7FBE
+		loop	pitm_read
 		mov	ax,bx
 		pop	cx
 		pop	bx
@@ -822,7 +822,7 @@ _timer_int8_replace	proc	near
 _timer_int8_replace	endp
 
 ; Replace int 8 with dx:cx and run the PIT at rate index ax; the int 0Fh vector is
-; saved and pointed at L8086. Does nothing unless the timer driver is installed.
+; saved and pointed at int0f_handler. Does nothing unless the timer driver is installed.
 		public	_tick_int8_replace
 _tick_int8_replace	proc	near
 		push	es
@@ -833,7 +833,7 @@ _tick_int8_replace	proc	near
 		mov	al,_g_54D4
 		and	al,al
 		pop	ax
-		je	short L8045
+		je	short int8rep_done
 		pushf
 		cli
 		push	ax
@@ -852,7 +852,7 @@ _tick_int8_replace	proc	near
 		push	ds
 		mov	ax,_TEXT
 		mov	ds,ax
-		mov	dx,offset L8086
+		mov	dx,offset int0f_handler
 		mov	ah,25h
 		mov	al,0Fh
 		int	21h
@@ -869,12 +869,12 @@ _tick_int8_replace	proc	near
 		mov	_g_54DC,ax
 		call	_pit_set_divisor
 		popf
-L8045:
+int8rep_done:
 		pop	ds
 		pop	es
 		ret
 ; dead code: nothing reaches this. It undoes _tick_int8_replace: PIT back to 500 Hz, and
-; int 8 (L7C02) and the saved int 0Fh vector written straight into the vector table.
+; int 8 (int8_handler) and the saved int 0Fh vector written straight into the vector table.
 		pushf
 		cli
 		push	ds
@@ -885,7 +885,7 @@ L8045:
 		mov	ds,bx
 		mov	ax,_TEXT
 		mov	[bx+22h],ax
-		mov	ax,offset L7C02
+		mov	ax,offset int8_handler
 		mov	[bx+20h],ax
 		mov	ax,DGROUP
 		mov	ds,ax
@@ -904,7 +904,7 @@ L8045:
 		popf
 		ret
 ; int 0Fh handler: EOI only.
-L8086:
+int0f_handler:
 		push	ax
 		mov	al,20h
 		out	20h,al

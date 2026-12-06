@@ -879,7 +879,7 @@ _palette_apply_vga	endp
 
 ; _page_flip_crtc: In: BX = page (1), DS:SI = _screen_pages. Toggles bit 5 of CRTC register 0Ch (start
 ; address high: the display starts at offset 0000h or 2000h, i.e. A000:0 or A200:0), then swaps the
-; segments of _screen_pages[0] and [BX]. The bit-reversal table L06E1 after it is not referenced
+; segments of _screen_pages[0] and [BX]. The bit-reversal table bit_reverse_table after it is not referenced
 ; in this module.
 		public	_page_flip_crtc
 _page_flip_crtc	proc	far
@@ -902,7 +902,7 @@ _page_flip_crtc	proc	far
 		retn
 		retn
 		retn
-L06E1	label	byte		; bit-reversal table: L06E1[i] = i with bits 7..0 reversed, then 15 bytes of padding
+bit_reverse_table	label	byte		; bit-reversal table: bit_reverse_table[i] = i with bits 7..0 reversed, then 15 bytes of padding
 		db	000h,080h,040h,0C0h,020h,0A0h,060h,0E0h
 		db	010h,090h,050h,0D0h,030h,0B0h,070h,0F0h
 		db	008h,088h,048h,0C8h,028h,0A8h,068h,0E8h
