@@ -5063,7 +5063,7 @@ tdy_show_row_quad:
 		rep	movsw
 		sub	si,ax
 		sub	di,ax
-		sub	di,6000h
+		sub	di,3*TDY_BANK_STEP
 		add	di,bp
 		add	si,bp
 		dec	dx

@@ -8,6 +8,7 @@
 ; Offers: _snd_tone_sweep, _snd_noise_sweep, _snd_noise, _snd_silence, _snd_priority_claim, _snd_spk_on,
 ; _snd_spk_off, _snd_off_test, _snd_io_delay, and the word _snd_disabled.
 ; Needs: _tick_chan_start and _tick_chan_stop of GFXSTUBS.ASM (tick channel 2).
+SPK_DATA_BIT	equ	2	; bit 1 of port 61h, the speaker data bit: the noise handlers clear it or leave it by the noise bit
 ; named constants (each proved by the code that uses it)
 PIT_CMD_CH2_RATE  	equ	0B4h	; PIT command B4h written to 43h before a channel 2 divisor in the noise handlers: channel 2, low/high byte, mode 2.
 PIT_CMD_CH2_SQUARE	equ	0B6h	; PIT command B6h written to 43h before a channel 2 divisor: channel 2, low/high byte, mode 3 square wave.
@@ -301,7 +302,7 @@ noise_isr	proc	far
 		in	al,PORT_SPEAKER
 		and	ah,2
 		or	ah,1
-		and	al,0FDh
+		and	al,0FFh-SPK_DATA_BIT
 		or	al,ah
 		out	PORT_SPEAKER,al
 @@exit:		pop	es
@@ -438,7 +439,7 @@ nsweep_isr	proc	far
 		in	al,PORT_SPEAKER
 		and	ah,2
 		or	ah,1
-		and	al,0FDh
+		and	al,0FFh-SPK_DATA_BIT
 		or	al,ah
 		out	PORT_SPEAKER,al
 @@exit:		pop	es
