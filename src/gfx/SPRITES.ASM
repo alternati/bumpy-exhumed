@@ -17,6 +17,17 @@
 ; The blitters patch their own code: the 'mov ax,0 / jmp ax'
 ; at cblt_and_entry_patch, cblt_or_entry_patch, cblt_or_words_patch, cblt_and_words_patch, eblt_handler_patch and tblt_handler_patch get handler offsets from the
 ; tables at the end (T3217...T333B). cs: variables live at w_0DED, w_11D5 and b_320E.
+; Offers: _draw_page_ptr, _draw_page_ptr_seg, _draw_base_off, _draw_base_seg, _spr_src_off, _spr_dst_off,
+;   _cga_mask_seg_add, _spr_work_ptr, _spr_work_buf, _flip_table, _spr_one_list, _spr_one_list_seg,
+;   _cga_color_map, _sprite_list, _sprite_list_seg, _clip_left, _clip_x2_or_w, _clip_top, _clip_y2_or_h,
+;   _clip_w_or_x2, _clip_h_or_y2, _spr_dst_col, _spr_dst_row, _spr_skip_rows, _spr_skip_cols, _spr_col,
+;   _spr_row, _blit_desc, _blit_src_seg, _blit_mask_off, _blit_mask_seg, _blit_dst_off, _blit_dst_seg,
+;   _blit_src_stride, _blit_dst_stride, _blit_width, _blit_rows, _blit_mode, _blit_shift,
+;   _blit_clip_flags, _cga_rect_show, _cga_spr_list_set, _cga_spr_list_draw, _cga_spr_clip, _cga_spr_draw,
+;   _ega_spr_image_fixup, _ega_spr_list_set, _ega_spr_list_draw, _ega_spr_clip, _ega_spr_draw, _ega_blit,
+;   _tdy_blit, _sprite_bank_fixup_far, _blit_desc_draw_far, _rect_show_far, _sprite_list_draw_far,
+;   _clip_rect_set_far, _draw_page_set_far, _sprite_list_prep_far, _flip_table_init_far, _sprite_draw_far.
+; Needs: _video_mode, _screen_pages.
 		JUMPS
 _DATA		segment word public 'DATA'
 _DATA		ends

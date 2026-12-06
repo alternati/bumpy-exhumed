@@ -3,6 +3,8 @@
 ; Huge-pointer arithmetic for the C code: the whole far code segment at paragraph 0CDAh.
 ; A far pointer is ES:DI on entry and DX:AX on return, normalized (offset 0..15).
 ; The routines save DI, SI, BP, DS and ES and point DS at DGROUP, though none touches data.
+; Offers: _farptr_add_far, _farptr_sub_far, _farptr_norm_far.
+; Needs: nothing from other modules.
 		JUMPS
 
 ; DGROUP data of the graphics driver (used only by segment 0AB9h): placed here by

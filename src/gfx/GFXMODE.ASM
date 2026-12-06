@@ -16,6 +16,17 @@
 ; order); _video_menu_far can only choose 1 or 2, which share every handler but the palette ones.
 ; Not live in this release: every handler and table entry for modes 0 (CGA), 3 (Tandy), 4 (MCGA)
 ; and 5 (VGA256). GFXMODE's _mode_avail is 0,1,1,0,0,0 and nothing writes it; the menu tests F2 and F3 only.
+; Offers: _menu_title_str, _menu_mode_strs, _g_530E, _g_530F, _rect_queue_cnt, _palette_table,
+;   _palette_table_seg, _rect_queue, _screen_pages, _screen_pages_seg, _video_mode, _blt_src_kind,
+;   _blt_dst_kind, _blt_dst_x, _blt_src_x, _blt_dst_h, _blt_src_h, _blt_dst_stride, _blt_src_stride,
+;   _blt_dst_y, _blt_src_y, _blt_w, _blt_h, _pal_store_jt, _pal_show_jt, _mode_set_jt, _page_init_jt,
+;   _page_flip_jt, _rect_xshift_jt, _mode_avail, _text_char_end_nop, _blt_setup, _blt_set_ptrs,
+;   _fill_plane_pattern, _vga_regs_load, _gfx_nop_far, _rect_queue_clear_far, _palette_store_far,
+;   _gfx_mode_set_far, _palette_table_set_far, _screen_pages_init_far, _palette_apply_far,
+;   _video_menu_far, _page_flip_far, _rect_queue_add_far, _blt_setup, _blt_set_ptrs, _palette_entry_ofs,
+;   _fill_plane_pattern, _palette_store_ega, _palette_store_vga, _vga_regs_load, _palette_apply_ega,
+;   _palette_apply_vga, _page_flip_crtc.
+; Needs: _dosmem_alloc_far, _farptr_norm_far, _key_test_retf, _kbd_flush_retf, _blit_desc_draw_far.
 		JUMPS
 
 

@@ -4,6 +4,10 @@
 ; error messages), game-port reading timed with PIT channel 0, and an int 9
 ; keyboard handler that keeps a key-down table and calls a hook.
 ; Linked into the C code's _TEXT. DS is loaded with DGROUP by hand throughout.
+; Offers: _joy_init, _joy_define, _joy_def_set, _joy_test, _joy_status, _joy_stick_bits, _joy_calibrate,
+;   _joy_read_pos, _joy_port_read, _kb_install, _kb_remove, _key_down, _key_test, _key_wait_down,
+;   _dos_getch, _kbd_flush, _kb_hook_set.
+; Needs: nothing from other modules.
 		JUMPS
 		LOCALS
 		.model	compact

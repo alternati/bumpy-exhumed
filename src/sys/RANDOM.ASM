@@ -2,6 +2,8 @@
 ; /* opts: /ml */
 ; Pseudo-random number generator: the whole far code segment at paragraph 0CE5h.
 ; The state is three DGROUP words; both routines save DI, SI, BP, DS and ES.
+; Offers: _rnd_value, _rnd_mix_b, _rnd_mix_c, _rnd_seed_far, _rnd_word_far.
+; Needs: nothing from other modules.
 		JUMPS
 
 _DATA		segment word public 'DATA'

@@ -2,6 +2,8 @@
 ; /* opts: /ml */
 ; Fingerprint probe for the assembler: the last routine of the code segment at paragraph 0C28h.
 ; JUMPS is proven: without it the first forward jcc loses its three padding nops.
+; Offers: _upk_check_header.
+; Needs: nothing from other modules.
 		JUMPS
 
 PROBE_TEXT	segment byte public 'CODE'

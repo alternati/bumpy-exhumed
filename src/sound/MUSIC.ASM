@@ -33,6 +33,17 @@
 ; music_stop(), midi_drum_on(note, velocity); adlib_sfx(patch, note, velocity) has no caller.
 ; The state is kept in cs: variables (labels Lxxxx are _TEXT offsets), so the handlers need
 ; no DS; DGROUP is loaded by hand where the data segment is used.
+; Offers: _adlib_op_ofs, _blit_mem_to_mem, _blit_mem_to_page, _music_silence, _song_ev_escape,
+;   _song_ev_sysex, _song_ev_channel, _song_tick, _song_timer_start, _song_timer_restart, _mpu_send_run,
+;   _song_track_step, _song_tracks_prime, _song_start, _song_parse, _midi_read_varlen, _music_detect,
+;   _music_set_device, _music_force_device, _music_play, _music_playing, _music_stop, _mpu_write,
+;   _midi_drum_on, _midi_send_msg3, _song_ptr_norm, _spk_io_delay, _mpu_send_ctrl_7f, _mpu_detect,
+;   _mpu_notes_off, _mpu_ev_escape, _mpu_ev_sysex, _mpu_ev_channel, _adlib_detect, _adlib_program,
+;   _adlib_bank_patch, _adlib_load_patch, _adlib_notes_off, _adlib_ev_escape, _adlib_ev_sysex,
+;   _adlib_ev_channel, _adlib_ev_program, _adlib_ev_note_on, _adlib_reset, _adlib_probe, _adlib_write,
+;   _adlib_status, _adlib_note, _spk_notes_off, _spk_tick, _spk_set_divisor, _spk_ev_escape,
+;   _spk_ev_sysex, _spk_ev_channel, _spk_ev_program, _adlib_sfx.
+; Needs: _tick_chan_start, _tick_chan_stop, _blit_mem_to_mem_far, _blit_mem_to_page_far.
 		JUMPS
 		LOCALS
 		.model	compact

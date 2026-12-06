@@ -5,6 +5,13 @@
 ; near keyboard routines (for the far segment 102Ch), and C-callable near
 ; wrappers that load register arguments from the stack for the far routines
 ; of segment 0AB9h.
+; Offers: _sound_menu, _key_test_far, _kbd_flush_far, _text_char_w, _text_widest_char, _text_colors_set,
+;   _font_set, _text_x_get, _text_y_get, _text_reset, _text_putc, _text_print, _text_page_set,
+;   _text_window_set, _text_goto, _text_line_h_set, _text_str_w, _vsync_wait.
+; Needs: _sound_menu_far, _vsync_wait_far, _text_char_w_far, _text_widest_char_far, _text_colors_set_far,
+;   _font_set_far, _text_x_get_far, _text_y_get_far, _text_reset_far, _text_putc_far, _text_print_far,
+;   _text_page_set_far, _text_window_set_far, _text_goto_far, _text_line_h_set_far, _text_str_w_far,
+;   _key_test, _kbd_flush.
 		JUMPS
 		LOCALS
 		.model	compact

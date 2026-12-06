@@ -18,6 +18,11 @@
 ; and 5 (VGA256). GFXMODE's _mode_avail is 0,1,1,0,0,0 and nothing writes it; the menu tests F2 and F3 only.
 ; The request block (far pointer in DX:AX at the far entries, ES:DI inside) is described at
 ; _blt_setup in GFXMODE.ASM.
+; Offers: _blt_mm_op_jt, _blt_mm_mode_jt, _blt_mm_planar, _blt_mm_copy, _blt_mm_copy_plane,
+;   _blt_mm_masked, _blt_mm_and, _blt_mm_or, _blt_mm_xor, _blit_mem_to_mem_far.
+; Needs: _dosmem_alloc_far, _farptr_norm_far, _key_test_retf, _kbd_flush_retf, _blit_desc_draw_far,
+;   _video_mode, _blt_src_kind, _blt_dst_kind, _blt_dst_h, _blt_src_h, _blt_dst_stride, _blt_src_stride,
+;   _blt_w, _blt_h, _blt_setup, _blt_set_ptrs.
 		JUMPS
 
 

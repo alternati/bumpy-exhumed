@@ -7,6 +7,9 @@
 ; and DISKIO's, is the alignment of this module's empty _TEXT. TASM's .model gives _TEXT word
 ; alignment; every Turbo C byte-aligns it, and no compiler at hand gives DISKIO's bytes with a
 ; word-aligned _TEXT. GAMEDAT1 or GAMEDAT2 in this role would link the same: open which.
+; Offers: _tanim_slot0, _tanim_slot1, _tanim_slot2, _tanim_slot_end, _tanim_slots, _wanim_slot0,
+;   _wanim_slot1, _wanim_slot2, _wanim_slot3, _wanim_slot_end, _wanim_slots, _joy0_def.
+; Needs: nothing from other modules.
 		.model	compact
 		.code
 		.data

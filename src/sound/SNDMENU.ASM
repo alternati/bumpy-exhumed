@@ -3,6 +3,8 @@
 ; Start-up video setup: the whole far code segment at paragraph 102Ch.
 ; Sets 80x25 text mode, prints a title and the menu lines whose flags are set,
 ; then waits for one of F5..F8 (scan codes 3Fh..42h) and stores the choice.
+; Offers: _sound_menu_title_str, _sound_menu_dev_strs, _sound_dev, _sound_menu_dev_shown, _sound_menu_far.
+; Needs: _key_test_far, _kbd_flush_far.
 		JUMPS
 
 _DATA		segment word public 'DATA'

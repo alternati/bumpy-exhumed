@@ -19,6 +19,14 @@
 ;   _upk_type12_bitmask, _upk_check_header (carry set = bad header); state in the public _upk_* words.
 ; Depends on (extrn, far): _farptr_add_far and _farptr_sub_far (ES:DI +/- BX:AX -> DX:AX) and
 ;   _farptr_norm_far (ES:DI -> DX:AX normalized), the huge-pointer routines.
+; Offers: _upk_ptr_a_off, _upk_ptr_a_seg, _upk_ptr_b_off, _upk_ptr_b_seg, _upk_ptr_c_off, _upk_ptr_c_seg,
+;   _upk_srcend_off, _upk_srcend_seg, _upk_src_off, _upk_src_seg, _upk_limit_off, _upk_limit_seg,
+;   _upk_buf_off, _upk_buf_seg, _upk_n_lo, _upk_n_hi, _upk_tmp_lo, _upk_tmp_hi, _upk_wrap_lo,
+;   _upk_wrap_hi, _upk_aux_lo, _upk_aux_hi, _upk_key, _upk_size_lo, _upk_size_hi, _upk_inlen_lo,
+;   _upk_inlen_hi, _upk_cur_byte, _upk_stop_off, _upk_stop_seg, _upk_type, _upk_outlen_lo, _upk_outlen_hi,
+;   _upk_handlers, _upk_type_ok, _upk_tail_buf, _unpack_chunks_far, _upk_move_to_top, _upk_type_nop,
+;   _upk_type4_rle, _upk_type12_bitmask, _upk_check_header.
+; Needs: _farptr_add_far, _farptr_sub_far, _farptr_norm_far.
 		JUMPS
 
 _DATA		segment word public 'DATA'

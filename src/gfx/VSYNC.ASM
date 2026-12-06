@@ -3,6 +3,9 @@
 ; Wait for a vertical retrace: the whole far code segment at paragraph 1036h.
 ; _vsync_wait_far dispatches through a near table in DGROUP (one entry per video
 ; adapter type, indexed by _video_mode) to the routine for that adapter.
+; Offers: _vsync_wait_jt, _vsync_wait_far, _vsync_wait_crt, _vsync_none_tandy, _vsync_none_mcga,
+;   _vsync_wait_mono.
+; Needs: _video_mode.
 		JUMPS
 
 _DATA		segment word public 'DATA'

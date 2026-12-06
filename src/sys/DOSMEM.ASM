@@ -2,6 +2,8 @@
 ; /* opts: /ml */
 ; DOS memory blocks for the C code: the whole far code segment at paragraph 0CD5h.
 ; The routines save DI, SI, BP, DS and ES; none touches data.
+; Offers: _dosmem_alloc_far, _dosmem_free_far.
+; Needs: nothing from other modules.
 		JUMPS
 
 ; DGROUP data of the graphics driver (used only by segment 0AB9h): placed here by

@@ -2,6 +2,8 @@
 ; /* opts: /ml */
 ; C-callable near wrappers in _TEXT for the DOS memory routines of the far
 ; segment 0CD5h: the arguments go from the stack into registers.
+; Offers: _dosmem_alloc, _dosmem_free.
+; Needs: _dosmem_alloc_far, _dosmem_free_far.
 		JUMPS
 		LOCALS
 		.model	compact

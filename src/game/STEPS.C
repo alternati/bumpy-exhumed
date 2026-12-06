@@ -1025,10 +1025,14 @@ unsigned char password_input(unsigned char row, unsigned char col)
     char *q;
     int ch;
 
+    /* The blink rectangle: one cell on the visible page. */
     blt_work->dpage = 0;
     blt_work->mode = BLT_COPY;
     blt_work->cw = 1;
     blt_work->ch = 2;
+    /* The six letters are kept in the string literal "AAAAAA" itself: the program writes into its own
+       literal (a port must give it a buffer). ch is the sprite of the letter under the cursor, character +
+       175h (1B6h is A). */
     pos = blink = 0;
     p = msg[0];
     for (k = 0; k < 6; k++)
@@ -1038,6 +1042,9 @@ unsigned char password_input(unsigned char row, unsigned char col)
     blt_work->x = col;
     blt_work->y = row << 1;
     letter_entry_draw(row << 4, col, ch, 1);
+    /* Until fire. Up and down step the letter through sprites 1ACh to 1D0h; sprite 1D0h (the place of [)
+       stands for a full stop, which is what is stored. Left and right store the letter and move the cursor
+       over the six places. With no key the letter blinks, 8 frames off and 8 on. */
     while (((key = joy_test(0)) & 0x10) != 0x10) {
         if ((key & 1) && ch > 0x1AC) {
             ch--;
@@ -1095,6 +1102,7 @@ unsigned char password_input(unsigned char row, unsigned char col)
         }
     }
     sprite_draw(b_glyph);
+    /* Compare with the eight passwords: the answer is the index + 2, the world it opens, or 0. */
     k = found = 0;
     for (; k < 8 && !found; k++) {
         q = passwords[k];

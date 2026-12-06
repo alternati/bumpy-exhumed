@@ -20,6 +20,15 @@
 ; order); _video_menu_far can only choose 1 or 2, which share every handler but the palette ones.
 ; Not live in this release: every handler and table entry for modes 0 (CGA), 3 (Tandy), 4 (MCGA)
 ; and 5 (VGA256). GFXMODE's _mode_avail is 0,1,1,0,0,0 and nothing writes it; the menu tests F2 and F3 only.
+; Offers: _text_font, _text_font_seg, _text_fg_planes, _text_bg_planes, _text_glyph_buf, _text_win_x0,
+;   _text_win_y0, _text_win_x1, _text_win_y1, _text_line_h, _text_page, _text_x, _text_y, _text_color_fns,
+;   _text_char_fns, _page_blit_req, _text_char_w_far, _text_widest_char_far, _text_colors_set_far,
+;   _font_set_far, _text_x_get_far, _text_y_get_far, _text_reset_far, _text_putc_far, _text_print_far,
+;   _text_page_set_far, _text_window_set_far, _text_goto_far, _text_line_h_set_far, _text_str_w_far,
+;   _text_glyph_blit, _font_glyph_ptr, _text_colors_planar, _text_color_to_planes, _text_clip_test,
+;   _text_glyph_buf_clear, _text_glyph_setup, _text_glyph_edge_mask, _text_char_planar.
+; Needs: _dosmem_alloc_far, _farptr_norm_far, _key_test_retf, _kbd_flush_retf, _blit_desc_draw_far,
+;   _screen_pages, _screen_pages_seg, _video_mode, _text_char_end_nop.
 		JUMPS
 
 
