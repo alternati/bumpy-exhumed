@@ -1222,25 +1222,25 @@ void ball_longhop_left(void)
     sfx_play(sound_dev != SND_MT32 ? SFX_LONGHOP : SFXM_LONGHOP);
     if (!column_of_ball) {
         the_wall = 0x1F;
-        ball_set_path(0x38);
+        ball_set_path(PATH_LHOP_L_STOP1);
     } else {
         cell_get_wall(b_wanim_square = cell_ix - 1);
-        if (wallpath_1a1[the_wall] == 0x38)
-            ball_set_path(0x38);
+        if (wallpath_1a1[the_wall] == PATH_LHOP_L_STOP1)
+            ball_set_path(PATH_LHOP_L_STOP1);
         else {
             cell_get_tile(cell_ix - 1);
             if (m_tile == TILE_BLOCK)
-                ball_set_path(0x3A);
+                ball_set_path(PATH_LHOP_L_BLOCK1);
             else if (column_of_ball == 1) {
                 the_wall = 0x1F;
-                ball_set_path(0x34);
+                ball_set_path(PATH_LHOP_L_STOP2);
             } else {
                 cell_get_wall(b_wanim_square = cell_ix - 2);
-                if (wallpath_1a2[the_wall] == 0x34)
-                    ball_set_path(0x34);
+                if (wallpath_1a2[the_wall] == PATH_LHOP_L_STOP2)
+                    ball_set_path(PATH_LHOP_L_STOP2);
                 else {
                     cell_get_tile(cell_ix - 2);
-                    ball_set_path(m_tile == TILE_BLOCK ? 0x36 : 0x1A);
+                    ball_set_path(m_tile == TILE_BLOCK ? PATH_LHOP_L_BLOCK2 : PATH_LHOP_L);
                 }
             }
         }
@@ -1255,25 +1255,25 @@ void ball_longhop_right(void)
     sfx_play(sound_dev != SND_MT32 ? SFX_LONGHOP : SFXM_LONGHOP);
     if (column_of_ball == BOARD_LAST_COL) {
         the_wall = 0x1F;
-        ball_set_path(0x39);
+        ball_set_path(PATH_LHOP_R_STOP1);
     } else {
         cell_get_wall(b_wanim_square = cell_ix);
-        if (wallpath_1b1[the_wall] == 0x39)
-            ball_set_path(0x39);
+        if (wallpath_1b1[the_wall] == PATH_LHOP_R_STOP1)
+            ball_set_path(PATH_LHOP_R_STOP1);
         else {
             cell_get_tile(cell_ix + 1);
             if (m_tile == TILE_BLOCK)
-                ball_set_path(0x3B);
+                ball_set_path(PATH_LHOP_R_BLOCK1);
             else if (column_of_ball == 6) {
                 the_wall = 0x1F;
-                ball_set_path(0x35);
+                ball_set_path(PATH_LHOP_R_STOP2);
             } else {
                 cell_get_wall(b_wanim_square = cell_ix + 1);
-                if (wallpath_1b2[the_wall] == 0x35)
-                    ball_set_path(0x35);
+                if (wallpath_1b2[the_wall] == PATH_LHOP_R_STOP2)
+                    ball_set_path(PATH_LHOP_R_STOP2);
                 else {
                     cell_get_tile(cell_ix + 2);
-                    ball_set_path(m_tile == TILE_BLOCK ? 0x37 : 0x1B);
+                    ball_set_path(m_tile == TILE_BLOCK ? PATH_LHOP_R_BLOCK2 : PATH_LHOP_R);
                 }
             }
         }
@@ -1591,14 +1591,14 @@ void ball_hop_left_8(void)
     the_wall = 0;
     if (!column_of_ball) {
         the_wall = 0x1F;
-        ball_set_path(0x14);
+        ball_set_path(PATH_HOP8_L_EDGE);
     } else {
         cell_get_wall(b_wanim_square = cell_ix - 1);
-        if ((wpath = wallpath_08[the_wall]) != 8)
+        if ((wpath = wallpath_08[the_wall]) != PATH_HOP8_L)
             ball_set_path(wpath);
         else {
             cell_get_tile(b_wanim_square);
-            ball_set_path(m_tile == TILE_BLOCK ? 0x18 : 8);
+            ball_set_path(m_tile == TILE_BLOCK ? PATH_HOP8_L_BLOCK : PATH_HOP8_L);
         }
     }
     ball_path_handler();
@@ -1612,14 +1612,14 @@ void ball_hop_right_9(void)
     the_wall = 0;
     if (column_of_ball == BOARD_LAST_COL) {
         the_wall = 0x1F;
-        ball_set_path(0x15);
+        ball_set_path(PATH_HOP9_R_EDGE);
     } else {
         cell_get_wall(b_wanim_square = cell_ix);
-        if ((wpath = wallpath_09[the_wall]) != 9)
+        if ((wpath = wallpath_09[the_wall]) != PATH_HOP9_R)
             ball_set_path(wpath);
         else {
             cell_get_tile(cell_ix + 1);
-            ball_set_path(m_tile == TILE_BLOCK ? 0x19 : 9);
+            ball_set_path(m_tile == TILE_BLOCK ? PATH_HOP9_R_BLOCK : PATH_HOP9_R);
         }
     }
     ball_path_handler();

@@ -108,6 +108,8 @@ struct s_pal { char hdr[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
 #define PATH_FALL       4       /* set by ball_fall */
 #define PATH_REST       5       /* ends in ball_rest_wait */
 #define PATH_RISE_TOP   6       /* set by ball_up_path on the top row, where no tile is above */
+#define PATH_HOP8_L     8       /* set by ball_hop_left_8 when nothing is in the way (wallpath_08 keeps it) */
+#define PATH_HOP9_R     9       /* set by ball_hop_right_9, as PATH_HOP8_L */
 #define PATH_HANG       0x0A    /* ends in ball_hang_end */
 #define PATH_HANG_WAIT  0x0B    /* ends in ball_hang_wait */
 #define PATH_UNHANG     0x0C    /* ends in ball_unhang_end */
@@ -117,8 +119,14 @@ struct s_pal { char hdr[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
 #define PATH_BURST      0x10    /* ends in ball_burst_end (so does 2Ch) */
 #define PATH_HOP_L_EDGE 0x12    /* set by ball_hop_left in column 0 */
 #define PATH_HOP_R_EDGE 0x13    /* set by ball_hop_right in the last column */
+#define PATH_HOP8_L_EDGE 0x14   /* set by ball_hop_left_8 in column 0 */
+#define PATH_HOP9_R_EDGE 0x15   /* set by ball_hop_right_9 in the last column */
 #define PATH_HOP_L_BLOCK 0x16   /* set by ball_hop_left beside a TILE_BLOCK */
 #define PATH_HOP_R_BLOCK 0x17   /* set by ball_hop_right beside a TILE_BLOCK */
+#define PATH_HOP8_L_BLOCK 0x18  /* set by ball_hop_left_8 beside a TILE_BLOCK */
+#define PATH_HOP9_R_BLOCK 0x19  /* set by ball_hop_right_9 beside a TILE_BLOCK */
+#define PATH_LHOP_L     0x1A    /* set by ball_longhop_left when both cells to the left are free */
+#define PATH_LHOP_R     0x1B    /* set by ball_longhop_right, as PATH_LHOP_L */
 #define PATH_LIFT_WAIT  0x1C    /* ends in ball_lift_wait */
 #define PATH_FLY_L      0x25    /* set by ball_left_25; ends in ball_fly_l_end, which sets it again */
 #define PATH_FLY_R      0x26    /* set by ball_right_26; ends in ball_fly_r_end */
@@ -129,6 +137,14 @@ struct s_pal { char hdr[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
 #define PATH_FELL_OFF   0x2D    /* set by ball_fall_off; ends in ball_fell_off_end */
 #define PATH_DYING      0x2E    /* set by the kill steps; ends in ball_dying_step */
 #define PATH_EXIT       0x30    /* ends in ball_exit_end */
+#define PATH_LHOP_L_STOP2 0x34  /* set by ball_longhop_left: the board's edge or a wall (wallpath_1a2) after one cell */
+#define PATH_LHOP_R_STOP2 0x35  /* set by ball_longhop_right, as PATH_LHOP_L_STOP2 (wallpath_1b2) */
+#define PATH_LHOP_L_BLOCK2 0x36 /* set by ball_longhop_left: a TILE_BLOCK two cells to the left */
+#define PATH_LHOP_R_BLOCK2 0x37 /* set by ball_longhop_right: a TILE_BLOCK two cells to the right */
+#define PATH_LHOP_L_STOP1 0x38  /* set by ball_longhop_left: the board's edge or a wall (wallpath_1a1) at once */
+#define PATH_LHOP_R_STOP1 0x39  /* set by ball_longhop_right, as PATH_LHOP_L_STOP1 (wallpath_1b1) */
+#define PATH_LHOP_L_BLOCK1 0x3A /* set by ball_longhop_left: a TILE_BLOCK in the next cell to the left */
+#define PATH_LHOP_R_BLOCK1 0x3B /* set by ball_longhop_right: a TILE_BLOCK in the next cell to the right */
 /* Tile numbers (s_level.tile[], and g_tileu, the tile under the ball), only those a handler proves:
    the others stay numbers in the code. */
 #define TILE_NONE       0       /* no tile: ball_land lets the ball fall */
