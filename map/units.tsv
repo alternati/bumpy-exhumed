@@ -4,6 +4,7 @@
 # kind: c, asm, library (no table: the link takes it from the toolchain), data (no code).
 C0C	library	0000	0000	0203	C0C.OBJ byte for byte (mapsmall); DS:0000-008F is its _DATA
 STARTUP	c	0000	0203	0BF9	file A: -N C. _DATA DS:0090-0639 (tables, then its literal pool, strings used by 0x06A9 and 0x0816); BSS DS:6BBA-~75ED, referenced only from 0x0203-0x0BF8 apart from shared globals. Ends where 0x0BF9 and 0x0C18 switch to B's BSS (0x0A90 and 0x0B88 still use A's DS:6FA6, DS:0574)
+GLOBALS	data	-	-	-	data-only C file split from GAME: the _BSS block DS:791A-A1B3 (no _DATA); linked just before GAME
 GAME	c	0000	0BF9	4263	file B: -N C. _DATA DS:063A-1359 (tables, the local initialisers DS:119E-11E5 of sub_10D9D, 10F7A, 111EB, 135A5 and 14015 in code order, then its pool used by sub_14015). End: B1/B2 tests (docs/MATCHING.md) put everything through sub_14015 in this file; the cut is somewhere in [sub_14263, sub_15C87], and no byte depends on where. It is placed at sub_15C87 by convention
 BALLMOVE	c	0000	4263	4B4E	split from GAME at ball_set_path (code only; the cut is free between sub_14263 and sub_15C87)
 MONSTER	c	0000	4B4E	5181	split from GAME at mon_calc_rect (code only; the cut is free between sub_14263 and sub_15C87)

@@ -45,6 +45,7 @@ def module_order():
             'GFXTEXT', 'VSYNC', 'FARSTUBS']
     order = [m for m in order if m not in tail] + tail
     assert sorted(order) == sorted(code[:i] + data + code[i:])
+    order.insert(order.index('GAME'), 'GLOBALS')     # The game's variables (the _BSS block), before GAME
     return order
 
 

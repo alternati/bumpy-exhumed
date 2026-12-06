@@ -10,7 +10,7 @@ sub_180BC = "void sub_180BC(void *);"
 [[header]]
 name = "game.h"
 desc = "the game: the board, the ball, the monster, drawing them (GAME and the modules split from it)"
-stems = ["GAME", "BALLMOVE", "MONSTER", "GFXSETUP", "HISCORE"]
+stems = ["GLOBALS", "GAME", "BALLMOVE", "MONSTER", "GFXSETUP", "HISCORE"]
 [[header]]
 name = "anim.h"
 desc = "board animations and sound effects (STEPS, PATHSTEP, BOARDFX, SFX), and the data tables (GAMEDAT1, GAMEDAT2, ANIMSLOT)"

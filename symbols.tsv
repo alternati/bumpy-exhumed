@@ -29,7 +29,6 @@ _b_glyph	DS:792E	provisional
 _b_mark_pos_tab	DS:8554	provisional
 _b_mon_step_cnt	DS:8563	provisional
 _b_mon_steps_left0	DS:A1B0	provisional
-_b_never_used_f0	DS:8567	provisional
 _b_speed1_img	DS:824E	provisional
 _b_tanim_step_cur	DS:A0BE	provisional
 _b_unread_byte_w0	DS:75E2	provisional
@@ -400,7 +399,6 @@ _buffers_free	0000:0569	provisional
 _bumbufv0	DS:75DE	provisional
 _bumtab80	DS:6BF2	provisional
 _c_not_read	DS:6BCE	provisional
-_c_pad0	DS:791B	provisional
 _c_unread0	DS:6BC0	provisional
 _c_unread_a0	DS:6BF8	provisional
 _c_wr_only_0	DS:6BEC	provisional
@@ -527,7 +525,6 @@ _file_table_set	0000:7307	provisional
 _file_write	0000:748A	provisional
 _filelength	0000:A033	provisional
 _files_load_game	0000:2EF8	provisional
-_fill41	DS:792B	provisional
 _fill_plane_and	0AB9:00E4	provisional
 _fill_plane_pattern	0AB9:05CF	provisional
 _fill_plane_store	0AB9:0047	provisional
@@ -551,12 +548,10 @@ _g_blt_b_desc	DS:74F4	provisional
 _g_col_of_cell_ix	DS:9B9A	provisional
 _g_filler_v0	DS:6CA5	provisional
 _g_filler_x0	DS:6FAB	provisional
-_g_filler_x1	DS:8553	provisional
 _g_filler_z0	DS:731C	provisional
 _g_finished_board	DS:9D30	provisional
 _g_mon_script_ptr	DS:A0BA	provisional
 _g_monpath_cur	DS:8562	provisional
-_g_never_used_j0	DS:8573	provisional
 _g_padding_w0	DS:75CA	provisional
 _g_palette_of_pic	DS:9B96	provisional
 _g_path	DS:792C	provisional
@@ -581,10 +576,6 @@ _gfx_mode_set	0000:7BA7	provisional
 _gfx_mode_set_far	0AB9:01FF	provisional
 _gfx_nop	0000:7B76	provisional
 _gfx_nop_far	0AB9:01C0	provisional
-_h_fill80	DS:A0DD	provisional
-_h_fill90	DS:A0E3	provisional
-_h_filler_50	DS:A1B3	provisional
-_h_pad_r0	DS:823E	provisional
 _hang_sprites	DS:1664	provisional
 _harderr	0000:A0E9	provisional
 _hiscore_list	0000:57E1	provisional
@@ -788,11 +779,6 @@ _num_items	DS:A0CF	provisional
 _num_sprite_draw	0000:603D	provisional
 _num_text_draw	0000:0816	provisional
 _open	0000:A21C	provisional
-_p_fill90	DS:A1AB	provisional
-_p_pad90	DS:9D31	provisional
-_pad1	DS:8245	provisional
-_pad40	DS:7925	provisional
-_pad_30	DS:792D	provisional
 _page_blit_req	DS:695E	provisional
 _page_copy	0000:5181	provisional
 _page_flip	0000:7BDD	provisional
@@ -1391,7 +1377,6 @@ _vsync_wait_crt	1036:0015	provisional
 _vsync_wait_far	1036:0000	provisional
 _vsync_wait_jt	DS:6976	provisional
 _vsync_wait_mono	1036:0025	provisional
-_w_padding_z0	DS:855F	provisional
 _wall_match_check	0000:6183	provisional
 _wall_open_queue	DS:0886	provisional
 _wall_open_step	0000:629C	provisional

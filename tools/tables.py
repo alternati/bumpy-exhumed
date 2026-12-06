@@ -46,7 +46,7 @@ def main():
                 f = l.rstrip('\n').split('\t'); names[int(f[0], 16)] = f[1]
     os.makedirs('targets', exist_ok=True)
     for name, kind, para, start, end, evidence in units:
-        if kind == 'data' and name in ('GAMEDAT1', 'GAMEDAT2', 'ANIMSLOT'):
+        if kind == 'data' and name in ('GLOBALS', 'GAMEDAT1', 'GAMEDAT2', 'ANIMSLOT'):
             # a data-only C file: an empty table, so that match.py accepts an object without code
             with open(f'targets/{name}.tsv', 'w') as f:
                 f.write(f'# segment {name} base 0x0 size 0x0 org 0x0\n')

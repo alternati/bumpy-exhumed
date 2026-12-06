@@ -1,0 +1,2 @@
+# segment GLOBALS base 0x0 size 0x0 org 0x0
+# data-only unit (map/units.tsv): Data-only C file split from GAME: the _BSS block DS:791A-A1B3 (no _DATA); linked just before GAME

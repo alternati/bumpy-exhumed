@@ -9,120 +9,7 @@ struct s_level;
 struct s_obj;
 struct s_pal;
 
-/* GAME.C: GAME */
-void ball_path_handler(void);
-char life_lose(void);
-void ball_land_keys(void);
-void ball_reset(void);
-void level_copy(void);
-void map_entry_set(void);
-void speed_wait(void);
-void ball_hop_left_8(void);
-void ball_on_keys(void);
-void ball_go_up(void);
-void ball_fall(void);
-void ball_save_bg(void);
-void ball_fly_l_end(void);
-void ball_fly_r_end(void);
-void ball_stay_down(void);
-void ball_hop_left(void);
-void ball_hop_right(void);
-void ball_up_path(void);
-void ball_read_tile(void);
-void ball_restore_bg(void);
-void ball_draw(void);
-void ball_keep_rect(void);
-extern struct s_obj *blt_restarea;
-extern struct s_obj *blt_cell_bg;
-extern struct s_obj *blt_tile_bg_tmp;
-extern struct s_obj *blt_tile_mask;
-extern unsigned char ega_map_menu[16];
-extern unsigned char *menu_speed_imgs[3];
-extern unsigned char *ega_map_world_tab[9];
-void map_marks_draw(void);
-void map_go_up(void);
-void map_go_down(void);
-void map_go_left(void);
-void map_go_right(void);
-unsigned char map_enter_level(void);
-extern unsigned char ega_map_worlds[9][16];
-extern int protect_pal[16];
-extern unsigned char protect_state;
-extern unsigned char *map_nodes_tab[9];
-extern int *map_marks_tab[9];
-void copy_protect(void);
-void sprites_setup(void);
-void files_load_game(void);
-unsigned char menu_run(void);
-void map_run(void);
-void gameover_show(void);
-void level_setup(void);
-void mon_keep_rect(void);
-void mon_save_bg(void);
-void mon_restore_bg(void);
-void ball_path_step(void);
-void tileanim_step(void);
-void wallanim_step(void);
-void cell_refresh(void);
-void tileanim_render(void);
-void wallanim_render(void);
-void tileanim_show(void);
-void wallanim_show(void);
-void mon_draw(void);
-void game_keys(void);
-void exit_blink_tick(void);
-unsigned char world_all_done(void);
-void game_won_show(void);
-void password_show(void);
-void world_load(void);
-void key_wait(void);
-extern void (*mon_after_path[11])(void);
-extern struct s_obj *blt_tile_bg;
-extern struct s_obj *blt_save70;
-void screen_wipe(void);
-extern struct s_obj *blt_wall_bg;
-extern struct s_obj *blt_wall_mask;
-extern struct s_obj *blt_save71;
-extern unsigned char ega_map_title[16];
-void title_music(void);
-extern unsigned char ega_map_score[16];
-extern int map_enter_path[67];
-void map_ball_rect(void);
-extern int title_wait_seed;
-extern struct s_obj *blt_rest70;
-void title_show(void);
-void ball_path_end(void);
-void ball_caught(void);
-void input_poll(void);
-void ball_longhop_left(void);
-extern struct s_obj *blt_rest71;
-extern struct s_obj *blt_restl3;
-extern void (*ball_after_path[65])(void);
-void ball_left_25(void);
-void ball_right_26(void);
-extern struct s_obj *blt_savel3;
-extern struct s_obj *blt_savearea;
-extern unsigned char wall_open_queue[50];
-void board_draw_bg(void);
-void map_ball_frame(void);
-void ball_unstick_l(void);
-void ball_land_nokey(void);
-void map_mark_draw(void);
-extern void (*mon_cell_by_path[10])(void);
-void ball_exit_end(void);
-void ball_wall_l_end(void);
-void ball_wall_r_end(void);
-void ball_stuck_r_wait(void);
-void ball_stuck_l_wait(void);
-void ball_burst_end(void);
-void ball_fell_off_end(void);
-void ball_dying_step(void);
-void ball_rise_end(void);
-void ball_rest_wait(void);
-void ball_hang_wait(void);
-void ball_unhang_end(void);
-void ball_teleport(void);
-void ball_land(void);
+/* GLOBALS.C: GLOBALS */
 extern unsigned char cur_life_ball;  /* DS:791A, name chosen */
 extern char c_pad0[1];  /* DS:791B, name chosen */
 extern int map_xpos_cur;  /* DS:791C, name chosen */
@@ -257,6 +144,128 @@ extern unsigned char b_mon_steps_left0;  /* DS:A1B0, name chosen */
 extern unsigned char exit_open_cur;  /* DS:A1B1, name chosen */
 extern unsigned char right_shut;  /* DS:A1B2, name chosen */
 extern char h_filler_50[1];  /* DS:A1B3, name chosen */
+extern char g_never_used_j0[1];  /* DS:8573, name chosen */
+extern unsigned char g_row_of_ball;  /* DS:855C, name chosen */
+extern unsigned char s_anim_timer0;  /* DS:855D, name chosen */
+extern unsigned char column_of_ball;  /* DS:855E, name chosen */
+extern int save_col0;  /* DS:A0CA, name chosen */
+extern int cur_y_cnt;  /* DS:A0CC, name chosen */
+extern unsigned char cur_path_step_ch;  /* DS:792A, name chosen */
+
+/* GAME.C: GAME */
+void ball_path_handler(void);
+char life_lose(void);
+void ball_land_keys(void);
+void ball_reset(void);
+void level_copy(void);
+void map_entry_set(void);
+void speed_wait(void);
+void ball_hop_left_8(void);
+void ball_on_keys(void);
+void ball_go_up(void);
+void ball_fall(void);
+void ball_save_bg(void);
+void ball_fly_l_end(void);
+void ball_fly_r_end(void);
+void ball_stay_down(void);
+void ball_hop_left(void);
+void ball_hop_right(void);
+void ball_up_path(void);
+void ball_read_tile(void);
+void ball_restore_bg(void);
+void ball_draw(void);
+void ball_keep_rect(void);
+extern struct s_obj *blt_restarea;
+extern struct s_obj *blt_cell_bg;
+extern struct s_obj *blt_tile_bg_tmp;
+extern struct s_obj *blt_tile_mask;
+extern unsigned char ega_map_menu[16];
+extern unsigned char *menu_speed_imgs[3];
+extern unsigned char *ega_map_world_tab[9];
+void map_marks_draw(void);
+void map_go_up(void);
+void map_go_down(void);
+void map_go_left(void);
+void map_go_right(void);
+unsigned char map_enter_level(void);
+extern unsigned char ega_map_worlds[9][16];
+extern int protect_pal[16];
+extern unsigned char protect_state;
+extern unsigned char *map_nodes_tab[9];
+extern int *map_marks_tab[9];
+void copy_protect(void);
+void sprites_setup(void);
+void files_load_game(void);
+unsigned char menu_run(void);
+void map_run(void);
+void gameover_show(void);
+void level_setup(void);
+void mon_keep_rect(void);
+void mon_save_bg(void);
+void mon_restore_bg(void);
+void ball_path_step(void);
+void tileanim_step(void);
+void wallanim_step(void);
+void cell_refresh(void);
+void tileanim_render(void);
+void wallanim_render(void);
+void tileanim_show(void);
+void wallanim_show(void);
+void mon_draw(void);
+void game_keys(void);
+void exit_blink_tick(void);
+unsigned char world_all_done(void);
+void game_won_show(void);
+void password_show(void);
+void world_load(void);
+void key_wait(void);
+extern void (*mon_after_path[11])(void);
+extern struct s_obj *blt_tile_bg;
+extern struct s_obj *blt_save70;
+void screen_wipe(void);
+extern struct s_obj *blt_wall_bg;
+extern struct s_obj *blt_wall_mask;
+extern struct s_obj *blt_save71;
+extern unsigned char ega_map_title[16];
+void title_music(void);
+extern unsigned char ega_map_score[16];
+extern int map_enter_path[67];
+void map_ball_rect(void);
+extern int title_wait_seed;
+extern struct s_obj *blt_rest70;
+void title_show(void);
+void ball_path_end(void);
+void ball_caught(void);
+void input_poll(void);
+void ball_longhop_left(void);
+extern struct s_obj *blt_rest71;
+extern struct s_obj *blt_restl3;
+extern void (*ball_after_path[65])(void);
+void ball_left_25(void);
+void ball_right_26(void);
+extern struct s_obj *blt_savel3;
+extern struct s_obj *blt_savearea;
+extern unsigned char wall_open_queue[50];
+void board_draw_bg(void);
+void map_ball_frame(void);
+void ball_unstick_l(void);
+void ball_land_nokey(void);
+void map_mark_draw(void);
+extern void (*mon_cell_by_path[10])(void);
+void ball_exit_end(void);
+void ball_wall_l_end(void);
+void ball_wall_r_end(void);
+void ball_stuck_r_wait(void);
+void ball_stuck_l_wait(void);
+void ball_burst_end(void);
+void ball_fell_off_end(void);
+void ball_dying_step(void);
+void ball_rise_end(void);
+void ball_rest_wait(void);
+void ball_hang_wait(void);
+void ball_unhang_end(void);
+void ball_teleport(void);
+void ball_land(void);
 extern unsigned char ega_map_game[16];
 extern int ball_hit_l;
 extern int ball_hit_r;
@@ -283,7 +292,6 @@ extern unsigned char map_marks_w8[60];
 extern unsigned char map_nodes_w9[126];
 extern unsigned char map_marks_w9[48];
 extern char protect_state_pad;
-extern char g_never_used_j0[1];  /* DS:8573, name chosen */
 extern unsigned char ega_map_ending[16];
 extern unsigned char map_marks_w3[60];
 extern unsigned char map_nodes_w4[126];
@@ -296,12 +304,6 @@ void ball_longhop_right(void);
 void ball_unstick_r(void);
 void ball_hang_end(void);
 void game_run(void);
-extern unsigned char g_row_of_ball;  /* DS:855C, name chosen */
-extern unsigned char s_anim_timer0;  /* DS:855D, name chosen */
-extern unsigned char column_of_ball;  /* DS:855E, name chosen */
-extern int save_col0;  /* DS:A0CA, name chosen */
-extern int cur_y_cnt;  /* DS:A0CC, name chosen */
-extern unsigned char cur_path_step_ch;  /* DS:792A, name chosen */
 
 /* BALLMOVE.C: BALLMOVE */
 void ball_set_path(unsigned char path);
