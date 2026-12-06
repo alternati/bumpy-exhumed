@@ -83,7 +83,7 @@ _blt_mp_planar	proc	far
 _blt_mp_planar	endp
 
 ; _blt_mp_copy: op 0. For each plane (map mask 1, 2, 4, 8) copies _blt_h rows of _blt_w/2 words to the
-; page, then moves the source on one plane and normalises it.
+; page (the row count is the low byte of _blt_h; the end test compares it with CH, the high byte of _blt_w), then moves the source on one plane and normalises it.
 		public	_blt_mp_copy
 _blt_mp_copy	proc	far
 		cld

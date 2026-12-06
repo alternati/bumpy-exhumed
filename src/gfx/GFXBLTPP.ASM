@@ -243,6 +243,9 @@ pp_logic_plane:
 		mov	dx,ds:_blt_h
 		mov	cx,ds:_blt_w
 		mov	dh,cl
+; Fault of the original: for a width of 0 this jcxz leaves before the `pop ds` below, so the exit pops
+; DS into DI, DI into SI, SI into AX and returns to the pushed AX (plane number and bit: 0100h for
+; plane 0) as an address. GFXBLTPM's twin pops DS first and is sound. Read from the code, not run.
 		jcxz	short pp_logic_plane_done
 		pop	ds
 pp_logic_row:
