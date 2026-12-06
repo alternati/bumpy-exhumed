@@ -289,6 +289,10 @@ class started:
 def code_phys(s, ip):
     """(physical address of _TEXT's IP, CS) in session S, from C0's string (DS:4; Exhume's Session.find)"""
     ds4 = s.find(M[1:-1])
+    # Every break of the play tools is placed through here, so the session learns the stack area first
+    # and its b: steps zero the stale IP:CS pairs of their address (Exhume's Session.set_stack): a hold seen
+    # by is_held, wait_held, step_frame or step_loop is then one that happened with the break set
+    s.set_stack(ds4 - 4 + frames.DGROUP_END, 0x10000 - frames.DGROUP_END)
     return ds4 - 4 - frames.DS0_IMAGE + ip, (ds4 - 4 - frames.DS0_IMAGE) >> 4
 
 
