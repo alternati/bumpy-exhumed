@@ -9,7 +9,8 @@ BALLMOVE	c	0000	4263	4B4E	split from GAME at ball_set_path (code only; the cut i
 MONSTER	c	0000	4B4E	5181	split from GAME at mon_calc_rect (code only; the cut is free between sub_14263 and sub_15C87)
 GFXSETUP	c	0000	5181	5681	split from GAME at page_copy (code only; the cut is free between sub_14263 and sub_15C87)
 HISCORE	c	0000	5681	5C87	split from GAME at hiscore_show (code only; the cut is free between sub_14263 and sub_15C87)
-STEPS	c	0000	5C87	695E	file C: -N C, code-only as far as its own references show, except sub_15C87's local initialiser at DS:256A, at the end of DATA135A before that block's strings (ACCESS ... AAAAAA): so its _DATA is (the end of) DATA135A. The start is a convention (see GAME)
+STEPS	c	0000	5C87	6305	file C: -N C, code-only as far as its own references show, except sub_15C87's local initialiser at DS:256A, at the end of DATA135A before that block's strings (ACCESS ... AAAAAA): so its _DATA is (the end of) DATA135A. The start is a convention (see GAME)
+PATHSTEP	c	0000	6305	695E	split from STEPS at step_kill_sound (code only; the cut is free between sub_14263 and sub_15C87)
 BOARDFX	c	0000	695E	6DE3	split from STEPS at tileanim_jump (code only; the cut is free between sub_14263 and sub_15C87)
 SFX	c	0000	6DE3	711F	split from STEPS at sound_dev_setup (code only; the cut is free between sub_14263 and sub_15C87)
 GAMEDAT1	data	-	-	-	data-only C file(s) (provisional): _DATA DS:25AE-~37BD, far-pointer tables DS:281C-32B9 into DS:2811-3250

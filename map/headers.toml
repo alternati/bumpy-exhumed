@@ -13,8 +13,8 @@ desc = "the game: the board, the ball, the monster, drawing them (GAME and the m
 stems = ["GAME", "BALLMOVE", "MONSTER", "GFXSETUP", "HISCORE"]
 [[header]]
 name = "anim.h"
-desc = "board animations and sound effects (STEPS, BOARDFX, SFX), and the data tables (GAMEDAT1, GAMEDAT2, ANIMSLOT)"
-stems = ["STEPS", "BOARDFX", "SFX", "GAMEDAT1", "GAMEDAT2", "ANIMSLOT"]
+desc = "board animations and sound effects (STEPS, PATHSTEP, BOARDFX, SFX), and the data tables (GAMEDAT1, GAMEDAT2, ANIMSLOT)"
+stems = ["STEPS", "PATHSTEP", "BOARDFX", "SFX", "GAMEDAT1", "GAMEDAT2", "ANIMSLOT"]
 [[header]]
 name = "start.h"
 desc = "start-up, the title, the level files (STARTUP)"

@@ -1,5 +1,5 @@
-/* anim.h: board animations and sound effects (STEPS, BOARDFX, SFX), and the data tables
-   (GAMEDAT1, GAMEDAT2, ANIMSLOT). */
+/* anim.h: board animations and sound effects (STEPS, PATHSTEP, BOARDFX, SFX), and the data
+   tables (GAMEDAT1, GAMEDAT2, ANIMSLOT). */
 #ifndef ANIM_H
 #define ANIM_H
 
@@ -8,12 +8,6 @@ struct s_animslot;
 struct s_path;
 
 /* STEPS.C: STEPS */
-void step_keys_no_fire(void);
-void step_wall_25(void);
-void step_wall_26(void);
-void wallanim_by_wall(unsigned char *p);
-void step_wall_1a(void);
-void step_wall_1b(void);
 extern struct s_path *monpaths[10];
 extern char * passwords[8];
 void letter_entry_draw(unsigned char y, unsigned char x, int sprite, unsigned char draw);
@@ -25,14 +19,23 @@ extern int ball_reset_path[30];
 extern int unstick_l_path[12];
 extern int lift_idle_sprites[22];
 extern struct s_path * ballpaths[5];
-void ball_hop_sound(void);
-void step_keys_no_down(void);
 void wall_match_check(void);
 extern int unstick_r_path[12];
 extern int rest_sprites[33];
 extern int hang_sprites[37];
 extern int stuck_r_sprites[11];
 extern int stuck_l_sprites[11];
+extern int monsprbase[17];  /* DS:2548, defined in STEPS */
+
+/* PATHSTEP.C: PATHSTEP */
+void step_keys_no_fire(void);
+void step_wall_25(void);
+void step_wall_26(void);
+void wallanim_by_wall(unsigned char *p);
+void step_wall_1a(void);
+void step_wall_1b(void);
+void ball_hop_sound(void);
+void step_keys_no_down(void);
 void step_jump_key(void);
 void step_kill_sound(void);
 void step_wall_hit(void);
@@ -60,7 +63,6 @@ void step_wall_38(void);
 void step_wall_39(void);
 void step_wall_34(void);
 void step_wall_35(void);
-extern int monsprbase[17];  /* DS:2548, defined in STEPS */
 void step_wall_right_kill(void);
 void step_above_sound(void);
 

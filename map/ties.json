@@ -14,6 +14,24 @@
   ]
  ],
  [
+  "game/PATHSTEP.C",
+  "publics",
+  [
+   [
+    "s_path",
+    "bumpy.h"
+   ],
+   [
+    "step_wall_left_kill",
+    ""
+   ],
+   [
+    "step_keys_fire_only",
+    ""
+   ]
+  ]
+ ],
+ [
   "game/STARTUP.C",
   "publics",
   [
@@ -46,24 +64,6 @@
   "publics",
   [
    [
-    "s_path",
-    "bumpy.h"
-   ],
-   [
-    "step_wall_left_kill",
-    ""
-   ],
-   [
-    "step_keys_fire_only",
-    ""
-   ]
-  ]
- ],
- [
-  "game/STEPS.C",
-  "publics",
-  [
-   [
     "ball_reset_path",
     "anim.h"
    ],
@@ -77,32 +77,6 @@
    ],
    [
     "bpath_3Dp",
-    ""
-   ]
-  ]
- ],
- [
-  "game/STEPS.C",
-  "publics",
-  [
-   [
-    "ball_hop_sound",
-    "anim.h"
-   ],
-   [
-    "bpath_06p",
-    ""
-   ],
-   [
-    "bpath_16p",
-    ""
-   ],
-   [
-    "bpath_26p",
-    ""
-   ],
-   [
-    "bpath_36p",
     ""
    ]
   ]
