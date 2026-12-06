@@ -82,7 +82,8 @@ out = "port"                           # <build>/port, port-debug, port-cov
 exe = "bumpyport"
 name = "bumpy"
 backend = "sdl3"
-runtime_exclude = ["port/sound", "port/sys/pit.c"]
+runtime_exclude = ["port/sound", "port/x86", "replay/replay.c"]   # until their milestones: sound (M5), the asm2c runtime (M4), replay.c needs rpgame.h (M3); src/port/sys/m2links.c stands in
+libs = "build/libs"                    # SDL3 built by Exhume's tools/setup-libs.sh; git-ignored
 
 [port.layout]
 # tools/layoutcheck.py: the records BUMPY reads from its files (it writes none: docs/PORT.md, section 7)

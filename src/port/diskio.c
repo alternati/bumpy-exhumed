@@ -9,16 +9,21 @@
    docs/PORT.md section 7), and disk_check reads QUELDISK as DISKIO.C does. Not as DOS: after ten
    failed opens file_open returns -1 instead of disk_check's answer (FINDINGS.md: a fix, as no disk
    swap can happen on a host), and the critical-error handler is only recorded. */
-#include "compat.h"
-#include "bumpy.h"
-#include "disk.h"
-
 #include <ctype.h>
 #include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+
+/* The host's open, read and close (declared above), not compat.h's Borland ones, which it maps them to. */
+#include "compat.h"
+#undef open
+#undef read
+#undef write
+#undef close
+#include "bumpy.h"
+#include "disk.h"
 
 unsigned char disk_err_installed = 0;
 char cur_disk_letter = 'a';

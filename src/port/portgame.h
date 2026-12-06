@@ -10,5 +10,7 @@
 #define PORT_GAME_MAIN game_main    /* STARTUP.C's main, run on the game's thread by the port's main */
 #define PORT_DGROUP_PARA 0x103Bu    /* DGROUP's load paragraph ([binary] dgroup_para) */
 #define PORT_GAME_EXE "BUMPY.EXE"   /* the file that marks the game's folder (sys/gamedir.c; M3) */
+#define PORT_GAME_FOLDER "BUMPY"    /* the folder that holds it in an install (sys/gamedir.c) */
+#define PORT_DATA_ENV "BUMPY_DATA"  /* the game's folder, as src/port/diskio.c reads it */
 
 #endif
