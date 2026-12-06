@@ -274,8 +274,10 @@ cga_bank_done:
 		push	bp
 		push	ds
 		push	es
-		lds	si,[bp+4]
-		les	di,[bp+8]
+a_src		=	4	; stack arguments of this dead converter (our names): far pointer to the source image
+a_dst		=	8	; far pointer to the destination
+		lds	si,[bp+a_src]
+		les	di,[bp+a_dst]
 		mov	ax,[si+IMGH_WIDTH]
 		mov	bx,[si+IMGH_HEIGHT]
 		mul	bx
@@ -377,8 +379,10 @@ dead_c2p_done:
 		push	bp
 		push	ds
 		push	es
-		lds	si,[bp+4]
-		les	di,[bp+8]
+a_src		=	4	; stack arguments: far pointer to the source image
+a_dst		=	8	; far pointer to the destination
+		lds	si,[bp+a_src]
+		les	di,[bp+a_dst]
 		mov	bx,si
 		mov	al,[si+IMGH_WIDTH]
 		mov	ah,[si+IMGH_HEIGHT]
@@ -417,8 +421,10 @@ dead_expand_store:
 		push	bp
 		push	ds
 		push	es
-		les	di,[bp+4]
-		lds	si,[bp+8]
+a_dst		=	4	; stack arguments: here the destination comes first
+a_src		=	8	; far pointer to the source image
+		les	di,[bp+a_dst]
+		lds	si,[bp+a_src]
 		mov	bx,di
 		mov	al,es:[di+IMGH_WIDTH]
 		mov	ah,es:[di+IMGH_HEIGHT]
@@ -5291,7 +5297,8 @@ tfix_empty_j:
 tfix_not3_j:
 		jmp	tfix_exit
 tdy_bank_fixup:
-		les	di,[bp+4]
+a_ptr		=	4	; stack argument of sprite_bank_fixup: a far pointer
+		les	di,[bp+a_ptr]
 tdy_bank_entry:
 		mov	ax,es
 		mov	bx,es:[di]
@@ -5773,7 +5780,8 @@ _sprite_bank_fixup_far	label	far
 		mov	di,word ptr _video_mode
 		add	di,di
 		mov	ax,cs:[bx+di]
-		les	di,[bp+4]
+a_ptr		=	4	; stack argument of sprite_bank_fixup: a far pointer
+		les	di,[bp+a_ptr]
 		call	ax
 		pop	es
 		pop	ds
@@ -5886,7 +5894,8 @@ _draw_page_set_far	label	far
 		push	ds
 		mov	ax,DGROUP
 		mov	ds,ax
-		mov	ax,[bp+4]
+a_page		=	4	; stack argument of draw_page_set: the page index
+		mov	ax,[bp+a_page]
 		shl	ax,1
 		shl	ax,1
 		add	ax,offset _screen_pages	; table of far pointers
@@ -5916,7 +5925,8 @@ _sprite_list_prep_far	label	far
 		push	es
 		mov	ax,DGROUP
 		mov	ds,ax
-		les	si,[bp+4]
+a_list		=	4	; stack argument of sprite_list_prep: far pointer to the list
+		les	si,[bp+a_list]
 		mov	word ptr _spr_work_ptr,offset _spr_work_buf
 prep_sprite:
 		push	es
@@ -6440,9 +6450,10 @@ _sprite_draw_far	label	far
 		push	es
 		mov	ax,DGROUP
 		mov	ds,ax
-		mov	ax,[bp+4]
+a_p		=	4	; stack argument of sprite_draw: far pointer to one sprite object
+		mov	ax,[bp+a_p]
 		mov	_spr_one_list,ax
-		mov	dx,[bp+6]
+		mov	dx,[bp+a_p+2]
 		mov	_spr_one_list_seg,dx
 		mov	es,dx
 		mov	di,ax
