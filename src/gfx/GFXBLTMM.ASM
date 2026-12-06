@@ -27,7 +27,7 @@
 ;   _blt_w, _blt_h, _blt_setup, _blt_set_ptrs.
 ; named constants (each proved by the code that uses it)
 BLT_KIND_MEM	equ	0h	; _blt_src_kind/_blt_dst_kind value: an image in memory (far pointer and size from the request)
-BLTREQ_OP   	equ	1Ch	; blit request: draw operation word with the flag bits _blt_setup tests and clears
+		include	BLTREQ.INC	; the blit request block (struct s_obj of the C): BLTREQ_* fields
 
 		JUMPS
 

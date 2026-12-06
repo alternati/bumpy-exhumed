@@ -27,9 +27,7 @@
 ; named constants (each proved by the code that uses it)
 BLT_KIND_PAGE   	equ	1h	; _blt_src_kind/_blt_dst_kind value: a screen page (pointer from _screen_pages, page size)
 BLT_KIND_NONE   	equ	2h	; _blt_src_kind value: no source (a fill); _blt_set_ptrs skips the source pointer
-BLTREQ_DST_W    	equ	18h	; blit request: destination width, scaled into _blt_dst_stride when the destination is memory
-BLTREQ_DST_H    	equ	1Ah	; blit request: destination height, scaled into _blt_dst_h when the destination is memory
-BLTREQ_OP       	equ	1Ch	; blit request: draw operation word with the flag bits _blt_setup tests and clears
+		include	BLTREQ.INC	; the blit request block (struct s_obj of the C): BLTREQ_* fields
 PAGE_WIDTH_WORDS	equ	14h	; width used instead of the request's when the kind is a screen page: 20 words = 320 pixels
 PAGE_HEIGHT_ROWS	equ	19h	; height used instead of the request's when the kind is a screen page: 25 rows = 200 lines
 PORT_SEQ_INDEX  	equ	3C4h	; VGA sequencer index port (index/value pair written with out dx,ax)

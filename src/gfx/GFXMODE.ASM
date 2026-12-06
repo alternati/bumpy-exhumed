@@ -35,25 +35,7 @@ BLT_KIND_NONE       	equ	2h	; _blt_src_kind value: no source (a fill); _blt_set_
 BLTOP_SRC_SKIP      	equ	100h	; draw op flag: add the lines at +26h of the request to the source y
 BLTOP_SRC_X_BYTE    	equ	200h	; draw op flag: the source x is one byte further (inc of _blt_src_x)
 BLTOP_DST_X_BYTE    	equ	400h	; draw op flag: the destination x is one byte further (inc of _blt_dst_x)
-BLTREQ_SRC_PTR      	equ	2h	; blit request: far pointer to the source image, loaded with lds when the source is memory
-BLTREQ_SRC_X        	equ	6h	; blit request: source x, scaled into _blt_src_x
-BLTREQ_SRC_Y        	equ	8h	; blit request: source y, scaled into _blt_src_y
-BLTREQ_SRC_W        	equ	0Ah	; blit request: source image width, scaled into _blt_src_stride when the source is memory
-BLTREQ_SRC_H        	equ	0Ch	; blit request: source image height, scaled into _blt_src_h when the source is memory
-BLTREQ_DST_PAGE     	equ	0Eh	; blit request: destination page number, index into _screen_pages
-BLTREQ_DST_PTR      	equ	10h	; blit request: far pointer to the destination, loaded with les when the destination is memory
-BLTREQ_DST_X        	equ	14h	; blit request: destination x, scaled into _blt_dst_x
-BLTREQ_DST_Y        	equ	16h	; blit request: destination y, scaled into _blt_dst_y
-BLTREQ_DST_W        	equ	18h	; blit request: destination width, scaled into _blt_dst_stride when the destination is memory
-BLTREQ_DST_H        	equ	1Ah	; blit request: destination height, scaled into _blt_dst_h when the destination is memory
-BLTREQ_OP           	equ	1Ch	; blit request: draw operation word with the flag bits _blt_setup tests and clears
-BLTREQ_W            	equ	1Eh	; blit request: rectangle width, scaled into _blt_w
-BLTREQ_H            	equ	20h	; blit request: rectangle height, scaled into _blt_h
-BLTREQ_COLOR0       	equ	22h	; blit request: fill colour of pixel column 0, tested against the plane bit for pattern bit 0
-BLTREQ_COLOR1       	equ	23h	; blit request: fill colour of pixel column 1, tested against the plane bit for pattern bit 1
-BLTREQ_COLOR2       	equ	24h	; blit request: fill colour of pixel column 2, tested against the plane bit for pattern bit 2
-BLTREQ_COLOR3       	equ	25h	; blit request: fill colour of pixel column 3, tested against the plane bit for pattern bit 3
-BLTREQ_SRC_SKIP     	equ	26h	; blit request: lines added to the source y when flag 100h of the draw op is set
+		include	BLTREQ.INC	; the blit request block (struct s_obj of the C): BLTREQ_* fields
 CRTC_START_HIGH     	equ	0Ch	; CRTC register index: start address high, whose bit 5 flips the displayed page
 DOS_PRINT_STRING    	equ	9h	; AH for int 21h: print the '$'-terminated string at DS:DX
 INT_VIDEO           	equ	10h	; the BIOS video interrupt, called with AH = function

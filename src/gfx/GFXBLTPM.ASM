@@ -28,7 +28,7 @@
 ; named constants (each proved by the code that uses it)
 BLT_KIND_MEM  	equ	0h	; _blt_src_kind/_blt_dst_kind value: an image in memory (far pointer and size from the request)
 BLT_KIND_PAGE 	equ	1h	; _blt_src_kind/_blt_dst_kind value: a screen page (pointer from _screen_pages, page size)
-BLTREQ_OP     	equ	1Ch	; blit request: draw operation word with the flag bits _blt_setup tests and clears
+		include	BLTREQ.INC	; the blit request block (struct s_obj of the C): BLTREQ_* fields
 GC_READ_MAP   	equ	4h	; graphics controller register index: read map select, the plane the next reads come from
 PAGE_ROW_BYTES	equ	28h	; pointer step from one row of a screen page to the next: 320 pixels in 40 bytes per plane
 PORT_GC_INDEX 	equ	3CEh	; VGA graphics controller index port (index/value pairs written with out dx,ax)
