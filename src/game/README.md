@@ -93,6 +93,20 @@ written by `tools/neighbours.py`) which files it uses and which use it.
   the open ones; mon_check_catch tests its box against the ball's.
 - Sound effects are `sfx_play(n)`; two number spaces, `SFX_*` (speaker, AdLib) and `SFXM_*` (MT-32 drum).
 
+## What the shipped levels use (tools/levelstats.py, the nine D?.BUM files)
+
+The only writes into the grids are the level's load (GAME.C) and an animation's end value (BOARDFX.C), so a
+number that is in no level and is no animation's end value never exists in play.
+
+- Tiles in the levels: 1-3, 5-0Ah, 0Ch-16h, 19h-1Fh. **`TILE_BLOCK` (0Bh) is in no level and no animation
+  leaves it:** the `*_BLOCK` paths, mon_think's two tests and ball_unhang_end's test of it cannot happen
+  with these levels. Tiles 17h, 18h, 20h, 21h come only from animations; tile 4 from neither.
+- Walls in the levels: 1-13h, and 15h in two cells. Wall 15h is past the tables' 20 filled entries: the
+  wallpath_* tables give 0 for it, which is the plain bounce (the ball is stopped), and wasel_* give no
+  animation.
+- Items in the levels: 1-30h. `ITEM_UNCOUNTED` is in three cells, `ITEM_LIFE` in 34, the two bonus items
+  in 19 and 8.
+
 ## Open questions
 
 - Tiles 5, 6, 13h-15h, 17h, 18h, 1Eh, 21h and wall 12h: the tables show what they do, no code compares

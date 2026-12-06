@@ -18,6 +18,9 @@ can be reached; the rest is listed so that nobody "fixes" it by accident and cha
 | `GFXMODE.ASM` rect_queue_add | no check against the queue's 32 entries | confirmed unused: no caller, the queue is empty in every trace | latent |
 | `MUSIC.ASM` | running status not decoded, a tempo after tick 0, notes below 12, an empty sysex, channels above 8 are mishandled; a play count of 0 wraps to 65536; midi_drum_on writes to the MPU-401 whatever the device | confirmed latent for the song: BUMPY.MID has none of these (controls/midcheck.sh) | a port playing other songs must not copy them |
 
+| game: `TILE_BLOCK` (tile 0Bh) | no level contains it and no animation leaves it (tools/levelstats.py; the grids are written only by the level load and by animations): the ten `*_BLOCK` paths and the tests of it in mon_think and ball_unhang_end are never taken | confirmed by the data | not a bug: an unused feature; a port keeps it or drops it without a visible difference |
+| game: wall 15h | two cells of the shipped levels hold wall 15h, past the 20 entries the wall tables fill: every move gets path 0 from the tables' zeros (the ball bounces in place) and no animation | confirmed by the data; the effect is read from the tables, not played | a port must keep the tables' 32 entries, or the read goes out of bounds |
+
 ## Recovered rules (see src/game/README.md for the tables)
 
 - The board is 8 by 6; tiles, walls and items are three grids; walls sit on the right edge of a cell.
