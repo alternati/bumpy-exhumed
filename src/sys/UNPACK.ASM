@@ -153,6 +153,10 @@ uc_header_ok:
 		pop	ds
 		pop	si
 		call	bp
+; Read from the code: the handler's AX is lost here. The handlers set AX = 1 only when the
+; whole block came out right and return with AX as it was on an overrun or a bad length (the bare
+; retn at rle_overrun_ret and rle_badlen_ret), but nothing reads it: a failed block is not noticed,
+; and the far entry returns _upk_outlen_lo in AX, or UPK_ERR_HEADER for a bad header.
 		mov	ax,DGROUP
 		mov	ds,ax
 		mov	ax,_upk_outlen_hi
@@ -260,6 +264,11 @@ mt_src_stepped:
 mt_copy_word:
 		mov	ax,[si]
 		mov	es:[di],ax
+; Read from the code: the count cx:bx is stepped like the two pointers (a borrow adds 16 to
+; the low word and takes 1 from the high word), but it is a 32-bit number, not segment:offset. With
+; cx = 0 (under 64 KB) the loop stops exactly at bx = 0; with cx > 0 each unit of cx stands for 16
+; bytes, not 65536, so a larger block is copied short. An original bug, harmless for the game's files
+; if none unpacks 64 KB or more in one chunk (not measured).
 		sub	bx,2
 		jae	short mt_count_test
 		add	bx,16

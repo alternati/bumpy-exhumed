@@ -285,7 +285,8 @@ song_division	label	byte	; word: division, ticks per quarter note (from MThd)
 		db	0C0h,000h
 song_tempo_lo	label	byte	; tempo in microseconds per quarter note, low word (meta 51h)
 		db	040h,042h
-song_tempo_hi	label	byte	; tempo, high byte; the 11 bytes after it are not referenced
+song_tempo_hi	label	byte	; tempo, high byte. song_timer_start loads it as a word, so it also reads the next byte
+				; (nothing writes it), but uses only bl: that byte has no effect. The 10 bytes after it are not referenced
 		db	00Fh,000h,000h,000h,000h,000h,000h,000h,000h,000h,0FFh,0FFh
 music_dev_word	label	byte	; word: the device: 0 PC speaker, 4 MPU-401, 1 AdLib
 		db	2 dup (0)
