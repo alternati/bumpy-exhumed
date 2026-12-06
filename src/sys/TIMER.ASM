@@ -44,6 +44,12 @@ TICKCH_HANDLER_SEG	dw	?	; +4: segment of the handler (pushed first for the tramp
 TICKCH_HANDLER_OFF	dw	?	; +6: offset of the handler (pushed second; stored from cx)
 TICKCH		ends
 TICKCH_SIZE	equ	size TICKCH	; 8: bx advances by it in the timer_int8 loop
+; A timeout slot: four of them at _timeout_slots, counted by channel 0's handler every tick.
+TMOSLOT		struc
+TMO_COUNT	dw	?	; +0: ticks counted so far; FFFFh: the slot is free (not counting)
+TMO_LIMIT	dw	?	; +2: the handler is called when the count reaches it
+TMO_HANDLER	dd	?	; +4: far pointer to the handler, called with call dword ptr
+TMOSLOT		ends
 
 		JUMPS
 		LOCALS
@@ -421,11 +427,11 @@ _tick_slot_set	proc	near
 		add	bx,bx
 		add	bx,bx
 		add	bx,offset DGROUP:_tick_channels
-		mov	[bx],ax
+		mov	[bx+TICKCH_RATE],ax
 		xor	ax,ax
-		mov	[bx+2],ax
-		mov	[bx+6],cx
-		mov	[bx+4],dx
+		mov	[bx+TICKCH_ACCUM],ax
+		mov	[bx+TICKCH_HANDLER_OFF],cx
+		mov	[bx+TICKCH_HANDLER_SEG],dx
 		ret
 ; Channel 0 handler: chain to the old int 8.
 tick_chain_old_int8:
@@ -443,22 +449,22 @@ ctick_counter_next:
 		mov	cx,4
 		mov	bx,offset DGROUP:_timeout_slots
 ctick_timeout_loop:
-		mov	ax,[bx]
+		mov	ax,[bx+TMO_COUNT]
 		cmp	ax,0FFFFh
 		je	short ctick_timeout_next
-		inc	word ptr [bx]
-		cmp	ax,[bx+2]
+		inc	word ptr [bx+TMO_COUNT]
+		cmp	ax,[bx+TMO_LIMIT]
 		jge	short ctick_timeout_fire
 ctick_timeout_next:
-		add	bx,8
+		add	bx,size TMOSLOT
 		loop	ctick_timeout_loop
 		retf
 ctick_timeout_fire:
 		mov	ax,0FFFFh
-		mov	[bx],ax
+		mov	[bx+TMO_COUNT],ax
 		push	cx
 		push	bx
-		call	dword ptr [bx+4]
+		call	dword ptr [bx+TMO_HANDLER]
 		pop	bx
 		pop	cx
 		jmp	ctick_timeout_next
@@ -563,14 +569,14 @@ _timeout_set	proc	near
 		add	ax,ax
 		add	bx,ax
 		mov	ax,[bp+6]
-		mov	[bx+2],ax
+		mov	[bx+TMO_LIMIT],ax
 		xor	ax,ax
-		mov	[bx],ax
+		mov	[bx+TMO_COUNT],ax
 		push	es
 		les	ax,[bp+8]
-		mov	[bx+4],ax
+		mov	word ptr [bx+TMO_HANDLER],ax
 		mov	ax,es
-		mov	[bx+6],ax
+		mov	word ptr [bx+TMO_HANDLER+2],ax
 		pop	es
 		mov	ax,1
 		pop	bp
@@ -597,8 +603,8 @@ _timeout_cancel	proc	near
 		add	ax,ax
 		add	bx,ax
 		mov	ax,0FFFFh
-		mov	[bx+2],ax
-		mov	[bx],ax
+		mov	[bx+TMO_LIMIT],ax
+		mov	[bx+TMO_COUNT],ax
 		mov	ax,1
 		pop	bp
 		ret
