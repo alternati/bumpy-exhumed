@@ -161,7 +161,7 @@ _rect_queue_clear_far	proc	far
 		mov	ds,ax
 		dec	bx
 		mov	byte ptr [bx+_rect_queue_cnt],0
-rqclr_done:
+rqclr_done:	; restore and return far
 		pop	es
 		pop	ds
 		pop	bp
@@ -206,11 +206,11 @@ _gfx_mode_set_far	proc	far
 		mov	bx,ds:_video_mode
 		shl	bx,1
 		jmp	word ptr [bx+_mode_set_jt]
-mode_set_cga:
+mode_set_cga:	; video modes 0, 1 and 2: the BIOS mode VID_MODE_EGA320
 		mov	ax,VID_MODE_EGA320	; 020Eh: modes 0, 1, 2
 		int	INT_VIDEO
 		jmp	short modeset_done
-modeset_done:
+modeset_done:	; restore and return far
 		pop	es
 		pop	ds
 		pop	bp
@@ -253,7 +253,7 @@ _screen_pages_init_far	proc	far
 		cmp	cl,0
 		jne	short pginit_chk_max
 		jmp	short pginit_done
-pginit_chk_max:
+pginit_chk_max:	; at most 2 pages
 		cmp	cl,2
 		jg	short pginit_done
 		mov	ax,DGROUP
@@ -282,7 +282,7 @@ page_init_cga:
 		mov	word ptr [si+4],0
 		call	palofs_mode5_nop	; a retn in _palette_entry_ofs's proc: nothing
 		jmp	short pginit_done
-pginit_page1_a200:
+pginit_page1_a200:	; page 1 lies at SEG_VIDEO_PAGE1:0
 		mov	word ptr [si+6],SEG_VIDEO_PAGE1
 		mov	word ptr [si+4],0
 		jmp	short pginit_done
@@ -290,7 +290,7 @@ pginit_page1_a200:
 page_init_tandy:
 		cmp	cl,1
 		jl	short pginit_done
-pginit_alloc_next:
+pginit_alloc_next:	; one page: allocated with _dosmem_alloc_far, its far pointer stored at si
 		push	ax
 		push	dx
 		call	far ptr _dosmem_alloc_far
@@ -300,7 +300,7 @@ pginit_alloc_next:
 		pop	dx
 		pop	ax
 		loop	pginit_alloc_next
-pginit_done:
+pginit_done:	; restore and return far
 		pop	es
 		pop	ds
 		pop	bp
@@ -358,7 +358,7 @@ _video_menu_far	proc	far
 		mov	bh,0
 		mov	cx,MENU_MODE_COUNT
 		mov	dx,0A21h
-menu_line_loop:
+menu_line_loop:	; one of the menu's lines: printed only if its byte at di is 1
 		cmp	byte ptr [di],1
 		jne	short menu_line_next
 		mov	ah,VID_SET_CURSOR
@@ -369,11 +369,11 @@ menu_line_loop:
 		int	INT_DOS
 		pop	dx
 		inc	dh
-menu_line_next:
+menu_line_next:	; the next line, 15 bytes on
 		add	si,MENU_LINE_SIZE	; next 15-byte line
 		inc	di
 		loop	menu_line_loop
-menu_key_wait:
+menu_key_wait:	; wait for F2 or F3
 		mov	al,SCAN_F2	; scan code of F2
 		call	far ptr _key_test_retf
 		jne	short menu_pick_ega
@@ -381,17 +381,17 @@ menu_key_wait:
 		call	far ptr _key_test_retf
 		jne	short menu_pick_vga
 		jmp	menu_key_wait
-menu_pick_ega:
+menu_pick_ega:	; F2: EGA
 		mov	word ptr ds:_video_mode,VMODE_EGA
 		mov	word ptr ds:_g_530E,40h	; never read (see _g_530E)
 		jmp	short menu_done
-menu_pick_vga:
+menu_pick_vga:	; F3: VGA
 		mov	word ptr ds:_video_mode,VMODE_VGA
 		mov	word ptr ds:_g_530E,40h
 		jmp	short menu_done
 ; dead code: nothing reaches this call (both branches above jump over it)
 		call	far ptr _kbd_flush_retf
-menu_done:
+menu_done:	; restore and return far
 		pop	es
 		pop	ds
 		pop	bp
@@ -422,10 +422,10 @@ _page_flip_far	proc	far
 		mov	bp,ds:_video_mode
 		shl	bp,1
 		jmp	word ptr ds:[bp+_page_flip_jt]
-page_flip_cga:
+page_flip_cga:	; video modes 0, 1, 2 and 5: the flip through _page_flip_crtc
 		call	near ptr _page_flip_crtc	; 0379h: modes 0, 1, 2, 5
 		jmp	short pgflip_done
-pgflip_done:
+pgflip_done:	; restore and return far
 		pop	es
 		pop	ds
 		pop	bp
@@ -452,19 +452,19 @@ _rect_queue_add_far	proc	far
 		mov	bx,es:[di]
 		cmp	bx,0
 		je	rqadd_done
-rqadd_page_max:
+rqadd_page_max:	; only page 1 has a queue here: page 0 and pages above 1 are left out
 		cmp	bx,1
 		jg	rqadd_done
 		dec	bx
 		mov	ax,bx
 		mov	dx,100h	; AX = (page - 1) * 256: the page's part of the queue (always 0)
 		push	dx
-rqadd_base_shl:
+rqadd_base_shl:	; ax times the scale, a power of two: one doubling for each halving of the scale
 		shr	dx,1
 		je	short rqadd_base_done
 		shl	ax,1
 		jmp	rqadd_base_shl
-rqadd_base_done:
+rqadd_base_done:	; si = the page's part of the queue, then its next free entry
 		pop	dx
 		add	si,ax
 		xor	ax,ax
@@ -477,53 +477,53 @@ rqadd_base_done:
 		mov	bx,ds:_video_mode
 		shl	bx,1
 		jmp	word ptr [bx+_rect_xshift_jt]
-rect_xshift_cga:
+rect_xshift_cga:	; video modes 0, 1 and 2: the x scale is 2
 		mov	bx,2	; 03D6h: modes 0, 1, 2
 		jmp	short rqadd_scale_set
-rqadd_scale_set:
+rqadd_scale_set:	; bx = the x scale; x and w are multiplied by it, y and h by LINES_PER_ROW
 ; the loops of this kind multiply AX by the power of two in BX (or CX): one shl per shr until it is 0
 		mov	ax,es:[di+2]	; x
 		push	bx
-rqadd_x_shl:
+rqadd_x_shl:	; ax times the scale, a power of two: one doubling for each halving of the scale
 		shr	bx,1
 		je	short rqadd_x_done
 		shl	ax,1
 		jmp	rqadd_x_shl
-rqadd_x_done:
+rqadd_x_done:	; store x; then w
 		pop	bx
 		mov	[si],ax
 		mov	ax,es:[di+6]	; w
 		push	bx
-rqadd_w_shl:
+rqadd_w_shl:	; ax times the scale, a power of two: one doubling for each halving of the scale
 		shr	bx,1
 		je	short rqadd_w_done
 		shl	ax,1
 		jmp	rqadd_w_shl
-rqadd_w_done:
+rqadd_w_done:	; store w; then y, with the row scale
 		pop	bx
 		mov	[si+4],ax
 		mov	bx,LINES_PER_ROW
 		mov	ax,es:[di+4]	; y
 		push	bx
-rqadd_y_shl:
+rqadd_y_shl:	; ax times the scale, a power of two: one doubling for each halving of the scale
 		shr	bx,1
 		je	short rqadd_y_done
 		shl	ax,1
 		jmp	rqadd_y_shl
-rqadd_y_done:
+rqadd_y_done:	; store y; then h
 		pop	bx
 		mov	[si+2],ax
 		mov	ax,es:[di+8]	; h
 		push	bx
-rqadd_h_shl:
+rqadd_h_shl:	; ax times the scale, a power of two: one doubling for each halving of the scale
 		shr	bx,1
 		je	short rqadd_h_done
 		shl	ax,1
 		jmp	rqadd_h_shl
-rqadd_h_done:
+rqadd_h_done:	; store h
 		pop	bx
 		mov	[si+6],ax
-rqadd_done:
+rqadd_done:	; restore and return far
 		pop	es
 		pop	ds
 		pop	bp
@@ -544,134 +544,134 @@ _rect_queue_add_far	endp
 _blt_setup	proc	far
 		mov	ax,es:[di+BLTREQ_SRC_X]	; source x
 		push	cx
-bset_sx_shl:
+bset_sx_shl:	; ax times the scale, a power of two: one doubling for each halving of the scale
 		shr	cx,1
 		je	short bset_sx_scaled
 		shl	ax,1
 		jmp	bset_sx_shl
-bset_sx_scaled:
+bset_sx_scaled:	; with the flag BLTOP_SRC_X_BYTE one more byte, and the flag is cleared
 		pop	cx
 		test	word ptr es:[di+BLTREQ_OP],BLTOP_SRC_X_BYTE	; flag 200h: source x + 1 byte
 		je	short bset_sx_store
 		inc	ax
 		and	word ptr es:[di+BLTREQ_OP],0FDFFh
-bset_sx_store:
+bset_sx_store:	; _blt_src_x; then the source stride: the page width, or the source width of the request
 		mov	ds:_blt_src_x,ax
 		mov	ax,PAGE_WIDTH_WORDS	; a page is 20 words wide
 		cmp	byte ptr ds:_blt_src_kind,BLT_KIND_PAGE
 		je	short bset_sstride_scale
 		mov	ax,es:[di+BLTREQ_SRC_W]	; source width
-bset_sstride_scale:
+bset_sstride_scale:	; the stride in bytes
 		push	cx
-bset_sstride_shl:
+bset_sstride_shl:	; ax times the scale, a power of two: one doubling for each halving of the scale
 		shr	cx,1
 		je	short bset_sstride_store
 		shl	ax,1
 		jmp	bset_sstride_shl
-bset_sstride_store:
+bset_sstride_store:	; _blt_src_stride; then the destination x
 		pop	cx
 		mov	ds:_blt_src_stride,ax
 		mov	ax,es:[di+BLTREQ_DST_X]	; destination x
 		push	cx
-bset_dx_shl:
+bset_dx_shl:	; ax times the scale, a power of two: one doubling for each halving of the scale
 		shr	cx,1
 		je	short bset_dx_scaled
 		shl	ax,1
 		jmp	bset_dx_shl
-bset_dx_scaled:
+bset_dx_scaled:	; with the flag BLTOP_DST_X_BYTE one more byte, and the flag is cleared
 		pop	cx
 		test	word ptr es:[di+BLTREQ_OP],BLTOP_DST_X_BYTE	; flag 400h: destination x + 1 byte
 		je	short bset_dx_store
 		inc	ax
 		and	word ptr es:[di+BLTREQ_OP],0FBFFh
-bset_dx_store:
+bset_dx_store:	; _blt_dst_x; then the destination stride: the page width, or the destination width of the request
 		mov	ds:_blt_dst_x,ax
 		mov	ax,PAGE_WIDTH_WORDS
 		cmp	byte ptr ds:_blt_dst_kind,BLT_KIND_PAGE
 		je	short bset_dstride_scale
 		mov	ax,es:[di+BLTREQ_DST_W]	; destination width
-bset_dstride_scale:
+bset_dstride_scale:	; the stride in bytes
 		push	cx
-bset_dstride_shl:
+bset_dstride_shl:	; ax times the scale, a power of two: one doubling for each halving of the scale
 		shr	cx,1
 		je	short bset_dstride_store
 		shl	ax,1
 		jmp	bset_dstride_shl
-bset_dstride_store:
+bset_dstride_store:	; _blt_dst_stride; then the rectangle width
 		pop	cx
 		mov	ds:_blt_dst_stride,ax
 		mov	ax,es:[di+BLTREQ_W]	; rectangle width
 		push	cx
-bset_w_shl:
+bset_w_shl:	; ax times the scale, a power of two: one doubling for each halving of the scale
 		shr	cx,1
 		je	short bset_w_store
 		shl	ax,1
 		jmp	bset_w_shl
-bset_w_store:
+bset_w_store:	; _blt_w; then the rows, scaled by LINES_PER_ROW: the source y
 		pop	cx
 		mov	ds:_blt_w,ax
 		mov	cx,LINES_PER_ROW	; y scale: 8 lines
 		mov	ax,es:[di+BLTREQ_SRC_Y]
 		push	cx
-bset_sy_shl:
+bset_sy_shl:	; ax times the scale, a power of two: one doubling for each halving of the scale
 		shr	cx,1
 		je	short bset_sy_scaled
 		shl	ax,1
 		jmp	bset_sy_shl
-bset_sy_scaled:
+bset_sy_scaled:	; with the flag BLTOP_SRC_SKIP the lines of BLTREQ_SRC_SKIP are added
 		pop	cx
 		test	word ptr es:[di+BLTREQ_OP],BLTOP_SRC_SKIP	; flag 100h: source y + [+26h] lines
 		je	short bset_sy_store
 		add	ax,es:[di+BLTREQ_SRC_SKIP]
 		and	word ptr es:[di+BLTREQ_OP],0FEh	; clears the whole high byte and bit 0
-bset_sy_store:
+bset_sy_store:	; _blt_src_y; then the source height: the page height, or the source height of the request
 		mov	ds:_blt_src_y,ax
 		mov	ax,PAGE_HEIGHT_ROWS	; a page is 25 rows high
 		cmp	byte ptr ds:_blt_src_kind,BLT_KIND_PAGE
 		je	short bset_sh_scale
 		mov	ax,es:[di+BLTREQ_SRC_H]	; source height
-bset_sh_scale:
+bset_sh_scale:	; the height in lines
 		push	cx
-bset_sh_shl:
+bset_sh_shl:	; ax times the scale, a power of two: one doubling for each halving of the scale
 		shr	cx,1
 		je	short bset_sh_store
 		shl	ax,1
 		jmp	bset_sh_shl
-bset_sh_store:
+bset_sh_store:	; _blt_src_h; then the destination y
 		pop	cx
 		mov	ds:_blt_src_h,ax
 		mov	ax,es:[di+BLTREQ_DST_Y]	; destination y
 		push	cx
-bset_dy_shl:
+bset_dy_shl:	; ax times the scale, a power of two: one doubling for each halving of the scale
 		shr	cx,1
 		je	short bset_dy_store
 		shl	ax,1
 		jmp	bset_dy_shl
-bset_dy_store:
+bset_dy_store:	; _blt_dst_y; then the destination height: the page height, or that of the request
 		pop	cx
 		mov	ds:_blt_dst_y,ax
 		mov	ax,PAGE_HEIGHT_ROWS
 		cmp	byte ptr ds:_blt_dst_kind,BLT_KIND_PAGE
 		je	short bset_dh_scale
 		mov	ax,es:[di+BLTREQ_DST_H]	; destination height
-bset_dh_scale:
+bset_dh_scale:	; the height in lines
 		push	cx
-bset_dh_shl:
+bset_dh_shl:	; ax times the scale, a power of two: one doubling for each halving of the scale
 		shr	cx,1
 		je	short bset_dh_store
 		shl	ax,1
 		jmp	bset_dh_shl
-bset_dh_store:
+bset_dh_store:	; _blt_dst_h; then the rectangle height
 		pop	cx
 		mov	ds:_blt_dst_h,ax
 		mov	ax,es:[di+BLTREQ_H]	; rectangle height
 		push	cx
-bset_h_shl:
+bset_h_shl:	; ax times the scale, a power of two: one doubling for each halving of the scale
 		shr	cx,1
 		je	short bset_h_store
 		shl	ax,1
 		jmp	bset_h_shl
-bset_h_store:
+bset_h_store:	; _blt_h
 		pop	cx
 		mov	ds:_blt_h,ax
 		retn
@@ -701,9 +701,9 @@ _blt_set_ptrs	proc	far
 		shl	bp,1
 		lds	ax,dword ptr ds:[bp+_screen_pages]
 		jmp	short bptr_src_norm
-bptr_src_mem:
+bptr_src_mem:	; a source in memory: its far pointer from the request
 		lds	ax,es:[bx+BLTREQ_SRC_PTR]	; source far pointer
-bptr_src_norm:
+bptr_src_norm:	; the offset in the image is added and the pointer normalised
 		add	si,ax
 		push	es
 		mov	ax,ds
@@ -715,7 +715,7 @@ bptr_src_norm:
 		mov	ds,dx
 		mov	si,ax
 		pop	es
-bptr_dst:
+bptr_dst:	; the destination: y * stride first
 		push	ds
 		mov	ax,DGROUP
 		mov	ds,ax
@@ -731,14 +731,14 @@ bptr_dst:
 		les	ax,dword ptr ds:[bp+_screen_pages]
 		pop	ds
 		jmp	short bptr_done
-bptr_dst_mem:
+bptr_dst_mem:	; a destination in memory: its far pointer from the request, the offset added, normalised
 		les	ax,es:[bx+BLTREQ_DST_PTR]	; destination far pointer
 		pop	ds
 		add	di,ax
 		call	far ptr _farptr_norm_far
 		mov	es,dx
 		mov	di,ax
-bptr_done:
+bptr_done:	; restore
 		pop	bp
 		pop	dx
 		pop	cx
@@ -764,7 +764,7 @@ _palette_entry_ofs	proc	far
 		sub	ax,bx
 		retn
 		retn
-palofs_mode5_nop:
+palofs_mode5_nop:	; a bare retn
 		retn
 _palette_entry_ofs	endp
 
@@ -778,22 +778,22 @@ _fill_plane_pattern	proc	far
 		test	dl,bh
 		je	short fpat_col1
 		mov	al,1
-fpat_col1:
+fpat_col1:	; the second colour byte: bit 1 of the nibble if it has the plane bit
 		mov	dl,[si+BLTREQ_COLOR1]
 		test	dl,bh
 		je	short fpat_col2
 		or	al,2
-fpat_col2:
+fpat_col2:	; the third: bit 2
 		mov	dl,[si+BLTREQ_COLOR2]
 		test	dl,bh
 		je	short fpat_col3
 		or	al,4
-fpat_col3:
+fpat_col3:	; the fourth: bit 3
 		mov	dl,[si+BLTREQ_COLOR3]
 		test	dl,bh
 		je	short fpat_repeat
 		or	al,8
-fpat_repeat:
+fpat_repeat:	; the nibble is repeated into the high nibble
 		mov	dl,al
 		shl	dl,1
 		shl	dl,1
@@ -803,7 +803,7 @@ fpat_repeat:
 		mov	ah,al
 		retn
 		retn
-pal_store_cga:
+pal_store_cga:	; a bare retn
 		retn
 _fill_plane_pattern	endp
 
@@ -842,14 +842,14 @@ _palette_store_vga	proc	far
 		cmp	word ptr ds:_video_mode,VMODE_VGA256
 		jne	short pstv_copy
 		add	di,48
-pstv_copy:
+pstv_copy:	; 18h words: the 16 colours, three bytes each
 		pop	ds
 		mov	cx,18h
 		rep	movsw
 		retn
-pal_store_tandy:
+pal_store_tandy:	; video mode 3
 		retn	; 064Bh: mode 3: nothing
-pal_store_mcga:
+pal_store_mcga:	; video mode 4
 		retn	; 064Ch: mode 4: nothing
 _palette_store_vga	endp
 
@@ -860,7 +860,7 @@ _palette_store_vga	endp
 _vga_regs_load	proc	far
 		mov	dx,PORT_GC_INDEX
 		mov	cx,7
-vregs_gc_next:
+vregs_gc_next:	; seven index/value words to the graphics controller
 		lodsw
 		out	dx,ax
 		loop	vregs_gc_next
@@ -869,10 +869,10 @@ vregs_gc_next:
 		out	dx,ax
 		retn
 		retn
-_text_char_end_nop:
+_text_char_end_nop:	; a bare retn
 		retn
 		retn
-pal_show_cga:
+pal_show_cga:	; a bare retn
 		retn
 _vga_regs_load	endp
 
@@ -905,7 +905,7 @@ _palette_apply_vga	proc	far
 		out	dx,al
 		inc	dx
 		mov	cx,8
-papv_low8_next:
+papv_low8_next:	; one colour: three bytes to the data port; 8 colours
 		mov	al,es:[si]
 		out	dx,al
 		mov	al,es:[si+1]
@@ -919,7 +919,7 @@ papv_low8_next:
 		out	dx,al
 		inc	dx
 		mov	cx,8
-papv_high8_next:
+papv_high8_next:	; the same for the next 8 colours
 		mov	al,es:[si]
 		out	dx,al
 		mov	al,es:[si+1]
@@ -929,11 +929,11 @@ papv_high8_next:
 		add	si,3
 		loop	papv_high8_next
 		retn
-pal_show_tandy:
+pal_show_tandy:	; video mode 3
 		retn	; 06BDh: mode 3: nothing
-pal_show_mcga:
+pal_show_mcga:	; video mode 4
 		retn	; 06BEh: mode 4: nothing
-pal_show_vga256:
+pal_show_vga256:	; video mode 5
 		retn	; 06BFh: mode 5: nothing
 		retn
 _palette_apply_vga	endp
