@@ -951,7 +951,7 @@ _music_play	proc	near
 		pop	ds
 		call	_music_silence
 		jmp	_song_start
-mplay_no_music:	; the test above said no: return ax = 0
+mplay_no_music:	; no music device (MUSIC_DEV_NONE): return ax = 0
 		pop	ds
 		and	ax,ax
 		retn

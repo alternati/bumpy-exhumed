@@ -1354,7 +1354,7 @@ void ball_caught(void)
     ball_set_path(PATH_DYING);
 }
 
-/* Loses a life (paths 10h/2Ch end; deadly tiles 12h/1Fh). */
+/* Loses a life (PATH_BURST and PATH_BURST_UP end: on tiles 12h/1Fh by tilemove, under tiles 12h/1Eh by tilefx). */
 void ball_burst_end(void)
 {
     life_lose();

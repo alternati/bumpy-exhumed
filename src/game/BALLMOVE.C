@@ -61,7 +61,8 @@ extern unsigned char wasel_09[32];
 
 #pragma option -a  /* as in the second half of GAME.C, where this code was */
 
-/* Starts ball path a (ballpaths). */
+/* Starts ball path `path` (ballpaths): clears the keys; does nothing more while cur_land_rest_cnt runs;
+   PATH_REST, PATH_HANG_WAIT and PATH_LIFT_WAIT only become g_path (they have no steps to load). */
 void ball_set_path(unsigned char path)
 {
     struct s_path *q;
@@ -204,7 +205,8 @@ void ball_lift_down(void)
         ball_lift_go(PATH_LIFT_DOWN);
 }
 
-/* PATH_LIFT_LEFT (1Fh) if free, else hop. */
+/* PATH_LIFT_LEFT (1Fh) if the cell to the left has no tile and no wall is between, else a hop left; in
+   column 0 it tries right. */
 void ball_lift_left(void)
 {
     if (!column_of_ball)
@@ -227,7 +229,8 @@ void ball_lift_hop_l(void)
     ball_hop_left();
 }
 
-/* PATH_LIFT_RIGHT (20h) if free, else hop. */
+/* PATH_LIFT_RIGHT (20h) if the cell to the right has no tile and no wall is between, else a hop right; in
+   the last column it stops floating. */
 void ball_lift_right(void)
 {
     if (column_of_ball == BOARD_LAST_COL)
@@ -250,7 +253,7 @@ void ball_lift_hop_r(void)
     ball_hop_right();
 }
 
-/* Set path a, anim 30h. */
+/* Sets the path, starts tile anim 30h at the ball if it is on a tile, and runs the path handler. */
 void ball_lift_go(unsigned char path)
 {
     ball_set_path(path);
@@ -433,7 +436,7 @@ void ball_place(void)
     the_by_cur = cellxy[cell_ix].y + 0x0F;
 }
 
-/* Every b calls next frame. */
+/* Every `ticks` calls: the next frame of the list. */
 void ball_anim_tick(unsigned char nframes, unsigned char ticks, int *sprites)
 {
     s_anim_timer0++;
@@ -443,7 +446,7 @@ void ball_anim_tick(unsigned char nframes, unsigned char ticks, int *sprites)
         s_anim_timer0 = 0;
 }
 
-/* Next frame of list p. */
+/* spr_now = the next frame of `sprites`, back to the first after `nframes`. */
 void ball_anim_next(unsigned char nframes, int *sprites)
 {
     s_anim_timer0 = 0;
@@ -451,7 +454,8 @@ void ball_anim_next(unsigned char nframes, int *sprites)
     spr_now = sprites[the_aframe_no];
 }
 
-/* Pause key with cheat. */
+/* The pause (key P): shows the score and the lives on the top row until P or the joystick button; while
+   paused, Ctrl+F marks every entry of the world map as done (s_map_table). The top row is restored. */
 void game_pause(void)
 {
     unsigned char i;

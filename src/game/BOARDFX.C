@@ -59,7 +59,7 @@ extern unsigned char wasel_09[32];
 
 #define OBJ(p) ((struct s_obj *)(p))
 
-/* Tile anim a at the ball's cell, marking the jump (jump_fx_val: ball_path_end then goes up). */
+/* Tile anim `anim` (if not 0) at the ball's cell, marking the jump (jump_fx_val: ball_path_end then goes up). */
 void tileanim_jump(unsigned char anim)
 {
     g_tanim_cell_ix = cell_ix;
@@ -69,7 +69,7 @@ void tileanim_jump(unsigned char anim)
     }
 }
 
-/* Tile anim a at the ball's cell if a != 0. */
+/* Tile anim `anim` at the ball's cell if it is not 0. */
 void tileanim_at_ball_nz(unsigned char anim)
 {
     g_tanim_cell_ix = cell_ix;
@@ -77,7 +77,7 @@ void tileanim_at_ball_nz(unsigned char anim)
         tileanim_start(anim);
 }
 
-/* Starts tile anim a on cell g_tanim_cell_ix in a free (or the cell's) slot of tanim_slots, sets the new tile. */
+/* Starts tile anim `anim` on cell g_tanim_cell_ix in a free (or the cell's) slot of tanim_slots, sets the new tile. */
 void tileanim_start(unsigned char anim)
 {
     struct s_anim *q;
@@ -111,7 +111,7 @@ assign:    /* goto target kept, see again: above */
     p->state = 1;
 }
 
-/* Starts wall anim a with its sound on wall b_wanim_square in a slot of wanim_slots, sets the new wall. */
+/* Starts wall anim `anim` (0: nothing) with its sound on wall b_wanim_square in a slot of wanim_slots, sets the new wall. */
 void wallanim_start(unsigned char anim)
 {
     struct s_anim *q;
@@ -170,7 +170,8 @@ void cell_get_item(unsigned char i)
     cur_cell_item_no = level_now->item[i];
 }
 
-/* Removes the ball's item, scores it; last item: exit anim 0x59, exit blink (exit_open_cur). */
+/* Removes the ball's item, scores it; ITEM_UNCOUNTED and ITEM_LIFE are not counted and play no sound here;
+   the last counted item: exit anim 0x59, exit blink (exit_open_cur). */
 void item_collect(void)
 {
     item_collect_flag = 0x0F;
@@ -226,7 +227,7 @@ void tileanim_ball_sel(unsigned char *p)
         tileanim_at_ball_nz(p[g_tileu]);
 }
 
-/* Tile anim a at the ball's cell. */
+/* Tile anim `anim` at the ball's cell. */
 void tileanim_at_ball(unsigned char anim)
 {
     g_tanim_cell_ix = cell_ix;

@@ -61,7 +61,8 @@ extern unsigned char wasel_09[32];
 
 #pragma option -a  /* as in the second half of GAME.C, where this code was */
 
-/* Monster save rect. */
+/* The monster's save rectangle: its top left cell (save_col0, cur_y_cnt) from its position and the sprite's
+   hot spot, kept on the screen. */
 void mon_calc_rect(void)
 {
     register int x, y;
@@ -82,7 +83,8 @@ void mon_calc_rect(void)
     }
 }
 
-/* Starts monster path a. */
+/* Starts monster path `path`: 1 up, 2 down, 3 left, 4 right (mon_cell_by_path moves the cell that way), 5-8
+   the idle paths of mon_boxed_in. */
 void mon_set_path(unsigned char path)
 {
     struct s_path *q;
@@ -106,7 +108,10 @@ void mon_path_step(void)
     }
 }
 
-/* Picks next path. */
+/* On the monster's frames: while its path runs, mon_cell_update. At the path's end, which ways are shut:
+   up by a tile in the cell above (or the top row), down by a tile in the monster's own cell (or the bottom
+   row), left and right by a wall on that side (or the board's edge) or a TILE_BLOCK in the next cell. All
+   four shut: mon_boxed_in; else the handler of the path just done (mon_after_path). */
 void mon_think(void)
 {
     if (phase && monster_cell_ix != MONSTER_NONE) {
@@ -230,7 +235,7 @@ void mon_boxed_in(void)
     mon_set_path(c);
 }
 
-/* At step 5 updates monster cell. */
+/* At step 5 of the path the monster's cell changes (mon_cell_by_path of the path). */
 void mon_cell_update(void)
 {
     if (b_mon_step_cnt == 5)
@@ -265,7 +270,8 @@ void mon_cell_right(void)
     b_enemy_col_no++;
 }
 
-/* Ball box. */
+/* The ball's hit box around (the_bx_cur, the_by_cur): 5 left and up, 6 right, 5 down; not
+   updated while the ball is dying. */
 void ball_hitbox(void)
 {
     if (!dying_cnt) {
@@ -276,7 +282,8 @@ void ball_hitbox(void)
     }
 }
 
-/* Monster box. */
+/* The monster's hit box, the same size around (mon_xpos, mon_ypos); not updated while the
+   ball is dying. */
 void mon_hitbox(void)
 {
     if (!dying_cnt) {
@@ -287,7 +294,8 @@ void mon_hitbox(void)
     }
 }
 
-/* Box overlap. */
+/* If the monster's box and the ball's overlap: monster_caught_flag = 1 and the death sound; else the flag
+   is cleared. Not while the ball is dying or dead, nor on PATH_EXIT. */
 void mon_check_catch(void)
 {
     if (monster_cell_ix != MONSTER_NONE && !dying_cnt && !balldead && g_path != PATH_EXIT) {

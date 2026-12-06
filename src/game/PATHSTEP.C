@@ -112,7 +112,7 @@ void step_wall_hit(void)
         wall_match_check();
 }
 
-/* Path step: plays sound 0x0B (MIDI 0x2C), the all-items sound. */
+/* Path step: plays sound 0x0B (MIDI 0x2C), the all-items sound; a step of the ten *_BLOCK paths only. */
 void step_sound_b(void)
 {
     sfx_play(sound_dev != SND_MT32 ? SFX_ALL_ITEMS : SFXM_ALL_ITEMS);
@@ -217,7 +217,7 @@ void step_item_check(void)
         item_collect();
 }
 
-/* Path step 0 of paths 0, 0x11: bounce sound and bounce anim of the ball's tile. */
+/* Path step 0 of paths 0, 0x11 and PATH_BOUNCE_VAR1..4: bounce sound and bounce anim of the ball's tile. */
 void step_bounce(void)
 {
     unsigned char c;
@@ -260,7 +260,7 @@ void step_empty(void)
 {
 }
 
-/* Path step 0 of paths 8, 0x14: sound 8, tile anim 0x18, wall anim wasel_08 if not at column 0. */
+/* Path step 0 of paths 8, 0x14, 0x18: sound 8, tile anim 0x18, wall anim wasel_08 if not at column 0. */
 void step_hop_left_8(void)
 {
     sfx_play(sound_dev != SND_MT32 ? SFX_HOP : SFXM_HOP);
@@ -269,7 +269,7 @@ void step_hop_left_8(void)
         wallanim_start(wasel_08[the_wall]);
 }
 
-/* Path step 0 of paths 9, 0x15: sound 8, tile anim 0x19, wall anim wasel_09 if not at column 7. */
+/* Path step 0 of paths 9, 0x15, 0x19: sound 8, tile anim 0x19, wall anim wasel_09 if not at column 7. */
 void step_hop_right_9(void)
 {
     sfx_play(sound_dev != SND_MT32 ? SFX_HOP : SFXM_HOP);
