@@ -129,7 +129,7 @@ _text_widest_char_far	proc	far
 		xor	dl,dl
 		mov	al,es:[di]
 		mov	cl,al
-widest_next:
+widest_next:	; the width of character dh; a wider one than dl is kept (dl the width, cl the character)
 		mov	dh,al
 		push	cs
 		call	near ptr _text_char_w_far
@@ -137,7 +137,7 @@ widest_next:
 		jbe	short widest_keep
 		mov	dl,al
 		mov	cl,dh
-widest_keep:
+widest_keep:	; the next character, up to the font's last
 		mov	al,dh
 		inc	al
 		cmp	al,es:[di+FONT_LAST_CHAR]
@@ -300,7 +300,7 @@ _text_putc_far	proc	far
 		mov	bx,ds:_video_mode
 		shl	bx,1
 		call	word ptr [bx+_text_char_fns]
-putc_done:
+putc_done:	; restore and return far
 		pop	es
 		pop	ds
 		pop	bp
@@ -320,7 +320,7 @@ _text_print_far	proc	far
 		cld
 		mov	ds,dx
 		mov	si,ax
-print_next:
+print_next:	; one character of the string; 0 ends it
 		mov	al,[si]
 		cmp	al,0
 		je	short print_done
@@ -328,7 +328,7 @@ print_next:
 		call	near ptr _text_putc_far
 		inc	si
 		jmp	print_next
-print_done:
+print_done:	; restore and return far
 		pop	es
 		pop	ds
 		pop	bp
@@ -351,7 +351,7 @@ _text_page_set_far	proc	far
 		mov	ax,DGROUP
 		mov	ds,ax
 		mov	ds:_text_page,bx
-page_set_done:
+page_set_done:	; restore and return far
 		pop	es
 		pop	ds
 		pop	bp
@@ -433,7 +433,7 @@ _text_str_w_far	proc	far
 		mov	ds,dx
 		mov	si,ax
 		xor	cx,cx
-str_w_next:
+str_w_next:	; one character: its width is added to cx; 0 ends the string
 		mov	al,[si]
 		cmp	al,0
 		je	short str_w_done
@@ -442,7 +442,7 @@ str_w_next:
 		add	cx,ax
 		inc	si
 		jmp	str_w_next
-str_w_done:
+str_w_done:	; ax = the sum; restore and return far
 		mov	ax,cx
 		pop	es
 		pop	ds
@@ -501,7 +501,7 @@ _font_glyph_ptr	proc	far
 		add	ax,di
 		mov	si,ax
 		retn
-text_color_cga:
+text_color_cga:	; video mode 0: nothing
 		retn
 _font_glyph_ptr	endp
 
@@ -525,26 +525,26 @@ _text_color_to_planes	proc	far
 		test	ax,1
 		je	short planes_bit1
 		mov	byte ptr [si],0FFh
-planes_bit1:
+planes_bit1:	; bit 1 of the colour: the second plane byte FFh
 		test	ax,2
 		je	short planes_bit2
 		mov	byte ptr [si+1],0FFh
-planes_bit2:
+planes_bit2:	; bit 2: the third plane byte
 		test	ax,4
 		je	short planes_bit3
 		mov	byte ptr [si+2],0FFh
 ; oddity of the original: this je jumps to the next instruction (no effect; the flags are still those of
 ; the test above)
 		je	short planes_bit3
-planes_bit3:
+planes_bit3:	; bit 3: the fourth plane byte
 		test	ax,8
 		je	short planes_done
 		mov	byte ptr [si+3],0FFh
-planes_done:
+planes_done:	; return
 		retn
-text_color_mcga:
+text_color_mcga:	; video mode 4
 		retn	; 152Eh: mode 4: nothing
-text_color_tandy:
+text_color_tandy:	; video mode 3
 		retn	; 152Fh: mode 3: nothing
 _text_color_to_planes	endp
 
@@ -559,7 +559,7 @@ _text_clip_test	proc	far
 		add	al,bh	; AX = x + width - 1 (16-bit add done by hand)
 		jae	short clip_x_end
 		inc	ah
-clip_x_end:
+clip_x_end:	; the right edge against _text_win_x1, then the top against _text_win_y0
 		dec	ax
 		cmp	ax,ds:_text_win_x1
 		jg	short clip_out
@@ -568,15 +568,15 @@ clip_x_end:
 		add	dl,bl	; DX = y + height - 1
 		jae	short clip_y_end
 		inc	dh
-clip_y_end:
+clip_y_end:	; the bottom edge against _text_win_y1; inside: carry clear
 		dec	dx
 		cmp	dx,ds:_text_win_y1
 		jg	short clip_out
 		clc
 		jmp	short clip_ret
-clip_out:
+clip_out:	; outside: carry set
 		stc
-clip_ret:
+clip_ret:	; restore dx and ax
 		pop	dx
 		pop	ax
 		retn
@@ -599,7 +599,7 @@ _text_glyph_buf_clear	proc	far
 		mov	cx,80h
 		shr	cx,1
 		shr	cx,1
-gbuf_fill:
+gbuf_fill:	; four bytes a turn, 20h turns
 		mov	ax,[si]
 		mov	[di],ax
 		mov	ax,[si+2]
@@ -668,16 +668,16 @@ _text_glyph_edge_mask	proc	far
 		and	cl,7
 		xor	al,al
 		jcxz	short edge_done
-edge_mask_bit:
+edge_mask_bit:	; one more bit set from the left of the mask, cl times
 		stc
 		rcr	al,1	; AL = mask with the left CL bits set
 		loop	edge_mask_bit
 		mov	cx,4
-edge_row:
+edge_row:	; one row of the buffer: bl rows left
 		cmp	bl,0
 		je	short edge_done
 		dec	bl
-edge_plane:
+edge_plane:	; the mask is and-ed into the first byte of each of the four planes; then 8 bytes on, the next row
 		and	es:[di],al
 		inc	di
 		loop	edge_plane
@@ -685,7 +685,7 @@ edge_plane:
 		sub	di,cx
 		add	di,8
 		jmp	edge_row
-edge_done:
+edge_done:	; restore
 		pop	es
 		pop	ds
 		pop	si
@@ -696,7 +696,7 @@ edge_done:
 		pop	bx
 		pop	ax
 		retn
-text_char_cga:
+text_char_cga:	; video mode 0: nothing
 		retn
 _text_glyph_edge_mask	endp
 
@@ -708,7 +708,7 @@ _text_char_planar	proc	far
 		call	near ptr _text_glyph_setup
 		cmp	cl,0	; glyph of width 0: nothing drawn, pen not moved
 		je	char_done
-char_build:
+char_build:	; the edge mask, then di to the first row of the glyph in the buffer
 		push	ax
 		call	near ptr _text_glyph_edge_mask
 		mov	al,8
@@ -723,13 +723,13 @@ char_build:
 		inc	cx
 		mov	dh,cl	; DH = CX = bitmap bytes per row = (width - 1) / 8 + 1
 		push	bx
-char_row:
+char_row:	; one bitmap row: dl rows left
 		cmp	dl,0
 		je	short char_rows_done
 		dec	dl
 		push	di
 		push	dx
-char_byte:
+char_byte:	; one bitmap byte, 8 pixels, into the four plane bytes of the buffer
 		mov	al,[si]	; one bitmap byte = 8 pixels
 		mov	bl,al
 		mov	bh,al	; BX = the byte for both plane pairs
@@ -754,12 +754,12 @@ char_byte:
 		and	es:[di+2],dx
 		or	es:[di+2],ax
 		jmp	short char_byte_next
-char_byte_clear:
+char_byte_clear:	; the glyph's bits cleared in all four planes
 ; foreground colour 0: clear the glyph's bits in all four planes
 		not	bx
 		and	es:[di],bx
 		and	es:[di+2],bx
-char_byte_next:
+char_byte_next:	; the next bitmap byte; after the row, 8 buffer bytes on
 		inc	si
 		add	di,4
 		loop	char_byte
@@ -782,7 +782,7 @@ char_rows_done:
 		add	byte ptr ds:_text_x,bh	; _text_x += advance (carry by hand)
 		jae	short char_clip
 		add	word ptr ds:_text_x,100h
-char_clip:
+char_clip:	; the clip test, then the blit of the buffer
 		call	near ptr _text_clip_test
 		jb	short char_done	; outside the clip window: not drawn (the pen has moved)
 		shl	dx,1
@@ -808,12 +808,12 @@ char_clip:
 		mov	bl,2
 		mov	bh,28h	; 40 bytes per page row
 		call	near ptr _text_glyph_blit
-char_done:
+char_done:	; the end of the character
 		call	_text_char_end_nop	; a retn in GFXMODE (no effect)
 		retn
-text_char_mcga:
+text_char_mcga:	; video mode 4
 		retn	; 16E1h: mode 4: nothing
-text_char_tandy:
+text_char_tandy:	; video mode 3
 		retn	; 16E2h: mode 3: nothing
 _text_char_planar	endp
 
