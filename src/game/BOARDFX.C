@@ -36,7 +36,6 @@ struct s_obj;
 struct s_pal;
 struct s_drawspr;
 
-
 #define OBJ(p) ((struct s_obj *)(p))
 
 /* Tile anim `anim` (if not 0) at the ball's cell, marking the jump (jump_fx_val: ball_path_end then goes up). */

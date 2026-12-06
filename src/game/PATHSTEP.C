@@ -37,7 +37,6 @@ struct s_obj;
 struct s_pal;
 struct s_drawspr;
 
-
 #define OBJ(p) ((struct s_obj *)(p))
 
 /* Path step: plays the death sound (3 / MIDI 0x0D); paths 0x10, 0x2C. */

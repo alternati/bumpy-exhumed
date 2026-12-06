@@ -44,7 +44,6 @@ struct s_obj;
 struct s_pal;
 struct s_drawspr;
 
-
 struct fileent levelfiles[10] = {
     { "D1.PAV", 'b', 0, 0x7806L },
     { "D1.DEC", 'b', 0, 0x2F96L },

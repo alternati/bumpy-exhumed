@@ -50,7 +50,6 @@ struct s_obj;
 struct s_pal;
 struct s_drawspr;
 
-
 #define OBJ(p) ((struct s_obj *)(p))
 
 /* _DATA, DS:063A-1359, in address order. */

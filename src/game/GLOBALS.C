@@ -42,7 +42,6 @@ struct s_obj;
 struct s_pal;
 struct s_drawspr;
 
-
 #define OBJ(p) ((struct s_obj *)(p))
 
 /* _BSS, DS:791A-A1B3, in address order (names chosen with bssnames.py). */

@@ -42,7 +42,6 @@ struct s_obj;
 struct s_pal;
 struct s_drawspr;
 
-
 #define OBJ(p) ((struct s_obj *)(p))
 
 /* @@DATA_END */

@@ -36,7 +36,6 @@ struct s_obj;
 struct s_pal;
 struct s_drawspr;
 
-
 #define OBJ(p) ((struct s_obj *)(p))
 
 /* Unless sound is off (0x8000), masks the chosen device with the detected ones and starts it (music_detect,

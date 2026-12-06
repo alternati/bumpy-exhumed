@@ -36,7 +36,6 @@ struct s_obj;
 struct s_pal;
 struct s_drawspr;
 
-
 unsigned char disk_err_installed = 0;
 char cur_disk_letter = 'a';
 
