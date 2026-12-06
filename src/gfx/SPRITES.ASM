@@ -464,13 +464,19 @@ dead_pack_byte_nx:
 		retn
 ; cga_clip_rect_set: CGA clip_rect_set. It reads the arguments as left, right, top, bottom, as the Tandy
 ; tdy_clip_rect_set does (EGA's ega_clip_rect_set reads left, top, right, bottom).
+; stack arguments of clip_rect_set, named by position as the C passes them and as the EGA handler reads
+; them. This handler takes the second for the right edge and the third for the top (see above).
+a_left		=	4
+a_top		=	6
+a_right		=	8
+a_bottom	=	0Ah
 cga_clip_rect_set:
-		mov	cx,[bp+6]
+		mov	cx,[bp+a_top]
 		shr	cx,1
 		shr	cx,1
 		add	cx,1
 		and	cx,-2
-		mov	di,[bp+4]
+		mov	di,[bp+a_left]
 		shr	di,1
 		shr	di,1
 		and	di,-2
@@ -478,9 +484,9 @@ cga_clip_rect_set:
 		sub	cx,di
 		mov	_clip_left,di
 		mov	_clip_x2_or_w,cx
-		mov	di,[bp+8]
+		mov	di,[bp+a_right]
 		mov	_clip_top,di
-		mov	cx,[bp+0Ah]
+		mov	cx,[bp+a_bottom]
 		mov	_clip_h_or_y2,cx
 		sub	cx,di
 		mov	_clip_y2_or_h,cx
@@ -494,8 +500,10 @@ cga_clip_rect_set:
 ; Confirmed with breaks (tools/walker_ret.py): held at cga_list_draw the stack holds 2D96h (the return
 ; address in _sprite_list_draw_far) and above it the pushed es (DGROUP); let go, the game is next held at
 ; DGROUP:2D96h, in the data, and never after the call. The EGA/VGA twin comes back to the caller.
+; stack argument of sprite_list_draw
+a_list		=	4	; far pointer to the list of sprite objects
 cga_list_draw:
-		les	bx,[bp+4]
+		les	bx,[bp+a_list]
 		or	bx,bx
 		je	short cga_list_draw_ret
 		call	near ptr _cga_spr_list_set
@@ -2018,14 +2026,20 @@ efix_exit:
 		retn
 spr_video_mode_save		dw	0		; saved by _ega_spr_image_fixup (cs: variable)
 ; ega_clip_rect_set: EGA/VGA clip_rect_set (left, top, right, bottom at [bp+4..0Ah]).
+; stack arguments of clip_rect_set, named by position as the C passes them and as the EGA handler reads
+; them. This is the live handler: left, top, right, bottom.
+a_left		=	4
+a_top		=	6
+a_right		=	8
+a_bottom	=	0Ah
 ega_clip_rect_set:
-		mov	ax,[bp+4]
+		mov	ax,[bp+a_left]
 		shr	ax,1
 		shr	ax,1
 		shr	ax,1
 		and	ax,0FFFEh
 		mov	word ptr _clip_left,ax
-		mov	dx,[bp+8]
+		mov	dx,[bp+a_right]
 		inc	dx
 		shr	dx,1
 		shr	dx,1
@@ -2034,16 +2048,18 @@ ega_clip_rect_set:
 		mov	word ptr _clip_x2_or_w,dx
 		sub	dx,ax
 		mov	word ptr _clip_w_or_x2,dx
-		mov	ax,[bp+6]
+		mov	ax,[bp+a_top]
 		mov	word ptr _clip_top,ax
-		mov	dx,[bp+0Ah]
+		mov	dx,[bp+a_bottom]
 		mov	word ptr _clip_y2_or_h,dx
 		sub	dx,ax
 		mov	word ptr _clip_h_or_y2,dx
 		retn
 ; ega_list_draw: EGA/VGA sprite_list_draw (list pointer at [bp+4]).
+; stack argument of sprite_list_draw
+a_list		=	4	; far pointer to the list of sprite objects
 ega_list_draw:
-		les	bx,[bp+4]
+		les	bx,[bp+a_list]
 		or	bx,bx
 		je	short ega_list_draw_ret
 		call	near ptr _ega_spr_list_set
@@ -5303,25 +5319,33 @@ tdy_bank_done:
 ; reads clip_rect_set's arguments as left, right, top, bottom (they are left, top, right, bottom) and
 ; writes only _clip_x2_or_w/_clip_y2_or_h, while its clipper reads _clip_w_or_x2/_clip_h_or_y2 (left at
 ; EGA's 28h, C8h). Never seen: only EGA and VGA can be chosen (GFXMODE's _mode_avail, keys F2/F3).
+; stack arguments of clip_rect_set, named by position as the C passes them and as the EGA handler reads
+; them. This handler takes the second for the right edge and the third for the top, as the CGA one.
+a_left		=	4
+a_top		=	6
+a_right		=	8
+a_bottom	=	0Ah
 tdy_clip_rect_set:
-		mov	cx,[bp+6]
+		mov	cx,[bp+a_top]
 		shr	cx,1
 		add	cx,1
 		and	cx,-2
-		mov	di,[bp+4]
+		mov	di,[bp+a_left]
 		shr	di,1
 		and	di,-2
 		sub	cx,di
 		mov	_clip_left,di
 		mov	_clip_x2_or_w,cx
-		mov	di,[bp+8]
+		mov	di,[bp+a_right]
 		mov	_clip_top,di
-		mov	cx,[bp+0Ah]
+		mov	cx,[bp+a_bottom]
 		sub	cx,di
 		mov	_clip_y2_or_h,cx
 		retn
+; stack argument of sprite_list_draw
+a_list		=	4	; far pointer to the list of sprite objects
 tdy_list_draw:
-		les	bx,[bp+4]
+		les	bx,[bp+a_list]
 		or	bx,bx
 		je	short tdy_list_draw_ret
 		call	tdy_spr_list_set
