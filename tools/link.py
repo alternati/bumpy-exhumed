@@ -41,7 +41,7 @@ def module_order():
     # Seg 0AB9h is seven modules GFXRECT, GFXMODE..GFXTEXT (paragraph pads between their code), each
     # with its own _DATA; this order places every _DATA (identical link)
     tail = ['JOYKEY', 'GFXRECT', 'UNPACK', 'GFXMODE', 'DOSMEM', 'GFXSTUBS', 'HUGEPTR', 'GFXBLTMM', 'GFXBLTMP',
-            'MEMSTUBS', 'MUSIC', 'MOUSE', 'RANDOM', 'GFXBLTPM', 'GFXBLTPP', 'SPRITES', 'SPEAKER', 'SNDMENU',
+            'MEMSTUBS', 'MUSIC', 'MOUSE', 'PTRSTUBS', 'RANDOM', 'GFXBLTPM', 'GFXBLTPP', 'SPRITES', 'BLITSTUB', 'SPEAKER', 'SNDMENU',
             'GFXTEXT', 'VSYNC', 'FARSTUBS']
     order = [m for m in order if m not in tail] + tail
     assert sorted(order) == sorted(code[:i] + data + code[i:])

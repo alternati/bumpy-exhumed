@@ -29,12 +29,12 @@ desc = "joystick, keyboard and mouse (JOYKEY, MOUSE)"
 stems = ["JOYKEY", "MOUSE"]
 [[header]]
 name = "music.h"
-desc = "the MIDI/AdLib music player (MUSIC)"
-stems = ["MUSIC"]
+desc = "the MIDI/AdLib music player (MUSIC) and the PC speaker effects (SPEAKER)"
+stems = ["MUSIC", "SPEAKER"]
 [[header]]
 name = "blit.h"
-desc = "the blitter and bit-plane routines (seg 0AB9h, SPRITES) and their C wrappers (SPEAKER)"
-stems = ["GFXRECT", "GFXMODE", "GFXBLTMM", "GFXBLTMP", "GFXBLTPM", "GFXBLTPP", "GFXTEXT", "SPRITES", "SPEAKER"]
+desc = "the blitter and bit-plane routines (seg 0AB9h, SPRITES) and their C wrappers (BLITSTUB)"
+stems = ["GFXRECT", "GFXMODE", "GFXBLTMM", "GFXBLTMP", "GFXBLTPM", "GFXBLTPP", "GFXTEXT", "SPRITES", "BLITSTUB"]
 [[header]]
 name = "dosmem.h"
 desc = "DOS memory blocks (DOSMEM) and their C wrappers (MEMSTUBS)"

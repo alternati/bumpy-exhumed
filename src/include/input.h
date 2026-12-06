@@ -12,7 +12,5 @@ char key_down(unsigned char);
 
 /* MOUSE.ASM */
 void mouse_init(void);
-void rnd_seed(int);
-int rnd_word(void);
 
 #endif

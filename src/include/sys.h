@@ -32,4 +32,8 @@ void timer_remove(void);
 void unpack_chunks(void *, long, long);
 void video_menu(void);
 
+/* PTRSTUBS.ASM */
+void rnd_seed(int);
+int rnd_word(void);
+
 #endif

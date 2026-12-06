@@ -1,18 +1,11 @@
 ; /* target: MOUSE */
 ; /* opts: /ml */
-; Mouse driver calls (int 33h) and C-callable wrappers for the far routines
-; of segments 0CDAh and 0CE5h. Linked into the C code's _TEXT.
+; MOUSE.ASM: the mouse, through the driver's int 33h. Linked into the C code's _TEXT.
+; Offers: _mouse_init (reset, park at (0,0), confine to 640x200), _mouse_set_x/_y, _mouse_get_x/_y,
+; _mouse_buttons, and the byte _mouse_present. Needs: nothing but the driver.
 		JUMPS
 		LOCALS
 		.model	compact
-
-; far routines of other segments: declared outside any segment, so each fixup takes
-; its frame from the target (inside .data they took DGROUP and overflowed at link time)
-		extrn	_farptr_add_far:far
-		extrn	_farptr_sub_far:far
-		extrn	_farptr_norm_far:far
-		extrn	_rnd_seed_far:far
-		extrn	_rnd_word_far:far
 
 		.data
 		public	_mouse_present
@@ -194,69 +187,5 @@ _mouse_buttons	proc	near
 		pop	di
 		ret
 _mouse_buttons	endp
-
-; C wrappers: far pointer argument into ES:DI, a long into BX:AX.
-		public	_farptr_add
-_farptr_add	proc	near
-		push	bp
-		mov	bp,sp
-		push	di
-		mov	ax,[bp+6]
-		mov	es,ax
-		mov	di,[bp+4]
-		mov	bx,[bp+10]
-		mov	ax,[bp+8]
-		call	_farptr_add_far
-		pop	di
-		pop	bp
-		ret
-_farptr_add	endp
-
-		public	_farptr_sub
-_farptr_sub	proc	near
-		push	bp
-		mov	bp,sp
-		push	di
-		mov	ax,[bp+6]
-		mov	es,ax
-		mov	di,[bp+4]
-		mov	bx,[bp+10]
-		mov	ax,[bp+8]
-		call	_farptr_sub_far
-		pop	di
-		pop	bp
-		ret
-_farptr_sub	endp
-
-		public	_farptr_norm
-_farptr_norm	proc	near
-		push	bp
-		mov	bp,sp
-		push	di
-		mov	ax,[bp+6]
-		mov	es,ax
-		mov	di,[bp+4]
-		call	_farptr_norm_far
-		pop	di
-		pop	bp
-		ret
-_farptr_norm	endp
-
-; Pass the int argument in AX.
-		public	_rnd_seed
-_rnd_seed	proc	near
-		push	bp
-		mov	bp,sp
-		mov	ax,[bp+4]
-		pop	bp
-		call	_rnd_seed_far
-		ret
-_rnd_seed	endp
-
-		public	_rnd_word
-_rnd_word	proc	near
-		call	_rnd_word_far
-		ret
-_rnd_word	endp
 
 		end

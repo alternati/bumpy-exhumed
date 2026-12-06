@@ -20,8 +20,10 @@ JOYKEY	asm	0000	7532	7B49	assembly (pushf/cli, DS loaded with DGROUP by hand); p
 GFXSTUBS	asm	0000	7B4A	808D	assembly: C-callable wrappers for seg 0AB9h, timer and keyboard handlers; pad bytes at 0x7B49 and 0x808D; data DS:54CC-54F8, cs: variables 0x7CCE-0x7CDC
 MEMSTUBS	asm	0000	808E	80AB	assembly: two wrappers for seg 0CD5h; pad bytes at 0x808D and 0x80AB
 MUSIC	asm	0000	80AC	927C	assembly: MIDI/AdLib player (ports 331h, 388h) with a 1.2 KB buffer in code at 0x80CC; pad at 0x80AB before it; ends with zeros 0x9272-0x927B before the next word-aligned module; data DS:557A-5586
-MOUSE	asm	0000	927C	93B7	assembly: mouse (int 33h), data DS:5674; pad byte at 0x93B7
-SPEAKER	asm	0000	93B8	97A4	assembly: wrappers for seg 0CECh and 0CE5h, speaker (port 61h, DS:683E), routines with cs: data at 0x9788-0x97A1; pad at 0x93B7 before it, zeros 0x97A2-0x97A3 after
+MOUSE	asm	0000	927C	935C	assembly: mouse (int 33h), data DS:5674; pad byte at 0x93B7
+PTRSTUBS	asm	0000	935C	93B7	split from MOUSE at _farptr_add (code only: stubs for seg 0CDAh and 0CE5h); pad byte at 0x93B7
+BLITSTUB	asm	0000	93B8	9434	split from SPEAKER before _snd_io_delay (code only: stubs for the page blits and seg 0CECh)
+SPEAKER	asm	0000	9434	97A4	assembly: wrappers for seg 0CECh and 0CE5h, speaker (port 61h, DS:683E), routines with cs: data at 0x9788-0x97A1; pad at 0x93B7 before it, zeros 0x97A2-0x97A3 after
 FARSTUBS	asm	0000	97A4	986A	assembly: far-call stubs for seg 102Ch and wrappers for seg 0AB9h, up to CC.LIB
 CCLIB	library	0000	986A	AB90	CC.LIB modules ATEXIT..STACK, contiguous and byte for byte (mapsmall)
 GFXRECT	asm	0AB9	0000	01B1	one of the seven modules of seg 0AB9h (paragraph pads between them, each with its own _DATA in link order)

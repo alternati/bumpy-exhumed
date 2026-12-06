@@ -1,0 +1,7 @@
+# segment PTRSTUBS base 0xA55C size 0x5B org 0x935C
+# asm unit at 0000:935C-93B6 (map/units.tsv); names are listing-style placeholders
+farptr_add	sub_1935C	0x0	0x1A
+farptr_sub	sub_19376	0x1A	0x1A
+farptr_norm	sub_19390	0x34	0x14
+rnd_seed	sub_193A4	0x48	0xD
+rnd_word	sub_193B1	0x55	0x6
