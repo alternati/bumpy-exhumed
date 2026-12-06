@@ -12,14 +12,15 @@ colours (the game's own palettes are not applied). The wall band is NOT right: t
 are not numbers of this bank (an earlier pass did not find where walls take their images); tiles and items are.
 The picture is game data: it stays in build/."""
 import os, re, struct, sys, zlib, glob
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import names
 out = sys.argv[1] if len(sys.argv) > 1 else 'build/tilesheet.png'
 bank = open(os.path.expanduser('~/game/data/BUMSPJEU.BIN'), 'rb').read()
 src = ''.join(open(f).read() for f in glob.glob('src/game/*.C'))
 def nums(name, kind=r'unsigned char'):
     m = re.search(kind + r' ' + name + r'\[[^=]*=\s*\{(.*?)\};', src, re.S)
     return m.group(1)
-tileframe0 = [int(x, 16) for x in re.findall(r'0x[0-9A-F]+', nums('tileframe0'))]
-wallframe0 = [int(x, 16) for x in re.findall(r'0x[0-9A-F]+', nums('wallframe0'))]
+tileframe0 = [int(x, 16) for x in re.findall(r'0x[0-9A-F]+', nums(names.TILE_FRAME0))]
+wallframe0 = [int(x, 16) for x in re.findall(r'0x[0-9A-F]+', nums(names.WALL_FRAME0))]
 def frametab(arr, name):
     flat = [int(x, 16) for x in re.findall(r'0x[0-9A-F]+', nums(arr + r'\[\d+\]', r'int'))]
     pairs = [(flat[i], flat[i + 1]) for i in range(0, len(flat), 2)]
@@ -29,9 +30,9 @@ def frametab(arr, name):
         m = re.match(arr + r'\[(\d+)\]', x)
         ptrs.append(pairs[int(m.group(1))] if m else None)
     return ptrs
-wf = re.search(r'int \*wallframes\[\d+\] = \{\s*[^,]*,\s*(\w+)\[', src).group(1)
-animframes = frametab('frames', 'animframes')
-wallframes = frametab(wf, 'wallframes')
+wf = re.search(r'int \*' + names.WALL_FRAME_PTRS + r'\[\d+\] = \{\s*[^,]*,\s*(\w+)\[', src).group(1)
+animframes = frametab(names.TILE_FRAMES, names.TILE_FRAME_PTRS)
+wallframes = frametab(wf, names.WALL_FRAME_PTRS)
 def image(n):
     off = struct.unpack('>I', bank[n * 4:n * 4 + 4])[0]
     if not off: return None
