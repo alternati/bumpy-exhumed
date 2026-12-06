@@ -1292,7 +1292,7 @@ void ball_fly_l_end(void)
         ball_set_path(0x32);
     } else if (!column_of_ball) {
         the_wall = 0x1F;
-        ball_set_path(PATH_FLY_L_EDGE);
+        ball_set_path(PATH_FLY_L_STOP);
     } else {
         cell_get_wall(b_wanim_square = cell_ix - 1);
         wpath = wallpath_25[the_wall];
@@ -1321,7 +1321,7 @@ void ball_fly_r_end(void)
         ball_set_path(0x33);
     } else if (column_of_ball == BOARD_LAST_COL) {
         the_wall = 0x1F;
-        ball_set_path(PATH_FLY_R_EDGE);
+        ball_set_path(PATH_FLY_R_STOP);
     } else {
         cell_get_wall(b_wanim_square = cell_ix);
         wpath = wallpath_26[the_wall];
@@ -1548,7 +1548,7 @@ void ball_hop_left(void)
     ball_hop_sound();
     if (!column_of_ball) {
         the_wall = 0x1F;
-        ball_set_path(PATH_HOP_L_EDGE);
+        ball_set_path(PATH_HOP_L_STOP);
     } else {
         cell_get_wall(b_wanim_square = cell_ix - 1);
         if ((wpath = wallpath_01[the_wall]) != PATH_HOP_L)
@@ -1570,7 +1570,7 @@ void ball_hop_right(void)
     ball_hop_sound();
     if (column_of_ball == BOARD_LAST_COL) {
         the_wall = 0x1F;
-        ball_set_path(PATH_HOP_R_EDGE);
+        ball_set_path(PATH_HOP_R_STOP);
     } else {
         cell_get_wall(b_wanim_square = cell_ix);
         if ((wpath = wallpath_02[the_wall]) != PATH_HOP_R)
@@ -1591,7 +1591,7 @@ void ball_hop_left_8(void)
     the_wall = 0;
     if (!column_of_ball) {
         the_wall = 0x1F;
-        ball_set_path(PATH_HOP8_L_EDGE);
+        ball_set_path(PATH_HOP8_L_STOP);
     } else {
         cell_get_wall(b_wanim_square = cell_ix - 1);
         if ((wpath = wallpath_08[the_wall]) != PATH_HOP8_L)
@@ -1612,7 +1612,7 @@ void ball_hop_right_9(void)
     the_wall = 0;
     if (column_of_ball == BOARD_LAST_COL) {
         the_wall = 0x1F;
-        ball_set_path(PATH_HOP9_R_EDGE);
+        ball_set_path(PATH_HOP9_R_STOP);
     } else {
         cell_get_wall(b_wanim_square = cell_ix);
         if ((wpath = wallpath_09[the_wall]) != PATH_HOP9_R)

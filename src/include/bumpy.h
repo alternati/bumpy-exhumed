@@ -117,10 +117,10 @@ struct s_pal { char hdr[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
 #define PATH_TELEPORT   0x0E    /* set by ball_enter_teleport; ends in ball_teleport */
 #define PATH_RISE_B     0x0F    /* set by ball_teleport; ends in ball_rise_end, as PATH_RISE */
 #define PATH_BURST      0x10    /* ends in ball_burst_end (so does 2Ch) */
-#define PATH_HOP_L_EDGE 0x12    /* set by ball_hop_left in column 0 */
-#define PATH_HOP_R_EDGE 0x13    /* set by ball_hop_right in the last column */
-#define PATH_HOP8_L_EDGE 0x14   /* set by ball_hop_left_8 in column 0 */
-#define PATH_HOP9_R_EDGE 0x15   /* set by ball_hop_right_9 in the last column */
+#define PATH_HOP_L_STOP 0x12    /* set by ball_hop_left in column 0, or at a wall that stops the ball */
+#define PATH_HOP_R_STOP 0x13    /* set by ball_hop_right in the last column, or at a wall that stops it */
+#define PATH_HOP8_L_STOP 0x14   /* set by ball_hop_left_8 in column 0, or at a wall that stops the ball */
+#define PATH_HOP9_R_STOP 0x15   /* set by ball_hop_right_9 in the last column, or at a wall that stops it */
 #define PATH_HOP_L_BLOCK 0x16   /* set by ball_hop_left beside a TILE_BLOCK */
 #define PATH_HOP_R_BLOCK 0x17   /* set by ball_hop_right beside a TILE_BLOCK */
 #define PATH_HOP8_L_BLOCK 0x18  /* set by ball_hop_left_8 beside a TILE_BLOCK */
@@ -130,8 +130,8 @@ struct s_pal { char hdr[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
 #define PATH_LIFT_WAIT  0x1C    /* ends in ball_lift_wait */
 #define PATH_FLY_L      0x25    /* set by ball_left_25; ends in ball_fly_l_end, which sets it again */
 #define PATH_FLY_R      0x26    /* set by ball_right_26; ends in ball_fly_r_end */
-#define PATH_FLY_L_EDGE 0x27    /* set by ball_fly_l_end in column 0 */
-#define PATH_FLY_R_EDGE 0x28    /* set by ball_fly_r_end in the last column */
+#define PATH_FLY_L_STOP 0x27    /* set by ball_fly_l_end in column 0, or at a wall that stops the ball */
+#define PATH_FLY_R_STOP 0x28    /* set by ball_fly_r_end in the last column, or at a wall that stops it */
 #define PATH_FLY_L_BLOCK 0x29   /* set by ball_left_25 beside a TILE_BLOCK */
 #define PATH_FLY_R_BLOCK 0x2A   /* set by ball_right_26 beside a TILE_BLOCK */
 #define PATH_FELL_OFF   0x2D    /* set by ball_fall_off; ends in ball_fell_off_end */
