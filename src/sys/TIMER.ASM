@@ -35,10 +35,15 @@ PORT_PIT_CMD      	equ	43h	; PIT mode/command port: the command byte is written 
 TICK_CHAN_COUNT   	equ	6h	; Number of 8-byte tick channels walked by timer_int8 and cleared by timer_install.
 TICK_BIOS_HZ      	equ	12h	; Default rate of tick channel 0, which chains to the old int 8: 18 per second, the BIOS rate.
 TICK_BASE_HZ      	equ	1F4h	; The interrupt rate each tick channel accumulates against: a handler runs when rate + accumulator reaches 500; rates of 500 or more are refused.
-TICKCH_ACCUM      	equ	2h	; Tick channel record: accumulator word, rate added each interrupt and kept modulo 500.
-TICKCH_HANDLER_SEG	equ	4h	; Tick channel record: segment of the handler (pushed first for the trampoline; stored from dx).
-TICKCH_HANDLER_OFF	equ	6h	; Tick channel record: offset of the handler (pushed second; stored from cx).
-TICKCH_SIZE       	equ	8h	; Size of a tick channel record: bx advances by it in the timer_int8 loop.
+; A tick channel: six of them at tick_channels, walked by timer_int8 every 1/500 s (a STRUC;
+; the fields are plain offsets, as the equ lines they replace were).
+TICKCH		struc
+TICKCH_RATE	dw	?	; +0: handler calls per second (0: the channel is free); added to the accumulator each interrupt
+TICKCH_ACCUM	dw	?	; +2: accumulator word, rate added each interrupt and kept modulo 500
+TICKCH_HANDLER_SEG	dw	?	; +4: segment of the handler (pushed first for the trampoline; stored from dx)
+TICKCH_HANDLER_OFF	dw	?	; +6: offset of the handler (pushed second; stored from cx)
+TICKCH		ends
+TICKCH_SIZE	equ	size TICKCH	; 8: bx advances by it in the timer_int8 loop
 
 		JUMPS
 		LOCALS

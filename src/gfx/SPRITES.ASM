@@ -61,16 +61,23 @@ PORT_GC_INDEX     	equ	3CEh	; EGA/VGA graphics controller index port: index 8 (b
 SEG_COLOR_VIDEO   	equ	0B800h	; Video memory segment loaded into es as the rep movsw destination of the CGA and Tandy rect_show.
 SEQ_IX_MAP_MASK   	equ	2h	; Sequencer index 2 (map mask): out to port 3C4h, then the plane mask to the data port.
 SEQ_MAPMASK_PLANE2	equ	402h	; Word out to the sequencer port: index 2 (map mask) in al, plane mask 4 (plane 2) in ah.
-SPR_FLAGS         	equ	0Ah	; Sprite object field: flag byte; bit 80h must be set for the list walkers to draw it, bit 20h mirrors it.
-SPR_IMG_FLAGS     	equ	0Bh	; Sprite object field: _sprite_list_prep_far stores the image header format byte ([di-0Ah]) here.
-SPR_IMAGE         	equ	0Ch	; Sprite object field: far pointer to the image, set by _sprite_list_prep_far and loaded by les for the blit source.
-SPR_IMAGE_SEG     	equ	0Eh	; Sprite object field: segment word of the image far pointer at SPR_IMAGE.
-SPR_WIDTH         	equ	10h	; Sprite object field: image width copied from the image header; culled against the clip and used as the source stride.
-SPR_HEIGHT        	equ	12h	; Sprite object field: image height in rows copied from the image header; culled and clipped against the clip rows.
-SPR_ORIGIN_X      	equ	14h	; Sprite object field: subtracted from the x at [di] to get the left edge (copied from the image header).
-SPR_ORIGIN_Y      	equ	16h	; Sprite object field: subtracted from the y at [di+2] to get the top row (copied from the image header).
-SPR_REC_COUNT     	equ	18h	; Sprite object field: count from the image header, clamped to 3, of three-word records copied to SPR_RECS.
-SPR_RECS          	equ	1Ah	; Sprite object field: where _sprite_list_prep_far copies up to three three-word records of the image header.
+; A sprite object of the draw list (es:di or es:bx points at one). A STRUC; the fields are plain
+; offsets, as the equ lines they replace were. The code reads x and y as [di] and [di+2].
+SPROBJ		struc
+SPR_X		dw	?	; +00: x of the origin on the page
+SPR_Y		dw	?	; +02: y of the origin
+		db	6 dup (?)	; +04..+09: not used by this file
+SPR_FLAGS	db	?	; +0A: flag byte; SPRF_DRAW must be set for the list walkers to draw it, SPRF_FLIP mirrors it
+SPR_IMG_FLAGS	db	?	; +0B: _sprite_list_prep_far stores the image header format byte ([di-0Ah]) here
+SPR_IMAGE	dd	?	; +0C: far pointer to the image, set by _sprite_list_prep_far and loaded by les for the blit source
+SPR_WIDTH	dw	?	; +10: image width copied from the image header; culled against the clip and used as the source stride
+SPR_HEIGHT	dw	?	; +12: image height in rows, from the image header; culled and clipped against the clip rows
+SPR_ORIGIN_X	dw	?	; +14: subtracted from x to get the left edge (copied from the image header)
+SPR_ORIGIN_Y	dw	?	; +16: subtracted from y to get the top row (copied from the image header)
+SPR_REC_COUNT	dw	?	; +18: count from the image header, clamped to 3, of three-word records copied to SPR_RECS
+SPR_RECS	dw	9 dup (?)	; +1A: up to three three-word records of the image header (what they are is not proved)
+SPROBJ		ends
+SPR_IMAGE_SEG	equ	SPR_IMAGE+2	; +0E: the segment word of the image pointer
 SPR_ROWS_LIMIT    	equ	64h	; A sprite of 100 rows or more is rejected by the EGA and Tandy clip (cmp / jge reject).
 SPRF_FLIP         	equ	20h	; Bit of SPR_FLAGS: the walker mirrors the x origin and the unpacker writes the mirror image through _flip_table.
 SPRF_DRAW         	equ	80h	; Bit of SPR_FLAGS: the list walkers skip an object without it.
@@ -691,7 +698,7 @@ _cga_spr_draw	label	far
 		mov	ax,_spr_skip_rows
 		test	ax,ax
 		je	short cga_draw_src_off
-		mov	bl,es:[di+SPR_WIDTH]
+		mov	bl,byte ptr es:[di+SPR_WIDTH]
 		mul	bl
 cga_draw_src_off:
 		add	ax,_spr_skip_cols
@@ -2266,7 +2273,7 @@ _ega_spr_draw	label	far
 		mov	ax,word ptr _spr_skip_rows
 		test	ax,ax
 		je	short ega_draw_src_off
-		mov	bl,es:[di+SPR_WIDTH]
+		mov	bl,byte ptr es:[di+SPR_WIDTH]
 		add	bl,bl
 		mul	bl
 ega_draw_src_off:
@@ -2288,7 +2295,7 @@ ega_draw_src_off:
 		mov	ax,word ptr _spr_skip_rows
 		test	ax,ax
 		je	short ega_dead_m1_src_off
-		mov	bl,es:[di+SPR_WIDTH]
+		mov	bl,byte ptr es:[di+SPR_WIDTH]
 		mul	bl
 ega_dead_m1_src_off:
 		add	ax,word ptr _spr_skip_cols
@@ -5523,7 +5530,7 @@ tdy_spr_draw:
 		mov	ax,_spr_skip_rows
 		test	ax,ax
 		je	short tdy_draw_src_off
-		mov	bl,es:[di+SPR_WIDTH]
+		mov	bl,byte ptr es:[di+SPR_WIDTH]
 		shr	bl,1
 		mul	bl
 tdy_draw_src_off:
@@ -5542,7 +5549,7 @@ tdy_draw_src_off:
 		mov	ax,_spr_skip_rows
 		test	ax,ax
 		je	short tdy_dead_m1_src_off
-		mov	bl,es:[di+SPR_WIDTH]
+		mov	bl,byte ptr es:[di+SPR_WIDTH]
 		mul	bl
 tdy_dead_m1_src_off:
 		add	ax,_spr_skip_cols
@@ -5896,9 +5903,9 @@ prep_have_obj:
 		lds	di,es:[bx+6]
 		add	di,ax
 		lds	di,[di]
-		mov	es:[bx+SPR_IMAGE],di
+		mov	word ptr es:[bx+SPR_IMAGE],di
 		mov	ax,ds
-		mov	es:[bx+SPR_IMAGE_SEG],ax
+		mov	word ptr es:[bx+SPR_IMAGE_SEG],ax
 		or	ax,di
 		jne	short prep_copy_header
 		mov	word ptr es:[bx+SPR_FLAGS],0
@@ -5971,9 +5978,9 @@ unpack_packed:
 		sub	si,12
 		mov	di,ax
 		add	ax,IMG_HEADER_SIZE
-		mov	es:[bx+SPR_IMAGE],ax
+		mov	word ptr es:[bx+SPR_IMAGE],ax
 		mov	ax,DGROUP
-		mov	es:[bx+SPR_IMAGE_SEG],ax
+		mov	word ptr es:[bx+SPR_IMAGE_SEG],ax
 		mov	es,ax
 		mov	cx,6
 		rep	movsw
@@ -6218,9 +6225,9 @@ dead_mirror_plain:
 		sub	si,12
 		mov	di,ax
 		add	ax,IMG_HEADER_SIZE
-		mov	es:[bx+SPR_IMAGE],ax
+		mov	word ptr es:[bx+SPR_IMAGE],ax
 		mov	ax,DGROUP
-		mov	es:[bx+SPR_IMAGE_SEG],ax
+		mov	word ptr es:[bx+SPR_IMAGE_SEG],ax
 		mov	es,ax
 		mov	cx,6
 		rep	movsw
