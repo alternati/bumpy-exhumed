@@ -107,7 +107,8 @@ struct s_pal { char hdr[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
 #define PATH_RISE       3       /* ends in ball_rise_end */
 #define PATH_FALL       4       /* set by ball_fall */
 #define PATH_REST       5       /* ends in ball_rest_wait */
-#define PATH_RISE_TOP   6       /* set by ball_up_path on the top row, where no tile is above */
+#define PATH_RISE_BUMP   6       /* set by ball_up_path on the top row; tilefx gives it under most tiles: the ball bumps and comes down */
+#define PATH_RISE_BLOCK 7       /* tilefx gives it under a TILE_BLOCK */
 #define PATH_HOP8_L     8       /* set by ball_hop_left_8 when nothing is in the way (wallpath_08 keeps it) */
 #define PATH_HOP9_R     9       /* set by ball_hop_right_9, as PATH_HOP8_L */
 #define PATH_HANG       0x0A    /* ends in ball_hang_end */
@@ -116,7 +117,7 @@ struct s_pal { char hdr[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
 #define PATH_STAY_DOWN  0x0D    /* set by ball_stay_down; ends in ball_on_keys */
 #define PATH_TELEPORT   0x0E    /* set by ball_enter_teleport; ends in ball_teleport */
 #define PATH_RISE_B     0x0F    /* set by ball_teleport; ends in ball_rise_end, as PATH_RISE */
-#define PATH_BURST      0x10    /* ends in ball_burst_end (so does 2Ch) */
+#define PATH_BURST      0x10    /* ends in ball_burst_end (so does PATH_BURST_UP) */
 #define PATH_HOP_L_STOP 0x12    /* set by ball_hop_left in column 0, or at a wall that stops the ball */
 #define PATH_HOP_R_STOP 0x13    /* set by ball_hop_right in the last column, or at a wall that stops it */
 #define PATH_HOP8_L_STOP 0x14   /* set by ball_hop_left_8 in column 0, or at a wall that stops the ball */
@@ -138,6 +139,7 @@ struct s_pal { char hdr[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
 #define PATH_FLY_R_STOP 0x28    /* set by ball_fly_r_end in the last column, or at a wall that stops it */
 #define PATH_FLY_L_BLOCK 0x29   /* set by ball_left_25 beside a TILE_BLOCK */
 #define PATH_FLY_R_BLOCK 0x2A   /* set by ball_right_26 beside a TILE_BLOCK */
+#define PATH_BURST_UP   0x2C    /* tilefx gives it under TILE_KILL_A and tile 1Eh; ends in ball_burst_end */
 #define PATH_FELL_OFF   0x2D    /* set by ball_fall_off; ends in ball_fell_off_end */
 #define PATH_DYING      0x2E    /* set by the kill steps; ends in ball_dying_step */
 #define PATH_EXIT       0x30    /* ends in ball_exit_end */

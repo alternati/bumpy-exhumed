@@ -123,13 +123,18 @@ int protect_pal[16] = {
     0x3006, 0x2100, 0x3200, 0x2700, 0x3702, 0x1304, 0x4304, 0x0100
 };
 unsigned char *menu_speed_imgs[3] = { the_bar_blk, b_speed1_img, the_cut_blk };
-struct s_tilefx tilefx[48] = {
-    { 3, 0 }, { 6, 64 }, { 6, 65 }, { 6, 66 }, { 0, 0 }, { 43, 67 }, { 43, 68 }, { 6, 69 },
-    { 6, 70 }, { 6, 71 }, { 6, 72 }, { 7, 0 }, { 6, 73 }, { 6, 74 }, { 10, 36 }, { 6, 39 },
-    { 3, 51 }, { 6, 76 }, { 44, 0 }, { 6, 77 }, { 43, 87 }, { 43, 88 }, { 6, 78 }, { 6, 79 },
-    { 6, 80 }, { 3, 63 }, { 6, 81 }, { 6, 82 }, { 6, 83 }, { 6, 84 }, { 44, 85 }, { 6, 86 },
-    { 6, 0 }, { 6, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 },
-    { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }
+struct s_tilefx tilefx[48] = {      /* by tile number; bounce 43 (2Bh) and 0 have no name */
+    /* 00h */ { PATH_RISE, 0 }, { PATH_RISE_BUMP, 64 }, { PATH_RISE_BUMP, 65 }, { PATH_RISE_BUMP, 66 },
+    /* 04h */ { 0, 0 }, { 43, 67 }, { 43, 68 }, { PATH_RISE_BUMP, 69 },
+    /* 08h */ { PATH_RISE_BUMP, 70 }, { PATH_RISE_BUMP, 71 }, { PATH_RISE_BUMP, 72 }, { PATH_RISE_BLOCK, 0 },
+    /* 0Ch */ { PATH_RISE_BUMP, 73 }, { PATH_RISE_BUMP, 74 }, { PATH_HANG, 36 }, { PATH_RISE_BUMP, 39 },
+    /* 10h */ { PATH_RISE, 51 }, { PATH_RISE_BUMP, 76 }, { PATH_BURST_UP, 0 }, { PATH_RISE_BUMP, 77 },
+    /* 14h */ { 43, 87 }, { 43, 88 }, { PATH_RISE_BUMP, 78 }, { PATH_RISE_BUMP, 79 },
+    /* 18h */ { PATH_RISE_BUMP, 80 }, { PATH_RISE, 63 }, { PATH_RISE_BUMP, 81 }, { PATH_RISE_BUMP, 82 },
+    /* 1Ch */ { PATH_RISE_BUMP, 83 }, { PATH_RISE_BUMP, 84 }, { PATH_BURST_UP, 85 }, { PATH_RISE_BUMP, 86 },
+    /* 20h */ { PATH_RISE_BUMP, 0 }, { PATH_RISE_BUMP, 0 }, { 0, 0 }, { 0, 0 },
+    { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 },
+    { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }
 };
 void (*ball_after_path[65])(void) = {
     ball_land, ball_land, ball_land, ball_rise_end, ball_land,
@@ -1648,7 +1653,7 @@ void ball_up_path(void)
             sfx_play(snd);
     }
     if (cell_ix < BOARD_COLS)
-        ball_set_path(PATH_RISE_TOP);
+        ball_set_path(PATH_RISE_BUMP);
     else {
         g_above = above = level_now->tile[g_tanim_cell_ix = cell_ix - BOARD_COLS];
         bounce = tilefx[above].bounce;

@@ -225,56 +225,86 @@ int *wallframes[108] = {
    from the tables: WALL_OPEN (13h) lets every move through; WALL_KILL (0Ch) every move but the fly (the kill
    steps then see it); walls 2, 3, 4 let the hop, the fly and the long hop's second cell through; wall 6 only
    to the left and wall 7 only to the right; the hop-8/9 moves and the long hop's first cell pass none of
-   those. The numbers are kept as the table had them (the names are in bumpy.h). */
+   those. The first number of each line is the wall number of its first entry. */
 unsigned char wallpath_01[32] = {
-    0x01, 0x12, 0x01, 0x01, 0x01, 0x12, 0x01, 0x12, 0x21, 0x12, 0x12, 0x12,
-    0x01, 0x21, 0x12, 0x12, 0x12, 0x12, 0x12, 0x01, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    /* 00h */ PATH_HOP_L, PATH_HOP_L_STOP, PATH_HOP_L, PATH_HOP_L,
+    /* 04h */ PATH_HOP_L, PATH_HOP_L_STOP, PATH_HOP_L, PATH_HOP_L_STOP,
+    /* 08h */ PATH_WALL_L, PATH_HOP_L_STOP, PATH_HOP_L_STOP, PATH_HOP_L_STOP,
+    /* 0Ch */ PATH_HOP_L, PATH_WALL_L, PATH_HOP_L_STOP, PATH_HOP_L_STOP,
+    /* 10h */ PATH_HOP_L_STOP, PATH_HOP_L_STOP, PATH_HOP_L_STOP, PATH_HOP_L,
+    /* 14h */ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 };
 unsigned char wallpath_02[32] = {
-    0x02, 0x13, 0x02, 0x02, 0x02, 0x13, 0x13, 0x02, 0x22, 0x13, 0x13, 0x13,
-    0x02, 0x22, 0x13, 0x13, 0x13, 0x13, 0x13, 0x02, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    /* 00h */ PATH_HOP_R, PATH_HOP_R_STOP, PATH_HOP_R, PATH_HOP_R,
+    /* 04h */ PATH_HOP_R, PATH_HOP_R_STOP, PATH_HOP_R_STOP, PATH_HOP_R,
+    /* 08h */ PATH_WALL_R, PATH_HOP_R_STOP, PATH_HOP_R_STOP, PATH_HOP_R_STOP,
+    /* 0Ch */ PATH_HOP_R, PATH_WALL_R, PATH_HOP_R_STOP, PATH_HOP_R_STOP,
+    /* 10h */ PATH_HOP_R_STOP, PATH_HOP_R_STOP, PATH_HOP_R_STOP, PATH_HOP_R,
+    /* 14h */ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 };
 unsigned char wallpath_08[32] = {
-    0x08, 0x14, 0x14, 0x14, 0x14, 0x14, 0x14, 0x14, 0x14, 0x14, 0x14, 0x14,
-    0x08, 0x14, 0x14, 0x14, 0x14, 0x14, 0x14, 0x08, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    /* 00h */ PATH_HOP8_L, PATH_HOP8_L_STOP, PATH_HOP8_L_STOP, PATH_HOP8_L_STOP,
+    /* 04h */ PATH_HOP8_L_STOP, PATH_HOP8_L_STOP, PATH_HOP8_L_STOP, PATH_HOP8_L_STOP,
+    /* 08h */ PATH_HOP8_L_STOP, PATH_HOP8_L_STOP, PATH_HOP8_L_STOP, PATH_HOP8_L_STOP,
+    /* 0Ch */ PATH_HOP8_L, PATH_HOP8_L_STOP, PATH_HOP8_L_STOP, PATH_HOP8_L_STOP,
+    /* 10h */ PATH_HOP8_L_STOP, PATH_HOP8_L_STOP, PATH_HOP8_L_STOP, PATH_HOP8_L,
+    /* 14h */ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 };
 unsigned char wallpath_09[32] = {
-    0x09, 0x15, 0x15, 0x15, 0x15, 0x15, 0x15, 0x15, 0x15, 0x15, 0x15, 0x15,
-    0x09, 0x15, 0x15, 0x15, 0x15, 0x15, 0x15, 0x09, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    /* 00h */ PATH_HOP9_R, PATH_HOP9_R_STOP, PATH_HOP9_R_STOP, PATH_HOP9_R_STOP,
+    /* 04h */ PATH_HOP9_R_STOP, PATH_HOP9_R_STOP, PATH_HOP9_R_STOP, PATH_HOP9_R_STOP,
+    /* 08h */ PATH_HOP9_R_STOP, PATH_HOP9_R_STOP, PATH_HOP9_R_STOP, PATH_HOP9_R_STOP,
+    /* 0Ch */ PATH_HOP9_R, PATH_HOP9_R_STOP, PATH_HOP9_R_STOP, PATH_HOP9_R_STOP,
+    /* 10h */ PATH_HOP9_R_STOP, PATH_HOP9_R_STOP, PATH_HOP9_R_STOP, PATH_HOP9_R,
+    /* 14h */ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 };
 unsigned char wallpath_25[32] = {
-    0x25, 0x27, 0x25, 0x25, 0x25, 0x27, 0x25, 0x27, 0x27, 0x27, 0x27, 0x27,
-    0x27, 0x27, 0x27, 0x27, 0x27, 0x27, 0x27, 0x25, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    /* 00h */ PATH_FLY_L, PATH_FLY_L_STOP, PATH_FLY_L, PATH_FLY_L,
+    /* 04h */ PATH_FLY_L, PATH_FLY_L_STOP, PATH_FLY_L, PATH_FLY_L_STOP,
+    /* 08h */ PATH_FLY_L_STOP, PATH_FLY_L_STOP, PATH_FLY_L_STOP, PATH_FLY_L_STOP,
+    /* 0Ch */ PATH_FLY_L_STOP, PATH_FLY_L_STOP, PATH_FLY_L_STOP, PATH_FLY_L_STOP,
+    /* 10h */ PATH_FLY_L_STOP, PATH_FLY_L_STOP, PATH_FLY_L_STOP, PATH_FLY_L,
+    /* 14h */ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 };
 unsigned char wallpath_26[32] = {
-    0x26, 0x28, 0x26, 0x26, 0x26, 0x28, 0x28, 0x26, 0x28, 0x28, 0x28, 0x28,
-    0x28, 0x28, 0x28, 0x28, 0x28, 0x28, 0x28, 0x26, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    /* 00h */ PATH_FLY_R, PATH_FLY_R_STOP, PATH_FLY_R, PATH_FLY_R,
+    /* 04h */ PATH_FLY_R, PATH_FLY_R_STOP, PATH_FLY_R_STOP, PATH_FLY_R,
+    /* 08h */ PATH_FLY_R_STOP, PATH_FLY_R_STOP, PATH_FLY_R_STOP, PATH_FLY_R_STOP,
+    /* 0Ch */ PATH_FLY_R_STOP, PATH_FLY_R_STOP, PATH_FLY_R_STOP, PATH_FLY_R_STOP,
+    /* 10h */ PATH_FLY_R_STOP, PATH_FLY_R_STOP, PATH_FLY_R_STOP, PATH_FLY_R,
+    /* 14h */ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 };
 unsigned char wallpath_1a2[32] = {
-    0x1A, 0x34, 0x1A, 0x1A, 0x1A, 0x34, 0x1A, 0x34, 0x34, 0x34, 0x34, 0x34,
-    0x1A, 0x34, 0x34, 0x34, 0x34, 0x34, 0x34, 0x1A, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    /* 00h */ PATH_LHOP_L, PATH_LHOP_L_STOP2, PATH_LHOP_L, PATH_LHOP_L,
+    /* 04h */ PATH_LHOP_L, PATH_LHOP_L_STOP2, PATH_LHOP_L, PATH_LHOP_L_STOP2,
+    /* 08h */ PATH_LHOP_L_STOP2, PATH_LHOP_L_STOP2, PATH_LHOP_L_STOP2, PATH_LHOP_L_STOP2,
+    /* 0Ch */ PATH_LHOP_L, PATH_LHOP_L_STOP2, PATH_LHOP_L_STOP2, PATH_LHOP_L_STOP2,
+    /* 10h */ PATH_LHOP_L_STOP2, PATH_LHOP_L_STOP2, PATH_LHOP_L_STOP2, PATH_LHOP_L,
+    /* 14h */ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 };
 unsigned char wallpath_1b2[32] = {
-    0x1B, 0x35, 0x1B, 0x1B, 0x1B, 0x35, 0x35, 0x1B, 0x35, 0x35, 0x35, 0x35,
-    0x1B, 0x35, 0x35, 0x35, 0x35, 0x35, 0x35, 0x1B, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    /* 00h */ PATH_LHOP_R, PATH_LHOP_R_STOP2, PATH_LHOP_R, PATH_LHOP_R,
+    /* 04h */ PATH_LHOP_R, PATH_LHOP_R_STOP2, PATH_LHOP_R_STOP2, PATH_LHOP_R,
+    /* 08h */ PATH_LHOP_R_STOP2, PATH_LHOP_R_STOP2, PATH_LHOP_R_STOP2, PATH_LHOP_R_STOP2,
+    /* 0Ch */ PATH_LHOP_R, PATH_LHOP_R_STOP2, PATH_LHOP_R_STOP2, PATH_LHOP_R_STOP2,
+    /* 10h */ PATH_LHOP_R_STOP2, PATH_LHOP_R_STOP2, PATH_LHOP_R_STOP2, PATH_LHOP_R,
+    /* 14h */ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 };
 unsigned char wallpath_1a1[32] = {
-    0x1A, 0x38, 0x38, 0x38, 0x38, 0x38, 0x38, 0x38, 0x38, 0x38, 0x38, 0x38,
-    0x1A, 0x38, 0x38, 0x38, 0x38, 0x38, 0x38, 0x1A, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    /* 00h */ PATH_LHOP_L, PATH_LHOP_L_STOP1, PATH_LHOP_L_STOP1, PATH_LHOP_L_STOP1,
+    /* 04h */ PATH_LHOP_L_STOP1, PATH_LHOP_L_STOP1, PATH_LHOP_L_STOP1, PATH_LHOP_L_STOP1,
+    /* 08h */ PATH_LHOP_L_STOP1, PATH_LHOP_L_STOP1, PATH_LHOP_L_STOP1, PATH_LHOP_L_STOP1,
+    /* 0Ch */ PATH_LHOP_L, PATH_LHOP_L_STOP1, PATH_LHOP_L_STOP1, PATH_LHOP_L_STOP1,
+    /* 10h */ PATH_LHOP_L_STOP1, PATH_LHOP_L_STOP1, PATH_LHOP_L_STOP1, PATH_LHOP_L,
+    /* 14h */ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 };
 unsigned char wallpath_1b1[32] = {
-    0x1B, 0x39, 0x39, 0x39, 0x39, 0x39, 0x39, 0x39, 0x39, 0x39, 0x39, 0x39,
-    0x1B, 0x39, 0x39, 0x39, 0x39, 0x39, 0x39, 0x1B, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    /* 00h */ PATH_LHOP_R, PATH_LHOP_R_STOP1, PATH_LHOP_R_STOP1, PATH_LHOP_R_STOP1,
+    /* 04h */ PATH_LHOP_R_STOP1, PATH_LHOP_R_STOP1, PATH_LHOP_R_STOP1, PATH_LHOP_R_STOP1,
+    /* 08h */ PATH_LHOP_R_STOP1, PATH_LHOP_R_STOP1, PATH_LHOP_R_STOP1, PATH_LHOP_R_STOP1,
+    /* 0Ch */ PATH_LHOP_R, PATH_LHOP_R_STOP1, PATH_LHOP_R_STOP1, PATH_LHOP_R_STOP1,
+    /* 10h */ PATH_LHOP_R_STOP1, PATH_LHOP_R_STOP1, PATH_LHOP_R_STOP1, PATH_LHOP_R,
+    /* 14h */ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 };
 unsigned char tasel_enter[42] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
