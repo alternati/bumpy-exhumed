@@ -6043,6 +6043,10 @@ L2FF2:
 		pop	di
 		pop	si
 		jmp	L2E9B
+; Likely an original bug: the control byte goes to CL but the eight `shl cx,1` below test CH's
+; bits, the high byte of the group count (0 for a sprite of less than 256 groups): no byte is ever read and
+; a packed sprite drawn without flip unpacks to zeros (seen on screen: a solid block). The flip path
+; (L2EE9) tests CL and unpacks right. The game ships no packed sprite.
 L3003:
 		push	cx
 		mov	cl,[bx]
