@@ -351,13 +351,14 @@ void ball_path_go(unsigned char path)
     ball_path_handler();
 }
 
-/* Bounce path by ceilpath or random 3Ch-3Fh. */
+/* The bounce in place: the path ceilpath gives for the tile above (11h under some tiles), else one of
+   PATH_BOUNCE_VAR1..4 by mon_roll, else path 0, the plain bounce (0 is both "none" and that path). */
 void ball_bounce(void)
 {
     unsigned char t, r;
 
     if (cell_ix < BOARD_COLS)
-        r = PATH_BOUNCE;
+        r = 0;
     else {
         t = level_now->tile[cell_ix - BOARD_COLS];
         r = ceilpath[t];

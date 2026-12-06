@@ -102,9 +102,6 @@ struct s_pal { char hdr[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
 #define MONSTER_NONE    0xFF    /* monster_cell_ix (from s_level.moncell) of a level without a monster: every monster routine tests it first */
 /* The ball's path numbers (g_path, done_path_no, ball_set_path), only those with an end handler of their own
    in ball_after_path[] (GAME.C); the 45 paths that end in ball_land are moves and stay numbers. */
-#define PATH_BOUNCE     0       /* the bounce in place: set by ball_bounce when the tile above gives no other (ceilpath)
-                                   and the random roll picks no variant. ball_reset and map_enter_level set g_path
-                                   to 0 with a path of their own: left as 0 there */
 #define PATH_HOP_L      1       /* set by ball_hop_left when nothing is in the way (wallpath_01 keeps it) */
 #define PATH_HOP_R      2       /* set by ball_hop_right, as PATH_HOP_L */
 #define PATH_RISE       3       /* ends in ball_rise_end */
@@ -161,7 +158,7 @@ struct s_pal { char hdr[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
 #define PATH_LHOP_R_STOP1 0x39  /* set by ball_longhop_right, as PATH_LHOP_L_STOP1 (wallpath_1b1) */
 #define PATH_LHOP_L_BLOCK1 0x3A /* set by ball_longhop_left: a TILE_BLOCK in the next cell to the left */
 #define PATH_LHOP_R_BLOCK1 0x3B /* set by ball_longhop_right: a TILE_BLOCK in the next cell to the right */
-#define PATH_BOUNCE_VAR1 0x3C   /* set by ball_bounce in place of PATH_BOUNCE when mon_roll is above EBh */
+#define PATH_BOUNCE_VAR1 0x3C   /* set by ball_bounce in place of path 0 (the plain bounce) when mon_roll is above EBh */
 #define PATH_BOUNCE_VAR2 0x3D   /* ... above D7h */
 #define PATH_BOUNCE_VAR3 0x3E   /* ... above C3h */
 #define PATH_BOUNCE_VAR4 0x3F   /* ... above AFh */
