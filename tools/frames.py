@@ -318,7 +318,9 @@ def _far_hold(image, seg, off):
         x = dec.decode()
         if x.is_invalid or x.ip < off: return None
         ins.append(x)
-        if x.op_count and x.op0_kind == X.OpKind.NEAR_BRANCH16: targets.add(x.near_branch16)
+        # Jumps only; a near call comes back (an earlier pass counted call targets too and gave up on five
+        # routines whose subroutines lie after their retf)
+        if x.op_count and x.op0_kind == X.OpKind.NEAR_BRANCH16 and x.mnemonic != X.Mnemonic.CALL: targets.add(x.near_branch16)
         if x.mnemonic == X.Mnemonic.RETF and x.len == 1: break
     else: return None
     if len(ins) < 2 or max(targets, default=0) > ins[-1].ip: return None      # code beyond the first retf is jumped to

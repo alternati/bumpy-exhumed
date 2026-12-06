@@ -60,7 +60,10 @@ def main():
         s.step('b:' + A)
         if op == 0xCB and far != seg + ret: s.step('b:' + F)
         s.step('u:' + L); s.steps('w:1500'); got = s.stopped_at(*st)
-        if not got: s.steps('w:3000'); got = s.stopped_at(*st)
+        rb = [list(s.stop_log)]
+        if not got: s.steps('w:3000'); got = s.stopped_at(*st); rb.append(list(s.stop_log))
+        # What each readback saw, per break: pairs found, waits of 150 ms until the pair was back
+        say('readback: ' + ' | '.join(', '.join('%s: %d pair%s, %d wait%s, %s' % (ad, n, '' if n == 1 else 's', w, '' if w == 1 else 's', r) for ad, n, w, r in l) for l in rb))
         s.step('s:after')
         if A in got: say('then held at 0CEC:%04X, after the call: the walker came back' % AFTER); say('MODE %d: returns to the caller' % a.mode)
         elif F in got: say('then held at %04X:%04X (%s), the far address the retf took from the stack; not at 0CEC:%04X' % (above, ret, got[F], AFTER)); say('MODE %d: leaves the code' % a.mode)
