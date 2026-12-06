@@ -26,28 +26,28 @@
 		dw	0951h
 _tick_channels		dw	24 dup (0)	; 6 tick channels of 8 bytes: rate, accumulator, handler (segment at +4, offset at +6)
 _tick_channels_ptr	dd	_tick_channels		; far pointer to the channel table
-_g_54D0	dw	0000h	; old int 8 vector (offset, segment)
-_g_54D2	dw	0000h
-_g_54D4	db	00h	; nonzero while the timer driver is installed
-_g_54D5	db	00h	; int 8 reentry depth
-_g_54D6	dw	0000h	; PIT divisor measured at install
-_g_54D8	dw	0000h	; old int 0Fh vector (offset, segment)
-_g_54DA	dw	0000h
-_g_54DC	dw	0000h	; PIT divisor in use
-_g_54DE	dw	00EFh	; PIT divisors by rate index
-_g_54E0	dw	009Fh
-_g_54E2	dw	0077h
-_g_54E4	dw	0050h
-_g_54E6	dw	003Eh
-_g_54E8	dw	003Eh
-_g_54EA	dw	003Eh
-_g_54EC	dw	003Eh
-_g_54EE	dw	003Eh
-_g_54F0	dw	003Ch
-_g_54F2	dw	003Ch
-_g_54F4	dw	003Ch
+old_int8_off	dw	0000h	; old int 8 vector (offset, segment)
+old_int8_seg	dw	0000h
+timer_installed	db	00h	; nonzero while the timer driver is installed
+int8_depth	db	00h	; int 8 reentry depth
+pit_div_measured	dw	0000h	; PIT divisor measured at install
+old_int0f_off	dw	0000h	; old int 0Fh vector (offset, segment)
+old_int0f_seg	dw	0000h
+pit_div_in_use	dw	0000h	; PIT divisor in use
+pit_div_by_rate	dw	00EFh	; PIT divisors by rate index
+pit_div_by_rate_1	dw	009Fh
+pit_div_by_rate_2	dw	0077h
+pit_div_by_rate_3	dw	0050h
+pit_div_by_rate_4	dw	003Eh
+pit_div_by_rate_5	dw	003Eh
+pit_div_by_rate_6	dw	003Eh
+pit_div_by_rate_7	dw	003Eh
+pit_div_by_rate_8	dw	003Eh
+pit_div_by_rate_9	dw	003Ch
+pit_div_by_rate_10	dw	003Ch
+pit_div_by_rate_11	dw	003Ch
 _tick_counters	dw	0000h	; tick counter 0 (of the 16-word counter table)
-_g_54F8	dw	0000h	; tick counter 1
+tick_counter_1	dw	0000h	; tick counter 1
 		dw	14 dup (0)	; tick counters 2-15
 _timeout_slots		dw	16 dup (0)	; 4 timeout slots of 8 bytes: count (-1 off), limit, callback (far)
 
@@ -58,17 +58,17 @@ _timeout_slots		dw	16 dup (0)	; 4 timeout slots of 8 bytes: count (-1 off), limi
 ; Then EOI, restore the flags and retf: through each tick_trampoline in turn (the last channel
 ; queued runs first) and at the end into the interrupted code.
 _timer_int8:
-		pop	word ptr cs:v_7CDA
-		pop	word ptr cs:v_7CDC
-		pop	word ptr cs:v_7CD8
-		push	word ptr cs:v_7CDC
-		push	word ptr cs:v_7CDA
-		mov	cs:v_7CCE,ax
-		mov	cs:v_7CD0,bx
-		mov	cs:v_7CD2,cx
-		mov	cs:v_7CD4,dx
+		pop	word ptr cs:int8_ret_off
+		pop	word ptr cs:int8_ret_seg
+		pop	word ptr cs:int8_save_flags
+		push	word ptr cs:int8_ret_seg
+		push	word ptr cs:int8_ret_off
+		mov	cs:int8_save_ax,ax
+		mov	cs:int8_save_bx,bx
+		mov	cs:int8_save_cx,cx
+		mov	cs:int8_save_dx,dx
 		mov	ax,ds
-		mov	cs:v_7CD6,ax
+		mov	cs:int8_save_ds,ax
 		mov	ax,DGROUP
 		mov	ds,ax
 		lds	bx,dword ptr _tick_channels_ptr
@@ -89,24 +89,24 @@ int8_chan_next:
 		mov	[bx+2],ax
 		add	bx,8
 		loop	int8_chan_loop
-		mov	ax,cs:v_7CD6
+		mov	ax,cs:int8_save_ds
 		mov	ds,ax
-		mov	bx,cs:v_7CD0
-		mov	cx,cs:v_7CD2
-		mov	dx,cs:v_7CD4
+		mov	bx,cs:int8_save_bx
+		mov	cx,cs:int8_save_cx
+		mov	dx,cs:int8_save_dx
 		mov	al,20h
 		out	20h,al
-		mov	ax,cs:v_7CD8
+		mov	ax,cs:int8_save_flags
 		push	ax
 		popf
-		mov	ax,cs:v_7CCE
+		mov	ax,cs:int8_save_ax
 		retf
 ; Trampoline, runs BEFORE each queued handler: pops the handler's address, saves flags and
 ; registers, pushes the return to tick_handler_back and retfs into the handler with DS = DGROUP.
 tick_trampoline:
 		cli
-		pop	word ptr cs:v_7CDA
-		pop	word ptr cs:v_7CDC
+		pop	word ptr cs:int8_ret_off
+		pop	word ptr cs:int8_ret_seg
 		pushf
 		push	di
 		push	si
@@ -121,19 +121,19 @@ tick_trampoline:
 		push	dx
 		mov	dx,offset tick_handler_back
 		push	dx
-		push	word ptr cs:v_7CDC
-		push	word ptr cs:v_7CDA
+		push	word ptr cs:int8_ret_seg
+		push	word ptr cs:int8_ret_off
 		mov	ax,DGROUP
 		mov	ds,ax
 		sti
-		inc	byte ptr _g_54D5
+		inc	byte ptr int8_depth
 		retf
 ; The handlers return here: restore what tick_trampoline saved, then retf to the next trampoline
 ; or to the interrupted code.
 tick_handler_back:
 		mov	ax,DGROUP
 		mov	ds,ax
-		dec	byte ptr _g_54D5
+		dec	byte ptr int8_depth
 		pop	dx
 		pop	cx
 		pop	bx
@@ -147,27 +147,27 @@ tick_handler_back:
 		sti
 		retf
 ; cs: save area of the int 8 handler
-v_7CCE	dw	0000h	; ax
-v_7CD0	dw	0000h	; bx
-v_7CD2	dw	0000h	; cx
-v_7CD4	dw	0000h	; dx
-v_7CD6	dw	0000h	; ds
-v_7CD8	dw	0000h	; flags
-v_7CDA	dw	0000h	; offset: the interrupted ip in _timer_int8, the handler's in tick_trampoline
-v_7CDC	dw	0000h	; segment, likewise
+int8_save_ax	dw	0000h	; ax
+int8_save_bx	dw	0000h	; bx
+int8_save_cx	dw	0000h	; cx
+int8_save_dx	dw	0000h	; dx
+int8_save_ds	dw	0000h	; ds
+int8_save_flags	dw	0000h	; flags
+int8_ret_off	dw	0000h	; offset: the interrupted ip in _timer_int8, the handler's in tick_trampoline
+int8_ret_seg	dw	0000h	; segment, likewise
 
 ; Install the timer driver: measure the PIT, clear the channels, set the
 ; old-int-8 chain (channel 0) and the counter tick (channel 1), hook int 8.
 		public	_timer_install
 _timer_install	proc	near
-		mov	al,_g_54D4
+		mov	al,timer_installed
 		xor	ah,ah
 		and	al,al
 		je	short tinst_do
 		jmp	tinst_done
 tinst_do:
 		call	_pit_measure
-		mov	_g_54D6,ax
+		mov	pit_div_measured,ax
 		mov	cx,6
 tinst_clear_chans:
 		push	cx
@@ -192,7 +192,7 @@ tinst_clear_timeouts:
 		add	bx,2
 		loop	tinst_clear_timeouts
 		mov	cx,12h
-		mov	ax,_g_54D6
+		mov	ax,pit_div_measured
 		and	ax,ax
 		je	short tinst_set_chans
 		cmp	ax,0F800h
@@ -229,12 +229,12 @@ tinst_set_chans:
 		mov	ah,35h
 		mov	al,8
 		int	21h
-		mov	_g_54D0,bx
+		mov	old_int8_off,bx
 		mov	bx,es
-		mov	_g_54D2,bx
+		mov	old_int8_seg,bx
 		pop	es
 		mov	ax,1
-		mov	_g_54D4,al
+		mov	timer_installed,al
 		pushf
 		cli
 		push	ds
@@ -250,9 +250,9 @@ tinst_set_chans:
 		push	es
 		mov	ax,350Fh
 		int	21h
-		mov	_g_54D8,bx
+		mov	old_int0f_off,bx
 		mov	bx,es
-		mov	_g_54DA,bx
+		mov	old_int0f_seg,bx
 		pop	es
 		mov	ax,1
 tinst_done:
@@ -271,25 +271,25 @@ _pit_set_500hz	endp
 ; the int 21h for it), the PIT divisor and int 8.
 		public	_timer_remove
 _timer_remove	proc	near
-		mov	al,_g_54D4
+		mov	al,timer_installed
 		xor	ah,ah
 		and	al,al
 		je	short tremove_done
 		push	ds
-		lds	dx,dword ptr _g_54D8
+		lds	dx,dword ptr old_int0f_off
 		mov	ah,25h
 		mov	al,0Fh
 		pop	ds
-		mov	ax,_g_54D6
+		mov	ax,pit_div_measured
 		call	_pit_set_divisor
 		push	ds
-		lds	dx,dword ptr _g_54D0
+		lds	dx,dword ptr old_int8_off
 		mov	ah,25h
 		mov	al,8
 		int	21h
 		pop	ds
 		mov	ax,0
-		mov	_g_54D4,al
+		mov	timer_installed,al
 		mov	ax,1
 tremove_done:
 		ret
@@ -398,7 +398,7 @@ _tick_slot_set	proc	near
 ; Channel 0 handler: chain to the old int 8.
 tick_chain_old_int8:
 		pushf
-		call	dword ptr _g_54D0
+		call	dword ptr old_int8_off
 		retf
 ; Channel 1 handler: bump the 16 counters and run the timeout slots.
 tick_counters_tick:
@@ -508,9 +508,9 @@ _tick_delay	proc	near
 		mov	ax,[bp+4]
 		pop	bp
 		xor	bx,bx
-		mov	_g_54F8,bx
+		mov	tick_counter_1,bx
 tdelay_wait:
-		cmp	ax,_g_54F8
+		cmp	ax,tick_counter_1
 		jg	tdelay_wait
 		ret
 _tick_delay	endp
@@ -671,7 +671,7 @@ _tick_int8_replace	proc	near
 		push	ax
 		mov	ax,DGROUP
 		mov	ds,ax
-		mov	al,_g_54D4
+		mov	al,timer_installed
 		and	al,al
 		pop	ax
 		je	short int8rep_done
@@ -687,9 +687,9 @@ _tick_int8_replace	proc	near
 		pop	ds
 		mov	ax,350Fh
 		int	21h
-		mov	_g_54D8,bx
+		mov	old_int0f_off,bx
 		mov	bx,es
-		mov	_g_54DA,bx
+		mov	old_int0f_seg,bx
 		push	ds
 		mov	ax,_TEXT
 		mov	ds,ax
@@ -699,7 +699,7 @@ _tick_int8_replace	proc	near
 		int	21h
 		pop	ds
 		pop	ax
-		mov	bx,offset DGROUP:_g_54DE
+		mov	bx,offset DGROUP:pit_div_by_rate
 		add	ax,ax
 		add	bx,ax
 		push	ds
@@ -707,7 +707,7 @@ _tick_int8_replace	proc	near
 		mov	ds,ax
 		mov	ax,[bx]
 		pop	ds
-		mov	_g_54DC,ax
+		mov	pit_div_in_use,ax
 		call	_pit_set_divisor
 		popf
 int8rep_done:
@@ -730,13 +730,13 @@ int8rep_done:
 		mov	[bx+20h],ax
 		mov	ax,DGROUP
 		mov	ds,ax
-		mov	ax,_g_54D8
+		mov	ax,old_int0f_off
 		xor	bx,bx
 		mov	ds,bx
 		mov	[bx+3Ch],ax
 		mov	ax,DGROUP
 		mov	ds,ax
-		mov	ax,_g_54DA
+		mov	ax,old_int0f_seg
 		xor	bx,bx
 		mov	ds,bx
 		mov	[bx+3Eh],ax
