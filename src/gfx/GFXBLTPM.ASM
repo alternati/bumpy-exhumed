@@ -23,6 +23,15 @@
 ; Needs: _dosmem_alloc_far, _farptr_norm_far, _key_test_retf, _kbd_flush_retf, _blit_desc_draw_far,
 ;   _video_mode, _blt_src_kind, _blt_dst_kind, _blt_dst_h, _blt_dst_stride, _blt_w, _blt_h, _blt_setup,
 ;   _blt_set_ptrs, _vga_regs_load.
+; named constants (each proved by the code that uses it)
+BLT_KIND_MEM  	equ	0h	; _blt_src_kind/_blt_dst_kind value: an image in memory (far pointer and size from the request)
+BLT_KIND_PAGE 	equ	1h	; _blt_src_kind/_blt_dst_kind value: a screen page (pointer from _screen_pages, page size)
+BLTREQ_OP     	equ	1Ch	; blit request: draw operation word with the flag bits _blt_setup tests and clears
+GC_READ_MAP   	equ	4h	; graphics controller register index: read map select, the plane the next reads come from
+PAGE_ROW_BYTES	equ	28h	; pointer step from one row of a screen page to the next: 320 pixels in 40 bytes per plane
+PORT_GC_INDEX 	equ	3CEh	; VGA graphics controller index port (index/value pairs written with out dx,ax)
+PORT_GC_DATA  	equ	3CFh	; VGA graphics controller data port: takes the plane number after index 4 was written to 3CEh
+
 		JUMPS
 
 
@@ -75,7 +84,7 @@ _blt_pm_planar	proc	far
 		mov	ax,ds:_blt_dst_stride
 		mul	word ptr ds:_blt_dst_h
 		mov	bp,ax	; BP = bytes per destination plane
-		mov	bx,es:[di+1Ch]	; the draw op
+		mov	bx,es:[di+BLTREQ_OP]	; the draw op
 		push	bx
 		mov	bx,di
 		call	near ptr _blt_set_ptrs
@@ -95,12 +104,12 @@ _blt_pm_planar	endp
 		public	_blt_pm_copy
 _blt_pm_copy	proc	far
 		cld
-		mov	dx,3CEh	; graphics controller index 4 = read map select
-		mov	al,4
+		mov	dx,PORT_GC_INDEX	; graphics controller index 4 = read map select
+		mov	al,GC_READ_MAP
 		out	dx,al
 		mov	al,0
 pm_copy_plane_loop:
-		mov	dx,3CFh	; 3CFh: read plane AL
+		mov	dx,PORT_GC_DATA	; 3CFh: read plane AL
 		out	dx,al
 		call	near ptr _blt_pm_copy_plane
 		inc	al
@@ -142,7 +151,7 @@ pm_copy_row:
 		mov	cl,dh
 		sub	si,cx
 		sub	di,cx
-		add	si,40
+		add	si,PAGE_ROW_BYTES
 		add	di,bx
 		jmp	pm_copy_row
 pm_copy_plane_done:
@@ -175,7 +184,7 @@ pm_msk_row:
 		shr	cx,1
 		push	bx
 		push	dx
-		mov	dx,3CEh
+		mov	dx,PORT_GC_INDEX
 pm_msk_word:
 		push	di
 		mov	ax,805h	; index 5 = mode: read mode 1 (colour compare)
@@ -219,7 +228,7 @@ pm_msk_word:
 		mov	cl,dh
 		sub	si,cx
 		sub	di,cx
-		add	si,40	; page row = 40 bytes
+		add	si,PAGE_ROW_BYTES	; page row = 40 bytes
 		add	di,bx
 		jmp	pm_msk_row
 pm_msk_done:
@@ -248,12 +257,12 @@ _blt_pm_or	endp
 _blt_pm_xor	proc	far
 		mov	byte ptr cs:pm_logic_patch+1,31h		; patch opcode: xor
 pm_logic_start:
-		mov	dx,3CEh
-		mov	al,4	; index 4 = read map select
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_READ_MAP	; index 4 = read map select
 		out	dx,al
 		mov	al,0
 pm_logic_plane_loop:
-		mov	dx,3CFh
+		mov	dx,PORT_GC_DATA
 		out	dx,al
 		call	pm_logic_plane
 		inc	al
@@ -289,7 +298,7 @@ pm_logic_patch:
 		mov	cl,dh
 		sub	si,cx
 		sub	di,cx
-		add	si,40	; page row = 40 bytes
+		add	si,PAGE_ROW_BYTES	; page row = 40 bytes
 		add	di,bx
 		jmp	pm_logic_row
 pm_logic_plane_done:
@@ -312,12 +321,12 @@ pm_logic_done:	; end of ops 3, 4, 5
 ; Dead code: nothing reaches 0F3Fh-0FA9h (no table entry, no call). A copy that packs two source bytes
 ; into one destination byte (low nibble and high nibble), source rows of 80 bytes.
 		cld
-		mov	dx,3CEh
-		mov	al,4
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_READ_MAP
 		out	dx,al
 		mov	al,0
 pm_dead_pack_plane:
-		mov	dx,3CFh
+		mov	dx,PORT_GC_DATA
 		out	dx,al
 		jmp	short pm_dead_pack_rows
 pm_dead_pack_next_plane:
@@ -379,12 +388,12 @@ pm_dead_pack_done:
 ; Dead code: nothing reaches 0FAAh-1024h. A byte-wise masked blit through a mask made of the source
 ; byte's non-zero nibbles, source rows of 80 bytes.
 		cld
-		mov	dx,3CEh
-		mov	al,4
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_READ_MAP
 		out	dx,al
 		mov	al,0
 pm_dead_msk_plane:
-		mov	dx,3CFh
+		mov	dx,PORT_GC_DATA
 		out	dx,al
 		jmp	short pm_dead_msk_rows
 pm_dead_msk_next_plane:
@@ -472,8 +481,8 @@ _blit_page_to_mem_far	proc	far
 		mov	bp,es:[di]
 		cmp	bp,1
 		jg	short page_to_mem_done
-		mov	byte ptr ds:_blt_src_kind,1
-		mov	byte ptr ds:_blt_dst_kind,0
+		mov	byte ptr ds:_blt_src_kind,BLT_KIND_PAGE
+		mov	byte ptr ds:_blt_dst_kind,BLT_KIND_MEM
 		mov	bx,ds:_video_mode
 		shl	bx,1
 		call	word ptr [bx+_blt_pm_mode_jt]

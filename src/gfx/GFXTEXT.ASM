@@ -29,6 +29,14 @@
 ;   _text_glyph_buf_clear, _text_glyph_setup, _text_glyph_edge_mask, _text_char_planar.
 ; Needs: _dosmem_alloc_far, _farptr_norm_far, _key_test_retf, _kbd_flush_retf, _blit_desc_draw_far,
 ;   _screen_pages, _screen_pages_seg, _video_mode, _text_char_end_nop.
+; named constants (each proved by the code that uses it)
+FONT_LAST_CHAR   	equ	1h	; font header: last character code, the upper bound of the character loops
+FONT_HEIGHT      	equ	3h	; font header: height in rows; _font_set_far derives _text_line_h from it and the glyph blit uses it as the row count
+FONT_SPACING     	equ	4h	; font header: spacing added to the glyph width to give the advance
+GLYPH_HEADER_SIZE	equ	3h	; size of the glyph header (width, rows, first row): the bitmap follows it
+TEXT_WIN_Y_MAX   	equ	0C7h	; bottom edge given to _text_window_set_far by _text_reset_far: the last line of a 200-line page
+TEXT_WIN_X_MAX   	equ	13Fh	; right edge given to _text_window_set_far by _text_reset_far: the last pixel column of a 320-pixel page
+
 		JUMPS
 
 
@@ -87,7 +95,7 @@ _text_char_w_far	proc	far
 		call	near ptr _font_glyph_ptr
 		xor	ax,ax
 		mov	al,[si]
-		add	al,es:[di+4]
+		add	al,es:[di+FONT_SPACING]
 		pop	es
 		pop	ds
 		pop	bp
@@ -128,7 +136,7 @@ widest_next:
 widest_keep:
 		mov	al,dh
 		inc	al
-		cmp	al,es:[di+1]
+		cmp	al,es:[di+FONT_LAST_CHAR]
 		jbe	widest_next
 		pop	es
 		pop	ds
@@ -176,7 +184,7 @@ _font_set_far	proc	far
 		mov	bx,[di+2]
 		mov	es,bx
 		mov	di,[di]
-		mov	al,es:[di+3]
+		mov	al,es:[di+FONT_HEIGHT]
 		add	al,2
 		mov	byte ptr ds:_text_line_h,al
 		pop	es
@@ -242,8 +250,8 @@ _text_reset_far	proc	far
 		call	near ptr _text_goto_far
 		mov	ax,0
 		mov	bx,0
-		mov	cx,13Fh
-		mov	dx,0C7h
+		mov	cx,TEXT_WIN_X_MAX
+		mov	dx,TEXT_WIN_Y_MAX
 		push	cs
 		call	near ptr _text_window_set_far
 		mov	bx,0
@@ -283,7 +291,7 @@ _text_putc_far	proc	far
 		mov	di,[di]
 		cmp	al,es:[di]
 		jb	short putc_done
-		cmp	al,es:[di+1]
+		cmp	al,es:[di+FONT_LAST_CHAR]
 		jae	short putc_done	; the last character itself is rejected
 		mov	bx,ds:_video_mode
 		shl	bx,1
@@ -611,13 +619,13 @@ _text_glyph_setup	proc	far
 		call	near ptr _text_glyph_buf_clear
 		call	near ptr _font_glyph_ptr
 		mov	al,es:[di+2]
-		mov	bl,es:[di+3]
+		mov	bl,es:[di+FONT_HEIGHT]
 		mov	bh,[si]
 		mov	cl,bh
-		add	bh,es:[di+4]
+		add	bh,es:[di+FONT_SPACING]
 		mov	dl,[si+1]
 		mov	dh,[si+2]
-		add	si,3
+		add	si,GLYPH_HEADER_SIZE
 		push	ds
 		mov	bp,DGROUP
 		mov	ds,bp

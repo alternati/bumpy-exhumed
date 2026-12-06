@@ -23,6 +23,20 @@
 ; Needs: _dosmem_alloc_far, _farptr_norm_far, _key_test_retf, _kbd_flush_retf, _blit_desc_draw_far,
 ;   _video_mode, _blt_src_kind, _blt_dst_kind, _blt_src_h, _blt_src_stride, _blt_w, _blt_h, _blt_setup,
 ;   _blt_set_ptrs, _vga_regs_load.
+; named constants (each proved by the code that uses it)
+BLT_KIND_MEM   	equ	0h	; _blt_src_kind/_blt_dst_kind value: an image in memory (far pointer and size from the request)
+BLT_KIND_PAGE  	equ	1h	; _blt_src_kind/_blt_dst_kind value: a screen page (pointer from _screen_pages, page size)
+BLTREQ_DST_PAGE	equ	0Eh	; blit request: destination page number, index into _screen_pages
+BLTREQ_OP      	equ	1Ch	; blit request: draw operation word with the flag bits _blt_setup tests and clears
+GC_READ_MAP    	equ	4h	; graphics controller register index: read map select, the plane the next reads come from
+GC_BIT_MASK    	equ	8h	; graphics controller register index: bit mask, written with the edge mask in AH
+PAGE_ROW_BYTES 	equ	28h	; pointer step from one row of a screen page to the next: 320 pixels in 40 bytes per plane
+PORT_SEQ_INDEX 	equ	3C4h	; VGA sequencer index port (index/value pair written with out dx,ax)
+PORT_SEQ_DATA  	equ	3C5h	; VGA sequencer data port: takes the map mask value after index 2 was written to 3C4h
+PORT_GC_INDEX  	equ	3CEh	; VGA graphics controller index port (index/value pairs written with out dx,ax)
+PORT_GC_DATA   	equ	3CFh	; VGA graphics controller data port: takes the plane number after index 4 was written to 3CEh
+SEQ_MAP_MASK   	equ	2h	; sequencer register index: map mask, the planes the next writes go to
+
 		JUMPS
 
 
@@ -72,7 +86,7 @@ _blt_mp_planar	proc	far
 		mov	ax,ds:_blt_src_stride
 		mul	word ptr ds:_blt_src_h
 		mov	bp,ax	; BP = bytes per source plane
-		mov	bx,es:[di+1Ch]	; the draw op
+		mov	bx,es:[di+BLTREQ_OP]	; the draw op
 		push	bx
 		mov	bx,di
 		call	near ptr _blt_set_ptrs
@@ -92,12 +106,12 @@ _blt_mp_planar	endp
 		public	_blt_mp_copy
 _blt_mp_copy	proc	far
 		cld
-		mov	dx,3C4h	; sequencer index 2 = map mask
-		mov	al,2
+		mov	dx,PORT_SEQ_INDEX	; sequencer index 2 = map mask
+		mov	al,SEQ_MAP_MASK
 		out	dx,al
 		mov	al,1
 mp_copy_set_plane:
-		mov	dx,3C5h	; 3C5h: write the plane in AL only
+		mov	dx,PORT_SEQ_DATA	; 3C5h: write the plane in AL only
 		out	dx,al
 		jmp	short mp_copy_rows
 mp_copy_next_plane:
@@ -141,7 +155,7 @@ mp_copy_row:
 		sub	si,cx
 		sub	di,cx
 		add	si,bx
-		add	di,40	; page row = 40 bytes
+		add	di,PAGE_ROW_BYTES	; page row = 40 bytes
 		jmp	mp_copy_row
 mp_copy_plane_done:
 		pop	di
@@ -168,7 +182,7 @@ _blt_mp_masked	endp
 _blt_mp_masked_inv	proc	far
 		mov	word ptr cs:mp_mask_patch,0D0F7h	; patch: not ax
 mp_mask_common:
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,2	; map mask 0 for now
 		out	dx,ax
 		push	ds
@@ -204,11 +218,11 @@ mp_mask_patch:	; patched: nop nop (op 6) or not ax (op 2)
 		nop
 		mov	ch,ah	; CH = mask of the second byte
 		mov	ah,al
-		mov	dx,3CEh
-		mov	al,8	; index 8 = bit mask: the first byte's mask
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_BIT_MASK	; index 8 = bit mask: the first byte's mask
 		out	dx,ax
 		mov	al,es:[di]	; read to load the latches
-		mov	dx,3C5h
+		mov	dx,PORT_SEQ_DATA
 		mov	al,8	; map mask 8: plane 3 (SI is at plane 3)
 		out	dx,al
 		mov	ah,[si]
@@ -230,11 +244,11 @@ mp_mask_patch:	; patched: nop nop (op 6) or not ax (op 2)
 		mov	ah,ch	; the second byte, the same way
 		pop	si
 		inc	si
-		mov	dx,3CEh
-		mov	al,8
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_BIT_MASK
 		out	dx,ax
 		mov	al,es:[di]
-		mov	dx,3C5h
+		mov	dx,PORT_SEQ_DATA
 		mov	al,8
 		out	dx,al
 		mov	ah,[si]
@@ -261,7 +275,7 @@ mp_mask_patch:	; patched: nop nop (op 6) or not ax (op 2)
 		sub	si,cx
 		sub	di,cx
 		add	si,bx
-		add	di,40	; page row = 40 bytes
+		add	di,PAGE_ROW_BYTES	; page row = 40 bytes
 		jmp	mp_mask_row_test
 mp_mask_ret:
 		retn
@@ -289,19 +303,19 @@ _blt_mp_or	endp
 _blt_mp_xor	proc	far
 		mov	byte ptr cs:mp_rop_patch+1,31h		; patch opcode: xor
 mp_rop_common:
-		mov	dx,3CEh
-		mov	al,4	; graphics controller index 4 = read map select
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_READ_MAP	; graphics controller index 4 = read map select
 		out	dx,al
-		mov	dx,3C4h
-		mov	al,2	; sequencer index 2 = map mask
+		mov	dx,PORT_SEQ_INDEX
+		mov	al,SEQ_MAP_MASK	; sequencer index 2 = map mask
 		out	dx,al
 		mov	al,0
 		mov	ah,1
 mp_rop_plane:
-		mov	dx,3CFh
+		mov	dx,PORT_GC_DATA
 		out	dx,al
 		xchg	al,ah
-		mov	dx,3C5h
+		mov	dx,PORT_SEQ_DATA
 		out	dx,al
 		xchg	ah,al
 		call	mp_rop_rows
@@ -340,7 +354,7 @@ mp_rop_patch:
 		sub	si,cx
 		sub	di,cx
 		add	si,bx
-		add	di,40	; page row = 40 bytes
+		add	di,PAGE_ROW_BYTES	; page row = 40 bytes
 		jmp	mp_rop_row
 mp_rop_rows_ret:
 		pop	di
@@ -362,12 +376,12 @@ mp_rop_ret:	; end of ops 3, 4, 5
 ; Dead code: nothing reaches 0C89h-0D00h (no table entry, no call). A copy that expands every source
 ; byte into two destination bytes (low nibble, then high nibble), destination rows of 80 bytes.
 		cld
-		mov	dx,3C4h
-		mov	al,2
+		mov	dx,PORT_SEQ_INDEX
+		mov	al,SEQ_MAP_MASK
 		out	dx,al
 		mov	al,1
 mp_nib_set_plane:
-		mov	dx,3C5h
+		mov	dx,PORT_SEQ_DATA
 		out	dx,al
 		jmp	short mp_nib_rows
 mp_nib_next_plane:
@@ -436,12 +450,12 @@ mp_nib_ret:
 ; Dead code: nothing reaches 0D01h-0D73h. The same nibble expansion, skipping nibbles that are 0
 ; (transparent).
 		cld
-		mov	dx,3C4h
-		mov	al,2
+		mov	dx,PORT_SEQ_INDEX
+		mov	al,SEQ_MAP_MASK
 		out	dx,al
 		mov	al,1
 mp_nibt_set_plane:
-		mov	dx,3C5h
+		mov	dx,PORT_SEQ_DATA
 		out	dx,al
 		jmp	short mp_nibt_rows
 mp_nibt_next_plane:
@@ -520,11 +534,11 @@ _blit_mem_to_page_far	proc	far
 		mov	ds,bx
 		mov	es,dx
 		mov	di,ax
-		mov	bp,es:[di+0Eh]
+		mov	bp,es:[di+BLTREQ_DST_PAGE]
 		cmp	bp,1
 		jg	short mem_to_page_done
-		mov	byte ptr ds:_blt_src_kind,0
-		mov	byte ptr ds:_blt_dst_kind,1
+		mov	byte ptr ds:_blt_src_kind,BLT_KIND_MEM
+		mov	byte ptr ds:_blt_dst_kind,BLT_KIND_PAGE
 		mov	bx,ds:_video_mode
 		shl	bx,1
 		call	word ptr [bx+_blt_mp_mode_jt]

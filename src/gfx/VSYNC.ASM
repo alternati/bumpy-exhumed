@@ -6,6 +6,12 @@
 ; Offers: _vsync_wait_jt, _vsync_wait_far, _vsync_wait_crt, _vsync_none_tandy, _vsync_none_mcga,
 ;   _vsync_wait_mono.
 ; Needs: _video_mode.
+; named constants (each proved by the code that uses it)
+MONO_STATUS_VSYNC 	equ	80h	; bit 7 of the monochrome status port: the wait loops until it is clear, then until it is set
+PORT_MONO_STATUS  	equ	3BAh	; monochrome adapter status port, polled by _vsync_wait_mono
+PORT_INPUT_STATUS1	equ	3DAh	; colour adapter input status register, polled for the vertical retrace bit
+STATUS_VRETRACE   	equ	8h	; bit 3 of the input status register: the wait loops until it is set, then until it is clear
+
 		JUMPS
 
 _DATA		segment word public 'DATA'
@@ -47,12 +53,12 @@ _vsync_wait_far	endp
 ; Colour adapters: wait for a whole vertical retrace to pass.
 		public	_vsync_wait_crt
 _vsync_wait_crt	proc	near
-		mov	dx,3DAh			; colour input status register
+		mov	dx,PORT_INPUT_STATUS1			; colour input status register
 in_display:	in	al,dx
-		test	al,8
+		test	al,STATUS_VRETRACE
 		jz	in_display		; wait until retrace begins ...
 in_retrace:	in	al,dx
-		test	al,8
+		test	al,STATUS_VRETRACE
 		jnz	in_retrace		; ... and until it ends
 		ret
 _vsync_wait_crt	endp
@@ -71,12 +77,12 @@ _vsync_none_mcga	endp
 ; Monochrome adapter: bit 7 of the MDA status port.  Not in the table.
 		public	_vsync_wait_mono
 _vsync_wait_mono	proc	near
-		mov	dx,3BAh			; monochrome input status register
+		mov	dx,PORT_MONO_STATUS			; monochrome input status register
 mono_wait1:	in	al,dx
-		and	al,80h
+		and	al,MONO_STATUS_VSYNC
 		jnz	mono_wait1
 mono_wait2:	in	al,dx
-		and	al,80h
+		and	al,MONO_STATUS_VSYNC
 		jz	mono_wait2
 		ret
 _vsync_wait_mono	endp

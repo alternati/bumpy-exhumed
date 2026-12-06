@@ -3,6 +3,17 @@
 ; MOUSE.ASM: the mouse, through the driver's int 33h. Linked into the C code's _TEXT.
 ; Offers: _mouse_init (reset, park at (0,0), confine to 640x200), _mouse_set_x/_y, _mouse_get_x/_y,
 ; _mouse_buttons, and the byte _mouse_present. Needs: nothing but the driver.
+; named constants (each proved by the code that uses it)
+INT_MOUSE        	equ	33h	; the mouse driver interrupt, called with AX = function
+MOUSE_RESET      	equ	0h	; AX for int 33h: reset the driver; AL of the answer is kept in _mouse_present
+MOUSE_BUTTON_MASK	equ	3h	; keeps bits 0 and 1 of BX after the status call: the left and right buttons
+MOUSE_GET_STATUS 	equ	3h	; AX for int 33h: read position and buttons (BX buttons, CX x, DX y are used after it)
+MOUSE_SET_POS    	equ	4h	; AX for int 33h: set the pointer position to CX, DX
+MOUSE_SET_X_RANGE	equ	7h	; AX for int 33h: set the horizontal range CX..DX
+MOUSE_SET_Y_RANGE	equ	8h	; AX for int 33h: set the vertical range CX..DX
+MOUSE_Y_MAX      	equ	0C8h	; upper limit in DX of the vertical range given to the driver
+MOUSE_X_MAX      	equ	280h	; upper limit in DX of the horizontal range given to the driver
+
 		JUMPS
 		LOCALS
 		.model	compact
@@ -23,23 +34,23 @@ _mouse_init	proc	near
 		push	bp
 		push	ds
 		push	es
-		mov	ax,0			; reset driver
-		int	33h
+		mov	ax,MOUSE_RESET			; reset driver
+		int	INT_MOUSE
 		mov	_mouse_present,al
 		xor	ax,0FFFFh
 		push	ax
-		mov	ax,4			; set pointer position
+		mov	ax,MOUSE_SET_POS			; set pointer position
 		mov	cx,0
 		mov	dx,cx
-		int	33h
-		mov	ax,7			; horizontal range
+		int	INT_MOUSE
+		mov	ax,MOUSE_SET_X_RANGE			; horizontal range
 		mov	cx,0
-		mov	dx,640
-		int	33h
-		mov	ax,8			; vertical range
+		mov	dx,MOUSE_X_MAX
+		int	INT_MOUSE
+		mov	ax,MOUSE_SET_Y_RANGE			; vertical range
 		mov	cx,0
-		mov	dx,200
-		int	33h
+		mov	dx,MOUSE_Y_MAX
+		int	INT_MOUSE
 		pop	ax
 		pop	es
 		pop	ds
@@ -66,12 +77,12 @@ _mouse_set_x	proc	near
 		mov	al,_mouse_present
 		test	al,0FFh
 		je	short @@done
-		mov	ax,3			; read position and buttons
-		int	33h
+		mov	ax,MOUSE_GET_STATUS			; read position and buttons
+		int	INT_MOUSE
 		mov	cx,[bp+4]
 		shl	cx,1
-		mov	ax,4			; set pointer position
-		int	33h
+		mov	ax,MOUSE_SET_POS			; set pointer position
+		int	INT_MOUSE
 @@done:		pop	es
 		pop	ds
 		pop	si
@@ -102,11 +113,11 @@ _mouse_set_y	proc	near
 		mov	al,_mouse_present
 		test	al,0FFh
 		je	short @@done
-		mov	ax,3
-		int	33h
+		mov	ax,MOUSE_GET_STATUS
+		int	INT_MOUSE
 		mov	dx,[bp+4]
-		mov	ax,4
-		int	33h
+		mov	ax,MOUSE_SET_POS
+		int	INT_MOUSE
 @@done:		pop	es
 		pop	ds
 		pop	si
@@ -131,8 +142,8 @@ _mouse_get_x	proc	near
 		mov	al,_mouse_present
 		test	al,0FFh
 		je	short @@done
-		mov	ax,3
-		int	33h
+		mov	ax,MOUSE_GET_STATUS
+		int	INT_MOUSE
 		sar	cx,1
 		mov	ax,cx
 @@done:		pop	es
@@ -154,8 +165,8 @@ _mouse_get_y	proc	near
 		mov	al,_mouse_present
 		test	al,0FFh
 		je	short @@done
-		mov	ax,3
-		int	33h
+		mov	ax,MOUSE_GET_STATUS
+		int	INT_MOUSE
 		mov	ax,dx
 @@done:		pop	es
 		pop	ds
@@ -176,10 +187,10 @@ _mouse_buttons	proc	near
 		mov	al,_mouse_present
 		test	al,0FFh
 		je	short @@done
-		mov	ax,3
-		int	33h
+		mov	ax,MOUSE_GET_STATUS
+		int	INT_MOUSE
 		mov	ax,bx
-		and	ax,3
+		and	ax,MOUSE_BUTTON_MASK
 @@done:		pop	es
 		pop	ds
 		pop	bp

@@ -21,6 +21,18 @@
 ;   _blt_pp_and, _blt_pp_or, _blt_pp_xor, _blit_page_to_page_far.
 ; Needs: _dosmem_alloc_far, _farptr_norm_far, _key_test_retf, _kbd_flush_retf, _blit_desc_draw_far,
 ;   _video_mode, _blt_src_kind, _blt_dst_kind, _blt_w, _blt_h, _blt_setup, _blt_set_ptrs, _vga_regs_load.
+; named constants (each proved by the code that uses it)
+BLT_KIND_PAGE  	equ	1h	; _blt_src_kind/_blt_dst_kind value: a screen page (pointer from _screen_pages, page size)
+BLTREQ_DST_PAGE	equ	0Eh	; blit request: destination page number, index into _screen_pages
+BLTREQ_OP      	equ	1Ch	; blit request: draw operation word with the flag bits _blt_setup tests and clears
+GC_READ_MAP    	equ	4h	; graphics controller register index: read map select, the plane the next reads come from
+PAGE_ROW_BYTES 	equ	28h	; pointer step from one row of a screen page to the next: 320 pixels in 40 bytes per plane
+PORT_SEQ_INDEX 	equ	3C4h	; VGA sequencer index port (index/value pair written with out dx,ax)
+PORT_SEQ_DATA  	equ	3C5h	; VGA sequencer data port: takes the map mask value after index 2 was written to 3C4h
+PORT_GC_INDEX  	equ	3CEh	; VGA graphics controller index port (index/value pairs written with out dx,ax)
+PORT_GC_DATA   	equ	3CFh	; VGA graphics controller data port: takes the plane number after index 4 was written to 3CEh
+SEQ_MAP_MASK   	equ	2h	; sequencer register index: map mask, the planes the next writes go to
+
 		JUMPS
 
 
@@ -66,7 +78,7 @@ _blt_pp_planar	proc	far
 		call	near ptr _vga_regs_load
 		mov	cx,2	; x unit: 2 bytes (16 pixels)
 		call	near ptr _blt_setup
-		mov	bx,es:[di+1Ch]	; the draw op
+		mov	bx,es:[di+BLTREQ_OP]	; the draw op
 		push	bx
 		mov	bx,di
 		call	near ptr _blt_set_ptrs
@@ -86,7 +98,7 @@ _blt_pp_planar	endp
 		public	_blt_pp_copy
 _blt_pp_copy	proc	far
 		cld
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,0F02h	; sequencer index 2 = map mask, 0Fh: all four planes
 		out	dx,ax
 		push	ds
@@ -104,8 +116,8 @@ pp_copy_row:
 		mov	cl,dh
 		sub	si,cx
 		sub	di,cx
-		add	si,40	; page row = 40 bytes
-		add	di,40
+		add	si,PAGE_ROW_BYTES	; page row = 40 bytes
+		add	di,PAGE_ROW_BYTES
 		jmp	pp_copy_row
 pp_copy_done:
 		retn
@@ -116,7 +128,7 @@ _blt_pp_copy	endp
 ; and map mask set together), dst = (dst and BP) or src: colour 0 is transparent.
 		public	_blt_pp_masked
 _blt_pp_masked	proc	far
-		mov	dx,3CEh
+		mov	dx,PORT_GC_INDEX
 		push	ds
 		mov	ax,DGROUP
 		mov	ds,ax
@@ -129,7 +141,7 @@ _blt_pp_masked	proc	far
 pp_msk_none:
 		jmp	pp_msk_done
 pp_msk_start:
-		mov	dx,3CEh
+		mov	dx,PORT_GC_INDEX
 pp_msk_row:
 		cmp	bl,0
 		je	short pp_msk_done
@@ -144,7 +156,7 @@ pp_msk_word:
 		out	dx,ax
 		mov	ax,4	; read map select: plane 0
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,102h	; map mask: plane 0
 		out	dx,ax
 		mov	ax,es:[di]
@@ -153,7 +165,7 @@ pp_msk_word:
 		mov	es:[di],ax
 		mov	ax,202h	; map mask: plane 1
 		out	dx,ax
-		mov	dx,3CEh
+		mov	dx,PORT_GC_INDEX
 		mov	ax,104h	; read map select: plane 1
 		out	dx,ax
 		mov	ax,es:[di]
@@ -162,7 +174,7 @@ pp_msk_word:
 		mov	es:[di],ax
 		mov	ax,204h	; read map select: plane 2
 		out	dx,ax
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,402h	; map mask: plane 2
 		out	dx,ax
 		mov	ax,es:[di]
@@ -171,7 +183,7 @@ pp_msk_word:
 		mov	es:[di],ax
 		mov	ax,802h	; map mask: plane 3
 		out	dx,ax
-		mov	dx,3CEh
+		mov	dx,PORT_GC_INDEX
 		mov	ax,304h	; read map select: plane 3
 		out	dx,ax
 		mov	ax,es:[di]
@@ -184,8 +196,8 @@ pp_msk_word:
 		mov	cl,bh
 		sub	si,cx
 		sub	di,cx
-		add	si,40	; page row = 40 bytes
-		add	di,40
+		add	si,PAGE_ROW_BYTES	; page row = 40 bytes
+		add	di,PAGE_ROW_BYTES
 		jmp	pp_msk_row
 pp_msk_done:
 		retn
@@ -216,19 +228,19 @@ _blt_pp_or	endp
 _blt_pp_xor	proc	far
 		mov	byte ptr cs:pp_logic_patch+1,31h		; patch opcode: xor
 pp_logic_start:
-		mov	dx,3CEh
-		mov	al,4	; index 4 = read map select
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_READ_MAP	; index 4 = read map select
 		out	dx,al
-		mov	dx,3C4h
-		mov	al,2	; index 2 = map mask
+		mov	dx,PORT_SEQ_INDEX
+		mov	al,SEQ_MAP_MASK	; index 2 = map mask
 		out	dx,al
 		mov	al,0
 		mov	ah,1
 pp_logic_plane_loop:
-		mov	dx,3CFh
+		mov	dx,PORT_GC_DATA
 		out	dx,al
 		xchg	al,ah
-		mov	dx,3C5h
+		mov	dx,PORT_SEQ_DATA
 		out	dx,al
 		xchg	ah,al
 		call	pp_logic_plane
@@ -267,8 +279,8 @@ pp_logic_patch:
 		mov	cl,dh
 		sub	si,cx
 		sub	di,cx
-		add	si,40
-		add	di,40
+		add	si,PAGE_ROW_BYTES
+		add	di,PAGE_ROW_BYTES
 		jmp	pp_logic_row
 pp_logic_plane_done:
 		pop	di
@@ -290,7 +302,7 @@ pp_logic_done:	; end of ops 3, 4, 5
 ; Dead code: nothing reaches 11DFh-120Eh (no table entry, no call). The latch copy of _blt_pp_copy with
 ; rows of 80 bytes.
 		cld
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,0F02h
 		out	dx,ax
 		push	ds
@@ -316,16 +328,16 @@ pp_dead_copy_done:
 ; Dead code: nothing reaches 120Fh-126Ah. A byte copy per plane that skips source bytes equal to 0,
 ; rows of 80 bytes.
 		cld
-		mov	dx,3CEh
-		mov	al,4
+		mov	dx,PORT_GC_INDEX
+		mov	al,GC_READ_MAP
 		out	dx,al
 		mov	al,0
 		mov	ah,1
 pp_dead_skip_plane:
-		mov	dx,3CFh
+		mov	dx,PORT_GC_DATA
 		out	dx,al
 		xchg	al,ah
-		mov	dx,3C5h
+		mov	dx,PORT_SEQ_DATA
 		out	dx,al
 		xchg	ah,al
 		jmp	short pp_dead_skip_rows
@@ -393,11 +405,11 @@ _blit_page_to_page_far	proc	far
 		mov	bx,es:[di]
 		cmp	bx,1
 		jg	short page_to_page_done
-		mov	bp,es:[di+0Eh]
+		mov	bp,es:[di+BLTREQ_DST_PAGE]
 		cmp	bp,1
 		jg	short page_to_page_done
-		mov	byte ptr ds:_blt_src_kind,1
-		mov	byte ptr ds:_blt_dst_kind,1
+		mov	byte ptr ds:_blt_src_kind,BLT_KIND_PAGE
+		mov	byte ptr ds:_blt_dst_kind,BLT_KIND_PAGE
 		mov	si,ds:_video_mode
 		shl	si,1
 		call	word ptr [si+_blt_pp_mode_jt]

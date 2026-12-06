@@ -27,6 +27,59 @@
 ;   _fill_plane_pattern, _palette_store_ega, _palette_store_vga, _vga_regs_load, _palette_apply_ega,
 ;   _palette_apply_vga, _page_flip_crtc.
 ; Needs: _dosmem_alloc_far, _farptr_norm_far, _key_test_retf, _kbd_flush_retf, _blit_desc_draw_far.
+; named constants (each proved by the code that uses it)
+BLT_KIND_PAGE       	equ	1h	; _blt_src_kind/_blt_dst_kind value: a screen page (pointer from _screen_pages, page size)
+BLT_KIND_NONE       	equ	2h	; _blt_src_kind value: no source (a fill); _blt_set_ptrs skips the source pointer
+BLTOP_SRC_SKIP      	equ	100h	; draw op flag: add the lines at +26h of the request to the source y
+BLTOP_SRC_X_BYTE    	equ	200h	; draw op flag: the source x is one byte further (inc of _blt_src_x)
+BLTOP_DST_X_BYTE    	equ	400h	; draw op flag: the destination x is one byte further (inc of _blt_dst_x)
+BLTREQ_SRC_PTR      	equ	2h	; blit request: far pointer to the source image, loaded with lds when the source is memory
+BLTREQ_SRC_X        	equ	6h	; blit request: source x, scaled into _blt_src_x
+BLTREQ_SRC_Y        	equ	8h	; blit request: source y, scaled into _blt_src_y
+BLTREQ_SRC_W        	equ	0Ah	; blit request: source image width, scaled into _blt_src_stride when the source is memory
+BLTREQ_SRC_H        	equ	0Ch	; blit request: source image height, scaled into _blt_src_h when the source is memory
+BLTREQ_DST_PAGE     	equ	0Eh	; blit request: destination page number, index into _screen_pages
+BLTREQ_DST_PTR      	equ	10h	; blit request: far pointer to the destination, loaded with les when the destination is memory
+BLTREQ_DST_X        	equ	14h	; blit request: destination x, scaled into _blt_dst_x
+BLTREQ_DST_Y        	equ	16h	; blit request: destination y, scaled into _blt_dst_y
+BLTREQ_DST_W        	equ	18h	; blit request: destination width, scaled into _blt_dst_stride when the destination is memory
+BLTREQ_DST_H        	equ	1Ah	; blit request: destination height, scaled into _blt_dst_h when the destination is memory
+BLTREQ_OP           	equ	1Ch	; blit request: draw operation word with the flag bits _blt_setup tests and clears
+BLTREQ_W            	equ	1Eh	; blit request: rectangle width, scaled into _blt_w
+BLTREQ_H            	equ	20h	; blit request: rectangle height, scaled into _blt_h
+BLTREQ_COLOR0       	equ	22h	; blit request: fill colour of pixel column 0, tested against the plane bit for pattern bit 0
+BLTREQ_COLOR1       	equ	23h	; blit request: fill colour of pixel column 1, tested against the plane bit for pattern bit 1
+BLTREQ_COLOR2       	equ	24h	; blit request: fill colour of pixel column 2, tested against the plane bit for pattern bit 2
+BLTREQ_COLOR3       	equ	25h	; blit request: fill colour of pixel column 3, tested against the plane bit for pattern bit 3
+BLTREQ_SRC_SKIP     	equ	26h	; blit request: lines added to the source y when flag 100h of the draw op is set
+CRTC_START_HIGH     	equ	0Ch	; CRTC register index: start address high, whose bit 5 flips the displayed page
+DOS_PRINT_STRING    	equ	9h	; AH for int 21h: print the '$'-terminated string at DS:DX
+INT_VIDEO           	equ	10h	; the BIOS video interrupt, called with AH = function
+INT_DOS             	equ	21h	; the DOS function interrupt, called with AH = function
+LINES_PER_ROW       	equ	8h	; y scale: y and heights are multiplied by this power of two (character rows to lines)
+MENU_MODE_COUNT     	equ	6h	; loop count over _menu_mode_strs and _mode_avail: six video modes
+MENU_LINE_SIZE      	equ	0Fh	; step from one '$'-terminated line of _menu_mode_strs to the next
+PAGE_WIDTH_WORDS    	equ	14h	; width used instead of the request's when the kind is a screen page: 20 words = 320 pixels
+PAGE_HEIGHT_ROWS    	equ	19h	; height used instead of the request's when the kind is a screen page: 25 rows = 200 lines
+PALREC_EGA_REGS     	equ	23h	; palette record: the EGA palette register bytes, passed in ES:DX to int 10h AX = 1002h
+PALREC_VGA_RGB      	equ	33h	; palette record: 16 colours of R, G, B, written to the DAC data port
+PORT_SEQ_INDEX      	equ	3C4h	; VGA sequencer index port (index/value pair written with out dx,ax)
+PORT_DAC_WRITE_INDEX	equ	3C8h	; VGA DAC write index port; the port after it takes the R, G, B bytes
+PORT_GC_INDEX       	equ	3CEh	; VGA graphics controller index port (index/value pairs written with out dx,ax)
+PORT_CRTC_INDEX     	equ	3D4h	; colour CRTC index port; the port after it is the data port
+SCAN_F2             	equ	3Ch	; scan code passed in AL to _key_test_retf; the key picks EGA, menu line '< F2 >'
+SCAN_F3             	equ	3Dh	; scan code passed in AL to _key_test_retf; the key picks VGA, menu line '< F3 >'
+SEG_VIDEO           	equ	0A000h	; segment stored as screen page 0: the EGA/VGA graphics memory
+SEG_VIDEO_PAGE1     	equ	0A200h	; segment stored as screen page 1: 2000h bytes into video memory, the offset the CRTC start address flips to
+SEG_VIDEO_PAGE1_256 	equ	0A400h	; segment stored as screen page 1 when _video_mode is 5 (VGA256)
+VID_MODE_TEXT80     	equ	2h	; AX for int 10h: function 0 (set mode), mode 2 = 80x25 text, set before the menu is printed
+VID_SET_CURSOR      	equ	2h	; AH for int 10h: set cursor position (DH row, DL column, BH page) before each menu string
+VID_MODE_EGA320     	equ	0Dh	; AX for int 10h: function 0 (set mode), mode 0Dh = EGA 320x200 16 colours
+VID_SET_ALL_PALETTE 	equ	1002h	; AX for int 10h: set all palette registers and overscan from the 17 bytes at ES:DX
+VMODE_EGA           	equ	1h	; _video_mode value stored when F2 is chosen (menu line EGA)
+VMODE_VGA           	equ	2h	; _video_mode value stored when F3 is chosen (menu line VGA)
+VMODE_VGA256        	equ	5h	; _video_mode value of the sixth menu line (VGA256), compared to place page 1 and the palette
+
 		JUMPS
 
 
@@ -168,8 +221,8 @@ _gfx_mode_set_far	proc	far
 		mov	bx,ds:_video_mode
 		shl	bx,1
 		jmp	word ptr [bx+_mode_set_jt]
-		mov	ax,0Dh	; 020Eh: modes 0, 1, 2
-		int	10h
+		mov	ax,VID_MODE_EGA320	; 020Eh: modes 0, 1, 2
+		int	INT_VIDEO
 		jmp	short modeset_done
 modeset_done:
 		pop	es
@@ -234,16 +287,16 @@ pginit_chk_max:
 		shl	bx,1
 		jmp	word ptr [bx+_page_init_jt]
 ; 0268h, modes 0, 1, 2, 5: page 0 = A000:0000, page 1 = A200:0000 (A400:0000 in mode 5)
-		mov	word ptr [si+2],0A000h
+		mov	word ptr [si+2],SEG_VIDEO
 		mov	word ptr [si],0
-		cmp	word ptr ds:_video_mode,5
+		cmp	word ptr ds:_video_mode,VMODE_VGA256
 		jne	short pginit_page1_a200
-		mov	word ptr [si+6],0A400h
+		mov	word ptr [si+6],SEG_VIDEO_PAGE1_256
 		mov	word ptr [si+4],0
 		call	palofs_mode5_nop	; a retn in _palette_entry_ofs's proc: nothing
 		jmp	short pginit_done
 pginit_page1_a200:
-		mov	word ptr [si+6],0A200h
+		mov	word ptr [si+6],SEG_VIDEO_PAGE1
 		mov	word ptr [si+4],0
 		jmp	short pginit_done
 ; 0293h, modes 3, 4: CL - 1 pages are allocated with _dosmem_alloc_far (DX:AX = the block)
@@ -302,50 +355,50 @@ _video_menu_far	proc	far
 		push	es
 		mov	ax,DGROUP
 		mov	ds,ax
-		mov	ax,2	; int 10h function 0: text mode 2 (80x25)
-		int	10h
+		mov	ax,VID_MODE_TEXT80	; int 10h function 0: text mode 2 (80x25)
+		int	INT_VIDEO
 		mov	si,offset DGROUP:_menu_title_str
 		xor	bh,bh
 		mov	dx,101h
-		mov	ah,2	; set the cursor: row DH, column DL
-		int	10h
-		mov	ah,9	; int 21h function 9: print the '$' string at DS:DX
+		mov	ah,VID_SET_CURSOR	; set the cursor: row DH, column DL
+		int	INT_VIDEO
+		mov	ah,DOS_PRINT_STRING	; int 21h function 9: print the '$' string at DS:DX
 		mov	dx,si
-		int	21h
+		int	INT_DOS
 		mov	si,offset DGROUP:_menu_mode_strs
 		mov	di,offset DGROUP:_mode_avail
 		mov	bh,0
-		mov	cx,6
+		mov	cx,MENU_MODE_COUNT
 		mov	dx,0A21h
 menu_line_loop:
 		cmp	byte ptr [di],1
 		jne	short menu_line_next
-		mov	ah,2
-		int	10h
+		mov	ah,VID_SET_CURSOR
+		int	INT_VIDEO
 		push	dx
-		mov	ah,9
+		mov	ah,DOS_PRINT_STRING
 		mov	dx,si
-		int	21h
+		int	INT_DOS
 		pop	dx
 		inc	dh
 menu_line_next:
-		add	si,15	; next 15-byte line
+		add	si,MENU_LINE_SIZE	; next 15-byte line
 		inc	di
 		loop	menu_line_loop
 menu_key_wait:
-		mov	al,3Ch	; scan code of F2
+		mov	al,SCAN_F2	; scan code of F2
 		call	far ptr _key_test_retf
 		jne	short menu_pick_ega
-		mov	al,3Dh	; scan code of F3
+		mov	al,SCAN_F3	; scan code of F3
 		call	far ptr _key_test_retf
 		jne	short menu_pick_vga
 		jmp	menu_key_wait
 menu_pick_ega:
-		mov	word ptr ds:_video_mode,1
+		mov	word ptr ds:_video_mode,VMODE_EGA
 		mov	word ptr ds:_g_530E,40h	; never read (see _g_530E)
 		jmp	short menu_done
 menu_pick_vga:
-		mov	word ptr ds:_video_mode,2
+		mov	word ptr ds:_video_mode,VMODE_VGA
 		mov	word ptr ds:_g_530E,40h
 		jmp	short menu_done
 ; dead code: nothing reaches this call (both branches above jump over it)
@@ -459,7 +512,7 @@ rqadd_w_shl:
 rqadd_w_done:
 		pop	bx
 		mov	[si+4],ax
-		mov	bx,8
+		mov	bx,LINES_PER_ROW
 		mov	ax,es:[di+4]	; y
 		push	bx
 rqadd_y_shl:
@@ -499,7 +552,7 @@ _rect_queue_add_far	endp
 ; of the rectangle; +22h..+25h fill colours (_fill_plane_pattern); +26h extra source lines.
 		public	_blt_setup
 _blt_setup	proc	far
-		mov	ax,es:[di+6]	; source x
+		mov	ax,es:[di+BLTREQ_SRC_X]	; source x
 		push	cx
 bset_sx_shl:
 		shr	cx,1
@@ -508,16 +561,16 @@ bset_sx_shl:
 		jmp	bset_sx_shl
 bset_sx_scaled:
 		pop	cx
-		test	word ptr es:[di+1Ch],200h	; flag 200h: source x + 1 byte
+		test	word ptr es:[di+BLTREQ_OP],BLTOP_SRC_X_BYTE	; flag 200h: source x + 1 byte
 		je	short bset_sx_store
 		inc	ax
-		and	word ptr es:[di+1Ch],0FDFFh
+		and	word ptr es:[di+BLTREQ_OP],0FDFFh
 bset_sx_store:
 		mov	ds:_blt_src_x,ax
-		mov	ax,14h	; a page is 20 words wide
-		cmp	byte ptr ds:_blt_src_kind,1
+		mov	ax,PAGE_WIDTH_WORDS	; a page is 20 words wide
+		cmp	byte ptr ds:_blt_src_kind,BLT_KIND_PAGE
 		je	short bset_sstride_scale
-		mov	ax,es:[di+0Ah]	; source width
+		mov	ax,es:[di+BLTREQ_SRC_W]	; source width
 bset_sstride_scale:
 		push	cx
 bset_sstride_shl:
@@ -528,7 +581,7 @@ bset_sstride_shl:
 bset_sstride_store:
 		pop	cx
 		mov	ds:_blt_src_stride,ax
-		mov	ax,es:[di+14h]	; destination x
+		mov	ax,es:[di+BLTREQ_DST_X]	; destination x
 		push	cx
 bset_dx_shl:
 		shr	cx,1
@@ -537,16 +590,16 @@ bset_dx_shl:
 		jmp	bset_dx_shl
 bset_dx_scaled:
 		pop	cx
-		test	word ptr es:[di+1Ch],400h	; flag 400h: destination x + 1 byte
+		test	word ptr es:[di+BLTREQ_OP],BLTOP_DST_X_BYTE	; flag 400h: destination x + 1 byte
 		je	short bset_dx_store
 		inc	ax
-		and	word ptr es:[di+1Ch],0FBFFh
+		and	word ptr es:[di+BLTREQ_OP],0FBFFh
 bset_dx_store:
 		mov	ds:_blt_dst_x,ax
-		mov	ax,14h
-		cmp	byte ptr ds:_blt_dst_kind,1
+		mov	ax,PAGE_WIDTH_WORDS
+		cmp	byte ptr ds:_blt_dst_kind,BLT_KIND_PAGE
 		je	short bset_dstride_scale
-		mov	ax,es:[di+18h]	; destination width
+		mov	ax,es:[di+BLTREQ_DST_W]	; destination width
 bset_dstride_scale:
 		push	cx
 bset_dstride_shl:
@@ -557,7 +610,7 @@ bset_dstride_shl:
 bset_dstride_store:
 		pop	cx
 		mov	ds:_blt_dst_stride,ax
-		mov	ax,es:[di+1Eh]	; rectangle width
+		mov	ax,es:[di+BLTREQ_W]	; rectangle width
 		push	cx
 bset_w_shl:
 		shr	cx,1
@@ -567,8 +620,8 @@ bset_w_shl:
 bset_w_store:
 		pop	cx
 		mov	ds:_blt_w,ax
-		mov	cx,8	; y scale: 8 lines
-		mov	ax,es:[di+8]
+		mov	cx,LINES_PER_ROW	; y scale: 8 lines
+		mov	ax,es:[di+BLTREQ_SRC_Y]
 		push	cx
 bset_sy_shl:
 		shr	cx,1
@@ -577,16 +630,16 @@ bset_sy_shl:
 		jmp	bset_sy_shl
 bset_sy_scaled:
 		pop	cx
-		test	word ptr es:[di+1Ch],100h	; flag 100h: source y + [+26h] lines
+		test	word ptr es:[di+BLTREQ_OP],BLTOP_SRC_SKIP	; flag 100h: source y + [+26h] lines
 		je	short bset_sy_store
-		add	ax,es:[di+26h]
-		and	word ptr es:[di+1Ch],0FEh	; clears the whole high byte and bit 0
+		add	ax,es:[di+BLTREQ_SRC_SKIP]
+		and	word ptr es:[di+BLTREQ_OP],0FEh	; clears the whole high byte and bit 0
 bset_sy_store:
 		mov	ds:_blt_src_y,ax
-		mov	ax,19h	; a page is 25 rows high
-		cmp	byte ptr ds:_blt_src_kind,1
+		mov	ax,PAGE_HEIGHT_ROWS	; a page is 25 rows high
+		cmp	byte ptr ds:_blt_src_kind,BLT_KIND_PAGE
 		je	short bset_sh_scale
-		mov	ax,es:[di+0Ch]	; source height
+		mov	ax,es:[di+BLTREQ_SRC_H]	; source height
 bset_sh_scale:
 		push	cx
 bset_sh_shl:
@@ -597,7 +650,7 @@ bset_sh_shl:
 bset_sh_store:
 		pop	cx
 		mov	ds:_blt_src_h,ax
-		mov	ax,es:[di+16h]	; destination y
+		mov	ax,es:[di+BLTREQ_DST_Y]	; destination y
 		push	cx
 bset_dy_shl:
 		shr	cx,1
@@ -607,10 +660,10 @@ bset_dy_shl:
 bset_dy_store:
 		pop	cx
 		mov	ds:_blt_dst_y,ax
-		mov	ax,19h
-		cmp	byte ptr ds:_blt_dst_kind,1
+		mov	ax,PAGE_HEIGHT_ROWS
+		cmp	byte ptr ds:_blt_dst_kind,BLT_KIND_PAGE
 		je	short bset_dh_scale
-		mov	ax,es:[di+1Ah]	; destination height
+		mov	ax,es:[di+BLTREQ_DST_H]	; destination height
 bset_dh_scale:
 		push	cx
 bset_dh_shl:
@@ -621,7 +674,7 @@ bset_dh_shl:
 bset_dh_store:
 		pop	cx
 		mov	ds:_blt_dst_h,ax
-		mov	ax,es:[di+20h]	; rectangle height
+		mov	ax,es:[di+BLTREQ_H]	; rectangle height
 		push	cx
 bset_h_shl:
 		shr	cx,1
@@ -645,13 +698,13 @@ _blt_set_ptrs	proc	far
 		push	dx
 		push	bp
 		mov	bx,di
-		cmp	byte ptr ds:_blt_src_kind,2
+		cmp	byte ptr ds:_blt_src_kind,BLT_KIND_NONE
 		je	short bptr_dst
 		mov	ax,ds:_blt_src_y
 		mul	word ptr ds:_blt_src_stride
 		add	ax,ds:_blt_src_x
 		mov	si,ax
-		cmp	byte ptr ds:_blt_src_kind,1
+		cmp	byte ptr ds:_blt_src_kind,BLT_KIND_PAGE
 		jne	short bptr_src_mem
 		mov	bp,es:[bx]	; source page number -> _screen_pages entry
 		shl	bp,1
@@ -659,7 +712,7 @@ _blt_set_ptrs	proc	far
 		lds	ax,dword ptr ds:[bp+_screen_pages]
 		jmp	short bptr_src_norm
 bptr_src_mem:
-		lds	ax,es:[bx+2]	; source far pointer
+		lds	ax,es:[bx+BLTREQ_SRC_PTR]	; source far pointer
 bptr_src_norm:
 		add	si,ax
 		push	es
@@ -680,16 +733,16 @@ bptr_dst:
 		mul	word ptr ds:_blt_dst_stride
 		add	ax,ds:_blt_dst_x
 		mov	di,ax
-		cmp	byte ptr ds:_blt_dst_kind,1
+		cmp	byte ptr ds:_blt_dst_kind,BLT_KIND_PAGE
 		jne	short bptr_dst_mem
-		mov	bp,es:[bx+0Eh]	; destination page number
+		mov	bp,es:[bx+BLTREQ_DST_PAGE]	; destination page number
 		shl	bp,1
 		shl	bp,1
 		les	ax,dword ptr ds:[bp+_screen_pages]
 		pop	ds
 		jmp	short bptr_done
 bptr_dst_mem:
-		les	ax,es:[bx+10h]	; destination far pointer
+		les	ax,es:[bx+BLTREQ_DST_PTR]	; destination far pointer
 		pop	ds
 		add	di,ax
 		call	far ptr _farptr_norm_far
@@ -731,22 +784,22 @@ _palette_entry_ofs	endp
 		public	_fill_plane_pattern
 _fill_plane_pattern	proc	far
 		xor	ax,ax
-		mov	dl,[si+22h]
+		mov	dl,[si+BLTREQ_COLOR0]
 		test	dl,bh
 		je	short fpat_col1
 		mov	al,1
 fpat_col1:
-		mov	dl,[si+23h]
+		mov	dl,[si+BLTREQ_COLOR1]
 		test	dl,bh
 		je	short fpat_col2
 		or	al,2
 fpat_col2:
-		mov	dl,[si+24h]
+		mov	dl,[si+BLTREQ_COLOR2]
 		test	dl,bh
 		je	short fpat_col3
 		or	al,4
 fpat_col3:
-		mov	dl,[si+25h]
+		mov	dl,[si+BLTREQ_COLOR3]
 		test	dl,bh
 		je	short fpat_repeat
 		or	al,8
@@ -773,8 +826,8 @@ _palette_store_ega	proc	far
 		mov	ds,dx
 		call	near ptr _palette_entry_ofs
 		add	di,ax
-		add	di,35
-		add	si,35
+		add	di,PALREC_EGA_REGS
+		add	si,PALREC_EGA_REGS
 		mov	cx,8
 		rep	movsw
 		retn
@@ -790,12 +843,12 @@ _palette_store_vga	proc	far
 		mov	ds,dx
 		call	near ptr _palette_entry_ofs
 		add	di,ax
-		add	di,51
-		add	si,51
+		add	di,PALREC_VGA_RGB
+		add	si,PALREC_VGA_RGB
 		push	ds
 		mov	ax,DGROUP
 		mov	ds,ax
-		cmp	word ptr ds:_video_mode,5
+		cmp	word ptr ds:_video_mode,VMODE_VGA256
 		jne	short pstv_copy
 		add	di,48
 pstv_copy:
@@ -812,13 +865,13 @@ _palette_store_vga	endp
 ; called at the end of _text_char_planar, is one).
 		public	_vga_regs_load
 _vga_regs_load	proc	far
-		mov	dx,3CEh
+		mov	dx,PORT_GC_INDEX
 		mov	cx,7
 vregs_gc_next:
 		lodsw
 		out	dx,ax
 		loop	vregs_gc_next
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ax,[si]
 		out	dx,ax
 		retn
@@ -837,10 +890,10 @@ _palette_apply_ega	proc	far
 		les	si,[si]
 		call	near ptr _palette_entry_ofs
 		add	si,ax
-		add	si,35
+		add	si,PALREC_EGA_REGS
 		mov	dx,si
-		mov	ax,1002h
-		int	10h
+		mov	ax,VID_SET_ALL_PALETTE
+		int	INT_VIDEO
 		retn
 _palette_apply_ega	endp
 
@@ -852,8 +905,8 @@ _palette_apply_vga	proc	far
 		les	si,[si]
 		call	near ptr _palette_entry_ofs
 		add	si,ax
-		add	si,51
-		mov	dx,3C8h	; DAC write index 0
+		add	si,PALREC_VGA_RGB
+		mov	dx,PORT_DAC_WRITE_INDEX	; DAC write index 0
 		mov	al,0
 		out	dx,al
 		inc	dx
@@ -895,8 +948,8 @@ _palette_apply_vga	endp
 		public	_page_flip_crtc
 _page_flip_crtc	proc	far
 		cli
-		mov	dx,3D4h
-		mov	al,0Ch	; CRTC index 0Ch = start address high
+		mov	dx,PORT_CRTC_INDEX
+		mov	al,CRTC_START_HIGH	; CRTC index 0Ch = start address high
 		out	dx,al
 		inc	dx
 		in	al,dx

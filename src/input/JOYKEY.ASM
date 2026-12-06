@@ -8,6 +8,46 @@
 ;   _joy_read_pos, _joy_port_read, _kb_install, _kb_remove, _key_down, _key_test, _key_wait_down,
 ;   _dos_getch, _kbd_flush, _kb_hook_set.
 ; Needs: nothing from other modules.
+; named constants (each proved by the code that uses it)
+BIOS_KBD_HEAD     	equ	1Ah	; BIOS data offset of the keyboard buffer head pointer (the tail follows at +2)
+BIOS_KBD_BUF_START	equ	80h	; BIOS data offset of the keyboard buffer start pointer (the end pointer follows); the flush sets head and tail to it
+DOS_GETCH_RAW     	equ	7h	; AH for int 21h: read a character without echo or break check, used to drain the input
+DOS_GETCH         	equ	8h	; AH for int 21h: read a character without echo (_dos_getch)
+DOS_PRINT_STRING  	equ	9h	; AH for int 21h: print the '$'-terminated string at DS:DX
+DOS_KBD_STATUS    	equ	0Bh	; AH for int 21h: check standard input status; AL is non-zero when a character waits
+DOS_SET_VECTOR    	equ	25h	; AH for int 21h: set interrupt vector AL to DS:DX (kb_int9, then the saved vector)
+DOS_GET_VECTOR    	equ	35h	; AH for int 21h: get interrupt vector AL into ES:BX (saved as old_int9)
+INT_KEYBOARD      	equ	9h	; interrupt number in AL for the get/set vector calls: IRQ 1, the keyboard handler kb_int9 replaces
+INT_DOS           	equ	21h	; the DOS function interrupt, called with AH = function
+JOY_UP            	equ	1h	; joystick result bit set when the Y reading is below its low limit
+JOY_DOWN          	equ	2h	; joystick result bit set when the Y reading is at or above its high limit
+JOY_LEFT          	equ	4h	; joystick result bit set when the X reading is below its low limit
+JOY_RIGHT         	equ	8h	; joystick result bit set when the X reading is at or above its high limit
+JOY_BUTTON1       	equ	10h	; joystick result bit set when the first button bit of the game port is low
+JOY_BUTTON2       	equ	20h	; joystick result bit set when the second button bit of the game port is low
+JOY_READ_FAIL     	equ	0FFFFh	; value _joy_port_read returns in AX at joy_fail; the caller then reports no bits
+JOYDEF_KEY_GROUP  	equ	0FDh	; logical joystick definition: bytes below this are stick numbers or scan codes; FDh ends a key group and starts the next (result bits, then scan codes)
+JOYDEF_KEYS_MARK  	equ	0FEh	; logical joystick definition: marker that opens the key groups after the stick numbers and closes them (the saved DS is popped)
+JOYDEF_END        	equ	0FFh	; logical joystick definition: marker ending the definition
+JOYPORT_A_AXES    	equ	3h	; game port bits 0-1: the X and Y axis one-shots of joystick 0, tested by the probe
+JOYPORT_B_AXES    	equ	0Ch	; game port bits 2-3: the X and Y axis one-shots of joystick 1, tested by the probe
+JOYPORT_A_BTN1    	equ	10h	; game port bit 4: joystick 0 button 1 (inverted, gives result bit 10h)
+JOYPORT_A_BTN2    	equ	20h	; game port bit 5: joystick 0 button 2 (inverted, gives result bit 20h)
+JOYPORT_B_BTN1    	equ	40h	; game port bit 6: joystick 1 button 1 (inverted, gives result bit 10h)
+JOYPORT_B_BTN2    	equ	80h	; game port bit 7: joystick 1 button 2 (inverted, gives result bit 20h)
+KBD_CTRL_ACK      	equ	80h	; bit 7 of port 61h: pulsed high to acknowledge the keyboard
+PIC_EOI           	equ	20h	; end-of-interrupt command written to the interrupt controller before iret
+PORT_PIC_CMD      	equ	20h	; command port of the master interrupt controller: receives the EOI
+PORT_PIT_CH0      	equ	40h	; timer channel 0 counter port, read twice (low byte, high byte) to time the joystick axes
+PORT_PIT_MODE     	equ	43h	; timer mode/command port: the counter latch command is written to it
+PORT_KBD_DATA     	equ	60h	; keyboard data port: the int 9 handler reads the scan code from it
+PORT_KBD_CTRL     	equ	61h	; keyboard control port (PPI port B): read, written with bit 7 set, then restored
+PORT_JOYSTICK     	equ	201h	; game port: written to fire the axis one-shots, read for axis bits 0-3 and button bits 4-7
+SCAN_CODE_MASK    	equ	7Fh	; keeps the key number of a scan code (drops the release bit) before indexing keytab
+SCAN_RELEASE      	equ	80h	; bit 7 of the scan code: set on release, when the handler stores 0 in keytab
+SCAN_OVERRUN      	equ	0FFh	; scan code FFh (keyboard overrun): acknowledged by the handler instead of being stored
+SEG_BIOS_DATA     	equ	40h	; segment of the BIOS data area, loaded into DS to reach the keyboard buffer pointers
+
 		JUMPS
 		LOCALS
 		.model	compact
@@ -145,7 +185,7 @@ _joy_test	proc	near
 @@defined:	mov	dx,0
 @@next:		mov	al,es:[si]
 		inc	si
-		cmp	al,0FDh
+		cmp	al,JOYDEF_KEY_GROUP
 		jae	short @@special
 		push	dx
 		push	si
@@ -154,7 +194,7 @@ _joy_test	proc	near
 		pop	dx
 		or	dl,ch
 		jmp	@@next
-@@special:	cmp	al,0FFh
+@@special:	cmp	al,JOYDEF_END
 		je	short @@done
 		push	ds
 		mov	ax,DGROUP
@@ -162,22 +202,22 @@ _joy_test	proc	near
 		mov	bx,keytab_ptr
 @@keys:		mov	al,es:[si]
 		inc	si
-		cmp	al,0FDh
+		cmp	al,JOYDEF_KEY_GROUP
 		jae	short @@endkeys
 		mov	dh,al
 @@key:		mov	al,es:[si]
 		inc	si
-		cmp	al,0FDh
+		cmp	al,JOYDEF_KEY_GROUP
 		jae	short @@endkeys
-		and	al,7Fh
+		and	al,SCAN_CODE_MASK
 		xlat
 		and	al,al
 		jz	@@key
 		or	dl,dh
 		jmp	@@key
-@@endkeys:	cmp	al,0FEh
+@@endkeys:	cmp	al,JOYDEF_KEYS_MARK
 		je	short @@popds
-		cmp	al,0FFh
+		cmp	al,JOYDEF_END
 		jne	@@keys
 		jmp	short @@done
 @@popds:	pop	ds
@@ -192,8 +232,8 @@ _joy_test	proc	near
 ; Print the '$'-terminated message at CS:DX and hang.
 fatal:		mov	ax,cs
 		mov	ds,ax
-		mov	ah,9
-		int	21h
+		mov	ah,DOS_PRINT_STRING
+		int	INT_DOS
 		jmp	$
 
 msg_tstjoy_undef db	"Erreur dans TstJoy: utilisation d'un joystick logique non defini.$"
@@ -240,60 +280,60 @@ _joy_stick_bits	proc	near
 		call	_joy_port_read
 		pop	bx
 		xor	ch,ch
-		cmp	ax,0FFFFh
+		cmp	ax,JOY_READ_FAIL
 		je	short @@ret
 		and	bx,1
 		jz	short @@joy0
 		cmp	ah,joy1_lim+1		; X below its low limit: left
 		jae	short @@1notup
-		or	ch,4
+		or	ch,JOY_LEFT
 		jmp	short @@1x
 @@1notup:	cmp	ah,joy1_lim+3		; X at or above its high limit: right
 		jb	short @@1x
-		or	ch,8
+		or	ch,JOY_RIGHT
 @@1x:		cmp	al,joy1_lim		; Y below its low limit: up
 		jae	short @@1notleft
-		or	ch,1
+		or	ch,JOY_UP
 		jmp	short @@1btn
 @@1notleft:	cmp	al,joy1_lim+2		; Y at or above its high limit: down
 		jb	short @@1btn
-		or	ch,2
-@@1btn:		mov	dx,201h
+		or	ch,JOY_DOWN
+@@1btn:		mov	dx,PORT_JOYSTICK
 		in	al,dx
 		not	al
-		test	al,40h
+		test	al,JOYPORT_B_BTN1
 		jz	short @@1b2
-		or	ch,10h
-@@1b2:		test	al,80h
+		or	ch,JOY_BUTTON1
+@@1b2:		test	al,JOYPORT_B_BTN2
 		jz	short @@1st
-		or	ch,20h
+		or	ch,JOY_BUTTON2
 @@1st:		mov	joy1_buttons,ch
 		jmp	short @@ret
 @@ret:		pop	ds
 		ret
 @@joy0:		cmp	ah,joy0_lim+1		; X below its low limit: left
 		jae	short @@0notup
-		or	ch,4
+		or	ch,JOY_LEFT
 		jmp	short @@0x
 @@0notup:	cmp	ah,joy0_lim+3		; X at or above its high limit: right
 		jb	short @@0x
-		or	ch,8
+		or	ch,JOY_RIGHT
 @@0x:		cmp	al,joy0_lim		; Y below its low limit: up
 		jae	short @@0notleft
-		or	ch,1
+		or	ch,JOY_UP
 		jmp	short @@0btn
 @@0notleft:	cmp	al,joy0_lim+2		; Y at or above its high limit: down
 		jb	short @@0btn
-		or	ch,2
-@@0btn:		mov	dx,201h
+		or	ch,JOY_DOWN
+@@0btn:		mov	dx,PORT_JOYSTICK
 		in	al,dx
 		not	al
-		test	al,10h
+		test	al,JOYPORT_A_BTN1
 		jz	short @@0b2
-		or	ch,10h
-@@0b2:		test	al,20h
+		or	ch,JOY_BUTTON1
+@@0b2:		test	al,JOYPORT_A_BTN2
 		jz	short @@0st
-		or	ch,20h
+		or	ch,JOY_BUTTON2
 @@0st:		mov	joy0_buttons,ch
 		jmp	@@ret
 _joy_stick_bits	endp
@@ -400,7 +440,7 @@ _joy_port_read	proc	near
 		jz	short @@probe0x
 		jmp	joy_fail
 @@probe0x:	jmp	joy_probe0
-@@read:		mov	dx,201h			; wait for both axis bits to drop
+@@read:		mov	dx,PORT_JOYSTICK			; wait for both axis bits to drop
 		xor	cx,cx
 @@settle:	in	al,dx
 		test	al,bl
@@ -411,7 +451,7 @@ _joy_port_read	proc	near
 @@timeout:	jcxz	short @@failx
 		jmp	short @@fire
 @@failx:	jmp	joy_fail
-@@fire:		mov	dx,201h
+@@fire:		mov	dx,PORT_JOYSTICK
 		out	dx,al
 		in	al,dx
 		test	al,bh
@@ -419,27 +459,27 @@ _joy_port_read	proc	near
 		test	al,bl
 		jnz	short @@count
 		mov	al,6			; PIT channel 0: latch, mode 3
-		out	43h,al
+		out	PORT_PIT_MODE,al
 		push	cx
 		mov	cx,100
 @@delay:	loop	@@delay
 		pop	cx
-@@sync1:	in	al,40h
+@@sync1:	in	al,PORT_PIT_CH0
 		mov	ah,al
-		in	al,40h
+		in	al,PORT_PIT_CH0
 		and	ah,10h
 		jz	@@sync1
-@@sync2:	in	al,40h
+@@sync2:	in	al,PORT_PIT_CH0
 		mov	ah,al
-		in	al,40h
+		in	al,PORT_PIT_CH0
 		and	ah,10h
 		jnz	@@sync2
 @@count:	xor	cx,cx
 		mov	calib_count,cx
 		mov	cx,1000
-@@tick:		in	al,40h
+@@tick:		in	al,PORT_PIT_CH0
 		mov	ah,al
-		in	al,40h
+		in	al,PORT_PIT_CH0
 		and	ah,10h
 		jz	@@tick
 		inc	calib_count
@@ -452,9 +492,9 @@ _joy_port_read	proc	near
 		jz	short @@tock
 @@testbh:	test	al,bh
 		jz	short @@bhdone
-@@tock:		in	al,40h
+@@tock:		in	al,PORT_PIT_CH0
 		mov	ah,al
-		in	al,40h
+		in	al,PORT_PIT_CH0
 		test	ah,10h
 		jnz	@@tock
 		loop	@@tick
@@ -471,7 +511,7 @@ _joy_port_read	proc	near
 		and	bh,bh
 		jz	short @@result
 		jmp	@@tock
-joy_fail:	mov	ax,0FFFFh
+joy_fail:	mov	ax,JOY_READ_FAIL
 		jmp	short joy_ret
 @@result:	mov	dx,joy_tx		; X (despite the ypos label below)
 		and	dx,dx
@@ -490,18 +530,18 @@ joy_ret:	pop	ds
 		popf
 		ret
 ; Probe (mode 0): fail if an axis bit of the port is set, else mark the joystick present.
-joy_probe0:	mov	dx,201h
+joy_probe0:	mov	dx,PORT_JOYSTICK
 		in	al,dx
-		and	al,3
+		and	al,JOYPORT_A_AXES
 		jnz	joy_fail
 		mov	al,1
 		mov	joy0_mode,al
 		mov	ax,0
 		jmp	short @@retry
 @@fail:		jmp	joy_fail
-joy_probe1:	mov	dx,201h
+joy_probe1:	mov	dx,PORT_JOYSTICK
 		in	al,dx
-		and	al,0Ch
+		and	al,JOYPORT_B_AXES
 		jnz	@@fail
 		mov	al,1
 		mov	joy1_mode,al
@@ -546,9 +586,9 @@ _kb_install	proc	near
 		mov	kb_installed,ax
 		push	ds
 		push	es
-		mov	al,9
-		mov	ah,35h
-		int	21h
+		mov	al,INT_KEYBOARD
+		mov	ah,DOS_GET_VECTOR
+		int	INT_DOS
 		mov	dx,es
 		mov	ax,@code
 		mov	es,ax
@@ -559,9 +599,9 @@ _kb_install	proc	near
 		mov	dx,offset kb_int9
 		mov	bx,@code
 		mov	ds,bx
-		mov	al,9
-		mov	ah,25h
-		int	21h
+		mov	al,INT_KEYBOARD
+		mov	ah,DOS_SET_VECTOR
+		int	INT_DOS
 		pop	es
 		pop	ds
 @@ret:		pop	ds
@@ -581,12 +621,12 @@ kb_int9:	pushf
 		push	di
 		push	si
 		push	dx
-		mov	ax,40h
+		mov	ax,SEG_BIOS_DATA
 		mov	ds,ax
-		mov	bx,80h			; buffer start, end
+		mov	bx,BIOS_KBD_BUF_START			; buffer start, end
 		mov	di,[bx]
 		mov	si,[bx+2]
-		mov	bx,1Ah			; head, tail
+		mov	bx,BIOS_KBD_HEAD			; head, tail
 		mov	cx,[bx]
 		mov	dx,[bx+2]
 		sub	si,di
@@ -600,17 +640,17 @@ kb_int9:	pushf
 		mov	[bx+2],ax
 @@room:		mov	ax,[bx+2]
 		mov	cs:kb_tail,ax
-		in	al,60h
-		cmp	al,0FFh
+		in	al,PORT_KBD_DATA
+		cmp	al,SCAN_OVERRUN
 		je	short @@overrun
 		mov	cl,al
 		mov	bx,DGROUP
 		mov	ds,bx
 		mov	bx,keytab_ptr
 		mov	ah,0
-		and	al,7Fh
+		and	al,SCAN_CODE_MASK
 		mov	di,ax
-		test	cl,80h
+		test	cl,SCAN_RELEASE
 		jz	short @@down
 		xor	al,al
 @@down:		mov	[bx+di],al
@@ -624,20 +664,20 @@ kb_int9:	pushf
 		pop	ax
 		popf
 		jmp	cs:old_int9
-@@overrun:	in	al,61h			; acknowledge the keyboard
+@@overrun:	in	al,PORT_KBD_CTRL			; acknowledge the keyboard
 		mov	ah,al
-		or	al,80h
-		out	61h,al
+		or	al,KBD_CTRL_ACK
+		out	PORT_KBD_CTRL,al
 		mov	al,ah
-		out	61h,al
+		out	PORT_KBD_CTRL,al
 		pop	dx
 		pop	si
 		pop	di
 		pop	ds
 		pop	cx
 		pop	bx
-		mov	al,20h			; EOI
-		out	20h,al
+		mov	al,PIC_EOI			; EOI
+		out	PORT_PIC_CMD,al
 		pop	ax
 		popf
 		iret
@@ -667,18 +707,18 @@ _kb_remove	proc	near
 		mov	dx,old_int9_off
 		mov	bx,old_int9_seg
 		mov	ds,bx
-		mov	al,9
-		mov	ah,25h
-		int	21h
+		mov	al,INT_KEYBOARD
+		mov	ah,DOS_SET_VECTOR
+		int	INT_DOS
 		pop	es
 		pop	ds
 		call	_kbd_flush
-@@flush:	mov	ah,0Bh
-		int	21h
+@@flush:	mov	ah,DOS_KBD_STATUS
+		int	INT_DOS
 		and	al,al
 		jz	short @@ret
-		mov	ah,7
-		int	21h
+		mov	ah,DOS_GETCH_RAW
+		int	INT_DOS
 		jmp	@@flush
 @@ret:		pop	ds
 		pop	di
@@ -705,7 +745,7 @@ _key_test	proc	near
 		mov	ds,bx
 		mov	di,keytab_ptr
 		xor	ah,ah
-		and	al,7Fh
+		and	al,SCAN_CODE_MASK
 		add	di,ax
 		mov	al,[di]
 		pop	di
@@ -731,8 +771,8 @@ _key_wait_down	proc	near
 ; kbhit(): a character from DOS if one is waiting, else 0.
 kbhit_dos:	push	si
 		push	di
-		mov	ah,0Bh
-		int	21h
+		mov	ah,DOS_KBD_STATUS
+		int	INT_DOS
 		and	al,al
 		jz	short @@none
 		call	_dos_getch
@@ -748,8 +788,8 @@ _key_wait_down	endp
 _dos_getch	proc	near
 		push	si
 		push	di
-		mov	ah,8
-		int	21h
+		mov	ah,DOS_GETCH
+		int	INT_DOS
 		pop	di
 		pop	si
 		ret
@@ -761,11 +801,11 @@ _kbd_flush	proc	near
 		push	ds
 		push	ax
 		push	bx
-		mov	ax,40h
+		mov	ax,SEG_BIOS_DATA
 		mov	ds,ax
-		mov	bx,80h
+		mov	bx,BIOS_KBD_BUF_START
 		mov	ax,[bx]
-		mov	bx,1Ah
+		mov	bx,BIOS_KBD_HEAD
 		mov	[bx],ax
 		mov	[bx+2],ax
 		pop	bx

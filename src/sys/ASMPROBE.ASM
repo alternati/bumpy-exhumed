@@ -4,6 +4,14 @@
 ; JUMPS is proven: without it the first forward jcc loses its three padding nops.
 ; Offers: _upk_check_header.
 ; Needs: nothing from other modules.
+; named constants (each proved by the code that uses it)
+UPK_SIZE_HI_MAX    	equ	0Fh	; largest high word of the unpacked size the header check accepts (size at most 0FFFFFh)
+UPK_TYPE_INDEX_MASK	equ	3Fh	; low six bits of the type word: the index into _upk_type_ok
+UPK_TYPE_RESERVED  	equ	7F00h	; bits 8-14 of the type word: the header is rejected when any is set
+UPKHDR_SIZE_LO     	equ	2h	; pass header: low word of the big-endian unpacked size (byte-swapped into _upk_size_lo)
+UPKHDR_TYPE        	equ	8h	; pass header: type word (byte-swapped into _upk_type)
+UPKHDR_CHECK       	equ	0Ah	; pass header: check word, compared with the XOR of the five words before it
+
 		JUMPS
 
 PROBE_TEXT	segment byte public 'CODE'
@@ -27,15 +35,15 @@ _upk_check_header	proc	near
 		push	ax
 		mov	ax,es:[di]
 		xchg	ah,al
-		mov	bx,es:[di+2]
+		mov	bx,es:[di+UPKHDR_SIZE_LO]
 		xchg	bh,bl
 		mov	ds:[4E26h],ax
 		mov	ds:[4E24h],bx
 		mov	ds:[4E35h],ax
 		mov	ds:[4E33h],bx
-		cmp	ax,0Fh
+		cmp	ax,UPK_SIZE_HI_MAX
 		ja	bad
-		cmp	ax,0Fh
+		cmp	ax,UPK_SIZE_HI_MAX
 		jne	short ok1
 		cmp	bx,-1
 		ja	short bad
@@ -45,11 +53,11 @@ ok1:		mov	ax,es:[di+6]
 		xchg	bh,bl
 		mov	ds:[4E20h],ax
 		mov	ds:[4E1Eh],bx
-		mov	ax,es:[di+8]
+		mov	ax,es:[di+UPKHDR_TYPE]
 		xchg	ah,al
 		mov	ds:[4E31h],ax
 		mov	si,ax
-		and	si,3Fh
+		and	si,UPK_TYPE_INDEX_MASK
 		cmp	si,1Eh
 		ja	short bad
 		add	si,si
@@ -58,7 +66,7 @@ ok1:		mov	ax,es:[di+6]
 		cmp	bx,0
 		jl	short bad
 		mov	si,ax
-		and	si,7F00h
+		and	si,UPK_TYPE_RESERVED
 		jne	short bad
 		mov	bx,ds:[4E26h]
 		mov	ax,ds:[4E24h]
@@ -71,7 +79,7 @@ ok1:		mov	ax,es:[di+6]
 		mov	bx,ds:[4E1Eh]
 		xor	si,bx
 		xor	si,ax
-		mov	ax,es:[di+0Ah]
+		mov	ax,es:[di+UPKHDR_CHECK]
 		xchg	ah,al
 		cmp	si,ax
 		je	short done

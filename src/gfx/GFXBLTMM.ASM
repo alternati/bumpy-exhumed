@@ -23,6 +23,10 @@
 ; Needs: _dosmem_alloc_far, _farptr_norm_far, _key_test_retf, _kbd_flush_retf, _blit_desc_draw_far,
 ;   _video_mode, _blt_src_kind, _blt_dst_kind, _blt_dst_h, _blt_src_h, _blt_dst_stride, _blt_src_stride,
 ;   _blt_w, _blt_h, _blt_setup, _blt_set_ptrs.
+; named constants (each proved by the code that uses it)
+BLT_KIND_MEM	equ	0h	; _blt_src_kind/_blt_dst_kind value: an image in memory (far pointer and size from the request)
+BLTREQ_OP   	equ	1Ch	; blit request: draw operation word with the flag bits _blt_setup tests and clears
+
 		JUMPS
 
 
@@ -70,7 +74,7 @@ _blt_mm_planar	proc	far
 		mov	ax,ds:_blt_dst_stride
 		mul	word ptr ds:_blt_dst_h
 		mov	bx,ax	; BX = bytes per destination plane
-		mov	ax,es:[di+1Ch]	; AX = the draw op
+		mov	ax,es:[di+BLTREQ_OP]	; AX = the draw op
 		call	near ptr _blt_set_ptrs
 		push	bx
 		push	ds
@@ -468,8 +472,8 @@ _blit_mem_to_mem_far	proc	far
 		mov	ds,bx
 		mov	es,dx
 		mov	di,ax
-		mov	byte ptr ds:_blt_src_kind,0
-		mov	byte ptr ds:_blt_dst_kind,0
+		mov	byte ptr ds:_blt_src_kind,BLT_KIND_MEM
+		mov	byte ptr ds:_blt_dst_kind,BLT_KIND_MEM
 		mov	bx,ds:_video_mode
 		shl	bx,1
 		call	word ptr [bx+_blt_mm_mode_jt]

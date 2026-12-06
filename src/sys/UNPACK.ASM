@@ -27,6 +27,18 @@
 ;   _upk_handlers, _upk_type_ok, _upk_tail_buf, _unpack_chunks_far, _upk_move_to_top, _upk_type_nop,
 ;   _upk_type4_rle, _upk_type12_bitmask, _upk_check_header.
 ; Needs: _farptr_add_far, _farptr_sub_far, _farptr_norm_far.
+; named constants (each proved by the code that uses it)
+UPK_ERR_HEADER     	equ	3h	; AX returned by _unpack_chunks_far when _upk_check_header sets carry
+UPK_HEADER_SIZE    	equ	0Ch	; size of the pass header: the packed data starts this many bytes after the buffer start
+UPK_SIZE_HI_MAX    	equ	0Fh	; largest high word of the unpacked size the header check accepts (size at most 0FFFFFh)
+UPK_TYPE_INDEX_MASK	equ	3Fh	; low six bits of the type word: the index into _upk_type_ok
+UPK_TAIL_SIZE      	equ	400h	; size of _upk_tail_buf: the last bytes of a pass go through it
+UPK_TYPE_RESERVED  	equ	7F00h	; bits 8-14 of the type word: the header is rejected when any is set
+UPK_TYPE_MASK      	equ	7FFFh	; drops bit 15 (the last-pass mark) of the type word before it indexes _upk_handlers
+UPKHDR_SIZE_LO     	equ	2h	; pass header: low word of the big-endian unpacked size (byte-swapped into _upk_size_lo)
+UPKHDR_TYPE        	equ	8h	; pass header: type word (byte-swapped into _upk_type)
+UPKHDR_CHECK       	equ	0Ah	; pass header: check word, compared with the XOR of the five words before it
+
 		JUMPS
 
 _DATA		segment word public 'DATA'
@@ -124,7 +136,7 @@ _unpack_chunks_far	proc	far
 uc_pass_loop:
 		call	_upk_check_header
 		jae	short uc_header_ok
-		mov	ax,3
+		mov	ax,UPK_ERR_HEADER
 		jmp	short uc_exit
 uc_header_ok:
 		push	si
@@ -132,7 +144,7 @@ uc_header_ok:
 		mov	bp,DGROUP
 		mov	ds,bp
 		mov	si,_upk_type
-		and	si,7FFFh
+		and	si,UPK_TYPE_MASK
 		dec	si
 		shl	si,1
 		mov	bp,_upk_handlers[si]
@@ -277,7 +289,7 @@ _upk_type4_rle	proc	near
 		mov	es,ax
 		mov	di,_upk_buf_off
 		xor	bx,bx
-		mov	ax,0Ch
+		mov	ax,UPK_HEADER_SIZE
 		call	far ptr _farptr_add_far
 		mov	_upk_src_seg,dx
 		mov	_upk_src_off,ax
@@ -303,7 +315,7 @@ _upk_type4_rle	proc	near
 		mov	es,ax
 		mov	di,offset DGROUP:_upk_tail_buf
 		xor	bx,bx
-		mov	ax,400h
+		mov	ax,UPK_TAIL_SIZE
 		call	far ptr _farptr_add_far
 		mov	_upk_srcend_seg,dx
 		mov	_upk_srcend_off,ax
@@ -314,7 +326,7 @@ _upk_type4_rle	proc	near
 		mov	si,_upk_ptr_b_off
 		mov	ax,_upk_ptr_b_seg
 		mov	ds,ax
-		mov	cx,400h
+		mov	cx,UPK_TAIL_SIZE
 rle_tail_loop:
 		sub	si,1
 		jae	short rle_tail_src_ok
@@ -631,7 +643,7 @@ bm_fits:
 		mov	es,ax
 		mov	di,_upk_buf_off
 		xor	bx,bx
-		mov	ax,0Ch
+		mov	ax,UPK_HEADER_SIZE
 		call	far ptr _farptr_add_far
 		mov	_upk_ptr_a_seg,dx
 		mov	_upk_ptr_a_off,ax
@@ -815,7 +827,7 @@ bm_moved_ok:
 		mov	_upk_ptr_c_off,di
 		mov	es,ax
 		xor	bx,bx
-		mov	ax,400h
+		mov	ax,UPK_TAIL_SIZE
 		call	far ptr _farptr_sub_far
 		mov	_upk_ptr_c_seg,dx
 		mov	_upk_ptr_c_off,ax
@@ -1084,7 +1096,7 @@ bm_tail_setup:
 		mov	_upk_ptr_a_seg,ax
 		mov	ax,offset DGROUP:_upk_tail_buf
 		mov	_upk_ptr_a_off,ax
-		mov	cx,400h
+		mov	cx,UPK_TAIL_SIZE
 		shr	cx,1
 		shr	cx,1
 		mov	ax,_upk_ptr_c_seg
@@ -1140,15 +1152,15 @@ _upk_check_header	proc	near
 		push	ax
 		mov	ax,es:[di]
 		xchg	ah,al
-		mov	bx,es:[di+2]
+		mov	bx,es:[di+UPKHDR_SIZE_LO]
 		xchg	bh,bl
 		mov	_upk_size_hi,ax
 		mov	_upk_size_lo,bx
 		mov	_upk_outlen_hi,ax
 		mov	_upk_outlen_lo,bx
-		cmp	ax,0Fh
+		cmp	ax,UPK_SIZE_HI_MAX
 		ja	bad
-		cmp	ax,0Fh
+		cmp	ax,UPK_SIZE_HI_MAX
 		jne	short ok1
 		cmp	bx,-1
 		ja	short bad
@@ -1158,11 +1170,11 @@ ok1:		mov	ax,es:[di+6]
 		xchg	bh,bl
 		mov	_upk_aux_hi,ax
 		mov	_upk_aux_lo,bx
-		mov	ax,es:[di+8]
+		mov	ax,es:[di+UPKHDR_TYPE]
 		xchg	ah,al
 		mov	_upk_type,ax
 		mov	si,ax
-		and	si,3Fh
+		and	si,UPK_TYPE_INDEX_MASK
 ; The table has 30 entries (0-29) and this test lets 30 through: type 30 reads the first word of
 ; _upk_tail_buf as its entry (byte-swapped below; negative = rejected).
 		cmp	si,1Eh
@@ -1173,7 +1185,7 @@ ok1:		mov	ax,es:[di+6]
 		cmp	bx,0
 		jl	short bad
 		mov	si,ax
-		and	si,7F00h
+		and	si,UPK_TYPE_RESERVED
 		jne	short bad
 		mov	bx,_upk_size_hi
 		mov	ax,_upk_size_lo
@@ -1186,7 +1198,7 @@ ok1:		mov	ax,es:[di+6]
 		mov	bx,_upk_aux_lo
 		xor	si,bx
 		xor	si,ax
-		mov	ax,es:[di+0Ah]
+		mov	ax,es:[di+UPKHDR_CHECK]
 		xchg	ah,al
 		cmp	si,ax
 		je	short done

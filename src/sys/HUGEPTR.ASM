@@ -5,6 +5,10 @@
 ; The routines save DI, SI, BP, DS and ES and point DS at DGROUP, though none touches data.
 ; Offers: _farptr_add_far, _farptr_sub_far, _farptr_norm_far.
 ; Needs: nothing from other modules.
+; named constants (each proved by the code that uses it)
+PARA_OFFSET_MASK	equ	0Fh	; keeps the offset within a paragraph (0..15) of a normalized far pointer
+PARA_SIZE       	equ	10h	; bytes in a paragraph: added back to the offset when a paragraph is borrowed from the segment
+
 		JUMPS
 
 ; DGROUP data of the graphics driver (used only by segment 0AB9h): placed here by
@@ -46,7 +50,7 @@ _farptr_add_far	proc	far
 		shr	bx,1
 		rcr	ax,1
 		mov	bx,cx			; offset = (count & 15) + normalized offset
-		and	bx,0Fh
+		and	bx,PARA_OFFSET_MASK
 		add	bx,di
 		mov	dx,bx
 		mov	bx,es
@@ -54,7 +58,7 @@ _farptr_add_far	proc	far
 		xchg	ax,dx
 		cmp	ax,0Fh			; carry a sixteenth byte into the segment
 		jle	short add_done
-		and	ax,0Fh
+		and	ax,PARA_OFFSET_MASK
 		inc	dx
 add_done:	pop	es
 		pop	ds
@@ -92,10 +96,10 @@ _farptr_sub_far	proc	far
 		shr	bx,1
 		rcr	ax,1
 		mov	bx,cx
-		and	bx,0Fh
+		and	bx,PARA_OFFSET_MASK
 		sub	di,bx			; borrow a paragraph if the offset goes below 0
 		jae	short sub_nob
-		add	di,10h
+		add	di,PARA_SIZE
 		inc	ax
 sub_nob:	mov	dx,di
 		mov	bx,es
@@ -119,7 +123,7 @@ _farptr_norm_far	proc	far
 		push	ds
 		push	es
 		mov	ax,di
-		and	di,0Fh
+		and	di,PARA_OFFSET_MASK
 		shr	ax,1
 		shr	ax,1
 		shr	ax,1

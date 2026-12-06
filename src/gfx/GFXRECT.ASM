@@ -22,6 +22,17 @@
 ; Needs: _dosmem_alloc_far, _farptr_norm_far, _key_test_retf, _kbd_flush_retf, _blit_desc_draw_far,
 ;   _video_mode, _blt_src_kind, _blt_dst_kind, _blt_dst_stride, _blt_w, _blt_h, _blt_setup, _blt_set_ptrs,
 ;   _fill_plane_pattern, _vga_regs_load.
+; named constants (each proved by the code that uses it)
+BLT_KIND_PAGE   	equ	1h	; _blt_src_kind/_blt_dst_kind value: a screen page (pointer from _screen_pages, page size)
+BLT_KIND_NONE   	equ	2h	; _blt_src_kind value: no source (a fill); _blt_set_ptrs skips the source pointer
+BLTREQ_DST_W    	equ	18h	; blit request: destination width, scaled into _blt_dst_stride when the destination is memory
+BLTREQ_DST_H    	equ	1Ah	; blit request: destination height, scaled into _blt_dst_h when the destination is memory
+BLTREQ_OP       	equ	1Ch	; blit request: draw operation word with the flag bits _blt_setup tests and clears
+PAGE_WIDTH_WORDS	equ	14h	; width used instead of the request's when the kind is a screen page: 20 words = 320 pixels
+PAGE_HEIGHT_ROWS	equ	19h	; height used instead of the request's when the kind is a screen page: 25 rows = 200 lines
+PORT_SEQ_INDEX  	equ	3C4h	; VGA sequencer index port (index/value pair written with out dx,ax)
+SEQ_MAP_MASK    	equ	2h	; sequencer register index: map mask, the planes the next writes go to
+
 		JUMPS
 
 
@@ -72,7 +83,7 @@ _rect_fill_planar	proc	far
 		call	near ptr _vga_regs_load
 		mov	cx,2	; x unit: 2 bytes (16 pixels)
 		call	near ptr _blt_setup
-		mov	bx,es:[di+1Ch]	; the draw op
+		mov	bx,es:[di+BLTREQ_OP]	; the draw op
 		push	bx
 		mov	bx,di
 		push	es
@@ -91,9 +102,9 @@ _rect_fill_planar	proc	far
 ; op 0 (002Bh), store. Plane loop: BH = map mask bit (1, 2, 4, 8), BL counts with it (1..4, not used).
 		mov	bx,101h
 fill_store_plane:
-		mov	dx,3C4h	; sequencer
+		mov	dx,PORT_SEQ_INDEX	; sequencer
 		mov	ah,bh
-		mov	al,2	; index 2 = map mask: write plane BH only
+		mov	al,SEQ_MAP_MASK	; index 2 = map mask: write plane BH only
 		out	dx,ax
 		call	near ptr _fill_plane_pattern	; AX = this plane's pattern word
 		call	near ptr _fill_plane_store
@@ -138,9 +149,9 @@ fill_store_ret:	; end of op 0
 ; uses whichever plane was selected last, not the plane being written.
 		mov	bx,101h
 fill_set_plane:
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ah,bh
-		mov	al,2	; map mask: plane BH
+		mov	al,SEQ_MAP_MASK	; map mask: plane BH
 		out	dx,ax
 		call	near ptr _fill_plane_pattern
 		jmp	short fill_set_rows
@@ -184,9 +195,9 @@ fill_set_ret:	; end of op 6
 ; op 2 (00C6h): per plane, dst = dst and not pattern (clears the pattern's bits).
 		mov	bx,101h
 fill_clr_plane:
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ah,bh
-		mov	al,2	; map mask: plane BH
+		mov	al,SEQ_MAP_MASK	; map mask: plane BH
 		out	dx,ax
 		call	near ptr _fill_plane_pattern
 		not	ax
@@ -240,9 +251,9 @@ fill_clr_ret:	; end of op 2
 fill_logic_start:
 		mov	bx,101h
 fill_logic_plane:
-		mov	dx,3C4h
+		mov	dx,PORT_SEQ_INDEX
 		mov	ah,bh
-		mov	al,2	; map mask: plane BH
+		mov	al,SEQ_MAP_MASK	; map mask: plane BH
 		out	dx,ax
 		call	near ptr _fill_plane_pattern
 		call	fill_logic_rows
@@ -299,10 +310,10 @@ _rect_fill_far	proc	far
 		mov	ds,bx
 		mov	es,dx
 		mov	di,ax
-		mov	word ptr es:[di+18h],14h
-		mov	word ptr es:[di+1Ah],19h
-		mov	byte ptr ds:_blt_src_kind,2
-		mov	byte ptr ds:_blt_dst_kind,1
+		mov	word ptr es:[di+BLTREQ_DST_W],PAGE_WIDTH_WORDS
+		mov	word ptr es:[di+BLTREQ_DST_H],PAGE_HEIGHT_ROWS
+		mov	byte ptr ds:_blt_src_kind,BLT_KIND_NONE
+		mov	byte ptr ds:_blt_dst_kind,BLT_KIND_PAGE
 		mov	bx,ds:_video_mode
 		shl	bx,1
 		call	word ptr [bx+_rect_fill_mode_jt]

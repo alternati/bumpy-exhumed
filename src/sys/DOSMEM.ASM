@@ -4,6 +4,11 @@
 ; The routines save DI, SI, BP, DS and ES; none touches data.
 ; Offers: _dosmem_alloc_far, _dosmem_free_far.
 ; Needs: nothing from other modules.
+; named constants (each proved by the code that uses it)
+DOS_ALLOC	equ	48h	; AH for int 21h: allocate BX paragraphs; AX = the block's segment, carry on failure
+DOS_FREE 	equ	49h	; AH for int 21h: free the memory block whose segment is in ES
+INT_DOS  	equ	21h	; the DOS function interrupt, called with AH = function
+
 		JUMPS
 
 ; DGROUP data of the graphics driver (used only by segment 0AB9h): placed here by
@@ -39,8 +44,8 @@ alloc_shift:	shr	dx,1			; DX:AX >>= 4: paragraphs wanted
 		shr	dx,1
 		rcr	ax,1
 		mov	bx,ax
-		mov	ah,48h			; DOS allocate memory
-		int	21h
+		mov	ah,DOS_ALLOC			; DOS allocate memory
+		int	INT_DOS
 		jc	short alloc_fail
 		xor	dx,dx			; DX = segment, AX = 0
 		xchg	ax,dx
@@ -64,8 +69,8 @@ _dosmem_free_far	proc	far
 		push	ds
 		push	es
 		mov	es,ax
-		mov	ah,49h			; DOS free memory
-		int	21h
+		mov	ah,DOS_FREE			; DOS free memory
+		int	INT_DOS
 		pop	es
 		pop	ds
 		pop	bp
