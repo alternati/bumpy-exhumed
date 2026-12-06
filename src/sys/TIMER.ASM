@@ -112,7 +112,7 @@ _timer_int8:
 		mov	ds,ax
 		lds	bx,dword ptr _tick_channels_ptr
 		mov	cx,TICK_CHAN_COUNT
-int8_chan_loop:
+int8_chan_loop:	; one channel: its rate is added to its accumulator; at TICK_BASE_HZ or more the base is taken off and the handler's far address is pushed, with tick_trampoline's far address on top of it
 		mov	ax,[bx]
 		add	ax,[bx+TICKCH_ACCUM]
 		cmp	ax,TICK_BASE_HZ
@@ -124,7 +124,7 @@ int8_chan_loop:
 		push	dx
 		mov	dx,offset tick_trampoline
 		push	dx
-int8_chan_next:
+int8_chan_next:	; store the accumulator; the next channel
 		mov	[bx+TICKCH_ACCUM],ax
 		add	bx,TICKCH_SIZE
 		loop	int8_chan_loop
@@ -204,11 +204,11 @@ _timer_install	proc	near
 		and	al,al
 		je	short tinst_do
 		jmp	tinst_done
-tinst_do:
+tinst_do:	; not installed yet: measure the PIT divisor
 		call	_pit_measure
 		mov	pit_div_measured,ax
 		mov	cx,6
-tinst_clear_chans:
+tinst_clear_chans:	; channels 5 down to 0: rate 0
 		push	cx
 		mov	ax,0
 		mov	bx,cx
@@ -219,14 +219,14 @@ tinst_clear_chans:
 		mov	bx,offset DGROUP:_tick_counters
 		mov	cx,10h
 		xor	ax,ax
-tinst_clear_counters:
+tinst_clear_counters:	; the 16 counters to 0
 		mov	[bx],ax
 		add	bx,2
 		loop	tinst_clear_counters
 		mov	bx,offset DGROUP:_timeout_slots
 		mov	cx,10h
 		mov	ax,0FFFFh
-tinst_clear_timeouts:
+tinst_clear_timeouts:	; 16 words of _timeout_slots to FFFFh
 		mov	[bx],ax
 		add	bx,2
 		loop	tinst_clear_timeouts
@@ -253,7 +253,7 @@ tinst_clear_timeouts:
 		shr	ax,1
 		shr	ax,1
 		mov	cx,ax
-tinst_set_chans:
+tinst_set_chans:	; cx = the rate of channel 0, which chains to the old int 8; channel 1, the counters, gets 32h (50) a second
 		mov	ax,cx
 		mov	bx,0
 		mov	dx,_TEXT
@@ -294,7 +294,7 @@ tinst_set_chans:
 		mov	old_int0f_seg,bx
 		pop	es
 		mov	ax,1
-tinst_done:
+tinst_done:	; return: ax = 1 after an install, the flag itself if it was installed already
 		ret
 _timer_install	endp
 
@@ -330,7 +330,7 @@ _timer_remove	proc	near
 		mov	ax,0
 		mov	timer_installed,al
 		mov	ax,1
-tremove_done:
+tremove_done:	; return
 		ret
 _timer_remove	endp
 
@@ -367,7 +367,7 @@ _tick_chan_start	proc	near
 		call	_tick_slot_set
 		mov	ax,1
 		ret
-chstart_done:
+chstart_done:	; a channel or a rate out of range: return 0
 		xor	ax,ax
 		ret
 _tick_chan_start	endp
@@ -398,7 +398,7 @@ _tick_chan_stop	proc	near
 		call	_tick_slot_set
 		mov	ax,1
 		ret
-chstop_done:
+chstop_done:	; a channel out of range: return 0
 		xor	ax,ax
 		ret
 _tick_chan_stop	endp
@@ -424,7 +424,7 @@ _timer_chan_rate	proc	near
 		add	bx,offset DGROUP:_tick_channels
 		mov	ax,[bx]
 		ret
-chrate_done:
+chrate_done:	; a channel out of range: return 0
 		xor	ax,ax
 		ret
 _timer_chan_rate	endp
@@ -451,24 +451,24 @@ tick_chain_old_int8:
 tick_counters_tick:
 		mov	bx,offset DGROUP:_tick_counters
 		mov	cx,10h
-ctick_counter_next:
+ctick_counter_next:	; one more on each of the 16 counters
 		inc	word ptr [bx]
 		add	bx,2
 		loop	ctick_counter_next
 		mov	cx,4
 		mov	bx,offset DGROUP:_timeout_slots
-ctick_timeout_loop:
+ctick_timeout_loop:	; four timeout slots. A count of FFFFh is a slot not armed; else the count goes up by one, and the slot fires when the count before was at its limit or past it
 		mov	ax,[bx+TMO_COUNT]
 		cmp	ax,0FFFFh
 		je	short ctick_timeout_next
 		inc	word ptr [bx+TMO_COUNT]
 		cmp	ax,[bx+TMO_LIMIT]
 		jge	short ctick_timeout_fire
-ctick_timeout_next:
+ctick_timeout_next:	; the next slot
 		add	bx,size TMOSLOT
 		loop	ctick_timeout_loop
 		retf
-ctick_timeout_fire:
+ctick_timeout_fire:	; disarm the slot (count FFFFh) and call its handler far
 		mov	ax,0FFFFh
 		mov	[bx+TMO_COUNT],ax
 		push	cx
@@ -504,7 +504,7 @@ _tick_counter_set	proc	near
 		mov	[bx],cx
 		mov	ax,1
 		ret
-cset_done:
+cset_done:	; a counter out of range: return 0
 		xor	ax,ax
 		ret
 _tick_counter_set	endp
@@ -528,7 +528,7 @@ _tick_counter_get	proc	near
 		add	bx,ax
 		mov	ax,[bx]
 		ret
-cget_done:
+cget_done:	; a counter out of range: return 0
 		xor	ax,ax
 		ret
 _tick_counter_get	endp
@@ -542,7 +542,7 @@ _tick_sync	proc	near
 		mov	bp,sp
 		mov	ax,[bp+a_ticks]
 		pop	bp
-tsync_wait:
+tsync_wait:	; wait while counter 0 is not above the argument
 		mov	bx,_tick_counters
 		cmp	ax,bx
 		jae	tsync_wait
@@ -565,7 +565,7 @@ _tick_delay	proc	near
 		pop	bp
 		xor	bx,bx
 		mov	tick_counter_1,bx
-tdelay_wait:
+tdelay_wait:	; wait while the argument is greater than counter 1 (a signed compare)
 		cmp	ax,tick_counter_1
 		jg	tdelay_wait
 		ret
@@ -603,7 +603,7 @@ _timeout_set	proc	near
 		mov	ax,1
 		pop	bp
 		ret
-tmo_set_fail:
+tmo_set_fail:	; return 0: not armed
 		xor	ax,ax
 		pop	bp
 		ret
@@ -632,7 +632,7 @@ _timeout_cancel	proc	near
 		mov	ax,1
 		pop	bp
 		ret
-tmo_cancel_fail:
+tmo_cancel_fail:	; return 0: nothing disarmed
 		xor	ax,ax
 		pop	bp
 		ret
@@ -688,7 +688,7 @@ _pit_measure	proc	near
 		mov	al,PIT_CMD_CH0_LATCH
 		out	PORT_PIT_CMD,al
 		call	_pit_io_delay
-pitm_read:
+pitm_read:	; read channel 0, the low byte (ah) then the high byte (al), 25 times; a high byte below the last one is read again without counting
 		cli
 		in	al,PORT_PIT_CH0
 		mov	ah,al
@@ -700,9 +700,9 @@ pitm_read:
 		jne	short pitm_keep_high
 		cmp	bl,ah
 		jae	short pitm_next
-pitm_keep_high:
+pitm_keep_high:	; bl = this low byte: when the high byte has changed, or the low byte is above the one kept
 		mov	bl,ah
-pitm_next:
+pitm_next:	; bh = this high byte; at the end ax = bx
 		mov	bh,al
 		loop	pitm_read
 		mov	ax,bx
@@ -772,7 +772,7 @@ _tick_int8_replace	proc	near
 		mov	pit_div_in_use,ax
 		call	_pit_set_divisor
 		popf
-int8rep_done:
+int8rep_done:	; restore and return
 		pop	ds
 		pop	es
 		ret
