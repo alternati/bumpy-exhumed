@@ -12,4 +12,4 @@ TEXT = r'''/* a level's board, 0xC2 bytes: one record per level in the world's D
    (mon_roll, rnd_word) below it makes it turn instead (mon_try_up..mon_try_right). monkind picks its
    sprites (sprite_of_mon = monsprbase[monkind - 1], counted from 1; read from cur_bum only, level_copy
    does not copy it). pad: the last 0x2B bytes, which no code reads or writes. */
-struct s_level { unsigned char tile[0x30], wall[0x30], item[0x30], startcell, exitcell, nitems, moncell, path, monturn, monkind, pad[0x2B]; };'''
+struct s_level { unsigned char tile[BOARD_CELLS], wall[BOARD_CELLS], item[BOARD_CELLS], startcell, exitcell, nitems, moncell, path, monturn, monkind, pad[0x2B]; };'''
