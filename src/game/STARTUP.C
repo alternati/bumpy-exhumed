@@ -225,7 +225,7 @@ unsigned char col_g;                    /* DS:75EC, name chosen */
 unsigned char col_b;                    /* DS:75ED, name chosen */
 unsigned char unusedea[0x32C];               /* DS:75EE-7919 (0x32C bytes, the size of a struct s_decor): nothing references it, but the space is there (the first link); owner STARTUP by convention, could equally be the start of GAME; name chosen to sort last (bssnames.py) */
 
-void video_mode_set();
+void video_mode_set OLDSTYLE((unsigned char));   /* old-style in DOS: the caller pushes an int (portable.h) */
 /* One-time start-up: graphics, input, file table, then zero the game state
    and point curlvl10/cur_bum at the first level. */
 void clip_full(void);
@@ -233,7 +233,7 @@ void clip_full(void);
 /* main: only when argc is 1 and the buffers were got: initialise, set the graphics mode, load the font
    and the arrow, run the game, free, take the keyboard and timer handlers out, text mode 3, exit(0).
    Otherwise it returns at once. */
-void main(char argc, char * *argv)
+GAME_MAIN(void, (char argc, char * *argv))   /* void main(char argc, char **argv): portable.h */
 {
     if (argc == 1 && !buffers_alloc()) {
         cmdarg60 = argv[1];

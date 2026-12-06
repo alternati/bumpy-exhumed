@@ -999,7 +999,7 @@ int16 monsprbase[17] = {
 unsigned char password_input(unsigned char row, unsigned char col)
 {
     unsigned char key, k, pos, found, diff, blink;
-    char *msg[1] = { "AAAAAA" };
+    char *msg[1] = { WRITABLE_STR("AAAAAA") };
     char *p;
     char *q;
     int ch;
