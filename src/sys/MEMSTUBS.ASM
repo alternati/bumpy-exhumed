@@ -1,5 +1,7 @@
 ; /* target: MEMSTUBS */
 ; /* opts: /ml */
+; Boundary: PROVED by the bytes: pad bytes before it (808Dh) and after it (80ABh).
+; Assembly in the original too (no compiler emits this code); this text is rebuilt from the bytes, the original text is lost.
 ; C-callable near wrappers in _TEXT for the DOS memory routines of the far
 ; segment 0CD5h: the arguments go from the stack into registers.
 ; Offers: _dosmem_alloc, _dosmem_free.

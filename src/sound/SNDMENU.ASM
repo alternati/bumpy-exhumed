@@ -1,5 +1,7 @@
 ; /* target: SNDMENU */
 ; /* opts: /ml */
+; Boundary: PROVED by the bytes: a far code segment of its own (paragraph 102Ch).
+; Assembly in the original too (no compiler emits this code); this text is rebuilt from the bytes, the original text is lost.
 ; Start-up video setup: the whole far code segment at paragraph 102Ch.
 ; Sets 80x25 text mode, prints a title and the menu lines whose flags are set,
 ; then waits for one of F5..F8 (scan codes 3Fh..42h) and stores the choice.

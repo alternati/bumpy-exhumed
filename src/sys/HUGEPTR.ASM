@@ -1,5 +1,7 @@
 ; /* target: HUGEPTR */
 ; /* opts: /ml */
+; Boundary: PROVED by the bytes: a far code segment of its own (paragraph 0CDAh).
+; Assembly in the original too (no compiler emits this code); this text is rebuilt from the bytes, the original text is lost.
 ; Huge-pointer arithmetic for the C code: the whole far code segment at paragraph 0CDAh.
 ; A far pointer is ES:DI on entry and DX:AX on return, normalized (offset 0..15).
 ; The routines save DI, SI, BP, DS and ES and point DS at DGROUP, though none touches data.

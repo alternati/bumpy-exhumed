@@ -1,5 +1,7 @@
 ; /* target: GFXBLTMM */
 ; /* opts: /ml */
+; Boundary: PROVED by the bytes: one of the seven modules of segment 0AB9h, paragraph pads between them and a _DATA block each, in link order.
+; Assembly in the original too (no compiler emits this code); this text is rebuilt from the bytes, the original text is lost.
 ; GFXBLTMM: blit memory -> memory (a rectangle of one planar image in conventional memory into
 ; another). _blit_mem_to_mem_far is the far entry; _blt_mm_mode_jt sends video modes 1 and 2
 ; (EGA, VGA) to _blt_mm_planar and every other mode to a bare retn. Draw ops through

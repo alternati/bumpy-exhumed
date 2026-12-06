@@ -1,5 +1,7 @@
 ; /* target: MOUSE */
 ; /* opts: /ml */
+; Boundary: start PROVED (after the zeros that end MUSIC); its end at _farptr_add is CHOSEN by us.
+; Assembly in the original too (no compiler emits this code); this text is rebuilt from the bytes, the original text is lost.
 ; MOUSE.ASM: the mouse, through the driver's int 33h. Linked into the C code's _TEXT.
 ; Offers: _mouse_init (reset, park at (0,0), confine to 640x200), _mouse_set_x/_y, _mouse_get_x/_y,
 ; _mouse_buttons, and the byte _mouse_present. Needs: nothing but the driver.

@@ -1,5 +1,7 @@
 ; /* target: GFXTEXT */
 ; /* opts: /ml */
+; Boundary: PROVED by the bytes: one of the seven modules of segment 0AB9h, paragraph pads between them and a _DATA block each, in link order.
+; Assembly in the original too (no compiler emits this code); this text is rebuilt from the bytes, the original text is lost.
 ; GFXTEXT: the text renderer (proportional font, drawn into a screen page).
 ; Far entries (called from C): _font_set_far, _text_reset_far, _text_goto_far, _text_x_get_far,
 ; _text_y_get_far, _text_window_set_far, _text_page_set_far, _text_line_h_set_far,

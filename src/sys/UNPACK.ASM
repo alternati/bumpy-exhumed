@@ -1,5 +1,7 @@
 ; /* target: UNPACK */
 ; /* opts: /ml */
+; Boundary: PROVED by the bytes: a far code segment of its own (paragraph 0C28h). ASMPROBE.ASM is its last routine once more, kept as the proof of the assembler.
+; Assembly in the original too (no compiler emits this code); this text is rebuilt from the bytes, the original text is lost.
 ; UNPACK.ASM: the data unpacker, in place, by layered passes; the whole far code segment at paragraph 0C28h.
 ; Packed format, as the code reads it: each pass starts with a 12-byte big-endian header: +0 long unpacked
 ; size (at most 0FFFFFh), +4 long that is only folded into the check, +8 type word, +0Ah check word = XOR

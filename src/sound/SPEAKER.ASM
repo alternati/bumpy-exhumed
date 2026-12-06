@@ -1,5 +1,7 @@
 ; /* target: SPEAKER */
 ; /* opts: /ml */
+; Boundary: start CHOSEN by us (split from BLITSTUB); end PROVED (the zeros before 97A4h).
+; Assembly in the original too (no compiler emits this code); this text is rebuilt from the bytes, the original text is lost.
 ; SPEAKER.ASM: the PC-speaker sound driver. Linked into the C code's _TEXT.
 ; Does: speaker on/off through port 61h, the PIT channel 2 divisor through ports 42h/43h, and three
 ; timer-tick handlers (tone sweep, noise, noise sweep) whose state lives in cs: variables at the module's end.

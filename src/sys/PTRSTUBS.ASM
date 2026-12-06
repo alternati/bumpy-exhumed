@@ -1,5 +1,7 @@
 ; /* target: PTRSTUBS */
 ; /* opts: /ml */
+; Boundary: start CHOSEN by us (split from MOUSE); end PROVED (the pad byte at 93B7h).
+; Assembly in the original too (no compiler emits this code); this text is rebuilt from the bytes, the original text is lost.
 ; PTRSTUBS.ASM: C-callable near stubs, in _TEXT, for the huge-pointer routines of HUGEPTR.ASM (segment
 ; 0CDAh) and the random numbers of RANDOM.ASM (segment 0CE5h).
 ; Offers: _farptr_add, _farptr_sub, _farptr_norm (a far pointer argument goes into ES:DI, a long into

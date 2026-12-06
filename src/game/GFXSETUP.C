@@ -1,5 +1,6 @@
 /* target: GFXSETUP */
 /* opts: -mc -G -O -N -Z */
+/* Boundary: CHOSEN by us, by subject. The bytes prove two C files in 0BF9h-711Fh and that the first ends somewhere in 4263h-5C87h. */
 /* GFXSETUP.C: copying a page, cutting the tile images out of the loaded sheet, and filling in the blit descriptors.
    Code only: its variables and tables are defined in GAME.C (one _BSS block and one _DATA block,
    as in the original), and reached through game.h. Split from GAME.C: see docs/MATCHING.md. */

@@ -1,5 +1,7 @@
 ; /* target: GFXSTUBS */
 ; /* opts: /ml */
+; Boundary: start PROVED (the pad byte at 7B49h); its end at the int 8 handler is CHOSEN by us.
+; Assembly in the original too (no compiler emits this code); this text is rebuilt from the bytes, the original text is lost.
 ; GFXSTUBS.ASM: C-callable near stubs, in _TEXT, for the far entries of the graphics driver (segment 0AB9h)
 ; and of the unpacker (0C28h): stack arguments loaded into registers, then a far call; and the far
 ; entries _key_test_retf and _kbd_flush_retf to JOYKEY's keyboard routines.

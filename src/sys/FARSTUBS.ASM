@@ -1,5 +1,7 @@
 ; /* target: FARSTUBS */
 ; /* opts: /ml */
+; Boundary: PROVED by the bytes: it starts after SPEAKER's closing zeros and ends where CC.LIB's modules begin (986Ah).
+; Assembly in the original too (no compiler emits this code); this text is rebuilt from the bytes, the original text is lost.
 ; Call stubs linked into the C code's _TEXT, just before the C library:
 ; near entries to the far segments 102Ch and 1036h, far entries to two
 ; near keyboard routines (for the far segment 102Ch), and C-callable near

@@ -1,5 +1,7 @@
 ; /* target: MUSIC */
 ; /* opts: /ml */
+; Boundary: PROVED by the bytes: the pad byte before it (80ABh) and the zeros after it (9272h-927Bh).
+; Assembly in the original too (no compiler emits this code); this text is rebuilt from the bytes, the original text is lost.
 ; The music player, linked into the C code's _TEXT (0x80AC-0x927B), after two C wrappers
 ; (blit_mem_to_mem, blit_mem_to_page) that belong with the stubs of GFXSTUBS.
 ;

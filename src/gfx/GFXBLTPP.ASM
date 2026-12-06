@@ -1,5 +1,7 @@
 ; /* target: GFXBLTPP */
 ; /* opts: /ml */
+; Boundary: PROVED by the bytes: one of the seven modules of segment 0AB9h, paragraph pads between them and a _DATA block each, in link order.
+; Assembly in the original too (no compiler emits this code); this text is rebuilt from the bytes, the original text is lost.
 ; GFXBLTPP: blit page -> page (a rectangle of one screen page into another, or within one).
 ; _blit_page_to_page_far is the far entry; _blt_pp_mode_jt sends video modes 1 and 2 (EGA, VGA) to
 ; _blt_pp_planar and every other mode to a bare retn. Draw ops through _blt_pp_op_jt: 0 copy,

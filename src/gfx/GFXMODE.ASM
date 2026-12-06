@@ -1,5 +1,7 @@
 ; /* target: GFXMODE */
 ; /* opts: /ml */
+; Boundary: PROVED by the bytes: one of the seven modules of segment 0AB9h, paragraph pads between them and a _DATA block each, in link order.
+; Assembly in the original too (no compiler emits this code); this text is rebuilt from the bytes, the original text is lost.
 ; GFXMODE: video mode routines and the shared blit helpers.
 ; Far entries (called from C): _video_menu_far (the start-up menu, sets _video_mode),
 ; _gfx_mode_set_far, _screen_pages_init_far, _page_flip_far, _palette_table_set_far,

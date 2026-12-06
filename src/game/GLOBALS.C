@@ -1,5 +1,6 @@
 /* target: GLOBALS */
 /* opts: -mc -G -O -N -Z */
+/* Boundary: CHOSEN by us. The bytes prove one _BSS block for all the C code of 0BF9h-711Fh and say nothing of the file that defined it. */
 /* GLOBALS.C: every variable of the game, and nothing else.
    Offers: the one _BSS block of the game (DS:791A-A1B3, 141 variables), declared for the code in game.h.
    Needs: nothing. No code and no initialised data.

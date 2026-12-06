@@ -1,5 +1,7 @@
 ; /* target: SPRITES */
 ; /* opts: /ml */
+; Boundary: PROVED by the bytes: a far code segment of its own (paragraph 0CECh).
+; Assembly in the original too (no compiler emits this code); this text is rebuilt from the bytes, the original text is lost.
 ; Sprite and blit drivers (CGA, EGA/VGA, Tandy): the whole far code segment at paragraph 0CECh.
 ; Far entries, called by SPEAKER's C wrappers: _sprite_bank_fixup_far, _blit_desc_draw_far,
 ; _rect_show_far, _sprite_list_draw_far, _clip_rect_set_far, _draw_page_set_far,

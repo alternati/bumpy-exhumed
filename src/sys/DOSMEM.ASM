@@ -1,5 +1,7 @@
 ; /* target: DOSMEM */
 ; /* opts: /ml */
+; Boundary: PROVED by the bytes: a far code segment of its own (paragraph 0CD5h).
+; Assembly in the original too (no compiler emits this code); this text is rebuilt from the bytes, the original text is lost.
 ; DOS memory blocks for the C code: the whole far code segment at paragraph 0CD5h.
 ; The routines save DI, SI, BP, DS and ES; none touches data.
 ; Offers: _dosmem_alloc_far, _dosmem_free_far.

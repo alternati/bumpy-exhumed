@@ -1,5 +1,6 @@
 /* target: GAME */
 /* opts: -mc -G -O -N -Z */
+/* Boundary: start PROVED (its own _DATA block; the local initialisers bind level_setup..copy_protect into one object); its end at ball_set_path is CHOSEN by us. */
 /* GAME.C: the game proper, from the title to the end of a level.
    Does, in this order (the banners below mark the groups): the level loop (level_setup, game_run); the
    password and game-over screens; the frame's drawing (rectangles kept, tile and wall animations, saving

@@ -1,5 +1,6 @@
 /* target: STARTUP */
 /* opts: -mc -G -O -N -Z */
+/* Boundary: PROVED by the bytes: its own _DATA block (DS:0090-0639) and _BSS block (DS:6BBA), after C0C.OBJ. */
 /* STARTUP.C: the program's entry and what every screen needs.
    Does: main (arguments, start-up, the game loop, shutdown), game_startup (disk-error handler, timer,
    keyboard, joystick, mouse, the video and sound menus, the screen pages, text and the file table), the work buffers (buffers_alloc, buffers_free), frame waits, the

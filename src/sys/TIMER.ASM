@@ -1,5 +1,7 @@
 ; /* target: TIMER */
 ; /* opts: /ml */
+; Boundary: start CHOSEN by us (split from GFXSTUBS); end PROVED (the pad byte at 808Dh).
+; Assembly in the original too (no compiler emits this code); this text is rebuilt from the bytes, the original text is lost.
 ; TIMER.ASM: the 500 Hz timer driver. Linked into the C code's _TEXT.
 ; Does: reprograms PIT channel 0 to 500 Hz and hooks int 8. The handler (_timer_int8) runs six tick
 ; channels, each with a rate out of 500: channel 0 chains to the old int 8 at the BIOS rate, channel 1

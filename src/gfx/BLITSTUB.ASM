@@ -1,5 +1,7 @@
 ; /* target: BLITSTUB */
 ; /* opts: /ml */
+; Boundary: start PROVED (the pad byte at 93B7h); its end before _snd_io_delay is CHOSEN by us.
+; Assembly in the original too (no compiler emits this code); this text is rebuilt from the bytes, the original text is lost.
 ; BLITSTUB.ASM: C-callable near stubs, in _TEXT, for the far entries of the page blits (GFXBLTPM,
 ; GFXBLTPP) and of SPRITES.ASM (segment 0CECh).
 ; Offers: _blit_page_to_mem, _blit_page_to_page, _sprite_bank_fixup, _blit_desc_draw, _rect_show,
