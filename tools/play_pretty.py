@@ -153,10 +153,11 @@ def start_cell(world):
     return bumdec.levels(bumdec.unpack(open(os.path.join(d, 'D%d.BUM' % world), 'rb').read()))[0]['start'] - 1
 
 
-def pretty(s, log=print, poke=True, password=PASSWORD):
+def pretty(s, log=print, poke=True, password=PASSWORD, video='F3'):
     """into level 1 of PASSWORD's world (PRETTY by default); returns (fl1, cell) at the start"""
     PASSWORD = password; world = WORLDS.index(password) + 2; home = start_cell(world)
-    s.steps('w:10000', 'k:F3', 'w:5000', 'k:F5', 'w:15000', 'k:Space', 'w:10000')
+    # VIDEO is the first menu's key: F1 CGA, F2 EGA, F3 VGA (every control), F4 Tandy, F5 MCGA, F6 VGA256
+    s.steps('w:10000', 'k:' + video, 'w:5000', 'k:F5', 'w:15000', 'k:Space', 'w:10000')
     for _ in range(3): s.steps('k:ArrowDown', 'w:300')
     s.steps('k:Enter', 'w:3000')                                   # the password screen
     pa = LETTERS
@@ -232,15 +233,16 @@ class started:
     start is tried again, in a new session, when pretty() fails ("no question on screen" three times
     in one sweep; every loss so far was at the start, before any step of the driver): TRIES sessions in all,
     each failure logged. The failure of the last try is raised."""
-    def __init__(self, exe, out, log=print, password=PASSWORD, tries=3, start=None):
+    def __init__(self, exe, out, log=print, password=PASSWORD, tries=3, start=None, video=None):
         self.a = (exe, out, log, password, tries, start or pretty); self.s = None; self.tries = 0
+        self.kw = {'video': video} if video else {}        # Another video mode than VGA (pretty's VIDEO)
 
     def __enter__(self):
         exe, out, log, password, tries, start = self.a
         for n in range(1, tries + 1):
             self.tries = n
             self.s = Session(os.environ.get('BUMPY_DATA', '~/game/data'), exe, out.rstrip('/') + '/', as_name='BUMPY.EXE')
-            try: self.at = start(self.s, log, password=password); return self.s
+            try: self.at = start(self.s, log, password=password, **self.kw); return self.s
             except RuntimeError as e:
                 self.s.close(); self.s = None
                 if n == tries: raise
@@ -331,7 +333,12 @@ def serve(s, fifo):
 def hold_at_start(s, func=N.LOOP_A, log=print, key='ArrowDown'):
     """Hold the game in FUNC (called every frame) in its first frames after the level starts,
     before the ball's first bounce on PRETTY's crumbling start tiles: b: at FUNC's epilogue, then the key
-    key_wait waits for; the game stays held (a fifo client's u: step, or a --watch --break poll, lets it go)"""
+    key_wait waits for; the game stays held (a fifo client's u: step, or a --watch --break poll, lets it go).
+    The key itself is up again after 100 ms (an h: step). What stays is the game's own latch: cmd
+    keeps the last key (input_poll writes it only while a key is down; key_wait leaves the start key in it)
+    until the ball's first landing uses it, so cmd reads 02h (Down) for the first passes of every held
+    session, as it does for a player who starts the level with Down. There is nothing to release; a driver
+    that wants another first command presses its key before the first landing (pass 7 on PRETTY 1)."""
     ip = frames.exit_ip(func); phys, cs = code_phys(s, ip)
     s.step('b:%X' % phys)
     s.steps(f'h:{key}:100')

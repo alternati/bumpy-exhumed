@@ -19,6 +19,7 @@ EXIT_OPEN = 'exit_open_cur'            # 1 once the exit is open
 BALL_OUT = 'ball_out_b0'               # 1 when the ball has left through the exit
 FINISHED = 'g_finished_board'          # 1 when the level is finished
 DEAD = 'balldead'                      # 1 when the ball is dead
+MON_SPR = 'mon_spr'                    # The monster's sprite record (struct s_drawspr)
 # functions (symbols.tsv 0000:XXXX)
 LOOP_A = 'mon_think'                # called once a main-loop pass: the hold point
 LOOP_B = 'mon_check_catch'    # called right after it: step_loop's second point

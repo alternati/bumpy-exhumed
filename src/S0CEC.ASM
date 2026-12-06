@@ -6044,9 +6044,12 @@ L2FF2:
 		pop	si
 		jmp	L2E9B
 ; Likely an original bug: the control byte goes to CL but the eight `shl cx,1` below test CH's
-; bits, the high byte of the group count (0 for a sprite of less than 256 groups): no byte is ever read and
-; a packed sprite drawn without flip unpacks to zeros (seen on screen: a solid block). The flip path
-; (L2EE9) tests CL and unpacks right. The game ships no packed sprite.
+; bits, the high byte of the group count (0 for a sprite of less than 256 groups): no image byte is ever
+; read. An earlier pass (tools/packed_sprite.py reads the buffer back): each group unpacks to 00 00 00 00 00 0F 00 00
+; for a control byte FFh; the 0Fh is the control's bits 4..1, shifted into CH after the `xor ch,ch` and
+; stored by `mov al,ch` (on screen: a block 4 pixels wide). The flip path (L2EE9) tests CL and unpacks
+; right: the buffer is the exact mirror image. sprite_list_prep_far is not dispatched by video mode: CGA
+; and Tandy unpack through this same loop. The game ships no packed sprite.
 L3003:
 		push	cx
 		mov	cl,[bx]
