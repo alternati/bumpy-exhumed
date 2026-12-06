@@ -197,7 +197,7 @@ void step_keys_fire_only(void)
     cmd &= 0x10;
 }
 
-/* Path step: drops the down key (cmd &= 0x1D); also ball_end_tile0a. */
+/* Path step: drops the down key (cmd &= 0x1D); ball_stay_down also calls it. */
 void step_keys_no_down(void)
 {
     cmd &= 0x1D;

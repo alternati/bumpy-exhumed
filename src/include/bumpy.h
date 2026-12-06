@@ -102,6 +102,9 @@ struct s_pal { char hdr[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
 #define MONSTER_NONE    0xFF    /* monster_cell_ix (from s_level.moncell) of a level without a monster: every monster routine tests it first */
 /* The ball's path numbers (g_path, done_path_no, ball_set_path), only those with an end handler of their own
    in ball_after_path[] (GAME.C); the 45 paths that end in ball_land are moves and stay numbers. */
+#define PATH_BOUNCE     0       /* the bounce in place: set by ball_bounce when the tile above gives no other (ceilpath)
+                                   and the random roll picks no variant. ball_reset and map_enter_level set g_path
+                                   to 0 with a path of their own: left as 0 there */
 #define PATH_HOP_L      1       /* set by ball_hop_left when nothing is in the way (wallpath_01 keeps it) */
 #define PATH_HOP_R      2       /* set by ball_hop_right, as PATH_HOP_L */
 #define PATH_RISE       3       /* ends in ball_rise_end */
@@ -129,6 +132,10 @@ struct s_pal { char hdr[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
 #define PATH_LHOP_L     0x1A    /* set by ball_longhop_left when both cells to the left are free */
 #define PATH_LHOP_R     0x1B    /* set by ball_longhop_right, as PATH_LHOP_L */
 #define PATH_LIFT_WAIT  0x1C    /* ends in ball_lift_wait */
+#define PATH_LIFT_UP    0x1D    /* set by ball_lift_up when the cell above is free; ends in ball_lift_move_end */
+#define PATH_LIFT_DOWN  0x1E    /* set by ball_lift_down, as PATH_LIFT_UP */
+#define PATH_LIFT_LEFT  0x1F    /* set by ball_lift_left */
+#define PATH_LIFT_RIGHT 0x20    /* set by ball_lift_right */
 #define PATH_WALL_L     0x21    /* wallpath_01 gives it for walls 8 and 0Dh; ends in ball_wall_l_end */
 #define PATH_WALL_R     0x22    /* wallpath_02 gives it for the same walls; ends in ball_wall_r_end */
 #define PATH_STUCK_R    0x23    /* set by ball_wall_r_end on a wall other than WALL_BOUNCE; ends in ball_stuck_r_wait */
@@ -154,6 +161,10 @@ struct s_pal { char hdr[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
 #define PATH_LHOP_R_STOP1 0x39  /* set by ball_longhop_right, as PATH_LHOP_L_STOP1 (wallpath_1b1) */
 #define PATH_LHOP_L_BLOCK1 0x3A /* set by ball_longhop_left: a TILE_BLOCK in the next cell to the left */
 #define PATH_LHOP_R_BLOCK1 0x3B /* set by ball_longhop_right: a TILE_BLOCK in the next cell to the right */
+#define PATH_BOUNCE_VAR1 0x3C   /* set by ball_bounce in place of PATH_BOUNCE when mon_roll is above EBh */
+#define PATH_BOUNCE_VAR2 0x3D   /* ... above D7h */
+#define PATH_BOUNCE_VAR3 0x3E   /* ... above C3h */
+#define PATH_BOUNCE_VAR4 0x3F   /* ... above AFh */
 /* Tile numbers (s_level.tile[], and g_tileu, the tile under the ball), only those a handler proves:
    the others stay numbers in the code. */
 #define TILE_NONE       0       /* no tile: ball_land lets the ball fall */

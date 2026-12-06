@@ -1140,7 +1140,7 @@ void ball_path_end(void)
         ball_go_up();
 }
 
-/* Path 30h end: level done (g_finished_board), marks the map entry done. */
+/* PATH_EXIT (30h) end: level done (g_finished_board), marks the map entry done. */
 void ball_exit_end(void)
 {
     ball_out_b0 = g_finished_board = 1;
@@ -1168,7 +1168,7 @@ void ball_wall_r_end(void)
         g_path = PATH_STUCK_R;
 }
 
-/* Path 23h: cycles a frame list; on down resumes a left hop. */
+/* PATH_STUCK_R (23h): cycles a frame list; on down resumes a left hop. */
 void ball_stuck_r_wait(void)
 {
     unsigned char nframes, ticks;
@@ -1185,7 +1185,7 @@ void ball_stuck_r_wait(void)
 /* Restarts path 1 (hop left) from step 9. */
 void ball_unstick_l(void)
 {
-    g_path = 1;
+    g_path = PATH_HOP_L;
     ball_path = unstick_l_path;
     steps_val = 4;
     cur_path_step_ch = bflip = 9;
@@ -1194,7 +1194,7 @@ void ball_unstick_l(void)
     ball_path_handler();
 }
 
-/* Path 24h: cycles a frame list; on down resumes a right hop. */
+/* PATH_STUCK_L (24h): cycles a frame list; on down resumes a right hop. */
 void ball_stuck_l_wait(void)
 {
     unsigned char nframes, ticks;
@@ -1211,7 +1211,7 @@ void ball_stuck_l_wait(void)
 /* Restarts path 2 (hop right) from step 9. */
 void ball_unstick_r(void)
 {
-    g_path = 2;
+    g_path = PATH_HOP_R;
     ball_path = unstick_r_path;
     steps_val = 4;
     cur_path_step_ch = 9;
@@ -1287,7 +1287,7 @@ void ball_longhop_right(void)
     ball_path_handler();
 }
 
-/* Path 25h end: down/fire (cmd & 0x12; was up/fire) -> 32h, else left with wall check. */
+/* PATH_FLY_L (25h) end: down/fire (cmd & 0x12; was up/fire) -> 32h, else left with wall check. */
 void ball_fly_l_end(void)
 {
     unsigned char wpath;
@@ -1317,7 +1317,7 @@ void ball_left_25(void)
     ball_set_path(m_tile == TILE_BLOCK ? PATH_FLY_L_BLOCK : PATH_FLY_L);
 }
 
-/* Path 26h end: down/fire (cmd & 0x12; was up/fire) -> 33h, else right with wall check. */
+/* PATH_FLY_R (26h) end: down/fire (cmd & 0x12; was up/fire) -> 33h, else right with wall check. */
 void ball_fly_r_end(void)
 {
     unsigned char wpath;
@@ -1346,7 +1346,7 @@ void ball_right_26(void)
     ball_set_path(m_tile == TILE_BLOCK ? PATH_FLY_R_BLOCK : PATH_FLY_R);
 }
 
-/* Caught by the monster: dying_cnt=1, path 2Eh. */
+/* Caught by the monster: dying_cnt=1, PATH_DYING (2Eh). */
 void ball_caught(void)
 {
     dying_cnt = 1;
@@ -1360,13 +1360,13 @@ void ball_burst_end(void)
     life_lose();
 }
 
-/* Loses a life (path 2Dh end, falling out). */
+/* Loses a life (PATH_FELL_OFF (2Dh) end, falling out). */
 void ball_fell_off_end(void)
 {
     life_lose();
 }
 
-/* Path 2Eh end: repeat 3 times then lose a life. */
+/* PATH_DYING (2Eh) end: repeat 3 times then lose a life. */
 void ball_dying_step(void)
 {
     if (++dying_cnt == 3)
@@ -1455,7 +1455,7 @@ void ball_rest_wait(void)
         ball_hop_right();
 }
 
-/* Path 0Ah end: s_cnt_down=8, path 0Bh. */
+/* PATH_HANG (0Ah) end: s_cnt_down=8, PATH_HANG_WAIT (0Bh). */
 void ball_hang_end(void)
 {
     s_cnt_down = 8;
@@ -1463,7 +1463,7 @@ void ball_hang_end(void)
     ball_path_handler();
 }
 
-/* Path 0Bh: frame cycle, down -> path 0Ch. */
+/* PATH_HANG_WAIT (0Bh): frame cycle, down -> PATH_UNHANG (0Ch). */
 void ball_hang_wait(void)
 {
     unsigned char nframes, ticks;
@@ -1479,7 +1479,7 @@ void ball_hang_wait(void)
     }
 }
 
-/* Path 0Ch end: keys if on a tile or TILE_BLOCK below, else fall. */
+/* PATH_UNHANG (0Ch) end: keys if on a tile or TILE_BLOCK below, else fall. */
 void ball_unhang_end(void)
 {
     if (g_tileu || level_now->tile[cell_ix + BOARD_COLS] == TILE_BLOCK)
@@ -1501,7 +1501,7 @@ void ball_on_keys(void)
         ball_go_up();
 }
 
-/* Path 0Dh with sound and tile-above anim; deadly tiles kill. */
+/* PATH_STAY_DOWN (0Dh) with sound and tile-above anim; deadly tiles kill. */
 void ball_stay_down(void)
 {
     if (g_tileu == TILE_TELEPORT)
@@ -1522,7 +1522,7 @@ void ball_stay_down(void)
     ball_path_handler();
 }
 
-/* Path 0Eh end: moves to the next tile 0Fh. */
+/* PATH_TELEPORT (0Eh) end: moves to the next tile 0Fh. */
 void ball_teleport(void)
 {
     unsigned char i, done;

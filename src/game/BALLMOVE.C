@@ -79,7 +79,7 @@ void ball_set_path(unsigned char path)
     }
 }
 
-/* Sound, path 2Dh. */
+/* Sound, PATH_FELL_OFF (2Dh). */
 void ball_fall_off(void)
 {
     sfx_play(sound_dev != SND_MT32 ? SFX_FALL : SFXM_DEATH);
@@ -87,10 +87,10 @@ void ball_fall_off(void)
     ball_path_handler();
 }
 
-/* Path 1Ch on tile 16h. */
+/* PATH_LIFT_WAIT (1Ch) on tile 16h. */
 void ball_lift_start(void)
 {
-    g_path = 0x1C;
+    g_path = PATH_LIFT_WAIT;
     ball_lift_idle();
 }
 
@@ -105,7 +105,7 @@ void ball_lift_fire(void)
         ball_lift_idle();
 }
 
-/* Path 1Ch: fire -> hold, else directions. */
+/* PATH_LIFT_WAIT (1Ch): fire -> hold, else directions. */
 void ball_lift_wait(void)
 {
     if (cmd & JOY_FIRE)
@@ -182,7 +182,7 @@ void ball_lift_move_end(void)
         ball_lift_keys();
 }
 
-/* Path 1Dh if cell above free. */
+/* PATH_LIFT_UP (1Dh) if cell above free. */
 void ball_lift_up(void)
 {
     if (cell_ix < BOARD_COLS)
@@ -190,10 +190,10 @@ void ball_lift_up(void)
     else if (cell_has_tile(cell_ix - BOARD_COLS))
         ball_lift_try_dn();
     else
-        ball_lift_go(0x1D);
+        ball_lift_go(PATH_LIFT_UP);
 }
 
-/* Path 1Eh if cell below free. */
+/* PATH_LIFT_DOWN (1Eh) if cell below free. */
 void ball_lift_down(void)
 {
     if (cell_ix >= BOARD_LAST_ROW)
@@ -201,10 +201,10 @@ void ball_lift_down(void)
     else if (cell_has_tile(cell_ix + BOARD_COLS))
         ball_lift_try_l();
     else
-        ball_lift_go(0x1E);
+        ball_lift_go(PATH_LIFT_DOWN);
 }
 
-/* Path 1Fh if free, else hop. */
+/* PATH_LIFT_LEFT (1Fh) if free, else hop. */
 void ball_lift_left(void)
 {
     if (!column_of_ball)
@@ -214,7 +214,7 @@ void ball_lift_left(void)
     else if (cell_has_wall(cell_ix - 1))
         ball_lift_hop_l();
     else
-        ball_lift_go(0x1F);
+        ball_lift_go(PATH_LIFT_LEFT);
 }
 
 /* Hop left out of floating. */
@@ -227,7 +227,7 @@ void ball_lift_hop_l(void)
     ball_hop_left();
 }
 
-/* Path 20h if free, else hop. */
+/* PATH_LIFT_RIGHT (20h) if free, else hop. */
 void ball_lift_right(void)
 {
     if (column_of_ball == BOARD_LAST_COL)
@@ -237,7 +237,7 @@ void ball_lift_right(void)
     else if (cell_has_wall(cell_ix))
         ball_lift_hop_r();
     else
-        ball_lift_go(0x20);
+        ball_lift_go(PATH_LIFT_RIGHT);
 }
 
 /* Hop right out of floating. */
@@ -357,20 +357,20 @@ void ball_bounce(void)
     unsigned char t, r;
 
     if (cell_ix < BOARD_COLS)
-        r = 0;
+        r = PATH_BOUNCE;
     else {
         t = level_now->tile[cell_ix - BOARD_COLS];
         r = ceilpath[t];
     }
     if (!r) {
         if (mon_roll > 0xEB)
-            r = 0x3C;
+            r = PATH_BOUNCE_VAR1;
         else if (mon_roll > 0xD7)
-            r = 0x3D;
+            r = PATH_BOUNCE_VAR2;
         else if (mon_roll > 0xC3)
-            r = 0x3E;
+            r = PATH_BOUNCE_VAR3;
         else if (mon_roll > 0xAF)
-            r = 0x3F;
+            r = PATH_BOUNCE_VAR4;
     }
     ball_path_go(r);
 }
@@ -386,7 +386,7 @@ void ball_end_tile0a(void)
         ball_do_move(tile0a_next_move[g_path]);
 }
 
-/* Sound, anim 27h, path 0Eh. */
+/* Sound, anim 27h, PATH_TELEPORT (0Eh). */
 void ball_enter_teleport(void)
 {
     sfx_play(sound_dev != SND_MT32 ? SFX_FALL : SFXM_TELEPORT);
