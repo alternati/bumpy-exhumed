@@ -1690,14 +1690,14 @@ void ball_land(void)
     }
 }
 
-/* Left/right/tile 0Ah/0Fh or no key. */
+/* Left/right/TILE_CARRY/TILE_TELEPORT or no key. */
 void ball_land_keys(void)
 {
     if (cmd & JOY_LEFT)
         ball_tile_move_l();
     else if (cmd & JOY_RIGHT)
         ball_tile_move_r();
-    else if (g_tileu == 0x0A)
+    else if (g_tileu == TILE_CARRY)
         ball_end_tile0a();
     else if (g_tileu == TILE_TELEPORT)
         ball_enter_teleport();

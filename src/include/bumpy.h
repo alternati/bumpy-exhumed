@@ -156,6 +156,8 @@ struct s_pal { char hdr[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
 #define TILE_NONE       0       /* no tile: ball_land lets the ball fall */
 #define TILE_DROP       2       /* step_down_key: the down key starts its drop animation, then ball_land lets the ball fall */
 #define TILE_REST       3       /* ball_land: ball_land_rest, the keys are read only every third landing */
+#define TILE_CARRY      0x0A    /* ball_land_keys: with no key the ball hops on the way it was going, or back from
+                                   where it was stopped (ball_end_tile0a, tile0a_next_move[path]); name chosen */
 #define TILE_BLOCK      0x0B    /* mon_think: shuts the monster's way left or right; the ball's moves take another path beside it (name chosen) */
 #define TILE_CLIMB      0x0E    /* above the ball: ball_rise_end and ball_land_nokey go up to it, not bounce */
 #define TILE_TELEPORT   0x0F    /* ball_enter_teleport; ball_teleport moves the ball to the next one */
