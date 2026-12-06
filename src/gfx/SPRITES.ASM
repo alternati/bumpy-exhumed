@@ -265,7 +265,7 @@ cga_bank_fixup:
 		mov	es:[di],cx
 		add	di,4
 		jmp	cga_bank_fixup
-cga_bank_done:
+cga_bank_done:	; a zero entry: the end of the bank
 		retn
 ; dead code: nothing reaches this (to cga_clip_rect_set): three C-callable image converters.
 		push	bp
@@ -285,7 +285,7 @@ a_dst		=	8	; far pointer to the destination
 		shr	ax,1
 		shr	ax,1
 		mov	cx,ax
-dead_c2p_group:
+dead_c2p_group:	; one 8-byte group at es:di, four plane words; cx = width * height / 4 groups
 		push	cx
 		mov	al,es:[di]
 		mov	ah,es:[di+2]
@@ -294,7 +294,7 @@ dead_c2p_group:
 		mov	cx,8
 		xor	si,si
 		xor	dx,dx
-dead_c2p_bit_hi:
+dead_c2p_bit_hi:	; one pixel of the planes' first bytes: its 4-bit colour indexes _cga_color_map. A colour that is not 0 gives 2 bits of the pixel word in si; colour 0 gives its 2 bits to dx
 		xor	bp,bp
 		shl	bh,1
 		rcl	bp,1
@@ -315,10 +315,10 @@ dead_c2p_bit_hi:
 		and	bp,3
 		or	si,bp
 		jmp	short dead_c2p_bit_hi_nx
-dead_c2p_zero_hi:
+dead_c2p_zero_hi:	; colour 0: the 2 bits go to dx
 		and	bp,3
 		or	dx,bp
-dead_c2p_bit_hi_nx:
+dead_c2p_bit_hi_nx:	; eight pixels; then the planes' second bytes are loaded, and si and the inverse of dx stored in bytes 0..3 of the group
 		loop	dead_c2p_bit_hi
 		mov	al,es:[di+1]
 		mov	ah,es:[di+3]
@@ -330,7 +330,7 @@ dead_c2p_bit_hi_nx:
 		mov	cx,8
 		xor	si,si
 		xor	dx,dx
-dead_c2p_bit_lo:
+dead_c2p_bit_lo:	; the same for the second bytes
 		xor	bp,bp
 		shl	bh,1
 		rcl	bp,1
@@ -351,10 +351,10 @@ dead_c2p_bit_lo:
 		and	bp,3
 		or	si,bp
 		jmp	short dead_c2p_bit_lo_nx
-dead_c2p_zero_lo:
+dead_c2p_zero_lo:	; colour 0: the 2 bits go to dx
 		and	bp,3
 		or	dx,bp
-dead_c2p_bit_lo_nx:
+dead_c2p_bit_lo_nx:	; eight pixels; si and the inverse of dx go to bytes 4..7 of the group
 		loop	dead_c2p_bit_lo
 		mov	es:[di+4],si
 		not	dx
@@ -364,7 +364,7 @@ dead_c2p_bit_lo_nx:
 		dec	cx
 		je	short dead_c2p_done
 		jmp	dead_c2p_group
-dead_c2p_done:
+dead_c2p_done:	; restore and return
 		pop	es
 		pop	ds
 		pop	bp
@@ -392,17 +392,17 @@ a_dst		=	8	; far pointer to the destination
 		shr	ax,1
 		add	si,ax
 		mov	cx,ax
-dead_expand_group:
+dead_expand_group:	; one flag byte, read at bx from the start of the data, for 8 output bytes; the bytes are read at si, after the width * height / 4 flag bytes
 		push	cx
 		mov	ah,[bx]
 		inc	bx
 		mov	cx,8
-dead_expand_bit:
+dead_expand_bit:	; a set bit copies the next source byte, a clear bit stores 0
 		xor	al,al
 		shl	ah,1
 		jae	short dead_expand_store
 		lodsb
-dead_expand_store:
+dead_expand_store:	; store the byte
 		stosb
 		loop	dead_expand_bit
 		pop	cx
@@ -434,7 +434,7 @@ a_src		=	8	; far pointer to the source image
 		shr	ax,1
 		add	di,ax
 		mov	cx,ax
-dead_pack_group:
+dead_pack_group:	; one 8-byte group of the source, first reordered in place (bytes 0 4 1 5 2 6 3 7)
 		push	cx
 		push	bx
 		mov	ax,[si]
@@ -450,14 +450,14 @@ dead_pack_group:
 		pop	bx
 		xor	ax,ax
 		mov	cx,8
-dead_pack_byte:
+dead_pack_byte:	; each byte that is not 0 is stored and sets its bit of the flag byte: the inverse of the converter above
 		shl	ah,1
 		lodsb
 		or	al,al
 		je	short dead_pack_byte_nx
 		stosb
 		or	ah,1
-dead_pack_byte_nx:
+dead_pack_byte_nx:	; eight bytes; then the flag byte is stored at es:bx. At the end ax = the end of the output less the destination's offset, dx = 0
 		loop	dead_pack_byte
 		mov	es:[bx],ah
 		inc	bx
@@ -482,7 +482,7 @@ a_left		=	4
 a_top		=	6
 a_right		=	8
 a_bottom	=	0Ah
-cga_clip_rect_set:
+cga_clip_rect_set:	; left and right in bytes (x / 4, even); stores the right edge and the bottom as they are and also as width and height
 		mov	cx,[bp+a_top]
 		shr	cx,1
 		shr	cx,1
@@ -514,7 +514,7 @@ cga_clip_rect_set:
 ; DGROUP:2D96h, in the data, and never after the call. The EGA/VGA twin comes back to the caller.
 ; stack argument of sprite_list_draw
 a_list		=	4	; far pointer to the list of sprite objects
-cga_list_draw:
+cga_list_draw:	; a null list pointer draws nothing
 		les	bx,[bp+a_list]
 		or	bx,bx
 		je	short cga_list_draw_ret
@@ -5103,7 +5103,7 @@ a_x0		=	4	; left x
 a_x1		=	6	; right x
 a_y0		=	8	; top y
 a_y1		=	0Ah	; bottom y
-tdy_rect_show:
+tdy_rect_show:	; computes bx = the words a row and dx = the turns of four rows; es = B800h
 		mov	cx,[bp+a_x1]
 		shr	cx,1
 		add	cx,1
@@ -5135,7 +5135,7 @@ tdy_rect_show:
 		mov	ax,bx
 		add	ax,ax
 		mov	bp,TDY_ROW_BYTES
-tdy_show_row_quad:
+tdy_show_row_quad:	; four rows a turn, bx words each, one in each of the four row banks (TDY_BANK_STEP apart); the page pointer goes on 160 bytes a row
 		mov	cx,bx
 		rep	movsw
 		sub	si,ax
@@ -5164,7 +5164,7 @@ tdy_show_row_quad:
 		dec	dx
 		jne	tdy_show_row_quad
 		retn
-tdy_image_fixup:
+tdy_image_fixup:	; es:di = a bank entry, a far pointer to an image. cx = the big-endian word 24h bytes before the image: 0 or negative, nothing to do
 		push	ds
 		push	di
 		push	si
@@ -5180,9 +5180,9 @@ tdy_image_fixup:
 		je	short tfix_exit_j
 		mov	si,di
 		jmp	short tfix_row
-tfix_exit_j:
+tfix_exit_j:	; a relay
 		jmp	tfix_empty_j
-tfix_row:
+tfix_row:	; dx = the big-endian word at -22h, / 4: 0 or negative, nothing to do; the word at -16h must be 3, else nothing is done
 		mov	ax,[di-22h]
 		xchg	ah,al
 		shr	ax,1
@@ -5358,7 +5358,7 @@ tfix_group:
 		dec	dx
 		jne	short tfix_group_j
 		loop	short tfix_row_j
-tfix_exit:
+tfix_exit:	; restore and return
 		pop	dx
 		pop	cx
 		pop	bx
@@ -5367,18 +5367,18 @@ tfix_exit:
 		pop	di
 		pop	ds
 		retn
-tfix_row_j:
+tfix_row_j:	; a relay
 		jmp	tfix_row
-tfix_group_j:
+tfix_group_j:	; a relay
 		jmp	tfix_group
-tfix_empty_j:
+tfix_empty_j:	; a relay
 		jmp	tfix_exit
-tfix_not3_j:
+tfix_not3_j:	; a relay
 		jmp	tfix_exit
-tdy_bank_fixup:
+tdy_bank_fixup:	; es:di = the sprite bank
 a_ptr		=	4	; stack argument of sprite_bank_fixup: a far pointer
 		les	di,[bp+a_ptr]
-tdy_bank_entry:
+tdy_bank_entry:	; one 4-byte entry. A first word of FFFFh is skipped; a zero entry ends; else the big-endian 32-bit offset becomes a far pointer (offset = its low 4 bits + 800h, segment = es + the rest / 16) and the image is converted
 		mov	ax,es
 		mov	bx,es:[di]
 		cmp	bx,-1
@@ -5406,10 +5406,10 @@ tdy_bank_entry:
 		mov	es:[di+2],ax
 		mov	es:[di],cx
 		call	tdy_image_fixup
-tdy_bank_next:
+tdy_bank_next:	; the next entry
 		add	di,4
 		jmp	tdy_bank_entry
-tdy_bank_done:
+tdy_bank_done:	; a zero entry: the end of the bank
 		retn
 ; tdy_clip_rect_set: the Tandy driver's clip setup (video_mode 3). A latent bug in the original: it
 ; reads clip_rect_set's arguments as left, right, top, bottom (they are left, top, right, bottom) and
@@ -5421,7 +5421,7 @@ a_left		=	4
 a_top		=	6
 a_right		=	8
 a_bottom	=	0Ah
-tdy_clip_rect_set:
+tdy_clip_rect_set:	; left and width in bytes (x / 2, even), top and height in rows
 		mov	cx,[bp+a_top]
 		shr	cx,1
 		add	cx,1
@@ -5440,14 +5440,14 @@ tdy_clip_rect_set:
 		retn
 ; stack argument of sprite_list_draw
 a_list		=	4	; far pointer to the list of sprite objects
-tdy_list_draw:
+tdy_list_draw:	; a null list pointer draws nothing
 		les	bx,[bp+a_list]
 		or	bx,bx
 		je	short tdy_list_draw_ret
 		call	tdy_spr_list_set
 tdy_list_draw_ret:	; the same code as ega_list_draw_ret: return near
 		retn
-tdy_spr_list_set:
+tdy_spr_list_set:	; es:bx = the list: stored in _sprite_list and, unless null, drawn
 		mov	word ptr _sprite_list,bx
 		mov	si,es
 		mov	_sprite_list_seg,si
@@ -5536,7 +5536,7 @@ tdy_walk_done:	; the same code as ega_walk_done: the list's end
 		jne	short tdy_dead_cull_test
 tdy_dead_cull_out_j:	; the same code as ega_dead_cull_out_j: dead, with the code above it
 		jmp	tdy_clip_reject
-tdy_dead_cull_test:
+tdy_dead_cull_test:	; dead: edge tests on _spr_col and _spr_row (width / 2 bytes; 100 rows or more fail), each failing to tdy_clip_reject
 		mov	ax,es:[di+SPR_WIDTH]
 		shr	ax,1
 		add	ax,_spr_col
@@ -5570,7 +5570,7 @@ tdy_clip_skipc_set:	; _spr_skip_cols = the columns left of the clip edge (0 if n
 		and	ax,ax
 		je	short tdy_clip_right
 		or	byte ptr _blit_clip_flags,2
-tdy_clip_right:
+tdy_clip_right:	; does the sprite, width / 2 + 1 bytes, end before the right clip edge? then width = width / 2 - the skipped columns, not below 0
 		mov	ax,_clip_w_or_x2
 		sub	ax,_spr_col
 		js	short tdy_clip_right_cut
@@ -5605,7 +5605,7 @@ tdy_clip_width_set:	; store the width; then the rows
 		neg	ax
 		mov	_spr_dst_row,ax
 		xor	ax,ax
-tdy_clip_skipr_set:
+tdy_clip_skipr_set:	; _spr_skip_rows = the rows above the clip top; then: does the sprite end above the bottom edge?
 		mov	_spr_skip_rows,ax
 		mov	ax,_clip_h_or_y2
 		sub	ax,_spr_row
@@ -5616,7 +5616,7 @@ tdy_clip_skipr_set:
 		neg	ax
 		add	ax,es:[di+SPR_HEIGHT]
 		jmp	short tdy_clip_rows_set
-tdy_clip_bottom_cut:
+tdy_clip_bottom_cut:	; cut at the bottom: rows = the bottom edge - row - skipped rows
 		mov	ax,_spr_skip_rows
 		neg	ax
 		add	ax,_clip_h_or_y2
