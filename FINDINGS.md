@@ -64,6 +64,11 @@ can be reached; the rest is listed so that nobody "fixes" it by accident and cha
 - pal_level_apply stops taking level palettes for good at the first level whose colour 14 is 0 (`levdone`).
 - The game has nine worlds: game_won_show runs when world_id reaches 0Ah; the menu has no quit line.
 
+- Three worlds have 12 levels, not 15: D4.BUM and D5.BUM unpack to 2,330 bytes and D9.BUM is 2,330 raw
+  (2 + 12 x 194); the level count comes from the map table, not the file (measured on the files).
+- MUSIC's song_timer_start divides division x 3906 by tempo >> 8 without a guard: a quotient over 65,535
+  would fault. Latent: BUMPY.MID has one tempo, 800,000 us per quarter.
+
 ## Open questions
 
 - File boundaries: which are proved and which are ours is on each file's `Boundary:` line; GAMEDAT1,
