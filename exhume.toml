@@ -69,7 +69,7 @@ boot = ["w:10000", "s:menu", "k:F3", "w:5000", "k:F5", "w:15000", "s:title", "k:
 rows = "map/row_names.tsv"
 tables = "python3 tools/tables.py"
 headers_plan = "map/headers.toml"
-headers_keep = ["bumpy.h"]
+headers_keep = ["bumpy.h", "hookgame.h", "rpgame.h"]   # The port's bindings (portable.h and replay.c include them) are not subsystem headers
 # Frozen control sources and the verify messages controls/run.sh expects follow a rename too
 also = ["controls/verify/*", "controls/modboot.sh", "tools/tilesheet.py", "controls/jtscan.sh", "controls/run.sh", "controls/fitall-words.tsv", "controls/watch.sh", "controls/liftwatch.sh", "controls/steps.sh", "tools/names.py", "controls/trace.sh", "controls/bss.sh", "controls/run18.sh", "controls/rename-escape.txt", "controls/frames.sh", "controls/structrec.sh", "controls/seen.txt", "controls/ties.sh", "controls/lift.sh", "controls/pretty.sh", "controls/session.sh", "controls/world2.sh", "controls/alsocheck.sh", "tools/play_pretty.py", "tools/play_lift.py", "controls/packed.sh", "map/structs/*"]   # bss.sh's --fit-all list; The play controls' expected text
 
