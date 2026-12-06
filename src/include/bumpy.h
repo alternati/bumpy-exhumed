@@ -159,8 +159,12 @@ struct s_pal { char hdr[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
 #define TILE_KILL_B     0x1F    /* ball_stay_down: the ball bursts, as on TILE_KILL_A */
 /* Wall numbers (s_level.wall[]: the wall at the right edge of a cell) and item numbers (s_level.item[]), only
    those a handler proves */
+#define WALL_GATE       5       /* wall_match_check: queued to open when one kind of match wall is left (name chosen) */
 #define WALL_KILL       0x0C    /* step_wall_left_kill, step_wall_right_kill: touching it kills */
+#define WALL_MATCH_FIRST 0x0E   /* wall_match_check: walls 0Eh to 11h are the kinds it compares */
+#define WALL_MATCH_END  0x12    /* one past the last of them */
 #define WALL_OPEN       0x13    /* cell_has_wall: counts as no wall, like 0 */
+#define ITEM_UNCOUNTED  1       /* item_collect: scored like any item, not counted among the level's items */
 #define ITEM_LIFE       0x23    /* item_score: one more ball; item_collect does not count it among the level's items */
 #define ITEM_BONUS_A    0x2F    /* item_score: 2616h more points */
 #define ITEM_BONUS_B    0x30    /* item_score: C256h more points */

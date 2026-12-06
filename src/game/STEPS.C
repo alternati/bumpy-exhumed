@@ -1165,8 +1165,8 @@ void lives_draw(void)
     }
 }
 
-/* After a 0x0E-0x11 wall changes: if only one such type is left, lists the wall-5 cells in wall_open_queue for
-   wall_open_step. */
+/* After a 0x0E-0x11 wall (WALL_MATCH_*) changes: if only one such type is left, lists the WALL_GATE cells in
+   wall_open_queue for wall_open_step. */
 void wall_match_check(void)
 {
     unsigned char found, n;
@@ -1177,19 +1177,19 @@ void wall_match_check(void)
     board_wall_color0 = 0;
     for (i = 0; i < BOARD_CELLS && !board_wall_color0; i++) {
         c = level_now->wall[i];
-        if (c >= 0x0E && c < 0x12)
+        if (c >= WALL_MATCH_FIRST && c < WALL_MATCH_END)
             board_wall_color0 = c;
     }
     if (board_wall_color0) {
         for (i = found = 0; i < BOARD_CELLS && !found; i++) {
             c = level_now->wall[i];
-            if (c >= 0x0E && c < 0x12 && c != board_wall_color0)
+            if (c >= WALL_MATCH_FIRST && c < WALL_MATCH_END && c != board_wall_color0)
                 found = 1;
         }
         if (!found) {
             found = n = 0;
             for (i = 0; i < BOARD_CELLS && !found; i++)
-                if (level_now->wall[i] == 5) {
+                if (level_now->wall[i] == WALL_GATE) {
                     the_wall_open[n] = i;
                     n++;
                 }

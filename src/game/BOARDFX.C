@@ -175,7 +175,7 @@ void item_collect(void)
     item_collect_flag = 0x0F;
     item_score();
     level_now->item[cell_ix] = 0;
-    if (cur_cell_item_no != 1 && cur_cell_item_no != ITEM_LIFE) {
+    if (cur_cell_item_no != ITEM_UNCOUNTED && cur_cell_item_no != ITEM_LIFE) {
         num_items--;
         if (!num_items) {
             sfx_play(sound_dev != SND_MT32 ? SFX_ALL_ITEMS : SFXM_ALL_ITEMS);

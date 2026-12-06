@@ -107,7 +107,7 @@ void step_wall_hit(void)
     c = sound_dev != SND_MT32 ? wallsnd_spk[the_wall] : wallsnd_midi[the_wall];
     if (c)
         sfx_play(c);
-    if (the_wall >= 0x0E && the_wall < 0x12)
+    if (the_wall >= WALL_MATCH_FIRST && the_wall < WALL_MATCH_END)
         wall_match_check();
 }
 
