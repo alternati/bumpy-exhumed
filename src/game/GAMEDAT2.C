@@ -1,5 +1,8 @@
 /* target: GAMEDAT2 */
 /* opts: -mc -G -O -N */
+/* GAMEDAT2.C: data only (DS:37BE-4C3F): the wall paths (wallpath_*), the tile animation selectors (tasel_*:
+   bounce, enter, jump) and the frame tables of the tile and wall animations, with the far-pointer tables into them.
+   Offers: its tables (anim.h). Needs: nothing. No code (provisional as a file: see map/units.tsv). */
 #include "bumpy.h"
 #include "anim.h"
 #include "blit.h"

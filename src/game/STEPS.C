@@ -1,5 +1,16 @@
 /* target: STEPS */
 /* opts: -mc -G -O -N -Z */
+/* STEPS.C: the ball's path data, the password entry, the HUD and the path step handlers.
+   Does: password_input (the six-letter entry), drawing a letter, a number in sprite digits and the
+   lives; the walls that open when one colour is left (wall_match_check, wall_open_step); and the step
+   handlers step_*: a ball path is a list of steps, and a step may call one of these (a sound, a key
+   mask, a wall or tile animation, a move of one cell).
+   Offers: those functions (game.h) and the tables DS:135C-2569 it DEFINES: the passwords, the ball paths
+   (bpath_*, their steps bsteps_*) and the monster paths (mpath_*, msteps_*) with their sprites.
+   Needs: GAME.C's variables, BOARDFX.C (animations, cells, items), SFX.C (sound effects).
+   File C of the original as far as the bytes show: its _DATA block, with password_input's local
+   initialiser at its end before the strings. Where its code began, between ball_set_path (4263h) and
+   password_input (5C87h), no byte tells: the modules BALLMOVE.C to HISCORE.C lie in that range. */
 #include "bumpy.h"
 #include "anim.h"
 #include "blit.h"

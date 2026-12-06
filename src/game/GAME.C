@@ -1,5 +1,22 @@
 /* target: GAME */
 /* opts: -mc -G -O -N -Z */
+/* GAME.C: the game proper, from the title to the end of a level.
+   Does, in this order (the banners below mark the groups): the level loop (level_setup, game_run); the
+   password and game-over screens; the frame's drawing (rectangles kept, tile and wall animations, saving
+   and restoring the background under the ball and the monster); the keys; the ball's path handlers, one
+   per path number, called when a path ends or while it waits; drawing the board; loading a world and
+   the game's files, the title, the reset of the ball, the sprites; the main menu; the world map; the
+   end screens and the copy protection question.
+   Offers: all of it through game.h. This file also DEFINES every variable of the game (the one _BSS
+   block DS:791A-A1B3, 141 variables, whose order Turbo C takes from the names: see docs/MATCHING.md)
+   and the tables DS:063A-1359, for itself and for the code-only modules BALLMOVE.C, MONSTER.C,
+   GFXSETUP.C, HISCORE.C (split from its tail), STEPS.C, BOARDFX.C and SFX.C.
+   Needs: STARTUP.C (text, palettes, buffers), STEPS.C's path tables and step handlers, DISKIO.C, and the
+   assembly drivers through their stubs.
+   Why it is still long: functions password_show to copy_protect are held in one object by their data.
+   The initialisers of the locals of password_show, password_enter, gameover_show, menu_run and
+   copy_protect lie together at DS:119E-11E5, before the strings of all of them: one object emitted
+   them. Everything after copy_protect owns no data and was split off. */
 #include "bumpy.h"
 #include "anim.h"
 #include "blit.h"
@@ -549,6 +566,10 @@ char protect_state_pad = 0x00;
 int title_wait_seed = 0x1E61;
 /* @@DATA_END */
 
+/* ====================================================================================================
+   The level loop
+   ==================================================================================================== */
+
 /* Copies the level, draws the board, resets the ball. */
 void level_setup(void)
 {
@@ -652,6 +673,10 @@ restart:    /* goto kept: the original jumps back here from inside the loop belo
         }
     }
 }
+
+/* ====================================================================================================
+   Password and game-over screens
+   ==================================================================================================== */
 
 /* Shows YOUR PASSWORD and the world's password. */
 void password_show(void)
@@ -813,6 +838,10 @@ void gameover_show(void)
         pause_50();
     draw_page_set(1);
 }
+
+/* ====================================================================================================
+   The frame: pacing, the rectangles to redraw, tile and wall animations, the background under the ball and the monster
+   ==================================================================================================== */
 
 /* Waits 1 or 2 frames by rotating the s_slow_bits speed pattern (F1-F5). */
 void speed_wait(void)
@@ -1163,6 +1192,10 @@ void mon_draw(void)
     }
 }
 
+/* ====================================================================================================
+   Keys
+   ==================================================================================================== */
+
 /* F1-F5 speed, Esc lose a life, F10 quit; then caught/path step/path end. */
 void game_keys(void)
 {
@@ -1202,6 +1235,10 @@ void input_poll(void)
     if ((c = joy_test(0)) != 0)
         cmd = c;
 }
+
+/* ====================================================================================================
+   The ball: what happens when a path ends, one handler per path (table in STEPS.C); more in BALLMOVE.C
+   ==================================================================================================== */
 
 /* Dispatches ball_after_path[g_path] at the end of a ball path. */
 void ball_path_end(void)
@@ -1801,6 +1838,10 @@ void ball_land_nokey(void)
     }
 }
 
+/* ====================================================================================================
+   Drawing the board
+   ==================================================================================================== */
+
 /* Draws the level background map (curlvl10). */
 void board_draw_bg(void)
 {
@@ -1882,6 +1923,10 @@ void board_draw(void)
     p1->state = p1->frame = 0;
     p2->state = p2->frame = 0;
 }
+
+/* ====================================================================================================
+   Loading a world and the game files; title; reset; sprites; screen wipe
+   ==================================================================================================== */
 
 /* Loads the world's level files. */
 void world_load(void)
@@ -2145,6 +2190,10 @@ void screen_wipe(void)
     vsync_wait();
 }
 
+/* ====================================================================================================
+   The main menu
+   ==================================================================================================== */
+
 /* Main menu (start/password/speed/quit), returns choice. */
 unsigned char menu_run(void)
 {
@@ -2228,6 +2277,10 @@ unsigned char menu_run(void)
     draw_page_set(1);
     return res;
 }
+
+/* ====================================================================================================
+   The world map
+   ==================================================================================================== */
 
 /* World map: move between levels, pick one. */
 void map_run(void)
@@ -2491,6 +2544,10 @@ void map_ball_rect(void)
     else if (s_ball_save_row_at > 0x16)
         s_ball_save_row_at = 0x16;
 }
+
+/* ====================================================================================================
+   End of a world, the won screen, the copy protection question
+   ==================================================================================================== */
 
 /* Waits 50 frames. */
 void pause_50(void)

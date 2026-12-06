@@ -1,5 +1,13 @@
 /* target: DISKIO */
 /* opts: -mc -G -O -k- */
+/* DISKIO.C: files and disks, on top of the C library.
+   Does: the file table (file_table_set) and files by their index in it (file_open, file_size,
+   file_read, file_write, file_close; reads and writes go in chunks of FA00h bytes through a huge
+   pointer), the drive and directory calls, a directory listing, the critical-error handler's install,
+   disk_check for the disk-swap prompt, and video_mode_set (int 10h).
+   Offers: those functions (disk.h). Needs: the C library only; the callers pass their own tables.
+   File N of the original: compiled without -N (no stack checks), unlike the game's files, and with its
+   own _DATA and three _BSS variables (my reading: a module written apart from the game's files). */
 #include "bumpy.h"
 #include <dos.h>
 #include <dir.h>

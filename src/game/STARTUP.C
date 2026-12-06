@@ -1,5 +1,15 @@
 /* target: STARTUP */
 /* opts: -mc -G -O -N -Z */
+/* STARTUP.C: the program's entry and what every screen needs.
+   Does: main (arguments, start-up, the game loop, shutdown), game_startup (disk-error handler, timer,
+   keyboard, joystick, mouse, the video and sound menus, the screen pages, text and the file table), the work buffers (buffers_alloc, buffers_free), frame waits, the
+   level palettes, the disk-error and disk-swap prompts, text and numbers at a pixel or a cell, the arrow
+   font, and one background cell (bgcell_draw, bgcell_clear).
+   Offers: those functions (start.h) and its tables, among them the three tables of 96 (x, y) points for
+   tiles, cells and walls, and the level file table.
+   Needs: GAME.C for the screens it calls from game_loop (title, menu, map, level), DISKIO.C for files,
+   and the assembly drivers through their C stubs (sys.h, blit.h, input.h, music.h).
+   File A of the original: its own _DATA (DS:0090-0639) and _BSS block (74 variables). */
 #include "bumpy.h"
 #include <stdlib.h>
 #include "anim.h"
