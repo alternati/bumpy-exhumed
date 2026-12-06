@@ -47,8 +47,8 @@ struct s_drawspr;
 /* _BSS, DS:791A-A1B3, in address order (names chosen with bssnames.py). */
 unsigned char cur_life_ball;                      /* DS:791A, name chosen */
 char c_pad0[1];                         /* DS:791B, name chosen */
-int map_xpos_cur;                               /* DS:791C, name chosen */
-int map_ypos_cur;                               /* DS:791E, name chosen */
+int16 map_xpos_cur;                             /* DS:791C, name chosen */
+int16 map_ypos_cur;                             /* DS:791E, name chosen */
 unsigned char cur_mon_odds0;                      /* DS:7920: the monster keeps its direction while the frame's random byte >= this (s_level.monturn); key fitted with bssorder.py --fit */
 unsigned char m_tile;                      /* DS:7921, name chosen */
 unsigned char enter_tile0;                      /* DS:7922, name chosen */
@@ -71,8 +71,8 @@ unsigned char kept_choice_cur;                      /* DS:79B6, name chosen */
 unsigned char cur_open_wait_no;                      /* DS:79B7, name chosen */
 unsigned char cur_cell_item_no;                      /* DS:79B8, name chosen */
 unsigned char g_above;                      /* DS:79B9, name chosen */
-int mon_xpos;                                 /* DS:79BA: the monster's x on screen (cell x + 7, then its path steps); fitted with bssorder.py --fit */
-int mon_ypos;                                 /* DS:79BC: the monster's y (cell y + 7); fitted with bssorder.py --fit */
+int16 mon_xpos;                               /* DS:79BA: the monster's x on screen (cell x + 7, then its path steps); fitted with bssorder.py --fit */
+int16 mon_ypos;                               /* DS:79BC: the monster's y (cell y + 7); fitted with bssorder.py --fit */
 unsigned char cur_glyph_imgs_id[3][0x180];        /* DS:79BE, name chosen */
 unsigned char cur_glyph_imgs2_at[4][256];          /* DS:7E3E, name chosen */
 char h_pad_r0[4];                            /* DS:823E, name chosen */
@@ -81,7 +81,7 @@ unsigned char phase;                       /* DS:8243: flips every frame; the mo
 unsigned char cmd;                   /* DS:8244: the player's input bits (joy_test) (likely); fitted with bssorder.py --fit */
 char pad1[1];                           /* DS:8245, name chosen */
 unsigned char *s_map_table;                    /* DS:8246, name chosen */
-int spr_now;                                 /* DS:824A, name chosen */
+int16 spr_now;                               /* DS:824A, name chosen */
 unsigned char s_cnt_down;                       /* DS:824C, name chosen */
 unsigned char steps_val;                       /* DS:824D, name chosen */
 unsigned char b_speed1_img[768];               /* DS:824E, name chosen */
@@ -91,14 +91,14 @@ unsigned char s_exit_cnt0;                     /* DS:8550, name chosen */
 unsigned char the_wall;                     /* DS:8551, name chosen */
 unsigned char done_path_no;                     /* DS:8552, name chosen */
 char g_filler_x1[1];                           /* DS:8553, name chosen */
-int *b_mark_pos_tab;                             /* DS:8554, name chosen */
-int the_col_bg;                                 /* DS:8558, name chosen */
-int the_row_bg;                                 /* DS:855A, name chosen */
+int16 *b_mark_pos_tab;                           /* DS:8554, name chosen */
+int16 the_col_bg;                               /* DS:8558, name chosen */
+int16 the_row_bg;                               /* DS:855A, name chosen */
 unsigned char g_row_of_ball;                       /* DS:855C, name chosen */
 unsigned char s_anim_timer0;                       /* DS:855D, name chosen */
 unsigned char column_of_ball;                       /* DS:855E, name chosen */
 char w_padding_z0[1];                          /* DS:855F, name chosen */
-int monster_spr_idx;                              /* DS:8560, name chosen */
+int16 monster_spr_idx;                            /* DS:8560, name chosen */
 unsigned char g_monpath_cur;                      /* DS:8562: the monster's current path script (s_level.path to start); keys 590-594: g_monpath_cur fits (held live in mon_think: 4 while it went right) */
 unsigned char b_mon_step_cnt;                      /* DS:8563, name chosen */
 unsigned char b_enemy_col_no;                      /* DS:8564, name chosen */
@@ -116,32 +116,32 @@ char g_never_used_j0[1];                          /* DS:8573, name chosen */
 struct s_hs *recptr;                     /* DS:8574, name chosen */
 unsigned char slot_next0;                      /* DS:8578, name chosen */
 unsigned char slot_next1;                      /* DS:8579, name chosen */
-int s_bg_col_kept0;                                 /* DS:857A, name chosen */
-int s_row_of_kept0;                                 /* DS:857C, name chosen */
+int16 s_bg_col_kept0;                               /* DS:857A, name chosen */
+int16 s_row_of_kept0;                               /* DS:857C, name chosen */
 unsigned char *the_io_ptr;                  /* DS:857E, name chosen */
 unsigned char the_cut_blk[768];             /* DS:8582, name chosen */
-int the_x_ball0;                                 /* DS:8882, name chosen */
+int16 the_x_ball0;                               /* DS:8882, name chosen */
 struct s_drawspr *txt_sprite;                   /* DS:8884: sprite view of b_glyph: text glyphs (0x175 + char) and single sprites; it must keep key 660 exactly (a tie); txt_sprite has it */
 unsigned char tmp_blk[768];             /* DS:8888, name chosen */
 unsigned char the_bar_blk[768];             /* DS:8B88, name chosen */
-int the_y_ball0;                                 /* DS:8E88, name chosen */
+int16 the_y_ball0;                               /* DS:8E88, name chosen */
 unsigned char last_sel;                      /* DS:8E8A, name chosen */
 unsigned char the_on_tile;                      /* DS:8E8B, name chosen */
 unsigned char the_on_wall;                      /* DS:8E8C, name chosen */
 unsigned char m_tile_img_cur[1024];            /* DS:8E8D, name chosen */
 unsigned char gameend;                      /* DS:928D, name chosen */
-int s_prev_col_cur;                                 /* DS:928E, name chosen */
-int the_bx_cur;                                 /* DS:9290, name chosen */
-int the_by_cur;                                 /* DS:9292, name chosen */
+int16 s_prev_col_cur;                               /* DS:928E, name chosen */
+int16 the_bx_cur;                               /* DS:9290, name chosen */
+int16 the_by_cur;                               /* DS:9292, name chosen */
 unsigned char the_bg_mon0[1024];              /* DS:9294, name chosen */
 unsigned char screen_save_pos[1280];              /* DS:9694, name chosen */
-int was_row;                                 /* DS:9B94, name chosen */
+int16 was_row;                               /* DS:9B94, name chosen */
 struct s_pal *g_palette_of_pic;                     /* DS:9B96, name chosen */
-int g_col_of_cell_ix;                                 /* DS:9B9A, name chosen */
-int wb;                                 /* DS:9B9C, name chosen */
+int16 g_col_of_cell_ix;                               /* DS:9B9A, name chosen */
+int16 wb;                               /* DS:9B9C, name chosen */
 struct s_drawspr *the_mon_spr;                   /* DS:9B9E: sprite view of mon_spr: the monster, moved by the path scripts (s_path); key 692, name fitted with bssorder.py --fit */
-int cell_row;                              /* DS:9BA2, name chosen */
-int cur_ball_w;                              /* DS:9BA4, name chosen */
+int16 cell_row;                            /* DS:9BA2, name chosen */
+int16 cur_ball_w;                            /* DS:9BA4, name chosen */
 unsigned char *the_wall_open;                   /* DS:9BA6, name chosen */
 unsigned char *map_spot;                   /* DS:9BAA, name chosen */
 unsigned char bflip;                     /* DS:9BAE: the ball path's flip (negates dx); fitted with bssorder.py --fit */
@@ -149,27 +149,27 @@ unsigned char tile_cut_b[384];                /* DS:9BAF, name chosen */
 unsigned char mflip;                     /* DS:9D2F: the monster path's flip (negates dx); fitted with bssorder.py --fit */
 unsigned char g_finished_board;                     /* DS:9D30, name chosen */
 char p_pad90[1];                           /* DS:9D31, name chosen */
-int rest_h_id;                               /* DS:9D32, name chosen */
-int rest_w_id;                               /* DS:9D34, name chosen */
-int s_ball_save_col_at;                               /* DS:9D36, name chosen */
-int s_ball_save_row_at;                               /* DS:9D38, name chosen */
+int16 rest_h_id;                             /* DS:9D32, name chosen */
+int16 rest_w_id;                             /* DS:9D34, name chosen */
+int16 s_ball_save_col_at;                             /* DS:9D36, name chosen */
+int16 s_ball_save_row_at;                             /* DS:9D38, name chosen */
 unsigned char the_cut_img_at[384];             /* DS:9D3A, name chosen */
 unsigned char the_img_cut_at[256];             /* DS:9EBA, name chosen */
 unsigned char the_cut_part[256];             /* DS:9FBA, name chosen */
-int *g_mon_script_ptr;                              /* DS:A0BA, name chosen */
+int16 *g_mon_script_ptr;                            /* DS:A0BA, name chosen */
 unsigned char *b_tanim_step_cur;                    /* DS:A0BE, name chosen */
 unsigned char *wanim_sp;                    /* DS:A0C2, name chosen */
 void *game_sheet;                             /* DS:A0C6, name chosen */
-int save_col0;                              /* DS:A0CA, name chosen */
-int cur_y_cnt;                              /* DS:A0CC, name chosen */
+int16 save_col0;                            /* DS:A0CA, name chosen */
+int16 cur_y_cnt;                            /* DS:A0CC, name chosen */
 unsigned char dying_cnt;                     /* DS:A0CE: 1 when the ball dies, +1 per run of death script 0x2E; at 3 a life is lost (likely); fitted with bssorder.py --fit */
 unsigned char num_items;                     /* DS:A0CF, name chosen */
 struct s_drawspr *hud_icons;                     /* DS:A0D0: sprite view of my_blk_hud_sprs: a row of cur_life_ball icons at the top; key 792, name fitted with bssorder.py --fit */
-long s_game_score_cur;                              /* DS:A0D4, name chosen */
+int32 s_game_score_cur;                             /* DS:A0D4, name chosen */
 struct s_level *level_now;                    /* DS:A0D8, name chosen */
 unsigned char the_aframe_no;                     /* DS:A0DC, name chosen */
 char h_fill80[1];                           /* DS:A0DD, name chosen */
-int sprite_of_mon;                                 /* DS:A0DE: the monster's first sprite (monsprbase[monkind - 1]); keys 808-809 only, no readable name fits (bssorder.py --fit) */
+int16 sprite_of_mon;                               /* DS:A0DE: the monster's first sprite (monsprbase[monkind - 1]); keys 808-809 only, no readable name fits (bssorder.py --fit) */
 unsigned char shut_over_now;                     /* DS:A0E0, name chosen */
 unsigned char shut_down_now;                     /* DS:A0E1, name chosen */
 unsigned char shut_left_now;                     /* DS:A0E2, name chosen */
@@ -181,7 +181,7 @@ unsigned char redraw_p2;                     /* DS:A1A8, name chosen */
 unsigned char ball_out_b0;                     /* DS:A1A9, name chosen */
 unsigned char monster_caught_flag;                     /* DS:A1AA, name chosen */
 char p_fill90[1];                           /* DS:A1AB, name chosen */
-int *ball_path;                             /* DS:A1AC: the ball's movement script, 3 bytes a step; fitted with bssorder.py --fit */
+int16 *ball_path;                           /* DS:A1AC: the ball's movement script, 3 bytes a step; fitted with bssorder.py --fit */
 unsigned char b_mon_steps_left0;                       /* DS:A1B0, name chosen */
 unsigned char exit_open_cur;                       /* DS:A1B1, name chosen */
 unsigned char right_shut;                       /* DS:A1B2, name chosen */

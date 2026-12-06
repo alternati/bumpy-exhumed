@@ -140,7 +140,7 @@ struct s_pt wall_spr_xy[96] = {
 };
 
 struct s_obj *blt_work = &blitdesc;
-unsigned game_pal[16] = {
+uint16 game_pal[16] = {
     0x0000, 0x0300, 0x0006, 0x0420, 0x0444, 0x0066, 0x0606, 0x0440, 0x0660, 0x0404, 0x0044, 0x0222, 0x0040, 0x0004, 0x0050, 0x0777
 };
 
@@ -152,10 +152,10 @@ unsigned game_pal[16] = {
    sizes come from the gaps between referenced labels. */
 unsigned char f_never_read70;                     /* DS:6BBA, name chosen */
 unsigned char f_never_read90;                    /* DS:6BBB, name chosen */
-int k_never_read90;                            /* DS:6BBC, name chosen */
-int s_never_read90;                            /* DS:6BBE, name chosen */
-int c_unread0;                            /* DS:6BC0, name chosen */
-int k_unread0;                            /* DS:6BC2, name chosen */
+int16 k_never_read90;                          /* DS:6BBC, name chosen */
+int16 s_never_read90;                          /* DS:6BBE, name chosen */
+int16 c_unread0;                          /* DS:6BC0, name chosen */
+int16 k_unread0;                          /* DS:6BC2, name chosen */
 unsigned char r_unread0;                  /* DS:6BC4, name chosen */
 unsigned char f_unread_0;                    /* DS:6BC5, name chosen */
 unsigned char f_unread_1;                    /* DS:6BC6, name chosen */
@@ -163,24 +163,24 @@ unsigned char f_unread_3;                  /* DS:6BC7, name chosen */
 unsigned char f_unread_2;                    /* DS:6BC8, name chosen */
 unsigned char not_read_0;                    /* DS:6BC9, name chosen */
 struct s_decor *curlvl10;              /* DS:6BCA, name chosen */
-int c_not_read;                            /* DS:6BCE, name chosen */
-int f_not_read;                            /* DS:6BD0, name chosen */
+int16 c_not_read;                          /* DS:6BCE, name chosen */
+int16 f_not_read;                          /* DS:6BD0, name chosen */
 struct s_decor *boardsr0;              /* DS:6BD2, name chosen */
-int k_not_read;                               /* DS:6BD6, name chosen */
-int n_not_read;                            /* DS:6BD8, name chosen */
-int v_not_read;                            /* DS:6BDA, name chosen */
-int v_never_read_90;                            /* DS:6BDC, name chosen */
+int16 k_not_read;                             /* DS:6BD6, name chosen */
+int16 n_not_read;                          /* DS:6BD8, name chosen */
+int16 v_not_read;                          /* DS:6BDA, name chosen */
+int16 v_never_read_90;                          /* DS:6BDC, name chosen */
 unsigned char f_set_once;                   /* DS:6BDE, name chosen */
 unsigned char f_wr_only;                   /* DS:6BDF, name chosen */
-int k_wr_only;                              /* DS:6BE0, name chosen */
-int s_wr_only;                              /* DS:6BE2, name chosen */
+int16 k_wr_only;                            /* DS:6BE0, name chosen */
+int16 s_wr_only;                            /* DS:6BE2, name chosen */
 char *cmdarg60;                     /* DS:6BE4, name chosen */
 void *decbuf60;                     /* DS:6BE8, name chosen */
 unsigned char c_wr_only_0;                   /* DS:6BEC, name chosen */
 char spare1[5];                         /* DS:6BED, name chosen */
 struct s_level *bumtab80;               /* DS:6BF2, name chosen */
 unsigned char no_reader_0;                   /* DS:6BF6, name chosen */
-int c_unread_a0;                              /* DS:6BF8, name chosen */
+int16 c_unread_a0;                            /* DS:6BF8, name chosen */
 char k_pad_z0[44];                       /* DS:6BFA, name chosen */
 unsigned char not_read_b0;                   /* DS:6C26, name chosen */
 char s_pad_z0[5];                        /* DS:6C27, name chosen */
@@ -188,19 +188,19 @@ void *far_arrow_spr_buf;                      /* DS:6C2C, name chosen */
 void *blitbuf0;                     /* DS:6C30, name chosen */
 unsigned char not_read_m0;                   /* DS:6C34, name chosen */
 char g_spare_y0[9];                          /* DS:6C35, name chosen */
-int n_wr_only0;                              /* DS:6C3E, name chosen */
-int v_wr_only0;                              /* DS:6C40, name chosen */
+int16 n_wr_only0;                            /* DS:6C3E, name chosen */
+int16 v_wr_only0;                            /* DS:6C40, name chosen */
 struct s_pal pals;                    /* DS:6C42, name chosen */
 char g_filler_v0[0x301];                      /* DS:6CA5, name chosen */
 void *ptr_tiles;                        /* DS:6FA6, name chosen */
 unsigned char set_once_50;                  /* DS:6FAA, name chosen */
 char g_filler_x0;                              /* DS:6FAB, name chosen */
 char all_paltab[0x364];                   /* DS:6FAC, name chosen (the palette table, palette_table_set; was glyphsp0) */
-int the_stage;                            /* DS:7310, name chosen */
+int16 the_stage;                          /* DS:7310, name chosen */
 unsigned char set_once_80;                  /* DS:7312, name chosen */
 char spare_p0;                           /* DS:7313, name chosen */
 unsigned char set_once_81;                  /* DS:7314, name chosen */
-int limit;                              /* DS:7316, name chosen */
+int16 limit;                            /* DS:7316, name chosen */
 char unused00[3];                       /* DS:7318, name chosen */
 unsigned char not_read_y0;                  /* DS:731B, name chosen */
 char g_filler_z0[0x34];                       /* DS:731C, name chosen */
@@ -209,7 +209,7 @@ char unused10[0x154];                   /* DS:7376, name chosen */
 char g_blt_a_desc[0x2A];                       /* DS:74CA, name chosen */
 char g_blt_b_desc[0xD2];                       /* DS:74F4, name chosen */
 unsigned char s_unread_z0;                  /* DS:75C6, name chosen */
-int never_read60;                             /* DS:75C8, name chosen */
+int16 never_read60;                           /* DS:75C8, name chosen */
 char g_padding_w0[4];                          /* DS:75CA, name chosen */
 unsigned char stateav0;                 /* DS:75CE, name chosen */
 unsigned char levdone;                  /* DS:75CF, name chosen */
@@ -327,7 +327,7 @@ unsigned char buffers_alloc(void)
         if ((game_sheet = dosmem_alloc(0x15C70L, 1)) == 0)
             err = 0xFF;
     if (!err) {
-        if ((decbuf60 = dosmem_alloc(LEVFILE_HDR + LEVELS_PER_WORLD * (long)sizeof(struct s_decor), 1)) == 0)
+        if ((decbuf60 = dosmem_alloc(LEVFILE_HDR + LEVELS_PER_WORLD * (int32)sizeof(struct s_decor), 1)) == 0)
             err = 0xFF;
         else
             boardsr0 = (struct s_decor *)((char *)decbuf60 + LEVFILE_HDR);
@@ -339,7 +339,7 @@ unsigned char buffers_alloc(void)
         if ((iobuf = dosmem_alloc(PIC_HDR + 32000L, 1)) == 0)   /* a picture (.VEC): header, then 320 x 200 pixels, 4 bits a pixel */
             err = 0xFF;
     if (!err) {
-        if ((bumbufv0 = dosmem_alloc(LEVFILE_HDR + LEVELS_PER_WORLD * (long)sizeof(struct s_level), 1)) == 0)
+        if ((bumbufv0 = dosmem_alloc(LEVFILE_HDR + LEVELS_PER_WORLD * (int32)sizeof(struct s_level), 1)) == 0)
             err = 0xFF;
         else
             bumtab80 = (struct s_level *)((char *)bumbufv0 + LEVFILE_HDR);
@@ -458,7 +458,7 @@ void text_at(char *s, int x, int y)
 
 /* Draws n in decimal as `digits` characters at (x, y), with leading zeros; for more than 7 digits it
    prints OVER FLOW ! instead. */
-void num_text_draw(unsigned long n, unsigned char digits, int x, int y)
+void num_text_draw(uint32 n, unsigned char digits, int x, int y)
 {
     char c;
     char buf[9];
@@ -484,7 +484,7 @@ void num_text_draw(unsigned long n, unsigned char digits, int x, int y)
    are globals that are always 0, not the r and g just computed: so the green byte is (word >> 4) << 3
    and the blue byte the low byte << 3, cut to 8 bits, and each carries the low bit of the component above
    it in its bit 7. */
-void pal_set(unsigned *pal)
+void pal_set(uint16 *pal)
 {
     struct s_pal *p = &pals;
     unsigned char j, i, r, g, b;

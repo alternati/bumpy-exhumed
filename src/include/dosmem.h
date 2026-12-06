@@ -3,7 +3,7 @@
 #define DOSMEM_H
 
 /* MEMSTUBS.ASM */
-void *dosmem_alloc(long, char);
+void *dosmem_alloc(int32, char);
 void dosmem_free(void *);
 
 #endif

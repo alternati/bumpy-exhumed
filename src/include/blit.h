@@ -4,7 +4,7 @@
 #define BLIT_H
 
 /* GFXMODE.ASM */
-extern int video_mode;
+extern int16 video_mode;
 
 /* BLITSTUB.ASM */
 void blit_page_to_mem(void *);

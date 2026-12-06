@@ -5,7 +5,7 @@
 struct s_obj;
 
 /* SNDMENU.ASM */
-extern int sound_dev;
+extern int16 sound_dev;
 
 /* FARSTUBS.ASM */
 void font_set(void *);
@@ -26,7 +26,7 @@ void palette_store(void *, int);
 void palette_table_set(char *);
 void rect_fill(struct s_obj *);
 void screen_pages_init(char);
-void unpack_chunks(void *, long, long);
+void unpack_chunks(void *, int32, int32);
 void video_menu(void);
 
 /* PTRSTUBS.ASM */

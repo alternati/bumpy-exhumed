@@ -98,7 +98,7 @@ void ball_lift_wait(void)
 void ball_lift_idle(void)
 {
     unsigned char nframes, ticks;
-    int *sprites;
+    int16 *sprites;
 
     nframes = 0x15;
     ticks = 4;
@@ -416,7 +416,7 @@ void ball_place(void)
 }
 
 /* Every `ticks` calls: the next frame of the list. */
-void ball_anim_tick(unsigned char nframes, unsigned char ticks, int *sprites)
+void ball_anim_tick(unsigned char nframes, unsigned char ticks, int16 *sprites)
 {
     s_anim_timer0++;
     if (s_anim_timer0 == ticks)
@@ -426,7 +426,7 @@ void ball_anim_tick(unsigned char nframes, unsigned char ticks, int *sprites)
 }
 
 /* spr_now = the next frame of `sprites`, back to the first after `nframes`. */
-void ball_anim_next(unsigned char nframes, int *sprites)
+void ball_anim_next(unsigned char nframes, int16 *sprites)
 {
     s_anim_timer0 = 0;
     the_aframe_no + 1 < nframes ? the_aframe_no++ : (the_aframe_no = 0);

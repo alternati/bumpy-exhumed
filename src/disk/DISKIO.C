@@ -97,12 +97,12 @@ int disk_get_curdir(int drive, char *dir)
 }
 
 /* Calls a read/write function in 0xFA00-byte chunks, advancing a huge pointer; returns the total. */
-long file_io_chunked(int (*fn)(int, void *, unsigned), int fd, char *buf, long count)
+int32 file_io_chunked(int (*fn)(int, void *, unsigned), int fd, char *buf, int32 count)
 {
     unsigned char err = 0;
     unsigned got = 0;
-    long total = 0;
-    long tmp;
+    int32 total = 0;
+    int32 tmp;
     unsigned chunk;
 
     while (count != 0 && !err) {
@@ -116,12 +116,12 @@ long file_io_chunked(int (*fn)(int, void *, unsigned), int fd, char *buf, long c
         got = fn(fd, buf, chunk);
         err = got != chunk;
         total += got;
-        tmp = ((unsigned *)&buf)[0];
+        tmp = ((uint16 *)&buf)[0];
         tmp += got;
-        ((unsigned *)&buf)[0] = tmp;
-        ((unsigned *)&tmp)[0] = 0;
+        ((uint16 *)&buf)[0] = tmp;
+        ((uint16 *)&tmp)[0] = 0;
         if (tmp != 0)
-            *(long *)&buf += 0x10000000L;
+            *(int32 *)&buf += 0x10000000L;
     }
     return total;
 }
@@ -148,10 +148,10 @@ void file_close(int fd)
 }
 
 /* Opens table entry idx, returns filelength; no caller. */
-long file_size(int idx)
+int32 file_size(int idx)
 {
     int fd;
-    long len;
+    int32 len;
 
     fd = open(file_tab[idx].name, 0x8000);
     len = filelength(fd);
@@ -186,17 +186,17 @@ int file_open(int idx, int mode)
 }
 
 /* Reads n bytes (long) through file_io_chunked(read). */
-long file_read(int fd, void *buf, long n, int unused)
+int32 file_read(int fd, void *buf, int32 n, int unused)
 {
-    long r;
+    int32 r;
     r = file_io_chunked(read, fd, buf, n);
     return r;
 }
 
 /* Writes n bytes (long) through file_io_chunked(write); no caller. */
-int file_write(int fd, void *buf, long n, int unused)
+int file_write(int fd, void *buf, int32 n, int unused)
 {
-    long r;
+    int32 r;
     r = file_io_chunked(write, fd, buf, n);
     return r;
 }

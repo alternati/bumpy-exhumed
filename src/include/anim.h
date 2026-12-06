@@ -13,19 +13,19 @@ extern char * passwords[8];
 void letter_entry_draw(unsigned char y, unsigned char x, int sprite, unsigned char draw);
 unsigned char password_input(unsigned char row, unsigned char col);
 void wall_open_step(void);
-void num_sprite_draw(unsigned long n, unsigned char digits, int x, int y);
+void num_sprite_draw(uint32 n, unsigned char digits, int x, int y);
 void lives_draw(void);
-extern int ball_reset_path[30];
-extern int unstick_l_path[12];
-extern int lift_idle_sprites[22];
+extern int16 ball_reset_path[30];
+extern int16 unstick_l_path[12];
+extern int16 lift_idle_sprites[22];
 extern struct s_path * ballpaths[5];
 void wall_match_check(void);
-extern int unstick_r_path[12];
-extern int rest_sprites[33];
-extern int hang_sprites[37];
-extern int stuck_r_sprites[11];
-extern int stuck_l_sprites[11];
-extern int monsprbase[17];  /* DS:2548, defined in STEPS */
+extern int16 unstick_r_path[12];
+extern int16 rest_sprites[33];
+extern int16 hang_sprites[37];
+extern int16 stuck_r_sprites[11];
+extern int16 stuck_l_sprites[11];
+extern int16 monsprbase[17];  /* DS:2548, defined in STEPS */
 
 /* PATHSTEP.C: PATHSTEP */
 void step_keys_no_fire(void);
@@ -120,9 +120,9 @@ extern unsigned char tasel_02[48];
 extern unsigned char tasel_jump[48];
 extern unsigned char tasel_bounce[48];
 extern unsigned char tileframe0[48];
-extern int *animframes[199];
+extern int16 *animframes[199];
 extern unsigned char wallframe0[32];
-extern int *wallframes[108];
+extern int16 *wallframes[108];
 extern unsigned char wallpath_01[32];
 extern unsigned char wallpath_02[32];
 extern unsigned char wallpath_08[32];

@@ -16,7 +16,7 @@
    The high flags are cleared after use: 0x200 source x + 1 byte, 0x400 destination x + 1 byte,
    0x100 adds the word at +0x26 to source y (past the record; cleared by `and 0FEh`, an original bug?).
    c0-c3: four colour numbers of the pattern the rectangle fill uses (likely). */
-struct s_obj { int spage; void *img; int sx, sy, w, h, dpage; void *dst; int x, y, dstw, dsth, mode, cw, ch; unsigned char c0, c1, c2, c3; };
+struct s_obj { int16 spage; void *img; int16 sx, sy, w, h, dpage; void *dst; int16 x, y, dstw, dsth, mode, cw, ch; unsigned char c0, c1, c2, c3; };
 
 /* Named constants, each proved by the assembly the C calls.
    video_mode: the order of the start-up menu's lines in GFXMODE.ASM (F1..F6 store 0..5) */
@@ -248,10 +248,10 @@ struct s_level { unsigned char tile[BOARD_CELLS], wall[BOARD_CELLS], item[BOARD_
    y in 0..25 (8-pixel text rows, 16-pixel cells): a tile number + 1 of the D1.PAV tile sheet
    (ptr_tiles; 0: none). If bg[x][y][0] is above 240, layers 1 .. 250 - bg[x][y][0] are drawn
    instead (bgcell_draw, board_draw_bg). */
-struct s_decor { unsigned pal[16]; unsigned char bg[20][13][3]; };
+struct s_decor { uint16 pal[16]; unsigned char bg[20][13][3]; };
 
 /* The small records every file defined alike (copies were textually identical) */
-struct s_pt { int x, y; };                      /* a screen point */
+struct s_pt { int16 x, y; };                    /* a screen point */
 /* what bouncing on a tile does, per tile type (tilefx, ball_up_path): bounce is the ball's
    movement script (ball_set_path: g_path, ballpaths[bounce]), anim the tile's animation (tileanim_start:
    tileanims[anim]; 0 none) */
@@ -260,7 +260,7 @@ struct s_tilefx { unsigned char bounce, anim; };
    10, General MIDI percussion) with this note number and velocity */
 struct s_drum { unsigned char note, vel; };
 struct s_anim { unsigned char newval, pad; unsigned char *script; };      /* an animation (tileanims: tile grid, wallanims: wall grid): the value the cell takes, the frame script */
-struct fileent { char *name; unsigned char drive; char pad; long size; };   /* a data file: name, its drive letter ('z': none), size */
+struct fileent { char *name; unsigned char drive; char pad; int32 size; };  /* a data file: name, its drive letter ('z': none), size */
 struct s_path { unsigned char n, flip; void *steps; };     /* a movement script: n steps of 3 bytes (frame, dx, dy); flip negates dx */
 /* a sprite to draw (txt_sprite, the_mon_spr, hud_icons; SPRITES's sprite_list_prep_far): at (x, y), sprite spr of the far
    pointer table bank; flip draws it mirrored; pad holds the engine's flag byte (0x0B),
@@ -277,9 +277,9 @@ struct s_path { unsigned char n, flip; void *steps; };     /* a movement script:
    only a packed sprite (format byte bit 40h) as it unpacks it, its mirror path for plain images is
    dead code, and the game's one sheet, BUMSPJEU.BIN, holds no packed sprite (511 sprites, all
    format 00h on disk, 03h after sprite_bank_fixup). A packed copy made in memory is mirrored on screen. */
-struct s_drawspr { int x, y, spr; void *bank; unsigned snap8:1, b1:2, b3:1, b4:1, flip:1, swap23:1, shown:1; char pad[9]; int hx, hy; };
-struct s_hs { char *name; unsigned long score; };              /* a high-score entry */
-struct s_animslot { unsigned char state, cell; unsigned char *script; unsigned char frame, pad; int dy, spr; };   /* an animation slot: 0 free / 1 running / 0xFF end of table; the grid cell; the frame script and current frame; y offset and sprite of the frame (bit 0x200: not drawn) */
+struct s_drawspr { int16 x, y, spr; void *bank; uint16 snap8:1, b1:2, b3:1, b4:1, flip:1, swap23:1, shown:1; char pad[9]; int16 hx, hy; };
+struct s_hs { char *name; uint32 score; };                     /* a high-score entry */
+struct s_animslot { unsigned char state, cell; unsigned char *script; unsigned char frame, pad; int16 dy, spr; };  /* an animation slot: 0 free / 1 running / 0xFF end of table; the grid cell; the frame script and current frame; y offset and sprite of the frame (bit 0x200: not drawn) */
 /* Tables that every C source declares the same way (this block stood, word for word, in 13
    sources; no generated header can own these names, so they are declared here, in the one header kept by
    hand). */

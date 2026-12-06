@@ -98,7 +98,7 @@ unsigned char ega_map_ending[16] = {
     0x00, 0x00, 0x00, 0x04, 0x06, 0x0C, 0x0C, 0x0B, 0x09, 0x04, 0x06, 0x0C,
     0x0E, 0x0E, 0x0F, 0x0F
 };
-int protect_pal[16] = {
+int16 protect_pal[16] = {
     0x0000, 0x0200, 0x0300, 0x5007, 0x4200, 0x0203, 0x0004, 0x2005,
     0x3006, 0x2100, 0x3200, 0x2700, 0x3702, 0x1304, 0x4304, 0x0100
 };
@@ -131,14 +131,14 @@ void (*ball_after_path[65])(void) = {
     ball_land, ball_land, ball_land, ball_land, ball_land,
     ball_land, ball_land, ball_land, ball_land, 0
 };
-int ball_hit_l = 0x0000;
-int ball_hit_r = 0x0000;
-int ball_hit_t = 0x0000;
-int ball_hit_b = 0x0000;
-int mon_hit_l = 0x0000;
-int mon_hit_r = 0x0000;
-int mon_hit_t = 0x0000;
-int mon_hit_b = 0x0000;
+int16 ball_hit_l = 0x0000;
+int16 ball_hit_r = 0x0000;
+int16 ball_hit_t = 0x0000;
+int16 ball_hit_b = 0x0000;
+int16 mon_hit_l = 0x0000;
+int16 mon_hit_r = 0x0000;
+int16 mon_hit_t = 0x0000;
+int16 mon_hit_b = 0x0000;
 void (*mon_cell_by_path[10])(void) = { step_none, mon_cell_up, mon_cell_down, mon_cell_left, mon_cell_right, step_none, step_none, step_none, step_none, step_none };
 void (*mon_after_path[11])(void) = { step_none, mon_after_up, mon_after_down, mon_after_left, mon_after_right, mon_after_up, mon_after_up, mon_after_up, mon_after_up, mon_after_up, step_none };
 unsigned char wall_open_queue[50] = {
@@ -382,18 +382,18 @@ unsigned char *map_nodes_tab[9] = {
     map_nodes_w1, map_nodes_w2, map_nodes_w3, map_nodes_w4, map_nodes_w5, map_nodes_w6, map_nodes_w7, map_nodes_w8,
     map_nodes_w9
 };
-int *map_marks_tab[9] = {
-    (int *)map_marks_w1,
-    (int *)map_marks_w2,
-    (int *)map_marks_w3,
-    (int *)map_marks_w4,
-    (int *)map_marks_w5,
-    (int *)map_marks_w6,
-    (int *)map_marks_w7,
-    (int *)map_marks_w8,
-    (int *)map_marks_w9
+int16 *map_marks_tab[9] = {
+    (int16 *)map_marks_w1,
+    (int16 *)map_marks_w2,
+    (int16 *)map_marks_w3,
+    (int16 *)map_marks_w4,
+    (int16 *)map_marks_w5,
+    (int16 *)map_marks_w6,
+    (int16 *)map_marks_w7,
+    (int16 *)map_marks_w8,
+    (int16 *)map_marks_w9
 };
-int map_enter_path[67] = {
+int16 map_enter_path[67] = {
     0x0001, 0x0000, 0x0000, 0x0002, 0x0000, 0x0000, 0x0003, 0x0000,
     0x0000, 0x0004, 0x0000, 0x0000, 0x0005, 0x0000, 0x0000, 0x0006,
     0x0000, 0x0000, 0x0007, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
@@ -406,7 +406,7 @@ int map_enter_path[67] = {
 };
 unsigned char protect_state = 0x00;
 char protect_state_pad = 0x00;
-int title_wait_seed = 0x1E61;
+int16 title_wait_seed = 0x1E61;
 /* @@DATA_END */
 
 /* ====================================================================================================
@@ -556,7 +556,7 @@ void password_show(void)
     draw_page_set(0);
     the_io_ptr = iobuf;
     fd = file_open(3, 4);
-    file_read(fd, the_io_ptr, (long)PIC_HDR, 0);
+    file_read(fd, the_io_ptr, (int32)PIC_HDR, 0);
     file_close(fd);
     if (video_mode == VIDEO_EGA) {
         g_palette_of_pic = (struct s_pal *)the_io_ptr;
@@ -612,7 +612,7 @@ void password_enter(void)
     draw_page_set(0);
     the_io_ptr = iobuf;
     fd = file_open(3, 4);
-    file_read(fd, the_io_ptr, (long)PIC_HDR, 0);
+    file_read(fd, the_io_ptr, (int32)PIC_HDR, 0);
     file_close(fd);
     if (video_mode == VIDEO_EGA) {
         g_palette_of_pic = (struct s_pal *)the_io_ptr;
@@ -685,7 +685,7 @@ void gameover_show(void)
     draw_page_set(0);
     the_io_ptr = iobuf;
     fd = file_open(3, 4);
-    file_read(fd, the_io_ptr, (long)PIC_HDR, 0);
+    file_read(fd, the_io_ptr, (int32)PIC_HDR, 0);
     file_close(fd);
     if (video_mode == VIDEO_EGA) {
         g_palette_of_pic = (struct s_pal *)the_io_ptr;
@@ -784,7 +784,7 @@ void ball_calc_rect(void)
    animframes[]. */
 void tileanim_step(void)
 {
-    int *q;
+    int16 *q;
     struct s_animslot *p;
     register unsigned char i;
 
@@ -811,7 +811,7 @@ void tileanim_step(void)
 /* The same for the 4 wall animation slots, with wallframes[]. */
 void wallanim_step(void)
 {
-    int *q;
+    int16 *q;
     struct s_animslot *p;
     register unsigned char i;
 
@@ -1169,7 +1169,7 @@ void ball_wall_r_end(void)
 void ball_stuck_r_wait(void)
 {
     unsigned char nframes, ticks;
-    int *sprites;
+    int16 *sprites;
 
     nframes = 0x0B;
     ticks = 5;
@@ -1196,7 +1196,7 @@ void ball_unstick_l(void)
 void ball_stuck_l_wait(void)
 {
     unsigned char nframes, ticks;
-    int *sprites;
+    int16 *sprites;
 
     nframes = 0x0B;
     ticks = 5;
@@ -1452,7 +1452,7 @@ void ball_rise_end(void)
 void ball_rest_wait(void)
 {
     unsigned char nframes, ticks;
-    int *sprites;
+    int16 *sprites;
 
     nframes = 0x21;
     ticks = 4;
@@ -1476,7 +1476,7 @@ void ball_hang_end(void)
 void ball_hang_wait(void)
 {
     unsigned char nframes, ticks;
-    int *sprites;
+    int16 *sprites;
 
     nframes = 0x25;
     ticks = 6;
@@ -1766,8 +1766,8 @@ void board_draw_bg(void)
 void board_draw(void)
 {
     unsigned char x, y, idx;
-    int *q1;
-    int *q2;
+    int16 *q1;
+    int16 *q2;
     struct s_animslot *p1;
     struct s_animslot *p2;
     register int v;
@@ -1824,8 +1824,8 @@ void board_draw(void)
                 wallanim_show();
             }
             if ((v = *(level_now->item + (y << 3) + x)) != 0) {
-                txt_sprite->x = ((int *)cellxy)[(x << 1) + (y << 3 << 1)];
-                txt_sprite->y = ((int *)cellxy)[(x << 1) + (y << 3 << 1) + 1];
+                txt_sprite->x = ((int16 *)cellxy)[(x << 1) + (y << 3 << 1)];
+                txt_sprite->y = ((int16 *)cellxy)[(x << 1) + (y << 3 << 1) + 1];
                 txt_sprite->spr = v + 0x179;
                 sprite_draw(b_glyph);
             }
@@ -1845,7 +1845,7 @@ void board_draw(void)
    and 8, the world's digit set in their names) read and unpacked into ptr_tiles, decbuf60 and bumbufv0. */
 void world_load(void)
 {
-    long n;
+    int32 n;
     unsigned char i;
     register int fd;
 
@@ -1887,7 +1887,7 @@ void world_load(void)
    iobuf, and tiles_cut on it. */
 void files_load_game(void)
 {
-    long n;
+    int32 n;
     register int fd;
 
     file_table_set(gamefiles);
@@ -1907,7 +1907,7 @@ void files_load_game(void)
    title_music. */
 void title_show(void)
 {
-    long n;
+    int32 n;
     unsigned char i;
     register int fd;
 
@@ -2074,7 +2074,7 @@ void sprites_setup(void)
 void screen_wipe(void)
 {
     unsigned char i, w, h;
-    int buf[50];
+    int16 buf[50];
     register unsigned j;
 
     blt_work->c0 = 0;
@@ -2121,7 +2121,7 @@ void screen_wipe(void)
    Returns 0, 1 or 3. */
 unsigned char menu_run(void)
 {
-    long n;
+    int32 n;
     unsigned char sel = 0;
     unsigned char res = 0xFF;
     unsigned char tab[3] = { 0xFF, 0xAA, 0 };
@@ -2220,7 +2220,7 @@ unsigned char menu_run(void)
    enters it (choiceno is the level, from 1); Esc gives the game up (gameend = FFh). */
 void map_run(void)
 {
-    long n;
+    int32 n;
     unsigned char done, i;
     unsigned char *pal;
     register int fd;
@@ -2517,7 +2517,7 @@ unsigned char world_all_done(void)
    picture, until a key; gameend = 1 and world_id = 1. */
 void game_won_show(void)
 {
-    long n;
+    int32 n;
     unsigned char i;
     register int fd;
 
@@ -2560,7 +2560,7 @@ void copy_protect(void)
 {
     unsigned char i, val, done, want;
     unsigned char tries = 0;
-    int tab1[16] = { 0, 0, 70, 79, 81, 147, 159, 168, 180, 179, 190, 196, 202, 203, 218, 225 };
+    int16 tab1[16] = { 0, 0, 70, 79, 81, 147, 159, 168, 180, 179, 190, 196, 202, 203, 218, 225 };
     unsigned char tab2[16] = { 0, 0, 4, 6, 7, 5, 15, 16, 24, 19, 28, 26, 25, 27, 17, 18 };
     register int fd, k;
 
@@ -2572,7 +2572,7 @@ void copy_protect(void)
     /* Only a palette is needed: the head of the level file as scratch, the question's own 16 colours over
        it. */
     fd = file_open(1, 4);
-    file_read(fd, decbuf60, (long)PIC_HDR, 0);   /* only the first 0x63 bytes, as a palette scratch */
+    file_read(fd, decbuf60, (int32)PIC_HDR, 0);  /* only the first 0x63 bytes, as a palette scratch */
     file_close(fd);
     if (video_mode == VIDEO_EGA) {
         g_palette_of_pic = (struct s_pal *)decbuf60;

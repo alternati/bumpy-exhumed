@@ -45,7 +45,7 @@ struct s_drawspr;
    page, and calls hiscore_list. */
 void hiscore_show(void)
 {
-    long n;
+    int32 n;
     unsigned char i;
     register int fd;
 
