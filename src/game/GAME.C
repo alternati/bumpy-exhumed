@@ -759,6 +759,7 @@ void password_enter(void)
     unsigned char col, row, ch, j, r, i;
     register int fd;
 
+    /* The screen uses the palette of game file 3 (only its head is read). */
     file_table_set(gamefiles);
     draw_page_set(0);
     the_io_ptr = iobuf;
@@ -774,6 +775,8 @@ void password_enter(void)
     palette_store(the_io_ptr, 0);
     palette_apply(0);
     vsync_wait();
+    /* The title line, drawn in sprite letters (sprite = character + 175h, 16 pixels a column; spaces are
+       skipped). */
     col = 0;
     row = 1;
     p = m1[0];
@@ -786,6 +789,7 @@ void password_enter(void)
             sprite_draw(b_glyph);
         col++;
     }
+    /* Six A's as the starting password, at row 10, columns 7 to 12. */
     col = 7;
     row = 0x0A;
     txt_sprite->y = row << 4;
@@ -796,6 +800,8 @@ void password_enter(void)
         sprite_draw(b_glyph);
         col++;
     }
+    /* password_input edits the six letters and returns the world the password opens, or 0: the world is
+       set and the verdict shown for three pauses. */
     if ((r = password_input(0x0A, 7)) != 0) {
         p = m2[0];
         world_id = r;
@@ -2657,10 +2663,13 @@ void copy_protect(void)
     unsigned char tab2[16] = { 0, 0, 4, 6, 7, 5, 15, 16, 24, 19, 28, 26, 25, 27, 17, 18 };
     register int fd, k;
 
+    /* Draw and write straight to the visible page; the random seed is title_wait_seed. */
     draw_page_set(0);
     text_page_set(0);
     file_table_set(levelfiles);
     rnd_seed(title_wait_seed);
+    /* Only a palette is needed: the head of the level file as scratch, the question's own 16 colours over
+       it. */
     fd = file_open(1, 4);
     file_read(fd, decbuf60, (long)PIC_HDR, 0);   /* only the first 0x63 bytes, as a palette scratch */
     file_close(fd);
@@ -2673,6 +2682,8 @@ void copy_protect(void)
         curlvl10->pal[i] = protect_pal[i];
     pal_from_level();
     tries = 0;
+    /* Up to three questions. Each picks one of 14 platforms at random (k = 2..15): tab1 is its sprite,
+       tab2 the number expected (from the manual, presumably). */
     while (tries < 3) {
         while ((k = rnd_word() & 0x0F) < 2)
             ;
@@ -2687,6 +2698,7 @@ void copy_protect(void)
         sprite_draw(b_glyph);
         text_at("Enter the platform number", 0x54, 0x87);
         num_text_draw(val, 2, 0x98, 0x96);
+        /* Left and right change the number (0 to 99), fire accepts it. */
         while (!done) {
             cmd = 0;
             input_poll();
@@ -2702,6 +2714,8 @@ void copy_protect(void)
             num_text_draw(val, 2, 0x98, 0x96);
             frames_wait(4);
         }
+        /* A wrong answer leaves protect_state at FFh (world_load then sends the player back to world 1)
+           and asks again; a right one ends the loop. */
         if (val != want) {
             text_at("ERROR", 0x8C, 0xA8);
             protect_state = 0xFF;
