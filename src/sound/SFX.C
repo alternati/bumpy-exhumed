@@ -80,6 +80,10 @@ void sfx_play(unsigned char effect)
 /* Sound effect a: a MIDI drum note (sound_dev == 4) or a PC-speaker sweep. */
 void sfx_out(unsigned char effect)
 {
+    /* On a MIDI device every effect is one drum note from the table drums. Otherwise the PC speaker plays
+       a sweep: snd_tone_sweep and snd_noise_sweep take a tick channel (always 2) and the sweep's numbers
+       (not all identified: see SPEAKER.ASM). Effects named elsewhere in the code: 3 the death, 8 a hop,
+       0Bh all items taken, 0Eh an item. */
     if (sound_dev == 4)
         midi_drum_on(drums[effect].note, drums[effect].vel);
     else

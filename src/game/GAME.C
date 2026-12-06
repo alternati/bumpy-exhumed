@@ -584,12 +584,15 @@ void game_run(void)
 {
     unsigned char c;
 
+    /* Once per program: the sprite sheet and the game's files. */
     sprites_setup();
     files_load_game();
 restart:    /* goto kept: the original jumps back here from inside the loop below; no structured form tried matched */
+    /* A new game: five lives, no score, the speed option at its first value. */
     gameend = 0;
     cur_life_ball = 5;
     s_game_score_cur = cur_speed_opt_no = 0;
+    /* The main menu until "play" (0): 1 shows the high scores, anything else (3) asks for a password. */
     while ((c = menu_run()) != 0) {
         if (c == 1)
             hiscore_show();
@@ -597,12 +600,15 @@ restart:    /* goto kept: the original jumps back here from inside the loop belo
             password_enter();
     }
     world_load();
+    /* One turn of this loop is one level: pick it on the world map, play it, then see how it ended. */
     while (!gameend) {
         map_run();
         if (gameend == 0xFF) {
             gameover_show();
             goto restart;
         }
+        /* The level picked: wipe the screen, build the board on page 1, copy it to page 0, put the ball
+           and the monster on it, show it and wait for a key. */
         the_stage = choiceno - 1;
         screen_wipe();
         level_setup();
@@ -614,6 +620,8 @@ restart:    /* goto kept: the original jumps back here from inside the loop belo
         page_flip(1);
         frames_wait(1);
         key_wait();
+        /* Before the first frame: compute both rectangles and save the background under the ball and the
+           monster, so that the first restore of the loop has something to put back. */
         ball_calc_rect();
         mon_calc_rect();
         ball_keep_rect();
@@ -626,7 +634,11 @@ restart:    /* goto kept: the original jumps back here from inside the loop belo
         ball_restore_bg();
         ball_calc_rect();
         mon_calc_rect();
+        /* The frame loop, until the game ends, the ball dies or the level is finished. Order of a frame:
+           move (paths), animate (tiles, walls), erase the old ball and monster, redraw what changed, draw
+           them again, flip, wait, then keys and the monster's next choice. */
         while (gameend == 0 && balldead == 0 && g_finished_board == 0) {
+            /* One random word per frame for the monster's turns. */
             mon_roll = rnd_word();
             ball_keep_rect();
             mon_keep_rect();
@@ -636,6 +648,8 @@ restart:    /* goto kept: the original jumps back here from inside the loop belo
             mon_calc_rect();
             tileanim_step();
             wallanim_step();
+            /* Drawing: backgrounds back, changed cells and animations, hit boxes, then the new backgrounds
+               are saved and both sprites drawn. */
             mon_restore_bg();
             ball_restore_bg();
             cell_refresh();
@@ -651,6 +665,8 @@ restart:    /* goto kept: the original jumps back here from inside the loop belo
             mon_draw();
             page_flip(1);
             speed_wait();
+            /* After the flip: walls that open one by one, the keys, the monster's direction, the catch
+               test, the blinking exit, and P (scan code 19h) for the pause. */
             wall_open_step();
             game_keys();
             mon_think();
@@ -659,6 +675,9 @@ restart:    /* goto kept: the original jumps back here from inside the loop belo
             if (key_down(0x19))
                 game_pause();
         }
+        /* The level is over. Out of lives: game over, then the high scores (the outer loop ends, and the
+           caller starts again). A finished world: the next one, with its password, or the end screen after
+           world 9. */
         if (gameend == 0xFF) {
             gameover_show();
             hiscore_show();
@@ -1867,6 +1886,7 @@ void board_draw(void)
     struct s_animslot *p2;
     register int v;
 
+    /* No animation is running; slot 0 of each kind is borrowed below to draw the still frames. */
     tanim_slot0 = 0;
     tanim_slot1 = 0;
     tanim_slot2 = 0;
@@ -1880,6 +1900,8 @@ void board_draw(void)
     the_on_wall = p2->state = 1;
     slot_next0 = p1->frame = 1;
     slot_next1 = p2->frame = 1;
+    /* The level's header: start and exit cells (stored from 1), the number of items, and the monster's
+       cell, turn odds, path and sprite set. */
     cell_ix = level_now->startcell;
     if (cell_ix)
         cell_ix--;
@@ -1891,6 +1913,8 @@ void board_draw(void)
     cur_mon_odds0 = cur_bum->monturn;
     g_monpath_cur = cur_bum->path;
     sprite_of_mon = monsprbase[cur_bum->monkind - 1];   /* the table counts from 1 */
+    /* The background first; then, cell by cell (8 x 6), the tile's first frame, the wall's first frame (a
+       wall hangs on the right of a cell: none in column 7) and the item's sprite (179h + item). */
     board_draw_save();
     for (y = 0; y < 6; y++)
         for (x = 0; x < 8; x++) {
@@ -1920,6 +1944,7 @@ void board_draw(void)
                 sprite_draw(b_glyph);
             }
         }
+    /* Give the two borrowed slots back. */
     p1->state = p1->frame = 0;
     p2->state = p2->frame = 0;
 }
@@ -2204,6 +2229,8 @@ unsigned char menu_run(void)
     unsigned char i;
     register int fd;
 
+    /* The menu picture is file 18 of the game's table: read, unpack, and for EGA take its palette map from
+       ega_map_menu. */
     fd = file_open(0x12, 4);
     n = file_read(fd, iobuf, gamefiles[18].size, 0);
     file_close(fd);
@@ -2213,6 +2240,7 @@ unsigned char menu_run(void)
         for (i = 0; i < 16; i++)
             g_palette_of_pic->map[i] = ega_map_menu[i];
     }
+    /* Draw the picture on page 1 with the arrow sprites as the sprite bank; no keys pending, no slow-down. */
     draw_page_set(0);
     txt_sprite->bank = far_arrow_spr_buf;
     cmd = s_slow_bits = 0;
@@ -2231,6 +2259,8 @@ unsigned char menu_run(void)
     blit_mem_to_page(blt_work);
     palette_store(iobuf, 0);
     palette_apply(0);
+    /* Until a line is chosen: show the current speed word, flip, copy the clean page back and draw the
+       arrow at the selected line (16 pixels apart from y = 70h). */
     while (res == 0xFF) {
         blt_work->img = menu_speed_imgs[cur_speed_opt_no];
         blt_work->sx = 0;
@@ -2249,6 +2279,8 @@ unsigned char menu_run(void)
         txt_sprite->y = (sel << 4) + 0x70;
         sprite_draw(b_glyph);
         vsync_wait();
+        /* Up and down move the arrow over lines 0 to 3. Fire: lines 0 (play), 1 (high scores) and 3
+           (password) end the menu with their number; line 2 steps the speed option 0, 1, 2. */
         input_poll();
         if ((cmd & 1) && sel != 0)
             sel--;
@@ -2269,9 +2301,12 @@ unsigned char menu_run(void)
             }
         }
         cmd = 0;
+        /* Wait until the stick or key is released, so that one press is one step. */
         while (joy_test(0))
             ;
     }
+    /* The speed option becomes a bit pattern (FFh, AAh, 0) that speed_wait reads; back to the game's
+       sprite sheet and page. */
     s_slow_bits = tab[cur_speed_opt_no];
     txt_sprite->bank = game_sheet;
     draw_page_set(1);
@@ -2290,10 +2325,13 @@ void map_run(void)
     unsigned char *pal;
     register int fd;
 
+    /* No slow-down on the map (the bits are put back at the end), no keys pending. */
     done = 0;
     last_sel = s_slow_bits;
     s_slow_bits = 0;
     cmd = 0;
+    /* The world's map picture is file world_id + 7: read, unpack, and for EGA take the world's palette
+       map. */
     file_table_set(gamefiles);
     fd = file_open(world_id + 7, 4);
     n = file_read(fd, iobuf, gamefiles[world_id + 7].size, 0);
@@ -2305,6 +2343,7 @@ void map_run(void)
         for (i = 0; i < 16; i++)
             g_palette_of_pic->map[i] = pal[i];
     }
+    /* Draw the picture on page 1, then the score, the lives and the marks of the levels already done. */
     screen_wipe();
     blt_work->img = (unsigned char *)iobuf + PIC_HDR;
     blt_work->sx = 0;
@@ -2321,6 +2360,8 @@ void map_run(void)
     num_text_draw(s_game_score_cur, 7, 1, 8);
     lives_draw();
     map_marks_draw();
+    /* The ball stands where it was left on the map (sprite 21h): draw it on page 0, show the page, and
+       save the background under it for the moves. */
     choiceno = kept_choice_cur;
     palette_store(iobuf, 0);
     the_bx_cur = map_xpos_cur;
@@ -2336,6 +2377,8 @@ void map_run(void)
     ball_save_bg();
     ball_keep_rect();
     map_entry_set();
+    /* The arrows move the ball from level to level along the map's links; fire enters the level under it
+       (map_enter_level says whether it may); Esc (scan code 1) ends the game. */
     while (!done) {
         input_poll();
         if (cmd & 1)
