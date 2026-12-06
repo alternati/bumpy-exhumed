@@ -22,15 +22,15 @@ def nums(name, kind=r'unsigned char'):
 tileframe0 = [int(x, 16) for x in re.findall(r'0x[0-9A-F]+', nums(names.TILE_FRAME0))]
 wallframe0 = [int(x, 16) for x in re.findall(r'0x[0-9A-F]+', nums(names.WALL_FRAME0))]
 def frametab(arr, name):
-    flat = [int(x, 16) for x in re.findall(r'0x[0-9A-F]+', nums(arr + r'\[\d+\]', r'int'))]
+    flat = [int(x, 16) for x in re.findall(r'0x[0-9A-F]+', nums(arr + r'\[\d+\]', r'u?int(?:16)?'))]
     pairs = [(flat[i], flat[i + 1]) for i in range(0, len(flat), 2)]
     ptrs = []
-    for x in nums(r'\*' + name, r'int').replace('\n', ' ').split(','):
+    for x in nums(r'\*' + name, r'u?int(?:16)?').replace('\n', ' ').split(','):
         x = x.strip()
         m = re.match(arr + r'\[(\d+)\]', x)
         ptrs.append(pairs[int(m.group(1))] if m else None)
     return ptrs
-wf = re.search(r'int \*' + names.WALL_FRAME_PTRS + r'\[\d+\] = \{\s*[^,]*,\s*(\w+)\[', src).group(1)
+wf = re.search(r'u?int(?:16)? \*' + names.WALL_FRAME_PTRS + r'\[\d+\] = \{\s*[^,]*,\s*(\w+)\[', src).group(1)
 animframes = frametab(names.TILE_FRAMES, names.TILE_FRAME_PTRS)
 wallframes = frametab(wf, names.WALL_FRAME_PTRS)
 def image(n):
