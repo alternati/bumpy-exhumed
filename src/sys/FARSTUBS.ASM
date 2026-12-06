@@ -66,10 +66,12 @@ _kbd_flush_far	endp
 ; C-callable wrappers for segment 0AB9h: the arguments go in registers
 ; (a byte in AL, a word in AX or BX, a long in DX:AX).
 		public	_text_char_w
+; stack arguments of _text_char_w
+a_ch	=	4	; character
 _text_char_w	proc	near
 		push	bp
 		mov	bp,sp
-		mov	al,[bp+4]
+		mov	al,[bp+a_ch]
 		pop	bp
 		call	_text_char_w_far
 		ret
@@ -82,22 +84,27 @@ _text_widest_char	proc	near
 _text_widest_char	endp
 
 		public	_text_colors_set
+; stack arguments of _text_colors_set
+a_fg	=	4	; foreground colour
+a_bg	=	6	; background colour
 _text_colors_set	proc	near
 		push	bp
 		mov	bp,sp
-		mov	ax,[bp+4]
-		mov	dx,[bp+6]
+		mov	ax,[bp+a_fg]
+		mov	dx,[bp+a_bg]
 		pop	bp
 		call	_text_colors_set_far
 		ret
 _text_colors_set	endp
 
 		public	_font_set
+; stack arguments of _font_set
+a_font	=	4	; far pointer to the font
 _font_set	proc	near
 		push	bp
 		mov	bp,sp
-		mov	dx,[bp+6]
-		mov	ax,[bp+4]
+		mov	dx,[bp+a_font+2]
+		mov	ax,[bp+a_font]
 		pop	bp
 		call	_font_set_far
 		ret
@@ -122,76 +129,94 @@ _text_reset	proc	near
 _text_reset	endp
 
 		public	_text_putc
+; stack arguments of _text_putc
+a_ch	=	4	; character
 _text_putc	proc	near
 		push	bp
 		mov	bp,sp
-		mov	al,[bp+4]
+		mov	al,[bp+a_ch]
 		pop	bp
 		call	_text_putc_far
 		ret
 _text_putc	endp
 
 		public	_text_print
+; stack arguments of _text_print
+a_str	=	4	; far pointer to a zero-terminated string
 _text_print	proc	near
 		push	bp
 		mov	bp,sp
-		mov	dx,[bp+6]
-		mov	ax,[bp+4]
+		mov	dx,[bp+a_str+2]
+		mov	ax,[bp+a_str]
 		pop	bp
 		call	_text_print_far
 		ret
 _text_print	endp
 
 		public	_text_page_set
+; stack arguments of _text_page_set
+a_page	=	4	; page number, 0 or 1
 _text_page_set	proc	near
 		push	bp
 		mov	bp,sp
-		mov	bx,[bp+4]
+		mov	bx,[bp+a_page]
 		pop	bp
 		call	_text_page_set_far
 		ret
 _text_page_set	endp
 
 		public	_text_window_set
+; stack arguments of _text_window_set
+a_left	=	4
+a_top	=	6
+a_right	=	8
+a_bottom	=	0Ah
 _text_window_set	proc	near
 		push	bp
 		mov	bp,sp
-		mov	ax,[bp+4]
-		mov	bx,[bp+6]
-		mov	cx,[bp+8]
-		mov	dx,[bp+0Ah]
+		mov	ax,[bp+a_left]
+		mov	bx,[bp+a_top]
+		mov	cx,[bp+a_right]
+		mov	dx,[bp+a_bottom]
 		pop	bp
 		call	_text_window_set_far
 		ret
 _text_window_set	endp
 
 		public	_text_goto
+; stack arguments of _text_goto
+a_x	=	4
+a_y	=	6
 _text_goto	proc	near
 		push	bp
 		mov	bp,sp
-		mov	ax,[bp+4]
-		mov	dx,[bp+6]
+		mov	ax,[bp+a_x]
+		mov	dx,[bp+a_y]
 		pop	bp
 		call	_text_goto_far
 		ret
 _text_goto	endp
 
 		public	_text_line_h_set
+; stack arguments of _text_line_h_set
+a_h	=	4	; line height
 _text_line_h_set	proc	near
 		push	bp
 		mov	bp,sp
-		mov	al,[bp+4]
+		mov	al,[bp+a_h]
 		pop	bp
 		call	_text_line_h_set_far
 		ret
 _text_line_h_set	endp
 
 		public	_text_str_w
+; stack arguments of _text_str_w
+a_str	=	4	; far pointer to a zero-terminated string
 _text_str_w	proc	near
 		push	bp
 		mov	bp,sp
-		mov	dx,[bp+6]
-		mov	ax,[bp+4]
+		mov	dx,[bp+a_str+2]
+		mov	ax,[bp+a_str]
 		pop	bp
 		call	_text_str_w_far
 		ret

@@ -45,15 +45,19 @@ _rect_fill	endp
 
 ; unpack_chunks(three two-word arguments): di:si, bx:ax, dx:cx, calls UNPACK's _unpack_chunks_far.
 		public	_unpack_chunks
+; stack arguments of _unpack_chunks
+a_buf	=	4	; far pointer to the buffer
+a_len	=	8	; long: packed length
+a_size	=	0Ch	; long: buffer capacity
 _unpack_chunks	proc	near
 		push	bp
 		mov	bp,sp
-		mov	di,[bp+6]
-		mov	si,[bp+4]
-		mov	bx,[bp+0Ah]
-		mov	ax,[bp+8]
-		mov	dx,[bp+0Eh]
-		mov	cx,[bp+0Ch]
+		mov	di,[bp+a_buf+2]
+		mov	si,[bp+a_buf]
+		mov	bx,[bp+a_len+2]
+		mov	ax,[bp+a_len]
+		mov	dx,[bp+a_size+2]
+		mov	cx,[bp+a_size]
 		pop	bp
 		call	far ptr _unpack_chunks_far
 		ret
