@@ -270,17 +270,58 @@ def globals_of(func):
 DS0_IMAGE = 0x103B0         # DS:0's offset in the load image (C0's string, DS:4, is at 103B4h)
 
 
-def exit_ip(func, exe=None):
-    """the IP of FUNC's epilogue: its last `mov sp,bp` (8B E5), else its last `pop bp; ret` (5D C3)"""
+def hold_point(func, exe=None):
+    """(IP, KIND) of the place to hold FUNC near its exit with a two-byte break, or None.
+    KIND 'frame': its last `mov sp,bp` (8B E5); 'pop-ret': its last `pop bp; ret` (5D C3).
+    A function without a frame (the assembly modules): its code is decoded from its start (Exhume's
+    decoder, iced_x86) and its last near ret is taken. A break on the ret itself would overwrite the byte after
+    it (b: refuses it), so:
+      'pair'    the one-byte instruction before the ret, when nothing jumps to the ret: the break covers
+                exactly that instruction and the ret (SP is one pop short of the return address if it is a pop);
+      'before'  the instruction before the ret when it has two bytes or more: the game is held before it runs
+                (for `call far X; ret` thunks that is before the call, the frame of the caller still as it
+                was), and an exit that jumps straight to the ret is not caught;
+      'before2' as 'before', one instruction earlier, when the one before the ret is a single byte and
+                something jumps to the ret.
+    None: no near ret, a ret that is the function's first instruction, or no such instruction."""
     import bisect
     fn = functions(); ip = {v: k for k, v in fn.items()}.get(func)
     if ip is None: return None
     starts = sorted(fn); k = bisect.bisect_right(starts, ip); end = starts[k] if k < len(starts) else 0x10000
     t = open(exe or EXE, 'rb').read()[HEADER + ip:HEADER + end]
     i = t.rfind(b'\x8b\xe5')
-    if i < 0: i = t.rfind(b'\x5d\xc3')
-    if i < 0: i = t.rfind(b'\xc3')            # No BP frame: its ret (SP then points at the return IP)
-    return ip + i if i >= 0 else None
+    if i >= 0: return ip + i, 'frame'
+    i = t.rfind(b'\x5d\xc3')
+    if i >= 0: return ip + i, 'pop-ret'
+    try: import iced_x86
+    except ImportError:               # the play tools run under the system python; the decoder is in Exhume's venv
+        import glob
+        sys.path += glob.glob(os.path.join(os.path.expanduser(os.environ.get('EXHUME', '~/Exhume')), '.venv', 'lib', 'python*', 'site-packages'))
+    from iced_x86 import Decoder, Mnemonic, OpKind
+    dec = Decoder(16, t, ip=ip); ins = []; targets = set()
+    while dec.can_decode:
+        x = dec.decode()
+        if x.is_invalid: break
+        ins.append(x)
+        if x.op_count and x.op0_kind == OpKind.NEAR_BRANCH16: targets.add(x.near_branch16)
+    rets = [n for n, x in enumerate(ins) if x.mnemonic == Mnemonic.RET and x.len == 1]
+    while rets and rets[-1] > 0 and ins[rets[-1] - 1].mnemonic == Mnemonic.RET: rets.pop()    # `ret; ret`: the first one
+    if not rets or rets[-1] == 0: return None
+    n = rets[-1]; ret, prev = ins[n], ins[n - 1]
+    if prev.len == 1:
+        if prev.mnemonic in (Mnemonic.RETF, Mnemonic.IRET): return None
+        if ret.ip not in targets: return prev.ip, 'pair'
+        if n >= 2 and ins[n - 2].len >= 2: return ins[n - 2].ip, 'before2'
+        return None
+    return prev.ip, 'before'
+
+
+def exit_ip(func, exe=None):
+    """the IP of FUNC's hold point near its exit (hold_point): its last `mov sp,bp` (8B E5), else its last
+    `pop bp; ret` (5D C3); for a function without a frame, a two-byte place before its last ret
+    (an earlier pass's fallback, the bare ret itself, is what b: refuses)"""
+    h = hold_point(func, exe)
+    return h[0] if h else None
 
 
 def fifo_step(fifo, line):
