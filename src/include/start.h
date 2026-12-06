@@ -1,4 +1,4 @@
-/* start.h: start-up, the title, the level files (T0203). */
+/* start.h: start-up, the title, the level files (STARTUP). */
 #ifndef START_H
 #define START_H
 
@@ -6,7 +6,7 @@ struct s_decor;
 struct s_level;
 struct s_obj;
 
-/* T0203.C */
+/* STARTUP.C */
 extern struct s_decor *curlvl10;
 extern struct s_decor *boardsr0;
 extern void *decbuf60;

@@ -1,9 +1,9 @@
 KIND = 'struct'; TAG = 's_animslot'; HEADER = 'bumpy.h'
-TEXT = r'''/* a sprite to draw (txt_sprite, the_mon_spr, hud_icons; S0CEC's sprite_list_prep_far): at (x, y), sprite spr of the far
+TEXT = r'''/* a sprite to draw (txt_sprite, the_mon_spr, hud_icons; SPRITES's sprite_list_prep_far): at (x, y), sprite spr of the far
    pointer table bank; flip draws it mirrored; pad holds the engine's flag byte (0x0B),
    the sprite data pointer (0x0C) and two header words (0x10); hx, hy is the hotspot (likely).
    The engine also writes past 0x18, so the blocks behind it are larger.
-   The flag bits at 0x0A, as S0CEC's EGA/VGA code tests them: shown (80h): drawn at all, a
+   The flag bits at 0x0A, as SPRITES's EGA/VGA code tests them: shown (80h): drawn at all, a
    sprite with it clear is skipped (also the CGA and Tandy culls); swap23 (40h): ega_spr_draw takes
    the plane patterns 1, 2, 8, 4 for 1, 2, 4, 8: planes 2 and 3 change places (other colours); flip
    (20h): mirrored about the hotspot, and sprite_list_prep_far mirrors the image; snap8 (01h): x is

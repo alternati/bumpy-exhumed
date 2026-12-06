@@ -32,7 +32,7 @@ def names(words):
 def main(argv):
     taken = {l.split('\t')[0].lstrip('_') for l in open(os.path.join(ROOT, 'symbols.tsv'), encoding='latin1') if '\t' in l}
     import re, glob                                 # any identifier of the sources is taken too (a field, a local)
-    for q in glob.glob(os.path.join(ROOT, 'src', '*.[CcHh]')) + glob.glob(os.path.join(ROOT, 'src', 'include', '*')) + glob.glob(os.path.join(ROOT, 'src', '*.ASM')):
+    for q in glob.glob(os.path.join(ROOT, 'src', '**', '*.[CcHh]'), recursive=True) + glob.glob(os.path.join(ROOT, 'src', '**', '*.ASM'), recursive=True):
         taken |= set(re.findall(r'[A-Za-z_]\w*', open(q, encoding='latin1').read()))
     rc = 0
     for path in argv:

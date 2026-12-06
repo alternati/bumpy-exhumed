@@ -36,7 +36,7 @@ NOT_LOOKUPS = ('exit', 'wb')
 # sessions as a hold falls at another point of the page flip or the timer ticks (tracediff --names
 # --clock skips them). In a TLINK map's publics: rect_queue's span holds the page table screen_pages/screen_pages_seg
 # (A000h/A200h, swapped by each flip); tick_channels the 6 tick channels and the tick counters (54F6h on);
-# draw_base_seg the draw page; blit_dst_seg and page_blit_req page segments (S0CEC, S0AB9G).
+# draw_base_seg the draw page; blit_dst_seg and page_blit_req page segments (SPRITES, GFXTEXT).
 CLOCK = ('rect_queue', 'tick_channels', 'tick_channels_ptr', 'tick_counters', 'draw_base_seg', 'blit_dst_seg', 'page_blit_req', '_StartTime')   # and the C runtime's start time
 VIDEO_MODE = 'video_mode'              # The mode the video menu chose, 0..5
 ASM_PAIR = 'joy_stick_bits'    # Assembly functions without a frame that the menus call every

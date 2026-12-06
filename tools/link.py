@@ -6,8 +6,8 @@
 Stage 4 first link. BUMPY has no overlays, so this is much smaller than Exhume's
 examples/uw2/link.py:
   - module order: C0C.OBJ (stock, from the toolchain), then the units of map/units.tsv in
-    their order (code units by load address; the data-only files go between T5C87 and T7120,
-    so that their _DATA lands at DS:25AE, 37BE and 4C40, after T5C87's and before T7120's);
+    their order (code units by load address; the data-only files go between STEPS and DISKIO,
+    so that their _DATA lands at DS:25AE, 37BE and 4C40, after STEPS's and before DISKIO's);
   - library: CC.LIB (the compact-model C library), searched by TLINK;
   - nothing is extracted from the EXE yet: SEG103A (16 bytes between the code and DGROUP) and
     any DGROUP gap no object fills come out of the link however TLINK lays them out, and
@@ -23,26 +23,26 @@ sys.path.insert(0, os.path.join(EXHUME, 'tools'))
 import config
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATA_AFTER = 'T5C87'          # the data-only files' _DATA follows this file's
+DATA_AFTER = 'STEPS'          # the data-only files' _DATA follows this file's
 
 
 def module_order():
     units = [l.split('\t') for l in open(os.path.join(ROOT, 'map', 'units.tsv'))
              if l.strip() and not l.startswith('#')]
     code = [u[0] for u in units if u[1] in ('c', 'asm')]
-    data = [u[0] for u in units if u[1] == 'data' and u[0].startswith('DATA')]
+    data = [u[0] for u in units if u[1] == 'data' and u[0] in ('GAMEDAT1', 'GAMEDAT2', 'ANIMSLOT')]   # By name (were DATA*); SEG103A is not a module
     i = code.index(DATA_AFTER) + 1
     order = code[:i] + data + code[i:]
     # The asm modules' _DATA fixes their interleaving (the code order does not: every A
     # module adds to _TEXT and every S module is its own segment, each placed in order of first
-    # sight). A80AC 557A-5673, A927C 5674, S0CE5 5676, S0CEC 567C-683D, A93B8 683E, S102C 6840,
-    # S1036 68A2-6981, then CC.LIB's from 6982.
-    # S0AB9 4DCC, S0C28 4DF6, S0CD5 529C, A7B4A 5492, S0CDA 5536 (second agent)
-    # Seg 0AB9h is seven modules S0AB9, S0AB9B-G (paragraph pads between their code), each
+    # sight). MUSIC 557A-5673, MOUSE 5674, RANDOM 5676, SPRITES 567C-683D, SPEAKER 683E, SNDMENU 6840,
+    # VSYNC 68A2-6981, then CC.LIB's from 6982.
+    # GFXRECT 4DCC, UNPACK 4DF6, DOSMEM 529C, GFXSTUBS 5492, HUGEPTR 5536 (second agent)
+    # Seg 0AB9h is seven modules GFXRECT, GFXMODE..GFXTEXT (paragraph pads between their code), each
     # with its own _DATA; this order places every _DATA (identical link)
-    tail = ['A7532', 'S0AB9', 'S0C28', 'S0AB9B', 'S0CD5', 'A7B4A', 'S0CDA', 'S0AB9C', 'S0AB9D',
-            'A808E', 'A80AC', 'A927C', 'S0CE5', 'S0AB9E', 'S0AB9F', 'S0CEC', 'A93B8', 'S102C',
-            'S0AB9G', 'S1036', 'A97A4']
+    tail = ['JOYKEY', 'GFXRECT', 'UNPACK', 'GFXMODE', 'DOSMEM', 'GFXSTUBS', 'HUGEPTR', 'GFXBLTMM', 'GFXBLTMP',
+            'MEMSTUBS', 'MUSIC', 'MOUSE', 'RANDOM', 'GFXBLTPM', 'GFXBLTPP', 'SPRITES', 'SPEAKER', 'SNDMENU',
+            'GFXTEXT', 'VSYNC', 'FARSTUBS']
     order = [m for m in order if m not in tail] + tail
     assert sorted(order) == sorted(code[:i] + data + code[i:])
     return order
@@ -104,7 +104,7 @@ def main(a):
         # of src/ (edit a copy, never the matched tree). Nothing is compared.
         import glob, modding
         srcdir = a[a.index('--src') + 1] if '--src' in a else cfg.src
-        srcs = [p for m in mods for p in glob.glob(os.path.join(srcdir, m + '.*'))
+        srcs = [p for m in mods for p in glob.glob(os.path.join(srcdir, '**', m + '.*'), recursive=True)
                 if p.upper().endswith(('.C', '.ASM'))]
         changed = modding.changed_sources(cfg, base, os.path.join(cfg.build, 'MODLINK', 'src'), srcs,
                                           'run the exact link (tools/link.py) once while every source matches')
@@ -119,8 +119,8 @@ def main(a):
         files.append(p)
     linkdir = os.path.join(cfg.build, 'LINK'); os.makedirs(linkdir, exist_ok=True)
     batch = []
-    # (an earlier pass's _BSS placeholder DS:75EE-7919 is gone: T0203 defines it)
-    # (the 00 at 0x711F is the alignment of DATA4C40's empty _TEXT, an assembly module)
+    # (an earlier pass's _BSS placeholder DS:75EE-7919 is gone: STARTUP defines it)
+    # (the 00 at 0x711F is the alignment of ANIMSLOT's empty _TEXT, an assembly module)
     for lo, hi, after in GAPS:
         g = f'G{lo:04X}'
         open(os.path.join(linkdir, g + '.ASM'), 'w', newline='').write(gap_module(cfg, lo, hi))
@@ -156,7 +156,7 @@ def main(a):
         import glob, modding
         objs = {}
         for m in mods:
-            src = [p for p in glob.glob(os.path.join(cfg.src, m + '.*')) if p.upper().endswith(('.C', '.ASM'))]
+            src = [p for p in glob.glob(os.path.join(cfg.src, '**', m + '.*'), recursive=True) if p.upper().endswith(('.C', '.ASM'))]
             objs[m] = (cfg.obj(m), src[0], None)
         modding.write_snapshot(cfg, base, objs)
         print(f'snapshot for the modding build: {base}')

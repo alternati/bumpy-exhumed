@@ -10,7 +10,7 @@ over the data of sprite 473 (660 bytes, used as scratch room) and the monster's 
 then each group's bytes in the order B0 B4 B1 B5 B2 B6 B3 B7. sprite_draw's sprite_list_prep_far then
 unpacks it into spr_work_buf at every draw and leaves the buffer's address in the record (+0Ch). The tool
 reads the unpacked image back from the game's memory:
-  - flags 80h (no flip): every group of 8 bytes is 00 00 00 00 00 0F 00 00. S0CEC's unpack_noflip_group (was L3003) loads the control
+  - flags 80h (no flip): every group of 8 bytes is 00 00 00 00 00 0F 00 00. SPRITES's unpack_noflip_group (was L3003) loads the control
     byte into CL and tests the carries of `shl cx,1`, which are CH's bits (the group count's high byte, 0):
     no image byte is read. The 0Fh is the control byte's bits 4..1, shifted into CH and stored where the
     group's fourth odd byte belongs (on screen: a block 4 pixels wide). Likely an original bug.

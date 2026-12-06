@@ -1,8 +1,8 @@
-/* music.h: the MIDI/AdLib music player (A80AC). */
+/* music.h: the MIDI/AdLib music player (MUSIC). */
 #ifndef MUSIC_H
 #define MUSIC_H
 
-/* A80AC.ASM */
+/* MUSIC.ASM */
 void blit_mem_to_mem(void *);
 void blit_mem_to_page(void *);
 void midi_drum_on(int, int);

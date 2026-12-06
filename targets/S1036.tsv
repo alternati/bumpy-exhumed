@@ -1,7 +1,0 @@
-# segment S1036 base 0x11560 size 0x33 org 0x0
-# asm unit at 1036:0000-0032 (map/units.tsv); names are listing-style placeholders
-vsync_wait_far	sub_20360	0x0	0x15
-vsync_wait_crt	sub_20375	0x15	0xE
-vsync_none_tandy	sub_20383	0x23	0x1
-vsync_none_mcga	sub_20384	0x24	0x1
-vsync_wait_mono	sub_20385	0x25	0xE

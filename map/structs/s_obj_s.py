@@ -1,5 +1,5 @@
 KIND = 'struct'; TAG = 's_obj'; HEADER = 'bumpy.h'
-TEXT = r'''/* a blit descriptor (T0203's blitdesc), 0x26 bytes, read by blt_setup/blt_set_ptrs (S0AB9B.ASM). It copies
+TEXT = r'''/* a blit descriptor (STARTUP's blitdesc), 0x26 bytes, read by blt_setup/blt_set_ptrs (GFXMODE.ASM). It copies
    a cw x ch rectangle, in cells of 16 x 8 pixels, from (sx, sy) of the source to (x, y) of the
    destination. The four entry points pick the ends:
      blit_mem_to_mem  memory img -> memory dst        blit_mem_to_page  memory img -> screen page dpage

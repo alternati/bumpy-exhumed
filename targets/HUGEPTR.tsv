@@ -1,0 +1,5 @@
+# segment HUGEPTR base 0xDFA0 size 0xA9 org 0x0
+# asm unit at 0CDA:0000-00A8 (map/units.tsv); names are listing-style placeholders
+farptr_add_far	sub_1CDA0	0x0	0x45
+farptr_sub_far	sub_1CDE5	0x45	0x44
+farptr_norm_far	sub_1CE29	0x89	0x20

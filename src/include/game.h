@@ -1,4 +1,4 @@
-/* game.h: the game: the board, the ball, the monster, drawing them (T0BF9). */
+/* game.h: the game: the board, the ball, the monster, drawing them (GAME). */
 #ifndef GAME_H
 #define GAME_H
 
@@ -8,7 +8,7 @@ struct s_level;
 struct s_obj;
 struct s_pal;
 
-/* T0BF9.C */
+/* GAME.C */
 void ball_path_handler(void);
 char life_lose(void);
 void ball_land_keys(void);

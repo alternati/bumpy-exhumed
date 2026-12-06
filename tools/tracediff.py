@@ -1,5 +1,5 @@
 """Compare two traces of exact steps: play_pretty --hold --steps N --exact --trace FILE writes
-one line a main-loop pass: `pass<TAB>held<TAB>T0BF9's _BSS (DS:791A-A1B3) in hex`. Two builds stepped the
+one line a main-loop pass: `pass<TAB>held<TAB>GAME's _BSS (DS:791A-A1B3) in hex`. Two builds stepped the
 same way (same keys at the same passes) should give the same trace; this prints the first passes that
 differ and the variables (symbols.tsv names) whose bytes differ.
 
@@ -34,7 +34,7 @@ def load(p):
 
 
 def load_ds(p, mp=None):
-    """[(pass, held, DS bytes from DS:0004 to the end of T0BF9's _BSS)] of a trace whose lines carry
+    """[(pass, held, DS bytes from DS:0004 to the end of GAME's _BSS)] of a trace whose lines carry
     the _DATA field (play_pretty writes it); the _BSS start from the build's map MP, else DS:791A"""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import frames
     lo = frames.map_bss(mp)[0] if mp else BASE; out = []
@@ -49,7 +49,7 @@ def load_ds(p, mp=None):
 def by_name(argv):
     """--names A.tsv B.tsv [--map-a MAP] [--map-b MAP] [--all]: compare the traces variable by
     variable, by name: each side's DS offsets from its own map (a modding build that moved data), else
-    symbols.tsv; _DATA too (the hit boxes), not only T0BF9's _BSS"""
+    symbols.tsv; _DATA too (the hit boxes), not only GAME's _BSS"""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import frames
     opt = lambda k: argv[argv.index(k) + 1] if k in argv else None
     ma, mb = opt('--map-a'), opt('--map-b')
@@ -96,7 +96,7 @@ def main(argv):
         return 0
     if argv[:1] == ['--names']: return by_name(argv[1:])
     if argv[:1] == ['--golden']:
-        print('# Pass, held, SHA-1 of T0BF9\'s _BSS (DS:791A-A1B3) at the hold (tools/tracediff.py)')
+        print('# Pass, held, SHA-1 of GAME\'s _BSS (DS:791A-A1B3) at the hold (tools/tracediff.py)')
         for p, h, b in load(argv[1]): print(f'{p}\t{h}\t{sha(b).hex()}')
         return 0
     A, B = load(argv[0]), load(argv[1]); every = '--all' in argv; diff = 0

@@ -1,12 +1,12 @@
-/* blit.h: the blitter and bit-plane routines (seg 0AB9h, S0CEC) and their C wrappers
-   (A93B8). */
+/* blit.h: the blitter and bit-plane routines (seg 0AB9h, SPRITES) and their C wrappers
+   (SPEAKER). */
 #ifndef BLIT_H
 #define BLIT_H
 
-/* S0AB9B.ASM */
+/* GFXMODE.ASM */
 extern int video_mode;
 
-/* A93B8.ASM */
+/* SPEAKER.ASM */
 void blit_page_to_mem(void *);
 void blit_page_to_page(void *);
 void clip_rect_set(int, int, int, int);

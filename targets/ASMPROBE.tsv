@@ -1,0 +1,3 @@
+# segment ASMPROBE base 0xDE89 size 0xC7 org 0xA09
+# assembly segment at paragraph 0xC28, its last routine (seg+0A09); fingerprint probe for TASM
+sub_1CC89	sub_1CC89	0x0	0xC7

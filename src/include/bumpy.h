@@ -4,7 +4,7 @@
 #ifndef BUMPY_H
 #define BUMPY_H
 
-/* a blit descriptor (T0203's blitdesc), 0x26 bytes, read by blt_setup/blt_set_ptrs (S0AB9B.ASM). It copies
+/* a blit descriptor (STARTUP's blitdesc), 0x26 bytes, read by blt_setup/blt_set_ptrs (GFXMODE.ASM). It copies
    a cw x ch rectangle, in cells of 16 x 8 pixels, from (sx, sy) of the source to (x, y) of the
    destination. The four entry points pick the ends:
      blit_mem_to_mem  memory img -> memory dst        blit_mem_to_page  memory img -> screen page dpage
@@ -16,7 +16,7 @@
    c0-c3: four colour numbers of the pattern the rectangle fill uses (likely). */
 struct s_obj { int spage; void *img; int sx, sy, w, h, dpage; void *dst; int x, y, dstw, dsth, mode, cw, ch; unsigned char c0, c1, c2, c3; };
 
-/* s_obj.mode (from the handler table blt_mp_op_jt in S0AB9D.ASM): the raster operation in the low
+/* s_obj.mode (from the handler table blt_mp_op_jt in GFXBLTMP.ASM): the raster operation in the low
    byte, flags above it that the blitter clears after use */
 #define BLT_COPY    0
 #define BLT_MASKN   2       /* masked copy, mask inverted */
@@ -28,7 +28,7 @@ struct s_obj { int spage; void *img; int sx, sy, w, h, dpage; void *dst; int x, 
 #define BLT_SXHALF  0x200   /* source x + 1 byte (half a cell) */
 #define BLT_DXHALF  0x400   /* destination x + 1 byte */
 
-/* the level files of a world (T0203's levelfiles; world_load, buffers_alloc) */
+/* the level files of a world (STARTUP's levelfiles; world_load, buffers_alloc) */
 #define LEVELS_PER_WORLD 15     /* records in D1.DEC and D1.BUM: 2 + 15 * 0x32C = 0x2F96, 2 + 15 * 0xC2 = 0xB60 */
 #define LEVFILE_HDR 2           /* bytes before the first record of D1.DEC and D1.BUM (not read) */
 #define PAV_HDR     6           /* bytes before the pixels of the D1.PAV tile sheet (not read) */
@@ -36,9 +36,9 @@ struct s_obj { int spage; void *img; int sx, sy, w, h, dpage; void *dst; int x, 
 
 /* a picture header with its palette, 0x63 bytes (PIC_HDR): the first 0x63 bytes of every
    picture file (.VEC: title, password, score screens ...; the pixels follow at + PIC_HDR, see
-   T0BF9's `iobuf + PIC_HDR`) and one entry of the palette table (all_paltab, palette_table_set;
-   palette_entry_ofs in S0AB9B.ASM indexes it by n * 0x63). T0203's pals is the game's own.
-   hdr: 0x23 bytes no code reads (neither the C files nor the palette routines in S0AB9B.ASM).
+   GAME's `iobuf + PIC_HDR`) and one entry of the palette table (all_paltab, palette_table_set;
+   palette_entry_ofs in GFXMODE.ASM indexes it by n * 0x63). STARTUP's pals is the game's own.
+   hdr: 0x23 bytes no code reads (neither the C files nor the palette routines in GFXMODE.ASM).
    map: the 16 EGA palette registers (palette_store_ega/palette_apply_ega, + 0x23; the C files
    fill it from the ega_map_* tables in EGA mode). rgb: 16 VGA DAC triples (palette_store_vga/
    palette_apply_vga, + 0x33; pal_set writes 6-bit values, nibble << 3). */
@@ -46,7 +46,7 @@ struct s_pal { char hdr[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
 
 /* a level's board, 0xC2 bytes: one record per level in the world's D1.BUM (D2.BUM ...),
    LEVELS_PER_WORLD of them after a LEVFILE_HDR-byte header in bumbufv0 (bumtab80 points to the
-   first, cur_bum to the current one); level_copy copies the current one into buf_board (T0BF9,
+   first, cur_bum to the current one); level_copy copies the current one into buf_board (GAME,
    DS:A0E4, 194 bytes), which level_now (DS:A0D8) points to and play changes.
    tile, wall, item: the 6 x 8 board, cell = row * 8 + column (0: empty); startcell and exitcell
    are the ball's start and the exit cell + 1 (0: cell 0), nitems the items to collect.
@@ -82,11 +82,11 @@ struct s_drum { unsigned char note, vel; };
 struct s_anim { unsigned char newval, pad; unsigned char *script; };      /* an animation (tileanims: tile grid, wallanims: wall grid): the value the cell takes, the frame script */
 struct fileent { char *name; unsigned char drive; char pad; long size; };   /* a data file: name, its drive letter ('z': none), size */
 struct s_path { unsigned char n, flip; void *steps; };     /* a movement script: n steps of 3 bytes (frame, dx, dy); flip negates dx */
-/* a sprite to draw (txt_sprite, the_mon_spr, hud_icons; S0CEC's sprite_list_prep_far): at (x, y), sprite spr of the far
+/* a sprite to draw (txt_sprite, the_mon_spr, hud_icons; SPRITES's sprite_list_prep_far): at (x, y), sprite spr of the far
    pointer table bank; flip draws it mirrored; pad holds the engine's flag byte (0x0B),
    the sprite data pointer (0x0C) and two header words (0x10); hx, hy is the hotspot (likely).
    The engine also writes past 0x18, so the blocks behind it are larger.
-   The flag bits at 0x0A, as S0CEC's EGA/VGA code tests them: shown (80h): drawn at all, a
+   The flag bits at 0x0A, as SPRITES's EGA/VGA code tests them: shown (80h): drawn at all, a
    sprite with it clear is skipped (also the CGA and Tandy culls); swap23 (40h): ega_spr_draw takes
    the plane patterns 1, 2, 8, 4 for 1, 2, 4, 8: planes 2 and 3 change places (other colours); flip
    (20h): mirrored about the hotspot, and sprite_list_prep_far mirrors the image; snap8 (01h): x is

@@ -63,7 +63,7 @@ def main():
             rows = [start] + [r for r in rows if r != start + 1]
         with open(f'targets/{name}.tsv', 'w') as f:
             # a unit's offset in its segment: _TEXT units and the modules after the first in a
-            # far segment built from several (seg 0AB9h: S0AB9, S0AB9B-G)
+            # far segment built from several (seg 0AB9h: GFXRECT, GFXMODE..GFXTEXT)
             org = start
             f.write(f'# segment {name} base 0x{HDR + lin0 + start:X} size 0x{end - start:X} org 0x{org:X}\n')
             f.write(f'# {kind} unit at {para:04X}:{start:04X}-{end - 1:04X} (map/units.tsv); names are listing-style placeholders\n')

@@ -1,10 +1,10 @@
-/* disk.h: files, drives, the video mode (T7120). */
+/* disk.h: files, drives, the video mode (DISKIO). */
 #ifndef DISK_H
 #define DISK_H
 
 struct fileent;
 
-/* T7120.C */
+/* DISKIO.C */
 void disk_err_install(int (*handler)(), void (*cb)());
 int disk_check(unsigned char drive, int mode);
 int file_open(int idx, int mode);

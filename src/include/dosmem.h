@@ -1,8 +1,8 @@
-/* dosmem.h: DOS memory blocks (S0CD5) and their C wrappers (A808E). */
+/* dosmem.h: DOS memory blocks (DOSMEM) and their C wrappers (MEMSTUBS). */
 #ifndef DOSMEM_H
 #define DOSMEM_H
 
-/* A808E.ASM */
+/* MEMSTUBS.ASM */
 void *dosmem_alloc(long, char);
 void dosmem_free(void *);
 

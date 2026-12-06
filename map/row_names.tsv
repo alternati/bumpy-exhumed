@@ -155,376 +155,376 @@
 5681	hiscore_show	high score screen (sure)
 57E1	hiscore_list	shows the table, inserts a new score (sure)
 59D3	hiscore_name_enter	edits a name (sure)
-0258	game_loop	sets world 1, blit and sound setup, runs game_run until neither restart flag is set src/T0203.C:279 sure
-0282	game_startup	harderr hook, graphics, input, timer, clip, file table, zeroes the game state, first level src/T0203.C:289 sure
-03EA	clip_full	sets the full-screen clip window (0,0)-(319,199) src/T0203.C:329 likely
-0416	buffers_alloc	allocates the font, arrow, D1.PAV, level, I/O and .BUM buffers; 0xFF on failure src/T0203.C:336 sure
-0569	buffers_free	frees the buffers buffers_alloc allocated src/T0203.C:369 sure
-05E7	frames_wait	waits n vertical retraces (sub_19864 -> S1036 retrace wait); pause_50 is frames_wait(50) src/T0203.C:382 sure
-0604	pal_level_apply	takes the level's palette once (pal_from_level) then sets the palette from g_0578; called by game_run src/T0203.C:389 likely
-063B	pal_from_level	copies the level's 16 palette words (curlvl10->pal) into g_0578, bytes swapped src/T0203.C:402 sure
-0698	disk_err_retry	harderr handler: returns 1 (retry); passed to disk_err_install by game_startup src/T0203.C:415 likely
-06A9	disk_swap_prompt	saves a screen strip, shows INSERT THE OTHER DISK AND PRESS A KEY !, waits for a key, restores src/T0203.C:422 sure
-07AD	text_at_cell	draws a string at 8x8 text cell (x, y) src/T0203.C:460 sure
-07F0	text_at	draws a string at pixel (x, y) src/T0203.C:471 sure
-0816	num_text_draw	draws a number right-aligned in n font columns (OVER FLOW ! past 7 digits); score line src/T0203.C:478 sure
-08D1	pal_set	sets the 16-colour palette from 0x0RGB words (or the EGA map when g_541D == 1) src/T0203.C:500 sure
-0A07	font_arrow_load	loads DDFNT2.CAR (font) and FLECHE.BIN (arrow) from file table entries 4 and 9 src/T0203.C:527 sure
-0A90	bgcell_draw	draws the level's background-map tile(s) of a cell from the D1.PAV sheet; board_draw_bg src/T0203.C:542 likely
-0B88	bgcell_clear	fills a background cell with colour 0 (sub_17B4A rect fill) before bgcell_draw; board_draw_bg src/T0203.C:577 likely
-7120	video_mode_set	int 10h AH=0: sets the video mode (main sets text mode 3 at exit) src/T7120.C:63 sure
-712C	dir_list	findfirst/findnext listing of a pattern into a buffer, dirs starred, ESC-L separated; no caller src/T7120.C:70 likely
-721D	disk_get_drive	returns getdisk(); no caller src/T7120.C:100 sure
-7221	disk_get_curdir	returns getcurdir(drive, dir); no caller src/T7120.C:105 sure
-7235	file_io_chunked	calls a read/write function in 0xFA00-byte chunks, advancing a huge pointer; returns the total src/T7120.C:110 sure
-72EF	disk_err_install	stores the disk-swap callback and installs the harderr handler src/T7120.C:139 sure
-7307	file_table_set	sets the file table (levelfiles, gamefiles) that file_open indexes src/T7120.C:146 sure
-7319	file_close	closes a file handle src/T7120.C:151 sure
-732A	file_size	opens table entry idx, returns filelength; no caller src/T7120.C:157 sure
-736F	file_open	opens file table entry idx, checking the disk (disk_check) and calling the swap callback, up to 10 tries src/T7120.C:168 sure
-745E	file_read	reads n bytes (long) through file_io_chunked(read) src/T7120.C:191 sure
-748A	file_write	writes n bytes (long) through file_io_chunked(write); no caller src/T7120.C:198 sure
-74B6	disk_set_drive	setdisk(drive); no caller src/T7120.C:205 sure
-74C3	disk_chdir	chdir(path); no caller src/T7120.C:210 sure
-74D4	disk_swap_none	static empty default swap callback when none was installed src/T7120.C:215 sure
-74D5	disk_check	reads QUELDISK and compares its disk letter with the wanted one ('z' = any); 0 when right src/T7120.C:219 sure
-5C87	password_input	edits a 6-letter password with the arrows, then returns 2+index of the matching password or 0; password_enter src/T5C87.C:1031 sure
-5FDB	letter_entry_draw	clears the entry cell, draws a letter sprite there, waits 8 frames; password_input, hiscore_name_enter src/T5C87.C:1122 sure
-603D	num_sprite_draw	draws a number in sprite digits (0x17C+), n columns 16 px apart; hiscore_list scores src/T5C87.C:1134 sure
-6130	lives_draw	draws x90 (lives, 5 at start, life_lose decrements) icons along the top src/T5C87.C:1157 sure
-6183	wall_match_check	after a 0x0E-0x11 wall changes: if only one such type is left, lists the wall-5 cells in g_0886 for wall_open_step src/T5C87.C:1169 likely
-629C	wall_open_step	per frame (game_run): every 10 frames starts wall anim 0x18 with a sound on the next listed cell src/T5C87.C:1204 likely
-6305	step_kill_sound	path step: plays the death sound (3 / MIDI 0x0D); paths 0x10, 0x2C src/T5C87.C:1219 likely
-6326	step_wall_left_kill	path step: if the wall left of the ball is 0x0C, path 0x2E and the death sound src/T5C87.C:1224 sure
-6372	step_wall_right_kill	path step: if the wall right of the ball is 0x0C, path 0x2E and the death sound src/T5C87.C:1234 sure
-63BE	ball_hop_sound	plays the hop sound of the ball's tile (hopsnd by md4); ball_hop_left/right src/T0BF9.C:1595 sure
-640C	step_wall_hit	path step: the wall's sound (wallsnd by sel3), wall_match_check for walls 0x0E-0x11 src/T5C87.C:1255 sure
-645D	step_sound_b	path step: plays sound 0x0B (MIDI 0x2C), the all-items sound src/T5C87.C:1266 likely
-647E	step_above_sound	path step: sound of the tile above (abovesnd by st6), then step_jump_key src/T5C87.C:1271 sure
-64C1	step_sound_e	path step: plays sound 0x0E (MIDI 0x21), the item sound; paths 0x21, 0x22 src/T5C87.C:1281 likely
-64E2	step_move_up	path step: drops the fire key, ball cell one row up src/T5C87.C:1286 sure
-64FF	step_move_down	path step: drops the fire key, ball cell one row down src/T5C87.C:1293 sure
-651C	step_move_left	path step: drops the fire key, ball cell one column left src/T5C87.C:1300 sure
-6535	step_move_right	path step: drops the fire key, ball cell one column right src/T5C87.C:1307 sure
-654E	step_jump_key	path step: on fire or up, starts the tile's jump anim (g_3CDA by md4) via tileanim_jump src/T5C87.C:1314 likely
-6587	step_down_key	path step: on down over tile 2, a sound and tile anim 0x34 (st1) src/T5C87.C:1320 likely
-65D2	step_keys_clear	path step: cmd = 0 src/T5C87.C:1330 sure
-65E5	step_keys_fire_only	path step: keeps only the fire key (cmd &= 0x10) src/T5C87.C:1335 sure
-65FB	step_keys_no_down	path step: drops the down key (cmd &= 0x1D); also ball_end_tile0a src/T5C87.C:1340 sure
-6611	step_keys_no_fire	path step: drops the fire key (cmd &= 0x0F) src/T5C87.C:1345 sure
-6627	step_item_check	path step: reads the item at the ball's cell and collects it if any src/T5C87.C:1350 sure
-6648	step_bounce	path step 0 of paths 0, 0x11: bounce sound and bounce anim of the ball's tile src/T5C87.C:1357 sure
-6699	step_hop_left	path step 0 of the left hops: tile anim tasel_01, wall anim wasel_01 if not at column 0 src/T5C87.C:1367 sure
-66D8	step_hop_right	path step 0 of the right hops: tile anim tasel_02, wall anim wasel_02 if not at column 7 src/T5C87.C:1375 sure
-6717	step_tile_enter	path step: ball_tile_enter on the ball's cell; clears k7 when bf5 == 0x5B src/T5C87.C:1383 likely
-673A	step_empty	path step 0 of the up paths (3, 6, 7, 0x2B): does nothing src/T5C87.C:1391 sure
-6748	step_hop_left_8	path step 0 of paths 8, 0x14: sound 8, tile anim 0x18, wall anim wasel_08 if not at column 0 src/T5C87.C:1395 sure
-6789	step_hop_right_9	path step 0 of paths 9, 0x15: sound 8, tile anim 0x19, wall anim wasel_09 if not at column 7 src/T5C87.C:1403 sure
-67CA	step_wall_27	path 0x27 step 0: step_wall_25 if not at column 0 src/T5C87.C:1411 likely
-67E2	step_wall_25	path 0x25 step 0: wall anim wasel_27 on the left wall, keys cleared src/T5C87.C:1417 likely
-67FB	step_wall_28	path 0x28 step 0: step_wall_26 if not at column 7 src/T5C87.C:1422 likely
-6813	step_wall_26	path 0x26 step 0: wall anim wasel_28 on the right wall, keys cleared src/T5C87.C:1428 likely
-6832	step_wall_29	path 0x29 step 0: wall anim wasel_27, keys cleared src/T5C87.C:1434 likely
-684B	step_wall_2a	path 0x2A step 0: wall anim wasel_28 on the right wall, keys cleared src/T5C87.C:1439 likely
-686A	wallanim_by_wall	starts the wall anim p[sel3] and clears the keys src/T5C87.C:1445 sure
-6890	step_wall_38	paths 0x38, 0x3A step 0: wall anim wasel_08 if not at column 0, keys cleared src/T5C87.C:1451 likely
-68BB	step_wall_39	paths 0x39, 0x3B step 0: wall anim wasel_09 if not at column 7, keys cleared src/T5C87.C:1459 likely
-68E6	step_wall_34	paths 0x34, 0x36 step 3: step_wall_1a if not at column 0 src/T5C87.C:1467 likely
-68FE	step_wall_1a	path 0x1A step 3: wall anim wasel_34, keys cleared src/T5C87.C:1473 likely
-6922	step_wall_35	paths 0x35, 0x37 step 3: step_wall_1b if not at column 7 src/T5C87.C:1479 likely
-693A	step_wall_1b	path 0x1B step 3: wall anim wasel_35, keys cleared src/T5C87.C:1485 likely
-695E	tileanim_jump	tile anim a at the ball's cell, marking the jump (bfz1: ball_path_end then goes up) src/T5C87.C:1491 likely
-6987	tileanim_at_ball_nz	tile anim a at the ball's cell if a != 0 src/T5C87.C:1500 sure
-69AA	tileanim_start	starts tile anim a on cell bfb1 in a free (or the cell's) slot of g_4C70, sets the new tile src/T5C87.C:1507 sure
-6A89	wallanim_start	starts wall anim a with its sound on wall bfb2 in a slot of g_4CBC, sets the new wall src/T5C87.C:1540 sure
-6BB5	cell_get_tile	md1 = the tile of cell i src/T5C87.C:1580 sure
-6BD4	cell_get_wall	sel3 = the wall of cell i src/T5C87.C:1585 sure
-6BF4	cell_get_item	st5 = the item of cell i src/T5C87.C:1590 sure
-6C14	item_collect	removes the ball's item, scores it; last item: exit anim 0x59, exit blink (k7) src/T5C87.C:1595 sure
-6C95	item_score	erases the item's cell, +250, item 0x23 a life, 0x2F +9750, 0x30 +49750 src/T5C87.C:1613 sure
-6D26	ball_tile_enter	tile anim tasel_enter of the tile the ball enters (md3) src/T5C87.C:1628 likely
-6D6A	tileanim_ball_sel	unless k1, tile anim p[md4] at the ball's cell src/T5C87.C:1641 likely
-6D94	tileanim_at_ball	tile anim a at the ball's cell src/T5C87.C:1647 sure
-6DB1	ball_left_enter	ball one column left, then ball_tile_enter; no caller src/T5C87.C:1653 likely
-6DCA	ball_right_enter	ball one column right, then ball_tile_enter; no caller src/T5C87.C:1660 likely
-6DE3	sound_dev_setup	unless sound is off (0x8000), masks the chosen device with the detected ones and starts it (sub_188E5, sub_1891E) src/T5C87.C:1667 likely
-6E11	sfx_play	plays sound effect a unless sound is off src/T5C87.C:1678 sure
-6E30	sfx_out	sound effect a: a MIDI drum note (g_689C == 4) or a PC-speaker sweep src/T5C87.C:1684 sure
-7111	step_none	empty: the do-nothing path step and monster-path handler (pathsteps, g_085C, g_0870) src/T5C87.C:1756 sure
-7532	joy_init	clears the 16 logical joystick slots and calibrates game-port joysticks 0 and 1 A7532.ASM:32 (calls _sub_177D9 twice); T0203.C:295 sure
-7563	joy_define	DefJoy: stores a far pointer as logical joystick n (0-15) definition A7532.ASM:68 (-> _sub_1757B, 'DefJoy' error text); T0203.C:297 sure
-75A2	joy_test	TstJoy: returns the OR of the direction/button bits (1 up, 2 down, 4 left, 8 right, 10h/20h fire) of logical joystick n from stick and key tests A7532.ASM:114 ('TstJoy' error text); T0BF9.C:723 sure
-798A	kb_install	clears the key-down table and installs the int 9 keyboard handler once A7532.ASM:512 (int 21h 35h/25h vector 9); T0203.C:294 sure
-7A77	kb_remove	restores the old int 9 vector and flushes the keyboard A7532.ASM:639; T0203.C:271 (exit path) sure
-7AB4	key_down	nonzero while the key with the given scan code is held (keytab lookup) A7532.ASM:676 (falls into _sub_17ABB); T0BF9.C:660 sure
-7B4A	rect_fill	fills a cw x ch cell rectangle of a screen page (s_obj x,y,dpage) with the c0-c3 plane pattern; sets dst size 14h x 19h A7B4A.ASM:65 -> S0AB9.ASM:253 _sub_1AD09 -> _g_4DDA handler (_sub_1AB90 map-mask loop, stosw); T0203.C:592 sub_10B88 likely
-7B5A	unpack_chunks	unpacks a loaded chunked/packed file in place (buffer, packed length, unpacked size) A7B4A.ASM:76 -> S0C28.ASM:81 _sub_1C280; T0BF9.C:1871 sure
-7B93	palette_store	copies a palette record (EGA 16-colour map at +35, VGA RGB at +51) into slot n of the palette table A7B4A.ASM:112 -> S0AB9B.ASM:103 _g_5435 -> _sub_1B196/_sub_1B1B0; T0203.C:519 sure
-7BA7	gfx_mode_set	sets the graphics mode of the chosen adapter (int 10h mode 0Dh for EGA/VGA) A7B4A.ASM:125 -> S0AB9B.ASM:125 _sub_1AD8F (_g_545D -> mov ax,0Dh/int 10h); T0203.C:267 sure
-7BAD	palette_table_set	sets the far pointer (_g_5311) of the palette table the palette routines use A7B4A.ASM:131 -> S0AB9B.ASM:147 _sub_1ADAB; read by _sub_1B196/_sub_1B1F2; T0203.C:292 sure
-7BBD	screen_pages_init	sets up n (1-2) screen pages in the page table _g_5415 (A000h/A200h on EGA/VGA, DOS blocks on others) A7B4A.ASM:142 -> S0AB9B.ASM:166 _sub_1ADC2; T0203.C:300 (n=2) sure
-7BCA	palette_apply	loads palette-table slot n into the hardware (int 10h 1002h on EGA, DAC 3C8h/3C9h on VGA) A7B4A.ASM:152 -> S0AB9B.ASM:228 _sub_1AE41 (_g_5441 -> _sub_1B1F2/_sub_1B207); T0203.C:520 sure
-7BD7	video_menu	start-up text menu choosing the video adapter (F2 EGA / F3 VGA) into _g_541D A7B4A.ASM:162 -> S0AB9B.ASM:249 _sub_1AE5E ('< F1 >: CGA' ... strings, keys 3Ch/3Dh); T0203.C:298 sure
-7BDD	page_flip	shows the other screen page (CRTC start high ^ 20h) and swaps page-table entries 0 and n A7B4A.ASM:168 -> S0AB9B.ASM:314 _sub_1AEE1 (_g_5475 -> _sub_1B251); T0BF9.C:615 (n=1) sure
-7CDE	timer_install	installs the PIT/int 8 timer driver (measures the PIT, clears the tick channels, hooks int 8) A7B4A.ASM:302; T0203.C:293 sure
-7DB9	timer_remove	removes the timer driver: restores the PIT divisor and int 8 A7B4A.ASM:413; T0203.C:272 (exit path) sure
-7E18	timer_chan_stop	stops timer tick channel n (0-3; channel 0 the song tick, 1 the PC-speaker music tick, 2 the sound effects; slots 2-5) A7B4A.ASM:474 (falls into _sub_17E1F); T0BF9.C:1958 sure
-808E	dosmem_alloc	allocates a block of DOS memory (long size), returns block:0 or null A808E.ASM:21 -> _sub_1CD50; T0203.C:340 sure
-809E	dosmem_free	gives a DOS memory block back (its segment) A808E.ASM:34 -> _sub_1CD82; T0203.C:371 sure
-80AC	blit_mem_to_mem	blits an s_obj rectangle from a memory image to a memory buffer A80AC.ASM:62 -> _sub_1B603; bumpy.h:9; T0BF9.C:1003 sure
-80BC	blit_mem_to_page	blits an s_obj rectangle from a memory image to a screen page A80AC.ASM:73 -> _sub_1B907; bumpy.h:9; T0203.C:452 sure
-88E5	music_detect	detects the music devices once (MPU-401 4, AdLib 1) and returns the mask of those found A80AC.ASM:622 (_sub_18A75 MPU, _sub_18B2A OPL); T5C87.C:1672 likely
-891E	music_set_device	selects the music device from a mask (lowest set bit; 0: PC speaker on timer channel 1) A80AC.ASM:654 (falls into _sub_1892F, L895C _sub_17DF9 bx=1); T5C87.C:1674 likely
-8977	music_play	stops any tune and starts playing a song (song, AdLib patch bank, play count) A80AC.ASM:703 (_sub_17E1F, _sub_185B5, jmp _sub_187CD); T0BF9.C:1949 likely
-8999	music_playing	nonzero while a tune is playing A80AC.ASM:723; T0BF9.C:1950 (while loop) likely
-89A8	music_stop	stops the tune: timer channel 0 off, device silenced A80AC.ASM:734 (_sub_17E1F ax=0, _sub_185B5); T0BF9.C:1956 sure
-8A07	midi_drum_on	MIDI note-on 99h (channel 10, percussion): note, velocity A80AC.ASM:792 (mov ah,99h -> _sub_18A0D); bumpy.h s_drum; T5C87.C:1687 sure
-927C	mouse_init	resets the int 33h mouse driver, parks the pointer, sets 640x200 range; 0 with a mouse, -1 without A927C.ASM:27; T0203.C:296 sure
-93A4	rnd_seed	seeds the random generator (S0CE5) with a word A927C.ASM:247 -> S0CE5.ASM:23 _sub_1CE50; T0BF9.C:2495 sure
-93B1	rnd_word	next pseudo-random word from the generator A927C.ASM:257 -> S0CE5.ASM:44 _sub_1CE6F; T0BF9.C:631 sure
-93B8	blit_page_to_mem	blits an s_obj rectangle from a screen page to a memory buffer A93B8.ASM:37 -> _sub_1BBB8; bumpy.h:10; T0203.C:436 sure
-93C8	blit_page_to_page	blits an s_obj rectangle from one screen page to another A93B8.ASM:48 -> _sub_1BDFE; bumpy.h:10; T0BF9.C:3179 sure
-93D8	sprite_bank_fixup	converts a loaded sprite bank's offset table to far pointers and byte-swaps each image for the video mode A93B8.ASM:59 -> S0CEC.ASM:5603 _sub_1FBAD (T2D09 -> L0C34, _sub_1DB37); T0203.C:538 (fleche0 after load) likely
-9406	clip_rect_set	sets the sprite clipping rectangle (x0, y0, x1, y1) A93B8.ASM:97 -> S0CEC.ASM:5695 _sub_1FC68 (T2DC6 -> L0DEF, _g_680D.._g_6817); T0203.C:332 (0,0,319,199) likely
-9410	draw_page_set	selects screen page n (in _g_5415) as the sprite drawing target (_g_56DE) A93B8.ASM:106 -> S0CEC.ASM _sub_1FC92; T0203.C:333 sure
-9424	flip_table_init	builds the 256-byte bit-reversal table _g_66F0 used for mirrored sprites A93B8.ASM:124 -> S0CEC.ASM:6173 _sub_1FFF7; T0203.C:331 sure
-942A	sprite_draw	draws an s_xyz sprite on the drawing page A93B8.ASM:130 -> S0CEC.ASM:6247 _sub_20077 (_sub_1FCAD, _sub_1FC2D); T0BF9.C:709 sure
-946E	snd_silence	resets the sound priority and switches the PC speaker off A93B8.ASM:191; T0BF9.C:1959 sure
-9488	snd_tone_sweep	PC-speaker tone sweep (priority, count, freq, steps, fstep, rate, period, rstep); -1 if refused A93B8.ASM:207 (sweep_isr); T5C87.C:1691 sure
-9502	snd_noise_sweep	PC-speaker noise sweep (priority, count, freq, rate, period, rstep); -1 if refused A93B8.ASM:259 (nsweep_isr); T5C87.C:1721 sure
-97A4	sound_menu	start-up text menu choosing the sound device (F5 none, F6 PC, F7 AdLib, F8 MT32) into _g_689C A97A4.ASM:39 -> S102C.ASM _sub_202C0; T0203.C:299 sure
-97C5	text_colors_set	sets the text foreground and background colours (plane masks _g_68A6/_g_68AE) A97A4.ASM:76 -> S0AB9G.ASM:120 _sub_1BEA1 (_g_6946 -> _sub_1C07F); T0203.C:304 (14,1) likely
-97D5	font_set	sets the text font (far pointer _g_68A2; char height from byte 3) A97A4.ASM:87 -> S0AB9G.ASM:140 _sub_1BEBB; T0203.C:534 (fntmem) sure
-97F1	text_reset	text defaults: cursor 10,10, window 0,0-319,199, page 0, colours 15/0 A97A4.ASM:110 -> S0AB9G.ASM:202 _sub_1BF0B; T0203.C:301 sure
-9804	text_print	prints a NUL-terminated string at the text cursor A97A4.ASM:126 -> S0AB9G.ASM:269 _sub_1BF7C (_sub_1BF4C per char); T0203.C:467 sure
-9814	text_page_set	selects the screen page (0/1) text is drawn on (_g_6940) A97A4.ASM:137 -> S0AB9G.ASM:296 _sub_1BF99; T0203.C:303 sure
-9821	text_window_set	sets the text window (x0, y0, x1, y1) A97A4.ASM:147 -> S0AB9G.ASM:317 _sub_1BFB2; T0203.C:302 (0,0,319,199) sure
-9837	text_goto	moves the text cursor to pixel (x, y) A97A4.ASM:160 -> S0AB9G.ASM:338 _sub_1BFD1; T0203.C:466 sure
-9864	vsync_wait	waits for a vertical retrace (per-adapter routine) A97A4.ASM:193 -> S1036.ASM _sub_20360; T0203.C:385 sure
-97B2	text_char_w	width in pixels of char (byte arg): glyph[0] + font[4] spacing src/A97A4.ASM:60 -> src/S0AB9G.ASM:56-77 (al=char; font_glyph_ptr; al=[si]+es:[di+4]) sure
-97BF	text_widest_char	returns the char code (not the width) of the widest glyph in the font, first..last src/A97A4.ASM:70 -> src/S0AB9G.ASM:81-116 (loop es:[di]..es:[di+1], keeps max width in dl, returns cl=char) sure
-97E5	text_x_get	returns text cursor x src/A97A4.ASM:98 -> src/S0AB9G.ASM:174 (mov ax,_text_x) sure
-97EB	text_y_get	returns text cursor y src/A97A4.ASM:104 -> src/S0AB9G.ASM:192 (mov ax,_text_y) sure
-97F7	text_putc	draws one char (byte arg) through text_char_fns[video_mode] if in font range src/A97A4.ASM:116 -> src/S0AB9G.ASM:239-265; text_print's loop calls it per byte (S0AB9G.ASM:283) sure
-9847	text_line_h_set	sets text_line_h (byte arg) src/A97A4.ASM:171 -> src/S0AB9G.ASM:361 (mov byte ptr _text_line_h,al); text_reset passes 8 (S0AB9G.ASM:224) sure
-9854	text_str_w	pixel width of a NUL-terminated string (sum of text_char_w) src/A97A4.ASM:181 -> src/S0AB9G.ASM:373-386 sure
-97AA	key_test_far	far entry of the near key-down test _sub_17ABB (AL=scan code, ZF clear if down) src/A97A4.ASM:46-49; used by S102C.ASM:68-77 (F5..F8 wait loop) sure
-97AE	kbd_flush_far	far entry of _sub_17B01 (empty BIOS keyboard buffer) src/A97A4.ASM:52-55; src/A7532.ASM (comment above _sub_17B01: empties BIOS buffer) sure
-BE40	text_char_w_far	far target of text_char_w src/S0AB9G.ASM:56 sure
-BE65	text_widest_char_far	far target of text_widest_char src/S0AB9G.ASM:81 sure
-BEA1	text_colors_set_far	far target of text_colors_set (calls text_color_fns[video_mode]) src/S0AB9G.ASM:120-136; A97A4.ASM text_colors_set sure
-BEBB	font_set_far	far target of font_set: stores text_font/seg, text_line_h = font[3]+2 src/S0AB9G.ASM:140-162 sure
-BEE5	text_x_get_far	far target of text_x_get src/S0AB9G.ASM:166 sure
-BEF8	text_y_get_far	far target of text_y_get src/S0AB9G.ASM:184 sure
-BF0B	text_reset_far	far target of text_reset: goto 10,10, window 0,0,319,199, page 0, line_h 8, colors 15/0 src/S0AB9G.ASM:202-235 sure
-BF4C	text_putc_far	far target of text_putc src/S0AB9G.ASM:239 sure
-BF7C	text_print_far	far target of text_print (string loop over text_putc_far) src/S0AB9G.ASM:269-292 sure
-BF99	text_page_set_far	far target of text_page_set (bx<=1 -> text_page) src/S0AB9G.ASM:296-313 sure
-BFB2	text_window_set_far	far target of text_window_set (text_win_x0/y0/x1/y1) src/S0AB9G.ASM:317-334 sure
-BFD1	text_goto_far	far target of text_goto (text_x, text_y) src/S0AB9G.ASM:337-352 sure
-BFE8	text_line_h_set_far	far target of text_line_h_set src/S0AB9G.ASM:355-368 sure
-BFFB	text_str_w_far	far target of text_str_w src/S0AB9G.ASM:370-391 sure
-C063	font_glyph_ptr	AL=char, ES:DI=font -> DS:SI = glyph (font+6 table of big-endian offsets, index char-font[0]) src/S0AB9G.ASM:433-447; caller text_char_w_far S0AB9G.ASM:68 sure
-AE5E	video_menu_far	far target of video_menu: prints title and available mode lines, waits F2/F3, sets video_mode 1/2 src/S0AB9B.ASM:249-311; A7B4A.ASM:161-165 (_video_menu calls it) sure
-7ABB	key_test	AL = scan code: returns keytab[AL&7Fh] in AX, ZF clear when the key is down (register entry behind key_down) src/A7532.ASM:684-701 (and 674 'C entry of _sub_17ABB'); callers A7532.ASM:711 (wait-for-key loop), A97A4.ASM:47 key_test_far, A7B4A.ASM:191 sure
-7B01	kbd_flush	empties the BIOS keyboard buffer (0040:001A head = 001C tail = 0040:0080 buffer start) src/A7532.ASM:744-760; callers kb_install A7532.ASM:526, kb_remove 660, A97A4.ASM:53 kbd_flush_far, A7B4A.ASM:197 sure
-7BFA	key_test_retf	far entry (near proc ending in retf) to key_test for segment 0AB9h; the video menu polls F2/F3 (3Ch/3Dh) with it src/A7B4A.ASM:189-193; caller S0AB9B.ASM:289,292 (video_menu_far) (suffix _retf because key_test_far is taken by the A97A4 twin) probable
-7BFE	kbd_flush_retf	far entry (near proc ending in retf) to kbd_flush for segment 0AB9h; the proc also spans the int 8 handler code L7C02..v_7CDC src/A7B4A.ASM:195-297; caller S0AB9B.ASM:303 (dead code after jmp in video_menu_far) probable
-AD71	palette_store_far	far body of palette_store: copy palette (DX:AX) into palette_table entry BX via pal_store_jt src/A7B4A.ASM:111-119 (wrapper _palette_store); src/S0AB9B.ASM:112-114 sure
-AE41	palette_apply_far	far body of palette_apply: send palette_table entry BX to hardware via pal_show_jt src/A7B4A.ASM:151-157 (_palette_apply); src/S0AB9B.ASM:237-239; T0203.C:503-504 store then apply sure
-AD8F	gfx_mode_set_far	far body of gfx_mode_set: modes 0-2 int 10h AX=0Dh, modes 3-5 nothing (mode_set_jt) src/A7B4A.ASM:124-126 (_gfx_mode_set); src/S0AB9B.ASM:131-136,61 sure
-ADAB	palette_table_set_far	far body of palette_table_set: palette_table = DX:AX src/A7B4A.ASM:130-137 (_palette_table_set); src/S0AB9B.ASM:155-156 sure
-ADC2	screen_pages_init_far	far body of screen_pages_init(n): clear rect_queue_cnt; modes 0-2,5 pages at A000:0/A200:0 (A400 in mode 5); modes 3,4 allocate n pages with sub_1CD50 (DOS alloc) src/A7B4A.ASM:141-147 (_screen_pages_init); src/S0AB9B.ASM:182-217,62; src/S0CD5.ASM:40 sure
-AEE1	page_flip_far	far body of page_flip(1): clear rect_queue_cnt[page-1] (g_530F+bx) and flip via page_flip_jt (modes 0-2,5 -> sub_1B251; 3,4 nothing) src/A7B4A.ASM:167-173 (_page_flip); src/S0AB9B.ASM:326-332,63 sure
-AF14	rect_queue_add_far	append the rectangle record at DX:AX {page,x,y,w,h} to rect_queue[page-1], x/w scaled per mode (rect_xshift_jt), y/h *8; bumps rect_queue_cnt src/S0AB9B.ASM:354-426; wrapper src/A7B4A.ASM:177-184 sure
-7BEA	rect_queue_add	near wrapper of rect_queue_add_far (no callers found in src) src/A7B4A.ASM:177-186 probable
-AD51	rect_queue_clear_far	rect_queue_cnt[BX-1]=0 for page BX=1 src/S0AB9B.ASM:85-92 sure
-7B86	rect_queue_clear	near wrapper of rect_queue_clear_far (no callers found in src) src/A7B4A.ASM:101-108 probable
-AFB7	blt_setup	fill blt_* work words from blit object ES:DI (x/stride/w scaled by CX shift, y/h *8; flags +1Ch bits 200h/400h/100h adjust src_x/dst_x/src_y) src/S0AB9B.ASM:437-570; callers S0AB9.ASM:54, S0AB9C-F sure
-B0BD	blt_set_ptrs	compute blit pointers from blt_*: DS:SI = source (page via screen_pages or object far ptr, normalized by sub_1CE29), ES:DI = destination src/S0AB9B.ASM:580-630; called after blt_setup S0AB9.ASM:54-59 sure
-B146	palette_entry_ofs	AX = BX*99, byte offset of palette_table entry BX src/S0AB9B.ASM:642-652; used by 1B196/1B1B0/1B1F2/1B207 sure
-B196	palette_store_ega	pal_store_jt[1] (EGA): copy 16 bytes at +35 (EGA palette regs) from DS:SI source into palette_table entry src/S0AB9B.ASM:58,696-705 sure
-B1B0	palette_store_vga	pal_store_jt[2,5] (VGA, VGA256): copy 48 bytes (16 RGB triples) at +51 into palette_table entry (+48 more in mode 5) src/S0AB9B.ASM:58,711-728 sure
-B1F2	palette_apply_ega	pal_show_jt[1] (EGA): int 10h AX=1002h set all palette registers from entry+35 src/S0AB9B.ASM:59,755-762 sure
-B207	palette_apply_vga	pal_show_jt[2] (VGA): write 16 RGB triples from entry+51 to DAC 0-7 and 10h-17h (ports 3C8h/3C9h) src/S0AB9B.ASM:59,768-800 sure
-B251	page_flip_crtc	toggle CRTC start-address-high (reg 0Ch) bit 20h (0x2000: A000<->A200) and swap screen_pages[0].seg with screen_pages[BX].seg src/S0AB9B.ASM:332,810-824 sure
-B1DD	vga_regs_load	out 7 graphics-controller index/value words (3CEh) from DS:SI then one sequencer word (3C4h); sets up the blit mode src/S0AB9B.ASM:736-744; callers S0AB9.ASM:52 (_g_4DE6), S0AB9D/E/F probable
-B15F	fill_plane_pattern	AX = fill pattern for the plane in BH: bit n set if byte [SI+22h+n] (n=0..3) has the BH bit, nibble doubled into AL and AH src/S0AB9B.ASM:661-688; called after map-mask out S0AB9.ASM:74-77 probable
-CD50	dosmem_alloc_far	far body of dosmem_alloc: DX:AX bytes rounded up to paragraphs, int 21h/48h; returns DX:AX = segment:0 or 0:0 on failure src/S0CD5.ASM:22-48; wrapper src/A808E.ASM:21-29 (_dosmem_alloc); also called by screen_pages_init_far src/S0AB9B.ASM:211 sure
-CD82	dosmem_free_far	far body of dosmem_free: frees the DOS block whose segment is in AX (int 21h/49h) src/S0CD5.ASM:58-72; wrapper src/A808E.ASM:34-42 (_dosmem_free) sure
-CE29	farptr_norm_far	normalizes the far pointer ES:DI: returns DX = ES + DI/16, AX = DI & 15 src/S0CDA.ASM:113-134; callers src/S0AB9B.ASM:603,628 (blt_set_ptrs), src/S0C28.ASM:390 etc., src/S0AB9C/D/E.ASM; C wrapper src/A927C.ASM:231-242 sure
-CDA0	farptr_add_far	DX:AX = ES:DI + BX:AX bytes (32-bit count), normalized (huge-pointer add) src/S0CDA.ASM:21-64; callers src/S0C28.ASM:101,176,184 etc. (unpacker); C wrapper src/A927C.ASM:199-213 sure
-CDE5	farptr_sub_far	DX:AX = ES:DI - BX:AX bytes (32-bit count), normalized (huge-pointer subtract) src/S0CDA.ASM:67-110; callers src/S0C28.ASM:168,655,706,799; C wrapper src/A927C.ASM:215-229 sure
-9390	farptr_norm	C wrapper (far pointer arg into ES:DI) of the 0CDA:0089 normalize routine; no caller in src/*.C or the IDA listing (seg000:939C is not a proc) src/A927C.ASM:231-242 sure
-935C	farptr_add	C wrapper (far pointer into ES:DI, long into BX:AX) of the 0CDA:0000 add routine; no caller found src/A927C.ASM:199-213 sure
-9376	farptr_sub	C wrapper (far pointer into ES:DI, long into BX:AX) of the 0CDA:0045 subtract routine; no caller found src/A927C.ASM:215-229 sure
-AD50	gfx_nop_far	emptied graphics-driver entry (a bare far ret) between rect_fill's far body and rect_queue_clear_far; only caller is its wrapper; original purpose not recoverable src/S0AB9B.ASM:73-76; IDA nullsub_3, only xref seg000:7B80 (= src/A7B4A.ASM:97) probable
-7B76	gfx_nop	C wrapper of the emptied driver entry: one far pointer or long argument into DX:AX (same shape as rect_fill, palette_table_set, rect_queue_add); never called src/A7B4A.ASM:90-99; no call in src/*.C, no prototype in src/include/sys.h, not a proc in the IDA listing (no xref) probable
-B1EF	text_char_end_nop	empty near hook (bare retn) called once, as the last step of the modes 1/2/5 character routine after the glyph is blitted to the page src/S0AB9B.ASM:747-748; only caller src/S0AB9G.ASM:730 (_sub_1C197, in _text_char_fns src/S0AB9G.ASM:47); IDA nullsub_8 probable
-85B5	music_silence	silences the current device: dispatch on cs:L85B3 (0 speaker, 4 MPU-401, 1 AdLib) to the three all-notes-off routines src/A80AC.ASM:145-165; called by music_stop :741, music_play :714, song tick :261 sure
-85DB	song_ev_escape	MIDI file F7 (escape) event: dispatch by device src/A80AC.ASM:168-188; called at :401 after cmp al,0F7h sure
-8600	song_ev_sysex	MIDI file F0 (sysex) event: dispatch by device src/A80AC.ASM:191-211; called at :404 on al==0F0h sure
-8626	song_ev_channel	channel voice event (status 80h-EFh): dispatch by device; the proc also holds the far timer tick L864C that counts down each track's delta and replays or stops the song src/A80AC.ASM:214-233, tick :234-325; called at :407 (al<0F0h) sure
-86E9	song_timer_start	computes the tick rate from the division (L85A3) and tempo (L85A5/L85A7) and installs tick L864C on timer channel 0 via _sub_17DF9 src/A80AC.ASM:329-357 (mul 0F42h, div tempo>>8, cx=offset L864C, bx=0) sure
-8722	song_timer_restart	song_timer_start with bx, dx, ds, es kept; called when a song starts src/A80AC.ASM:360-371; called at :492 probable
-872E	mpu_send_run	sends al, then cx bytes from ds:si, to the MPU-401 src/A80AC.ASM:374-383 (lodsb / _sub_189E2 loop) sure
-873C	song_track_step	plays one track's events until a nonzero delta time: channel/F0/F7 dispatch, meta FF 51 tempo, FF 2F end of track (dec track count), FF 20 channel prefix, other meta skipped src/A80AC.ASM:386-446 sure
-87A2	song_tracks_prime	for each track reads the first delta time, plays its time-0 events and stores the delta at track+40h and the pointer src/A80AC.ASM:449-469; called from the header parser :561 sure
-87CD	song_start	C entry reached by jmp from music_play: (song far ptr, patch bank far ptr -> g_5580, play count -> L8483); parses the file and starts the timer; returns 1 if started src/A80AC.ASM:472-501; :715 jmp; T0BF9.C:1934 sure
-8809	song_parse	checks 'MThd', length 6, format not 2, 1-16 tracks, division; records each 'MTrk' pointer in L81CC; primes the tracks; ax=FFFFh ok, 0 bad src/A80AC.ASM:504-568 (544Dh 6468h, 544Dh 6B72h) sure
-8891	midi_read_varlen	reads a MIDI variable-length quantity (1-4 bytes) at ds:si into dx:ax; ZF if zero src/A80AC.ASM:571-619 sure
-892F	music_force_device	body of music_set_device without the once-only guard: lowest set bit of the mask arg becomes the device (L85B3, g_5586); mask 0 installs the speaker tick L9136 on timer channel 1 src/A80AC.ASM:664-700; music_set_device falls in :654-661 probable
-89E2	mpu_write	waits for port 331h bit 40h clear and writes ah to 330h; on timeout clears the MPU flag g_557C and the track count src/A80AC.ASM:766-789 sure
-8A0D	midi_send_msg3	sends a 3-byte MIDI message to the MPU: status ah, then the two stack args (note, velocity); midi_drum_on enters with ah=99h src/A80AC.ASM:799-811; :792-796 sure
-8A23	song_ptr_norm	normalises the far pointer ds:si (si &= 15, ds += si>>4) src/A80AC.ASM:814-829; called per track :540 and after events :442 sure
-8A3B	spk_io_delay	short delay (loop cx=4) between PIT port writes; dead code after its retn sends CC 7Bh/79h/07h to all 16 MIDI channels src/A80AC.ASM:832-838 (dead :839-853); called from :1946-1952 sure
-8A65	mpu_send_ctrl_7f	sends status bh, controller bl, value 7Fh to the MPU; only called from the dead code in sub_18A3B src/A80AC.ASM:857-865 probable
-8A75	mpu_detect	MPU-401 probe: reset FFh to 331h, wait for ack FEh on 330h (3 tries, 1388h polls), then UART mode 3Fh; clears g_557C on failure; returns g_557C src/A80AC.ASM:868-921; called by music_detect :632 (bit 4) sure
-8AD0	mpu_notes_off	note-on with velocity 0 for notes 7Fh..1 on statuses 99h..91h (MIDI channels 10..2) src/A80AC.ASM:924-948 (bx=9009h); device 4 branch of music_silence :155 sure
-8AF6	mpu_ev_escape	F7 event on MPU: length byte, then sends the following bytes raw src/A80AC.ASM:951-962 sure
-8B04	mpu_ev_sysex	F0 event on MPU: sends F0h then the length-counted bytes src/A80AC.ASM:965-972 sure
-8B0D	mpu_ev_channel	channel event on MPU: status (channel 0 replaced by the track's channel prefix) plus 2 data bytes, 1 for Cx src/A80AC.ASM:975-991 sure
-8B2A	adlib_detect	sets g_557E: probes the OPL2 and, if found, resets it; returns g_557E; dead code after the retn sets patches 1-6 on voices 0-5 (corrected) src/A80AC.ASM:994-1006 (dead :1007-1019); music_detect :639 (bit 1) sure
-8B6B	adlib_program	sets patch al on voice ah, all registers kept (wrapper of sub_18B81) src/A80AC.ASM:1023-1042; called from the Cx handler :1464 sure
-8B81	adlib_bank_patch	looks program bx up in the patch bank at g_5580 ([bank+0Ch] table of 12-byte entries -> index, [bank+10h] + index*30) and loads it on voice ah src/A80AC.ASM:1045-1085 probable
-8BC8	adlib_load_patch	writes a 30-byte patch at ds:di to voice al: C0+v feedback/connection, then 40/60/80/20/E0 for the modulator and +3 for the carrier (operator offset from g_5593); patch[0] nonzero: modulator registers only at offset 1 src/A80AC.ASM:1088-1378 sure
-8E2F	adlib_notes_off	calls sub_1905D(voice,0,0,0) for voices 1..9: key off src/A80AC.ASM:1381-1400; device 1 branch of music_silence :160 sure
-8E48	adlib_ev_escape	F7 event on AdLib: skipped (length byte + data) src/A80AC.ASM:1403-1410; :183 sure
-8E50	adlib_ev_sysex	F0 event on AdLib: skipped src/A80AC.ASM:1413-1420; :206 sure
-8E58	adlib_ev_channel	channel event on AdLib (channels 0-8 only): Cx program change, 9x note on, 8x note off (clears key-on bit 20h of the shadowed B0+ch); others skipped src/A80AC.ASM:1423-1457, note off :1501-1521 sure
-8E93	adlib_ev_program	Cx on AdLib: adlib_program(patch [si], voice = channel) src/A80AC.ASM:1460-1466 sure
-8EA3	adlib_ev_note_on	9x on AdLib: reads note and velocity and calls sub_1905D(channel, note, velocity, key-on 20h unless velocity 0); the proc also holds the 8x note-off tail src/A80AC.ASM:1473-1500 sure
-8EEB	adlib_reset	OPL2 reset: total level FFh on all 18 operators, registers 01-3Fh and 60-F5h zeroed, reg 4 = 06h, BDh = 0 src/A80AC.ASM:1525-1635 sure
-8FB6	adlib_probe	the standard AdLib timer test (reg 4 = 60h,80h; status; reg 2 = FFh; reg 4 = 21h; wait; status & E0h == C0h and first == 0); ZF clear if present src/A80AC.ASM:1638-1678 sure
-9007	adlib_write	writes value al to OPL2 register ah (388h index, 389h data, in al,dx delays) and keeps a shadow copy in cs:L80CC[reg] src/A80AC.ASM:1681-1748 sure
-9056	adlib_status	reads the OPL2 status port 388h into al src/A80AC.ASM:1751-1757 sure
-905D	adlib_note	(voice, note, velocity, key-on bits): carrier level 43h+op from velocity, F-number low to A0+voice, block/F-number high/key-on to B0+voice (fnumtab, octavetab, semitonetab) src/A80AC.ASM:1760-1856 sure
-9115	spk_notes_off	PC speaker silence: clears the 15 channel notes at L83CC and the speaker gate (port 61h &= FCh); the proc also holds the far speaker tick L9136 (alternates two channels, period table L8489) src/A80AC.ASM:1859-1878, tick :1879-1938 sure
-91B9	spk_set_divisor	programs PIT channel 2 (43h = B6h, divisor ax to 42h low then high) src/A80AC.ASM:1942-1954 sure
-91CF	spk_ev_escape	F7 event on the speaker: skipped src/A80AC.ASM:1957-1964; :173 sure
-91D7	spk_ev_sysex	F0 event on the speaker: skipped src/A80AC.ASM:1967-1974; :196 sure
-91DF	spk_ev_channel	channel event on the speaker: 9x stores the note in L83CC[channel] (0 if velocity 0), 8x clears it, Cx program change, others skipped src/A80AC.ASM:1977-2024 sure
-922C	spk_ev_program	Cx on the speaker: stores the program number in L8473[channel] (indexes the transpose table L83F1 in the tick) src/A80AC.ASM:2027-2039; used :1890-1896 sure
-9241	adlib_sfx	C-callable (patch, note, velocity): loads bank patch on voice 1 and plays a note-on on channel 1 through the message bytes at L9272; no caller found in src/ src/A80AC.ASM:2042-2066 probable
-C280	unpack_chunks_far	far entry: DI:SI=buffer, BX:AX=packed length, DX:CX=buffer size; checks header, dispatches on type word through the handler table, repeats in place while type word > 0; AX=3 on bad header src/S0C28.ASM:81-137; src/A7B4A.ASM:76-88; src/T0BF9.C:1856 sure
-C2FE	upk_move_to_top	moves upk_size bytes (rounded up to 16) from the buffer start to just below upk_limit, backwards by words; result in upk_n = 1 done / 2 does not fit src/S0C28.ASM:143-243; called src/S0C28.ASM:743 sure
-C413	upk_type_nop	handler for every type but 4 and 12: a bare retn src/S0C28.ASM:247-249; table src/S0C28.ASM:57 sure
-C414	upk_type4_rle	type 4 handler: RLE with an escape byte (byte at +0Ch); escape,value,count = run; escape,escape = literal escape src/S0C28.ASM:253-591 (escape :266, compare :415-419, run loop :497-519) sure
-C730	upk_type12_bitmask	type 12 handler: 1 bit per output byte (32-bit big-endian groups); 1 = the key byte, 0 = next literal byte src/S0C28.ASM:595-1103 (bit reload :816-851, shift :853-859, literal :860, key byte :987) sure
-CC89	upk_check_header	reads the 12-byte big-endian header at upk_buf (size, aux long, type, XOR check word); CF set when invalid src/S0C28.ASM:1106-1185; called :105 sure
-FBAD	sprite_bank_fixup_far	far body of sprite_bank_fixup: dispatches by video_mode (T2D09) to the driver's routine that turns a sprite bank's big-endian offset table into far pointers (EGA/VGA L0C34 also fixes each image, CGA L006A, Tandy L27F2, MCGA aborts, VGA256 no-op) src/S0CEC.ASM:5607-5625 (T2D09), 1698-1727; wrapper src/A93B8.ASM:58-65 sure
-FBD5	blit_desc_draw_far	far entry, DX:AX -> blit descriptor (the 18h-byte layout of blit_desc): dispatches by video_mode (T2D37) to the driver's blitter (CGA L048E, EGA/VGA ega_blit, Tandy tdy_blit) src/S0CEC.ASM:5627-5648 (T2D37); caller src/S0AB9G.ASM:406-428 (text glyph, page_blit_req); wrapper src/A93B8.ASM:67-76 sure
-FC03	rect_show_far	far entry (x0, x1, y0, y1 at [bp+4..10]): dispatches by video_mode (T2D61) to copy a rectangle of the RAM drawing buffer to video memory at B800 (CGA cga_rect_show, Tandy L25E6); a no-op for EGA/VGA (L0C33) src/S0CEC.ASM:5650-5669 (T2D61), 100-146, 4877-4925, 1696; wrapper src/A93B8.ASM:78-84 (no C caller) probable
-FC2D	sprite_list_draw_far	far entry (far ptr to a null-terminated list of far sprite pointers): loads draw_base_off/seg from the current draw page (*draw_page_ptr) and dispatches by video_mode (T2D9C) to the driver's list drawer src/S0CEC.ASM:5671-5697 (T2D9C), 1930-1936; called by sprite_draw: 6281-6286; wrapper src/A93B8.ASM:86-93 sure
-FC68	clip_rect_set_far	far body of clip_rect_set: dispatches by video_mode (T2DC6) to the driver's clip setup (CGA L0228, EGA/VGA L0DEF, Tandy L283D) src/S0CEC.ASM:5699-5718 (T2DC6), 1907-1929; wrapper src/A93B8.ASM:95-102; src/T0203.C:320 sure
-FC92	draw_page_set_far	far body of draw_page_set(n): draw_page_ptr = far pointer to screen_pages[n] (offset n*4 + screen_pages, segment DGROUP) src/S0CEC.ASM:5720-5732; wrapper src/A93B8.ASM:104-111; src/T0203.C:321 sure
-FCAD	sprite_list_prep_far	far entry (far ptr to a null-terminated sprite list): for each sprite looks up its image in its bank ([+6] table, [+4] index), stores the image pointer at [+0Ch] and copies width, height, hot spot and up to 3 extra points from the image header; images flagged packed (header flag 40h) are unpacked, mirrored through flip_table when the sprite's flag 20h is set, into spr_work_buf src/S0CEC.ASM:5736-5800 (lookup, header), 5831-5858 (packed), 5859-6002 (mirrored), 6004-6070 (plain); called by sprite_draw 6275; wrapper src/A93B8.ASM:113-120 probable
-FFF7	flip_table_init_far	far body of flip_table_init: fills the 256-byte flip_table; for CGA (video_mode 0) reverses the four 2-bit pixels of a byte, otherwise reverses the 8 bits src/S0CEC.ASM:6177-6247; wrapper src/A93B8.ASM:122-126; src/T0203.C:319 sure
-10077	sprite_draw_far	far body of sprite_draw(p): stores p in the one-entry list spr_one_list, its flag byte p[10] in cs:b_320E, then calls sprite_list_prep_far and sprite_list_draw_far on that list src/S0CEC.ASM:6251-6294; wrapper src/A93B8.ASM:128-135 sure
-CEC0	cga_rect_show	CGA (video_mode 0) handler of rect_show_far: copies the rectangle x0..x1, y0..y1 of the 50h-bytes-a-row RAM buffer to the two interleaved row banks at B800 src/S0CEC.ASM:100-146; T2D61 entry 0 at 5669 probable
-D12D	cga_spr_list_set	CGA: ES:BX = sprite list; stores it in sprite_list/sprite_list_seg and, if not null, draws it (cga_spr_list_draw) src/S0CEC.ASM:405-414; called from L0262 (T2D9C entry 0) 398-402 sure
-D141	cga_spr_list_draw	CGA: walks the list at sprite_list; for each visible sprite (flag 80h) computes spr_col/spr_row (2 bits a pixel: x >> 2, shift (x & 3) * 2), culls against the clip rectangle and draws it (cga_spr_draw) src/S0CEC.ASM:417-480 sure
-D20C	cga_spr_clip	CGA: clips one sprite (ES:DI) against the clip rectangle: sets spr_skip_cols/rows, spr_dst_col/row, blit_width, blit_rows, blit_clip_flags and spr_dst_off (50h bytes a row); AX = 0 if nothing is left src/S0CEC.ASM:508-590; called 597 sure
-D2E6	cga_spr_draw	CGA: clips one sprite (cga_spr_clip), fills the blit descriptor at blit_desc (source, mask, destination, strides 50h) and blits it with L048E src/S0CEC.ASM:596-633; called 473 sure
-DB37	ega_spr_image_fixup	EGA/VGA: byte-swaps the big-endian header words of one bank image (ES:DI -> its far pointer) and, unless it is packed (flags C0h), reorders the bytes of each 8-byte group from plane-interleaved words to the blitter's order; has a branch for video_mode 0 too (builds 2-bit pixels), not reached from the CGA driver src/S0CEC.ASM:1731-1906; called from the EGA/VGA bank fixup L0C34 at 1723 probable
-DCF4	ega_spr_list_set	EGA/VGA: ES:BX = sprite list; stores it in sprite_list/sprite_list_seg and, if not null, draws it (ega_spr_list_draw) src/S0CEC.ASM:1939-1948; called from L0E29 (T2D9C entries 1, 2) 1930-1936 sure
-DD08	ega_spr_list_draw	EGA/VGA: walks the list at sprite_list; for each visible sprite (flag 80h) computes the byte column and bit shift (x - hot x, or mirrored about it when flag 20h; flag 1 rounds to a byte), the row, culls against the clip rectangle and draws it (ega_spr_draw) src/S0CEC.ASM:1951-2030 sure
-DE10	ega_spr_clip	EGA/VGA: clips one sprite (ES:DI) against the clip rectangle, the twin of cga_spr_clip (28h bytes a row) src/S0CEC.ASM:2062-2155; called 2159 sure
-DEFD	ega_spr_draw	EGA/VGA: clips one sprite (ega_spr_clip), fills the blit descriptor at blit_desc (blit_mode 0, destination stride 28h, destination segment draw_base_seg) and blits it with ega_blit src/S0CEC.ASM:2158-2217; called 2022 sure
-DFA1	ega_blit	EGA/VGA planar blitter, DS:SI -> blit descriptor: resets graphics controller registers 5 and 3 (port 3CEh) and the sequencer map mask (3C4h index 2 = 0Fh), picks the shift handler from T328F by mode [si+15h], the plane pattern by the flip bit of cs:b_320E, patches L25E1 and runs the row handlers src/S0CEC.ASM:2222-2337; T2D37 entries 1, 2 at 5648; called 2214 sure
-F9B0	tdy_blit	Tandy (video_mode 3) blitter, DS:SI -> blit descriptor: picks the row handler from T3335 by mode [si+15h], patches L2BE3 and loops the rows (4 bits a pixel, nibble masks T2BE8) src/S0CEC.ASM:5471-5577; T2D37 entry 3 at 5648; called from the Tandy sprite setup 5463 (destination stride A0h) sure
-AD09	rect_fill_far	far body of rect_fill: request far ptr in DX:AX, dst size 14h x 19h cells, src kind 2 (none), dst kind 1 (page), dispatch by video_mode through the mode table src/A7B4A.ASM:65-71; src/S0AB9.ASM:253-279 sure
-AB90	rect_fill_planar	planar (EGA/VGA, modes 1,2; mode 5's table word is 0 too) fill: load GC regs, blt_setup, blt_set_ptrs, call the draw-op routine picked by request word +1Ch; falls into the op 0 (store) plane loop src/S0AB9.ASM:49-83; src/S0AB9.ASM:37 (table entry 0000h = segment offset 0) sure
-ABD7	fill_plane_store	fills blt_w x blt_h bytes of one plane with the pattern word in AX (rep stosw per row, dst stride step) src/S0AB9.ASM:85-107; called src/S0AB9.ASM:78 sure
-AC74	fill_plane_and	ANDs the word in AX into blt_w x blt_h bytes of one plane (the op 2 'clear pattern bits' loop passes NOT pattern) src/S0AB9.ASM:166-192; called src/S0AB9.ASM:165 sure
-B603	blit_mem_to_mem_far	far body of blit_mem_to_mem: request in DX:AX, src kind 0 and dst kind 0 (memory), dispatch by video_mode src/A80AC.ASM:61-69; src/S0AB9C.ASM:421-444 sure
-B380	blt_mm_planar	memory-to-memory blit for the planar modes 1,2: blt_setup, plane sizes (stride*h) of src in BP and dst in BX, blt_set_ptrs, call the draw-op routine src/S0AB9C.ASM:48-71; src/S0AB9C.ASM:40 (07F0h = this routine) sure
-B3B3	blt_mm_copy	op 0: copies the 4 planes in turn, stepping both pointers one plane and normalising them (farptr_norm_far) src/S0AB9C.ASM:73-104; src/S0AB9C.ASM:39 (0823h) sure
-B3E8	blt_mm_copy_plane	copies blt_w x blt_h bytes of one plane (rep movsw per row, src/dst stride steps) src/S0AB9C.ASM:106-141; called src/S0AB9C.ASM:78 sure
-B422	blt_mm_masked	op 6: transparent copy; the OR of the 4 source planes is the mask, each dst plane = dst AND NOT mask OR src src/S0AB9C.ASM:143-211; src/S0AB9C.ASM:39 (0892h) sure
-B4AF	blt_mm_and	op 4: patches the plane loop's opcode to AND and runs it over the 4 planes src/S0AB9C.ASM:213-217; src/S0AB9C.ASM:39 (091Fh) sure
-B4B7	blt_mm_or	op 3: patches the plane loop's opcode to OR and runs it src/S0AB9C.ASM:219-223; src/S0AB9C.ASM:39 (0927h) sure
-B4BF	blt_mm_xor	op 5: patches the plane loop's opcode to XOR and runs it; the body shared by and/or/xor follows (then unreferenced leftover loops) src/S0AB9C.ASM:225-275; src/S0AB9C.ASM:39 (092Fh) sure
-B907	blit_mem_to_page_far	far body of blit_mem_to_page: request in DX:AX, dst page (+0Eh) must be <= 1, src kind 0 (memory), dst kind 1 (page), dispatch by video_mode src/A80AC.ASM:72-80; src/S0AB9D.ASM:472-497 sure
-B630	blt_mp_planar	memory-to-page blit for the planar modes 1,2: load GC regs, blt_setup, src plane size in BP, blt_set_ptrs, call the draw-op routine src/S0AB9D.ASM:48-70; src/S0AB9D.ASM:38 (0AA0h) sure
-B660	blt_mp_copy	op 0: copies each source plane to the screen with the sequencer map mask 1,2,4,8 (rep movsw, 40-byte screen rows) src/S0AB9D.ASM:72-132; src/S0AB9D.ASM:37 (0AD0h) sure
-B6C3	blt_mp_masked	op 6: transparent copy; patches the mask step to nop nop so the OR of the 4 source planes goes to the GC bit mask register, then writes each plane through it src/S0AB9D.ASM:134-138,140-241; src/S0AB9D.ASM:37 (0B33h) sure
-B6CC	blt_mp_masked_inv	op 2: same loop with the mask step patched to NOT AX: writes only where the source is empty (clears the destination outside the source shape) src/S0AB9D.ASM:140-241; src/S0AB9D.ASM:37 (0B3Ch) probable
-B78D	blt_mp_and	op 4: patches the plane loop's opcode to AND and runs it src/S0AB9D.ASM:243-247; src/S0AB9D.ASM:37 (0BFDh) sure
-B795	blt_mp_or	op 3: patches the plane loop's opcode to OR and runs it src/S0AB9D.ASM:249-253; src/S0AB9D.ASM:37 (0C05h) sure
-B79D	blt_mp_xor	op 5: patches the plane loop's opcode to XOR and runs it; the body shared by and/or/xor follows (then unreferenced leftover loops) src/S0AB9D.ASM:255-262; src/S0AB9D.ASM:37 (0C0Dh) sure
-BBB8	blit_page_to_mem_far	far body of blit_page_to_mem: request in DX:AX, src page (+0) must be <= 1, src kind 1 (page), dst kind 0 (memory), dispatch by video_mode src/A93B8.ASM:36-44; src/S0AB9E.ASM:421-446 sure
-B940	blt_pm_planar	page-to-memory blit for the planar modes 1,2: load GC regs, blt_setup, dst plane size in BP, blt_set_ptrs, call the draw-op routine src/S0AB9E.ASM:49-71; src/S0AB9E.ASM:39 (0DB0h) sure
-B970	blt_pm_copy	op 0: reads screen planes 0-3 through the GC read map select and copies each to the next memory plane (pointer normalised) src/S0AB9E.ASM:73-98; src/S0AB9E.ASM:38 (0DE0h) sure
-B999	blt_pm_copy_plane	copies blt_w x blt_h bytes of the selected screen plane to memory (rep movsw, 40-byte screen rows, dst stride) src/S0AB9E.ASM:100-130; called src/S0AB9E.ASM:83 sure
-B9CC	blt_pm_masked	op 6: transparent copy; read mode 1 (colour compare) gives the mask of colour-0 screen pixels, each memory plane = dst AND mask OR screen plane src/S0AB9E.ASM:132-200; src/S0AB9E.ASM:38 (0E3Ch) sure
-BA54	blt_pm_and	op 4: patches the plane loop's opcode to AND and runs it src/S0AB9E.ASM:202-206; src/S0AB9E.ASM:38 (0EC4h) sure
-BA5C	blt_pm_or	op 3: patches the plane loop's opcode to OR and runs it src/S0AB9E.ASM:208-212; src/S0AB9E.ASM:38 (0ECCh) sure
-BA64	blt_pm_xor	op 5: patches the plane loop's opcode to XOR and runs it; the body shared by and/or/xor follows (then unreferenced leftover loops) src/S0AB9E.ASM:214-235; src/S0AB9E.ASM:38 (0ED4h) sure
-BDFE	blit_page_to_page_far	far body of blit_page_to_page: request in DX:AX, src page (+0) and dst page (+0Eh) must be <= 1, src and dst kind 1 (page), dispatch by video_mode src/A93B8.ASM:47-55; src/S0AB9F.ASM:342-370 sure
-BBF0	blt_pp_planar	page-to-page blit for the planar modes 1,2: load GC regs (write mode 1), blt_setup, blt_set_ptrs, call the draw-op routine src/S0AB9F.ASM:46-65; src/S0AB9F.ASM:36 (1060h) sure
-BC17	blt_pp_copy	op 0: latch copy of all 4 planes at once (map mask 0Fh, write mode 1, rep movsb, 40-byte rows) src/S0AB9F.ASM:67-93; src/S0AB9F.ASM:35,37 (1087h; mode word 0105h) sure
-BC48	blt_pp_masked	op 6: transparent copy; read mode 1 gives the mask of colour-0 source pixels, then each plane (read map / map mask) = dst AND mask OR src src/S0AB9F.ASM:95-171; src/S0AB9F.ASM:35 (10B8h) sure
-BCE7	blt_pp_and	op 4: patches the plane loop's opcode to AND and runs it src/S0AB9F.ASM:173-177; src/S0AB9F.ASM:35 (1157h) sure
-BCEF	blt_pp_or	op 3: patches the plane loop's opcode to OR and runs it src/S0AB9F.ASM:179-183; src/S0AB9F.ASM:35 (115Fh) sure
-BCF7	blt_pp_xor	op 5: patches the plane loop's opcode to XOR and runs it; the body shared by and/or/xor follows (then unreferenced leftover loops) src/S0AB9F.ASM:185-200; src/S0AB9F.ASM:35 (1167h) sure
-C01E	text_glyph_blit	fills page_blit_req (source text_glyph_buf, target screen_pages[text_page] + AX, x/y/w/h from BL,BH,CL,CH, DL) and calls sub_1FBD5 to put the glyph on the page src/S0AB9G.ASM:404-430; called src/S0AB9G.ASM:728; docs/MATCHING.md:1484 sure
-C07F	text_colors_planar	text_color_fns entry for modes 1,2,5: expands the foreground colour AX into text_fg_planes and the background DX into text_bg_planes src/S0AB9G.ASM:450-458; src/S0AB9G.ASM:46 (14EFh),130 sure
-C08F	text_color_to_planes	expands colour AX into 4 bytes at SI: byte n = FFh if bit n of the colour is set src/S0AB9G.ASM:460-484; called src/S0AB9G.ASM:453,456 sure
-C0C0	text_clip_test	carry set if the character box at AX,DX (BH wide, BL high) is not wholly inside text_win_x0..x1, y0..y1 src/S0AB9G.ASM:486-516; called src/S0AB9G.ASM:704 sure
-C0EF	text_glyph_buf_clear	fills text_glyph_buf (32 four-byte cells) with the background plane bytes text_bg_planes src/S0AB9G.ASM:518-551; called src/S0AB9G.ASM:555 sure
-C11E	text_glyph_setup	clears the glyph buffer, finds the glyph (font_glyph_ptr) and loads its metrics from the font header and glyph header; leaves ES:DI = text_glyph_buf, BP = text_fg_planes src/S0AB9G.ASM:553-573; called src/S0AB9G.ASM:630 sure
-C14D	text_glyph_edge_mask	masks the glyph buffer's column holding the right edge: keeps the leftmost (BH and 7) bits of that byte in all 4 planes for BL rows src/S0AB9G.ASM:575-626; called src/S0AB9G.ASM:635 probable
-C197	text_char_planar	text_char_fns entry for modes 1,2,5: renders one character into text_glyph_buf in the fg/bg planes, advances text_x, clips against the window and blits it (text_glyph_blit) src/S0AB9G.ASM:628-735; src/S0AB9G.ASM:47 (1607h),258 sure
-7DB2	pit_set_500hz	programs PIT channel 0 with divisor 0951h (2385: about 500 interrupts a second, the base of the tick channels' 500 threshold) src/A7B4A.ASM:403-408; called by timer_install :389 and the dead restore code :856; threshold 1F4h :220 sure
-7DE8	timer_chan_start	C entry (channel 0-3, rate, far handler): loads bx, ax, dx:cx and falls into the register entry; twin of timer_chan_stop; no caller in src/*.C src/A7B4A.ASM:439-450 sure
-7DF9	tick_chan_start	register entry: starts caller channel bx (0-3, stored as slot 2-5) at rate ax (0-499 handler calls a second) with handler dx:cx; returns 1, or 0 when out of range src/A7B4A.ASM:453-470; callers A80AC.ASM song_timer_start (bx=0), music_force_device (bx=1, rate 100), A93B8.ASM:244,292,330,425,515 (bx=2) sure
-7E1F	tick_chan_stop	register entry behind timer_chan_stop: stops caller channel ax (0-3) by zeroing rate and handler of slot ax+2; returns 1 or 0 src/A7B4A.ASM:482-499; callers A80AC.ASM music_play/music_stop (ax=0), A93B8.ASM:433,503 (ax=2) sure
-7E3D	timer_chan_rate	C function (channel 0-3): returns the rate word of tick slot channel+2, 0 when out of range; no caller found src/A7B4A.ASM:502-523 sure
-7E62	tick_slot_set	sets raw tick slot bx (0-5): rate ax, accumulator 0, handler dx:cx (segment at +4, offset at +6); the proc also holds the slot 0 handler L7E7A (chain to old int 8) and the slot 1 handler L7E80 (counters and timeouts) src/A7B4A.ASM:526-573; callers :317,362,367,464,493 sure
-7EB5	tick_counter_set	C function (n 0-13, value): sets tick counter n+2 of the 16-word table tick_counters (all bumped 50 times a second by slot 1); returns 1 or 0; no caller found src/A7B4A.ASM:576-598; counters bumped :544-550, slot 1 rate 32h :363 sure
-7EDE	tick_counter_get	C function (n 0-13): reads tick counter n+2, 0 when out of range; no caller found src/A7B4A.ASM:601-620 sure
-7EFE	tick_sync	C function (n): busy-waits until tick counter 0 is above n, then clears it (frame pacing in 1/50 s); a dead tail after the ret returns counter 0; no caller found src/A7B4A.ASM:623-638 probable
-7F17	tick_delay	C function (n): clears tick counter 1 and busy-waits until it reaches n (a delay of n/50 s); no caller found src/A7B4A.ASM:641-653 sure
-7F2B	timeout_set	C function (slot 0-3, limit, far callback): arms a one-shot timeout slot (count 0, limit, callback) run by the 50 Hz slot 1 handler; returns 1 or 0; no caller found src/A7B4A.ASM:656-687; fired at :553-572 sure
-7F65	timeout_cancel	C function (slot 0-3): disarms a timeout slot (count and limit = FFFFh); returns 1 or 0; no caller found src/A7B4A.ASM:690-714 sure
-7F90	pit_io_delay	I/O delay between PIT port accesses: a chain of nested near calls (falls into three more calls and a ret) src/A7B4A.ASM:717-735; callers :743,746,749,762,767 sure
-7F93	pit_io_delay_2	second level of pit_io_delay's nested calls (a label only: the code falls through) src/A7B4A.ASM:722-725 sure
-7F96	pit_io_delay_3	third level of pit_io_delay's nested calls src/A7B4A.ASM:727-730 sure
-7F99	pit_io_delay_ret	the ret all levels of pit_io_delay return through src/A7B4A.ASM:732-735 sure
-7F9A	pit_set_divisor	programs PIT channel 0 (control 36h: mode 3, low/high byte) with divisor ax src/A7B4A.ASM:738-751; callers :406,424,845 sure
-7FB0	pit_measure	reads PIT channel 0 (latch 06h) 25 times and returns the highest count seen: the divisor in use, kept by timer_install to restore at timer_remove src/A7B4A.ASM:754-784; caller :309-310 sure
-7FDE	timer_int8_replace	C entry (rate index, far int 8 handler) of the register routine below; no caller found src/A7B4A.ASM:787-797 probable
-7FEF	tick_int8_replace	register entry (ax rate index, dx:cx handler), only when the driver is installed: points int 8 at the caller's handler, hooks int 0Fh (IRQ 7) with an EOI-only stub and runs the PIT at the divisor of the table at DS:54DE (about 5 to 20 kHz: sample playback rates, likely); the unlabelled dead code behind its ret undoes it (500 Hz, int 8 = L7C02, int 0Fh back) src/A7B4A.ASM:801-886; divisor table :45-56 probable
-757B	joy_def_set	register entry behind joy_define (DefJoy): stores ES:SI as the definition of logical joystick AL (0-15); out of range prints the DefJoy message and hangs src/A7532.ASM:88-108; caller :78 sure
-7717	joy_status	C function (n): returns the mode byte of game-port joystick n&1 (1 present, 0 absent, FFh a bad reading at calibration); no caller found src/A7532.ASM:200-222 probable
-773C	joy_stick_bits	reads game-port joystick AL&1 and returns in CH its direction bits (1 up, 2 down from Y in AL; 4 left, 8 right from X in AH; against the calibrated limits) and buttons (10h, 20h from port 201h); kept in joy0_buttons/joy1_buttons src/A7532.ASM:226-291; caller joy_test :147 sure
-77D9	joy_calibrate	calibrates joystick AX (0/1): reads the centre position and sets the direction limits at half and three halves of it; marks the stick present (1), absent (0) or untested (FFh) src/A7532.ASM:296-353; callers joy_init :51,53 sure
-785A	joy_read_pos	C entry (n) of the game-port read below (falls through); no caller found src/A7532.ASM:356-362 sure
-7861	joy_port_read	register entry: times the two axes of joystick AL&1 on port 201h against PIT channel 0; AH = x, AL = y (halved counts, low bytes), AX = FFFFh when absent; probes an untested stick first src/A7532.ASM:367-508; callers :232,310,505 sure
-7AD5	key_wait_down	C function (scan code): busy-waits until that key is down in keytab (key_test loop); the proc also holds an unlabelled DOS kbhit (int 21h fn 0Bh, then dos_getch); no caller found src/A7532.ASM:704-729 sure
-7AF8	dos_getch	reads one character from DOS without echo (int 21h fn 08h), AL = the character src/A7532.ASM:732-741; caller :723 sure
-7B1A	kb_hook_set	C function (far pointer): sets kb_hook, the far routine the int 9 handler calls on every key event; a register twin (DX:AX) follows unlabelled; no caller found src/A7532.ASM:763-790; hook called :602 sure
-93E2	blit_desc_draw	C wrapper (far pointer in DX:AX) of S0CEC's _sub_1FBD5, which draws a low-level blit descriptor (the blit_desc/page_blit_req layout) with the blitter of the video mode (T2D37: _sub_1DFA1 on EGA/VGA); no caller in src/*.C src/A93B8.ASM:67-76; S0CEC.ASM:5627-5648; far caller S0AB9G.ASM:428 probable
-93F2	rect_show	C wrapper (x0, x1, y0, y1 on the stack) of S0CEC's _sub_1FC03: copies that rectangle of the drawing buffer to video memory at B800h in the CGA-type modes (T2D61: _sub_1CEC0, L25E6), nothing on EGA/VGA; no caller found src/A93B8.ASM:78-85; S0CEC.ASM:5650-5669, :95-100, :4875-4899 probable
-93FC	sprite_list_draw	C wrapper (far pointer to a null-terminated list of s_xyz far pointers) of S0CEC's _sub_1FC2D: sets the draw base from the drawing page and clips and draws the list (T2D9C: L0E29 -> _sub_1DCF4 sets sprite_list); sprite_draw's second half src/A93B8.ASM:87-94; S0CEC.ASM:5671-5693, :1930-1952, :6250 sure
-941A	sprite_list_prep	C wrapper (far pointer to a null-terminated list of s_xyz far pointers) of S0CEC's _sub_1FCAD: resolves each sprite (bank[spr] data pointer and header words into the record, work buffer _g_56F0); sprite_draw's first half src/A93B8.ASM:114-121; S0CEC.ASM:5734-5790, :6250; bumpy.h:59 probable
-9434	snd_io_delay	I/O delay between speaker/PIT port accesses (two jmp short $+2) src/A93B8.ASM:139-144; callers :162,171,373,376,443,446,490,493 sure
-9439	snd_off_test	loads the sound-off word and compares it with 0: ZF set when sound is on; the three tick handlers skip their work otherwise src/A93B8.ASM:147-152; callers :355,412,473 sure
-9440	snd_spk_on	PC speaker on (port 61h |= 3: timer 2 gate and data), unless sound is switched off, when it jumps to the speaker-off routine src/A93B8.ASM:156-165; callers :245,293,331 sure
-9451	snd_spk_off	PC speaker off (port 61h &= FCh) src/A93B8.ASM:167-174; callers :200,434,504 sure
-945B	snd_priority_claim	sound priority gate (ax; a lower number wins): ax = FFh resets; otherwise CF set (refused) when ax is above the current priority word, else ax becomes current src/A93B8.ASM:178-187; callers :197,199,218,270,318,431,501 sure
-956D	snd_noise	C function (priority, freq, rate): starts continuous PC-speaker noise on tick channel 2 (noise_isr; no count, runs until snd_silence or another sound); -1 if refused; no caller in src/*.C src/A93B8.ASM:306-341, noise_isr :345-398 sure
-92B4	mouse_set_x	C function (x): with a mouse, moves the pointer to x*2 keeping y (int 33h fn 3 then fn 4); no caller found src/A927C.ASM:60-93 sure
-92E1	mouse_set_y	C function (y): with a mouse, moves the pointer to y keeping x (int 33h fn 3 then fn 4); no caller found src/A927C.ASM:96-128 sure
-930C	mouse_get_x	returns the pointer x / 2 (int 33h fn 3: 0-639 to 0-319); AL = 0 without a mouse; no caller found src/A927C.ASM:131-151 sure
-9327	mouse_get_y	returns the pointer y (int 33h fn 3); AL = 0 without a mouse; no caller found src/A927C.ASM:154-173 sure
-9340	mouse_buttons	returns the left and right button state (int 33h fn 3, BX & 3); AL = 0 without a mouse; no caller found src/A927C.ASM:176-196 sure
-10360	vsync_wait_far	far entry 1036:0000: saves registers and calls the retrace wait of the adapter type through the near table; called by the near stub vsync_wait S1036.ASM:25-40; A97A4.ASM:191-195 sure
-10375	vsync_wait_crt	waits on port 3DAh bit 3 for a vertical retrace to begin and to end; table entries 0, 1, 2, 5 (CGA, EGA, VGA, VGA256) S1036.ASM:43-53,19-20 sure
-10383	vsync_none_tandy	a bare ret: table entry 3 (Tandy), no retrace wait S1036.ASM:56-59,20; S0AB9B.ASM:34 sure
-10384	vsync_none_mcga	a bare ret: table entry 4 (MCGA), no retrace wait S1036.ASM:61-64,20; S0AB9B.ASM:35 sure
-10385	vsync_wait_mono	waits on the monochrome status port 3BAh bit 7 (clear, then set); not in the table, never called S1036.ASM:66-77 sure
-CE50	rnd_seed_far	far entry 0CE5:0000: seeds the pseudo-random generator with AX and clears the two other state words; called by the near stub rnd_seed S0CE5.ASM:21-38; A927C.ASM:246-254 sure
-CE6F	rnd_word_far	far entry: steps the generator and returns the next pseudo-random word in AX; called by the near stub rnd_word S0CE5.ASM:41-76; A927C.ASM:256-260 sure
-102C0	sound_menu_far	far entry 102C:0000: text mode, prints the title and the shown sound menu lines, waits for F5..F8 and stores the sound device; called by the near stub sound_menu (parallel to video_menu_far) S102C.ASM:27-94; A97A4.ASM:37-42; S0AB9B.ASM:248 sure
+0258	game_loop	sets world 1, blit and sound setup, runs game_run until neither restart flag is set src/game/STARTUP.C:279 sure
+0282	game_startup	harderr hook, graphics, input, timer, clip, file table, zeroes the game state, first level src/game/STARTUP.C:289 sure
+03EA	clip_full	sets the full-screen clip window (0,0)-(319,199) src/game/STARTUP.C:329 likely
+0416	buffers_alloc	allocates the font, arrow, D1.PAV, level, I/O and .BUM buffers; 0xFF on failure src/game/STARTUP.C:336 sure
+0569	buffers_free	frees the buffers buffers_alloc allocated src/game/STARTUP.C:369 sure
+05E7	frames_wait	waits n vertical retraces (sub_19864 -> VSYNC retrace wait); pause_50 is frames_wait(50) src/game/STARTUP.C:382 sure
+0604	pal_level_apply	takes the level's palette once (pal_from_level) then sets the palette from g_0578; called by game_run src/game/STARTUP.C:389 likely
+063B	pal_from_level	copies the level's 16 palette words (curlvl10->pal) into g_0578, bytes swapped src/game/STARTUP.C:402 sure
+0698	disk_err_retry	harderr handler: returns 1 (retry); passed to disk_err_install by game_startup src/game/STARTUP.C:415 likely
+06A9	disk_swap_prompt	saves a screen strip, shows INSERT THE OTHER DISK AND PRESS A KEY !, waits for a key, restores src/game/STARTUP.C:422 sure
+07AD	text_at_cell	draws a string at 8x8 text cell (x, y) src/game/STARTUP.C:460 sure
+07F0	text_at	draws a string at pixel (x, y) src/game/STARTUP.C:471 sure
+0816	num_text_draw	draws a number right-aligned in n font columns (OVER FLOW ! past 7 digits); score line src/game/STARTUP.C:478 sure
+08D1	pal_set	sets the 16-colour palette from 0x0RGB words (or the EGA map when g_541D == 1) src/game/STARTUP.C:500 sure
+0A07	font_arrow_load	loads DDFNT2.CAR (font) and FLECHE.BIN (arrow) from file table entries 4 and 9 src/game/STARTUP.C:527 sure
+0A90	bgcell_draw	draws the level's background-map tile(s) of a cell from the D1.PAV sheet; board_draw_bg src/game/STARTUP.C:542 likely
+0B88	bgcell_clear	fills a background cell with colour 0 (sub_17B4A rect fill) before bgcell_draw; board_draw_bg src/game/STARTUP.C:577 likely
+7120	video_mode_set	int 10h AH=0: sets the video mode (main sets text mode 3 at exit) src/disk/DISKIO.C:63 sure
+712C	dir_list	findfirst/findnext listing of a pattern into a buffer, dirs starred, ESC-L separated; no caller src/disk/DISKIO.C:70 likely
+721D	disk_get_drive	returns getdisk(); no caller src/disk/DISKIO.C:100 sure
+7221	disk_get_curdir	returns getcurdir(drive, dir); no caller src/disk/DISKIO.C:105 sure
+7235	file_io_chunked	calls a read/write function in 0xFA00-byte chunks, advancing a huge pointer; returns the total src/disk/DISKIO.C:110 sure
+72EF	disk_err_install	stores the disk-swap callback and installs the harderr handler src/disk/DISKIO.C:139 sure
+7307	file_table_set	sets the file table (levelfiles, gamefiles) that file_open indexes src/disk/DISKIO.C:146 sure
+7319	file_close	closes a file handle src/disk/DISKIO.C:151 sure
+732A	file_size	opens table entry idx, returns filelength; no caller src/disk/DISKIO.C:157 sure
+736F	file_open	opens file table entry idx, checking the disk (disk_check) and calling the swap callback, up to 10 tries src/disk/DISKIO.C:168 sure
+745E	file_read	reads n bytes (long) through file_io_chunked(read) src/disk/DISKIO.C:191 sure
+748A	file_write	writes n bytes (long) through file_io_chunked(write); no caller src/disk/DISKIO.C:198 sure
+74B6	disk_set_drive	setdisk(drive); no caller src/disk/DISKIO.C:205 sure
+74C3	disk_chdir	chdir(path); no caller src/disk/DISKIO.C:210 sure
+74D4	disk_swap_none	static empty default swap callback when none was installed src/disk/DISKIO.C:215 sure
+74D5	disk_check	reads QUELDISK and compares its disk letter with the wanted one ('z' = any); 0 when right src/disk/DISKIO.C:219 sure
+5C87	password_input	edits a 6-letter password with the arrows, then returns 2+index of the matching password or 0; password_enter src/game/STEPS.C:1031 sure
+5FDB	letter_entry_draw	clears the entry cell, draws a letter sprite there, waits 8 frames; password_input, hiscore_name_enter src/game/STEPS.C:1122 sure
+603D	num_sprite_draw	draws a number in sprite digits (0x17C+), n columns 16 px apart; hiscore_list scores src/game/STEPS.C:1134 sure
+6130	lives_draw	draws x90 (lives, 5 at start, life_lose decrements) icons along the top src/game/STEPS.C:1157 sure
+6183	wall_match_check	after a 0x0E-0x11 wall changes: if only one such type is left, lists the wall-5 cells in g_0886 for wall_open_step src/game/STEPS.C:1169 likely
+629C	wall_open_step	per frame (game_run): every 10 frames starts wall anim 0x18 with a sound on the next listed cell src/game/STEPS.C:1204 likely
+6305	step_kill_sound	path step: plays the death sound (3 / MIDI 0x0D); paths 0x10, 0x2C src/game/STEPS.C:1219 likely
+6326	step_wall_left_kill	path step: if the wall left of the ball is 0x0C, path 0x2E and the death sound src/game/STEPS.C:1224 sure
+6372	step_wall_right_kill	path step: if the wall right of the ball is 0x0C, path 0x2E and the death sound src/game/STEPS.C:1234 sure
+63BE	ball_hop_sound	plays the hop sound of the ball's tile (hopsnd by md4); ball_hop_left/right src/game/GAME.C:1595 sure
+640C	step_wall_hit	path step: the wall's sound (wallsnd by sel3), wall_match_check for walls 0x0E-0x11 src/game/STEPS.C:1255 sure
+645D	step_sound_b	path step: plays sound 0x0B (MIDI 0x2C), the all-items sound src/game/STEPS.C:1266 likely
+647E	step_above_sound	path step: sound of the tile above (abovesnd by st6), then step_jump_key src/game/STEPS.C:1271 sure
+64C1	step_sound_e	path step: plays sound 0x0E (MIDI 0x21), the item sound; paths 0x21, 0x22 src/game/STEPS.C:1281 likely
+64E2	step_move_up	path step: drops the fire key, ball cell one row up src/game/STEPS.C:1286 sure
+64FF	step_move_down	path step: drops the fire key, ball cell one row down src/game/STEPS.C:1293 sure
+651C	step_move_left	path step: drops the fire key, ball cell one column left src/game/STEPS.C:1300 sure
+6535	step_move_right	path step: drops the fire key, ball cell one column right src/game/STEPS.C:1307 sure
+654E	step_jump_key	path step: on fire or up, starts the tile's jump anim (g_3CDA by md4) via tileanim_jump src/game/STEPS.C:1314 likely
+6587	step_down_key	path step: on down over tile 2, a sound and tile anim 0x34 (st1) src/game/STEPS.C:1320 likely
+65D2	step_keys_clear	path step: cmd = 0 src/game/STEPS.C:1330 sure
+65E5	step_keys_fire_only	path step: keeps only the fire key (cmd &= 0x10) src/game/STEPS.C:1335 sure
+65FB	step_keys_no_down	path step: drops the down key (cmd &= 0x1D); also ball_end_tile0a src/game/STEPS.C:1340 sure
+6611	step_keys_no_fire	path step: drops the fire key (cmd &= 0x0F) src/game/STEPS.C:1345 sure
+6627	step_item_check	path step: reads the item at the ball's cell and collects it if any src/game/STEPS.C:1350 sure
+6648	step_bounce	path step 0 of paths 0, 0x11: bounce sound and bounce anim of the ball's tile src/game/STEPS.C:1357 sure
+6699	step_hop_left	path step 0 of the left hops: tile anim tasel_01, wall anim wasel_01 if not at column 0 src/game/STEPS.C:1367 sure
+66D8	step_hop_right	path step 0 of the right hops: tile anim tasel_02, wall anim wasel_02 if not at column 7 src/game/STEPS.C:1375 sure
+6717	step_tile_enter	path step: ball_tile_enter on the ball's cell; clears k7 when bf5 == 0x5B src/game/STEPS.C:1383 likely
+673A	step_empty	path step 0 of the up paths (3, 6, 7, 0x2B): does nothing src/game/STEPS.C:1391 sure
+6748	step_hop_left_8	path step 0 of paths 8, 0x14: sound 8, tile anim 0x18, wall anim wasel_08 if not at column 0 src/game/STEPS.C:1395 sure
+6789	step_hop_right_9	path step 0 of paths 9, 0x15: sound 8, tile anim 0x19, wall anim wasel_09 if not at column 7 src/game/STEPS.C:1403 sure
+67CA	step_wall_27	path 0x27 step 0: step_wall_25 if not at column 0 src/game/STEPS.C:1411 likely
+67E2	step_wall_25	path 0x25 step 0: wall anim wasel_27 on the left wall, keys cleared src/game/STEPS.C:1417 likely
+67FB	step_wall_28	path 0x28 step 0: step_wall_26 if not at column 7 src/game/STEPS.C:1422 likely
+6813	step_wall_26	path 0x26 step 0: wall anim wasel_28 on the right wall, keys cleared src/game/STEPS.C:1428 likely
+6832	step_wall_29	path 0x29 step 0: wall anim wasel_27, keys cleared src/game/STEPS.C:1434 likely
+684B	step_wall_2a	path 0x2A step 0: wall anim wasel_28 on the right wall, keys cleared src/game/STEPS.C:1439 likely
+686A	wallanim_by_wall	starts the wall anim p[sel3] and clears the keys src/game/STEPS.C:1445 sure
+6890	step_wall_38	paths 0x38, 0x3A step 0: wall anim wasel_08 if not at column 0, keys cleared src/game/STEPS.C:1451 likely
+68BB	step_wall_39	paths 0x39, 0x3B step 0: wall anim wasel_09 if not at column 7, keys cleared src/game/STEPS.C:1459 likely
+68E6	step_wall_34	paths 0x34, 0x36 step 3: step_wall_1a if not at column 0 src/game/STEPS.C:1467 likely
+68FE	step_wall_1a	path 0x1A step 3: wall anim wasel_34, keys cleared src/game/STEPS.C:1473 likely
+6922	step_wall_35	paths 0x35, 0x37 step 3: step_wall_1b if not at column 7 src/game/STEPS.C:1479 likely
+693A	step_wall_1b	path 0x1B step 3: wall anim wasel_35, keys cleared src/game/STEPS.C:1485 likely
+695E	tileanim_jump	tile anim a at the ball's cell, marking the jump (bfz1: ball_path_end then goes up) src/game/STEPS.C:1491 likely
+6987	tileanim_at_ball_nz	tile anim a at the ball's cell if a != 0 src/game/STEPS.C:1500 sure
+69AA	tileanim_start	starts tile anim a on cell bfb1 in a free (or the cell's) slot of g_4C70, sets the new tile src/game/STEPS.C:1507 sure
+6A89	wallanim_start	starts wall anim a with its sound on wall bfb2 in a slot of g_4CBC, sets the new wall src/game/STEPS.C:1540 sure
+6BB5	cell_get_tile	md1 = the tile of cell i src/game/STEPS.C:1580 sure
+6BD4	cell_get_wall	sel3 = the wall of cell i src/game/STEPS.C:1585 sure
+6BF4	cell_get_item	st5 = the item of cell i src/game/STEPS.C:1590 sure
+6C14	item_collect	removes the ball's item, scores it; last item: exit anim 0x59, exit blink (k7) src/game/STEPS.C:1595 sure
+6C95	item_score	erases the item's cell, +250, item 0x23 a life, 0x2F +9750, 0x30 +49750 src/game/STEPS.C:1613 sure
+6D26	ball_tile_enter	tile anim tasel_enter of the tile the ball enters (md3) src/game/STEPS.C:1628 likely
+6D6A	tileanim_ball_sel	unless k1, tile anim p[md4] at the ball's cell src/game/STEPS.C:1641 likely
+6D94	tileanim_at_ball	tile anim a at the ball's cell src/game/STEPS.C:1647 sure
+6DB1	ball_left_enter	ball one column left, then ball_tile_enter; no caller src/game/STEPS.C:1653 likely
+6DCA	ball_right_enter	ball one column right, then ball_tile_enter; no caller src/game/STEPS.C:1660 likely
+6DE3	sound_dev_setup	unless sound is off (0x8000), masks the chosen device with the detected ones and starts it (sub_188E5, sub_1891E) src/game/STEPS.C:1667 likely
+6E11	sfx_play	plays sound effect a unless sound is off src/game/STEPS.C:1678 sure
+6E30	sfx_out	sound effect a: a MIDI drum note (g_689C == 4) or a PC-speaker sweep src/game/STEPS.C:1684 sure
+7111	step_none	empty: the do-nothing path step and monster-path handler (pathsteps, g_085C, g_0870) src/game/STEPS.C:1756 sure
+7532	joy_init	clears the 16 logical joystick slots and calibrates game-port joysticks 0 and 1 JOYKEY.ASM:32 (calls _sub_177D9 twice); STARTUP.C:295 sure
+7563	joy_define	DefJoy: stores a far pointer as logical joystick n (0-15) definition JOYKEY.ASM:68 (-> _sub_1757B, 'DefJoy' error text); STARTUP.C:297 sure
+75A2	joy_test	TstJoy: returns the OR of the direction/button bits (1 up, 2 down, 4 left, 8 right, 10h/20h fire) of logical joystick n from stick and key tests JOYKEY.ASM:114 ('TstJoy' error text); GAME.C:723 sure
+798A	kb_install	clears the key-down table and installs the int 9 keyboard handler once JOYKEY.ASM:512 (int 21h 35h/25h vector 9); STARTUP.C:294 sure
+7A77	kb_remove	restores the old int 9 vector and flushes the keyboard JOYKEY.ASM:639; STARTUP.C:271 (exit path) sure
+7AB4	key_down	nonzero while the key with the given scan code is held (keytab lookup) JOYKEY.ASM:676 (falls into _sub_17ABB); GAME.C:660 sure
+7B4A	rect_fill	fills a cw x ch cell rectangle of a screen page (s_obj x,y,dpage) with the c0-c3 plane pattern; sets dst size 14h x 19h GFXSTUBS.ASM:65 -> GFXRECT.ASM:253 _sub_1AD09 -> _g_4DDA handler (_sub_1AB90 map-mask loop, stosw); STARTUP.C:592 sub_10B88 likely
+7B5A	unpack_chunks	unpacks a loaded chunked/packed file in place (buffer, packed length, unpacked size) GFXSTUBS.ASM:76 -> UNPACK.ASM:81 _sub_1C280; GAME.C:1871 sure
+7B93	palette_store	copies a palette record (EGA 16-colour map at +35, VGA RGB at +51) into slot n of the palette table GFXSTUBS.ASM:112 -> GFXMODE.ASM:103 _g_5435 -> _sub_1B196/_sub_1B1B0; STARTUP.C:519 sure
+7BA7	gfx_mode_set	sets the graphics mode of the chosen adapter (int 10h mode 0Dh for EGA/VGA) GFXSTUBS.ASM:125 -> GFXMODE.ASM:125 _sub_1AD8F (_g_545D -> mov ax,0Dh/int 10h); STARTUP.C:267 sure
+7BAD	palette_table_set	sets the far pointer (_g_5311) of the palette table the palette routines use GFXSTUBS.ASM:131 -> GFXMODE.ASM:147 _sub_1ADAB; read by _sub_1B196/_sub_1B1F2; STARTUP.C:292 sure
+7BBD	screen_pages_init	sets up n (1-2) screen pages in the page table _g_5415 (A000h/A200h on EGA/VGA, DOS blocks on others) GFXSTUBS.ASM:142 -> GFXMODE.ASM:166 _sub_1ADC2; STARTUP.C:300 (n=2) sure
+7BCA	palette_apply	loads palette-table slot n into the hardware (int 10h 1002h on EGA, DAC 3C8h/3C9h on VGA) GFXSTUBS.ASM:152 -> GFXMODE.ASM:228 _sub_1AE41 (_g_5441 -> _sub_1B1F2/_sub_1B207); STARTUP.C:520 sure
+7BD7	video_menu	start-up text menu choosing the video adapter (F2 EGA / F3 VGA) into _g_541D GFXSTUBS.ASM:162 -> GFXMODE.ASM:249 _sub_1AE5E ('< F1 >: CGA' ... strings, keys 3Ch/3Dh); STARTUP.C:298 sure
+7BDD	page_flip	shows the other screen page (CRTC start high ^ 20h) and swaps page-table entries 0 and n GFXSTUBS.ASM:168 -> GFXMODE.ASM:314 _sub_1AEE1 (_g_5475 -> _sub_1B251); GAME.C:615 (n=1) sure
+7CDE	timer_install	installs the PIT/int 8 timer driver (measures the PIT, clears the tick channels, hooks int 8) GFXSTUBS.ASM:302; STARTUP.C:293 sure
+7DB9	timer_remove	removes the timer driver: restores the PIT divisor and int 8 GFXSTUBS.ASM:413; STARTUP.C:272 (exit path) sure
+7E18	timer_chan_stop	stops timer tick channel n (0-3; channel 0 the song tick, 1 the PC-speaker music tick, 2 the sound effects; slots 2-5) GFXSTUBS.ASM:474 (falls into _sub_17E1F); GAME.C:1958 sure
+808E	dosmem_alloc	allocates a block of DOS memory (long size), returns block:0 or null MEMSTUBS.ASM:21 -> _sub_1CD50; STARTUP.C:340 sure
+809E	dosmem_free	gives a DOS memory block back (its segment) MEMSTUBS.ASM:34 -> _sub_1CD82; STARTUP.C:371 sure
+80AC	blit_mem_to_mem	blits an s_obj rectangle from a memory image to a memory buffer MUSIC.ASM:62 -> _sub_1B603; bumpy.h:9; GAME.C:1003 sure
+80BC	blit_mem_to_page	blits an s_obj rectangle from a memory image to a screen page MUSIC.ASM:73 -> _sub_1B907; bumpy.h:9; STARTUP.C:452 sure
+88E5	music_detect	detects the music devices once (MPU-401 4, AdLib 1) and returns the mask of those found MUSIC.ASM:622 (_sub_18A75 MPU, _sub_18B2A OPL); STEPS.C:1672 likely
+891E	music_set_device	selects the music device from a mask (lowest set bit; 0: PC speaker on timer channel 1) MUSIC.ASM:654 (falls into _sub_1892F, L895C _sub_17DF9 bx=1); STEPS.C:1674 likely
+8977	music_play	stops any tune and starts playing a song (song, AdLib patch bank, play count) MUSIC.ASM:703 (_sub_17E1F, _sub_185B5, jmp _sub_187CD); GAME.C:1949 likely
+8999	music_playing	nonzero while a tune is playing MUSIC.ASM:723; GAME.C:1950 (while loop) likely
+89A8	music_stop	stops the tune: timer channel 0 off, device silenced MUSIC.ASM:734 (_sub_17E1F ax=0, _sub_185B5); GAME.C:1956 sure
+8A07	midi_drum_on	MIDI note-on 99h (channel 10, percussion): note, velocity MUSIC.ASM:792 (mov ah,99h -> _sub_18A0D); bumpy.h s_drum; STEPS.C:1687 sure
+927C	mouse_init	resets the int 33h mouse driver, parks the pointer, sets 640x200 range; 0 with a mouse, -1 without MOUSE.ASM:27; STARTUP.C:296 sure
+93A4	rnd_seed	seeds the random generator (RANDOM) with a word MOUSE.ASM:247 -> RANDOM.ASM:23 _sub_1CE50; GAME.C:2495 sure
+93B1	rnd_word	next pseudo-random word from the generator MOUSE.ASM:257 -> RANDOM.ASM:44 _sub_1CE6F; GAME.C:631 sure
+93B8	blit_page_to_mem	blits an s_obj rectangle from a screen page to a memory buffer SPEAKER.ASM:37 -> _sub_1BBB8; bumpy.h:10; STARTUP.C:436 sure
+93C8	blit_page_to_page	blits an s_obj rectangle from one screen page to another SPEAKER.ASM:48 -> _sub_1BDFE; bumpy.h:10; GAME.C:3179 sure
+93D8	sprite_bank_fixup	converts a loaded sprite bank's offset table to far pointers and byte-swaps each image for the video mode SPEAKER.ASM:59 -> SPRITES.ASM:5603 _sub_1FBAD (T2D09 -> L0C34, _sub_1DB37); STARTUP.C:538 (fleche0 after load) likely
+9406	clip_rect_set	sets the sprite clipping rectangle (x0, y0, x1, y1) SPEAKER.ASM:97 -> SPRITES.ASM:5695 _sub_1FC68 (T2DC6 -> L0DEF, _g_680D.._g_6817); STARTUP.C:332 (0,0,319,199) likely
+9410	draw_page_set	selects screen page n (in _g_5415) as the sprite drawing target (_g_56DE) SPEAKER.ASM:106 -> SPRITES.ASM _sub_1FC92; STARTUP.C:333 sure
+9424	flip_table_init	builds the 256-byte bit-reversal table _g_66F0 used for mirrored sprites SPEAKER.ASM:124 -> SPRITES.ASM:6173 _sub_1FFF7; STARTUP.C:331 sure
+942A	sprite_draw	draws an s_xyz sprite on the drawing page SPEAKER.ASM:130 -> SPRITES.ASM:6247 _sub_20077 (_sub_1FCAD, _sub_1FC2D); GAME.C:709 sure
+946E	snd_silence	resets the sound priority and switches the PC speaker off SPEAKER.ASM:191; GAME.C:1959 sure
+9488	snd_tone_sweep	PC-speaker tone sweep (priority, count, freq, steps, fstep, rate, period, rstep); -1 if refused SPEAKER.ASM:207 (sweep_isr); STEPS.C:1691 sure
+9502	snd_noise_sweep	PC-speaker noise sweep (priority, count, freq, rate, period, rstep); -1 if refused SPEAKER.ASM:259 (nsweep_isr); STEPS.C:1721 sure
+97A4	sound_menu	start-up text menu choosing the sound device (F5 none, F6 PC, F7 AdLib, F8 MT32) into _g_689C FARSTUBS.ASM:39 -> SNDMENU.ASM _sub_202C0; STARTUP.C:299 sure
+97C5	text_colors_set	sets the text foreground and background colours (plane masks _g_68A6/_g_68AE) FARSTUBS.ASM:76 -> GFXTEXT.ASM:120 _sub_1BEA1 (_g_6946 -> _sub_1C07F); STARTUP.C:304 (14,1) likely
+97D5	font_set	sets the text font (far pointer _g_68A2; char height from byte 3) FARSTUBS.ASM:87 -> GFXTEXT.ASM:140 _sub_1BEBB; STARTUP.C:534 (fntmem) sure
+97F1	text_reset	text defaults: cursor 10,10, window 0,0-319,199, page 0, colours 15/0 FARSTUBS.ASM:110 -> GFXTEXT.ASM:202 _sub_1BF0B; STARTUP.C:301 sure
+9804	text_print	prints a NUL-terminated string at the text cursor FARSTUBS.ASM:126 -> GFXTEXT.ASM:269 _sub_1BF7C (_sub_1BF4C per char); STARTUP.C:467 sure
+9814	text_page_set	selects the screen page (0/1) text is drawn on (_g_6940) FARSTUBS.ASM:137 -> GFXTEXT.ASM:296 _sub_1BF99; STARTUP.C:303 sure
+9821	text_window_set	sets the text window (x0, y0, x1, y1) FARSTUBS.ASM:147 -> GFXTEXT.ASM:317 _sub_1BFB2; STARTUP.C:302 (0,0,319,199) sure
+9837	text_goto	moves the text cursor to pixel (x, y) FARSTUBS.ASM:160 -> GFXTEXT.ASM:338 _sub_1BFD1; STARTUP.C:466 sure
+9864	vsync_wait	waits for a vertical retrace (per-adapter routine) FARSTUBS.ASM:193 -> VSYNC.ASM _sub_20360; STARTUP.C:385 sure
+97B2	text_char_w	width in pixels of char (byte arg): glyph[0] + font[4] spacing src/sys/FARSTUBS.ASM:60 -> src/gfx/GFXTEXT.ASM:56-77 (al=char; font_glyph_ptr; al=[si]+es:[di+4]) sure
+97BF	text_widest_char	returns the char code (not the width) of the widest glyph in the font, first..last src/sys/FARSTUBS.ASM:70 -> src/gfx/GFXTEXT.ASM:81-116 (loop es:[di]..es:[di+1], keeps max width in dl, returns cl=char) sure
+97E5	text_x_get	returns text cursor x src/sys/FARSTUBS.ASM:98 -> src/gfx/GFXTEXT.ASM:174 (mov ax,_text_x) sure
+97EB	text_y_get	returns text cursor y src/sys/FARSTUBS.ASM:104 -> src/gfx/GFXTEXT.ASM:192 (mov ax,_text_y) sure
+97F7	text_putc	draws one char (byte arg) through text_char_fns[video_mode] if in font range src/sys/FARSTUBS.ASM:116 -> src/gfx/GFXTEXT.ASM:239-265; text_print's loop calls it per byte (GFXTEXT.ASM:283) sure
+9847	text_line_h_set	sets text_line_h (byte arg) src/sys/FARSTUBS.ASM:171 -> src/gfx/GFXTEXT.ASM:361 (mov byte ptr _text_line_h,al); text_reset passes 8 (GFXTEXT.ASM:224) sure
+9854	text_str_w	pixel width of a NUL-terminated string (sum of text_char_w) src/sys/FARSTUBS.ASM:181 -> src/gfx/GFXTEXT.ASM:373-386 sure
+97AA	key_test_far	far entry of the near key-down test _sub_17ABB (AL=scan code, ZF clear if down) src/sys/FARSTUBS.ASM:46-49; used by SNDMENU.ASM:68-77 (F5..F8 wait loop) sure
+97AE	kbd_flush_far	far entry of _sub_17B01 (empty BIOS keyboard buffer) src/sys/FARSTUBS.ASM:52-55; src/input/JOYKEY.ASM (comment above _sub_17B01: empties BIOS buffer) sure
+BE40	text_char_w_far	far target of text_char_w src/gfx/GFXTEXT.ASM:56 sure
+BE65	text_widest_char_far	far target of text_widest_char src/gfx/GFXTEXT.ASM:81 sure
+BEA1	text_colors_set_far	far target of text_colors_set (calls text_color_fns[video_mode]) src/gfx/GFXTEXT.ASM:120-136; FARSTUBS.ASM text_colors_set sure
+BEBB	font_set_far	far target of font_set: stores text_font/seg, text_line_h = font[3]+2 src/gfx/GFXTEXT.ASM:140-162 sure
+BEE5	text_x_get_far	far target of text_x_get src/gfx/GFXTEXT.ASM:166 sure
+BEF8	text_y_get_far	far target of text_y_get src/gfx/GFXTEXT.ASM:184 sure
+BF0B	text_reset_far	far target of text_reset: goto 10,10, window 0,0,319,199, page 0, line_h 8, colors 15/0 src/gfx/GFXTEXT.ASM:202-235 sure
+BF4C	text_putc_far	far target of text_putc src/gfx/GFXTEXT.ASM:239 sure
+BF7C	text_print_far	far target of text_print (string loop over text_putc_far) src/gfx/GFXTEXT.ASM:269-292 sure
+BF99	text_page_set_far	far target of text_page_set (bx<=1 -> text_page) src/gfx/GFXTEXT.ASM:296-313 sure
+BFB2	text_window_set_far	far target of text_window_set (text_win_x0/y0/x1/y1) src/gfx/GFXTEXT.ASM:317-334 sure
+BFD1	text_goto_far	far target of text_goto (text_x, text_y) src/gfx/GFXTEXT.ASM:337-352 sure
+BFE8	text_line_h_set_far	far target of text_line_h_set src/gfx/GFXTEXT.ASM:355-368 sure
+BFFB	text_str_w_far	far target of text_str_w src/gfx/GFXTEXT.ASM:370-391 sure
+C063	font_glyph_ptr	AL=char, ES:DI=font -> DS:SI = glyph (font+6 table of big-endian offsets, index char-font[0]) src/gfx/GFXTEXT.ASM:433-447; caller text_char_w_far GFXTEXT.ASM:68 sure
+AE5E	video_menu_far	far target of video_menu: prints title and available mode lines, waits F2/F3, sets video_mode 1/2 src/gfx/GFXMODE.ASM:249-311; GFXSTUBS.ASM:161-165 (_video_menu calls it) sure
+7ABB	key_test	AL = scan code: returns keytab[AL&7Fh] in AX, ZF clear when the key is down (register entry behind key_down) src/input/JOYKEY.ASM:684-701 (and 674 'C entry of _sub_17ABB'); callers JOYKEY.ASM:711 (wait-for-key loop), FARSTUBS.ASM:47 key_test_far, GFXSTUBS.ASM:191 sure
+7B01	kbd_flush	empties the BIOS keyboard buffer (0040:001A head = 001C tail = 0040:0080 buffer start) src/input/JOYKEY.ASM:744-760; callers kb_install JOYKEY.ASM:526, kb_remove 660, FARSTUBS.ASM:53 kbd_flush_far, GFXSTUBS.ASM:197 sure
+7BFA	key_test_retf	far entry (near proc ending in retf) to key_test for segment 0AB9h; the video menu polls F2/F3 (3Ch/3Dh) with it src/sys/GFXSTUBS.ASM:189-193; caller GFXMODE.ASM:289,292 (video_menu_far) (suffix _retf because key_test_far is taken by the FARSTUBS twin) probable
+7BFE	kbd_flush_retf	far entry (near proc ending in retf) to kbd_flush for segment 0AB9h; the proc also spans the int 8 handler code L7C02..v_7CDC src/sys/GFXSTUBS.ASM:195-297; caller GFXMODE.ASM:303 (dead code after jmp in video_menu_far) probable
+AD71	palette_store_far	far body of palette_store: copy palette (DX:AX) into palette_table entry BX via pal_store_jt src/sys/GFXSTUBS.ASM:111-119 (wrapper _palette_store); src/gfx/GFXMODE.ASM:112-114 sure
+AE41	palette_apply_far	far body of palette_apply: send palette_table entry BX to hardware via pal_show_jt src/sys/GFXSTUBS.ASM:151-157 (_palette_apply); src/gfx/GFXMODE.ASM:237-239; STARTUP.C:503-504 store then apply sure
+AD8F	gfx_mode_set_far	far body of gfx_mode_set: modes 0-2 int 10h AX=0Dh, modes 3-5 nothing (mode_set_jt) src/sys/GFXSTUBS.ASM:124-126 (_gfx_mode_set); src/gfx/GFXMODE.ASM:131-136,61 sure
+ADAB	palette_table_set_far	far body of palette_table_set: palette_table = DX:AX src/sys/GFXSTUBS.ASM:130-137 (_palette_table_set); src/gfx/GFXMODE.ASM:155-156 sure
+ADC2	screen_pages_init_far	far body of screen_pages_init(n): clear rect_queue_cnt; modes 0-2,5 pages at A000:0/A200:0 (A400 in mode 5); modes 3,4 allocate n pages with sub_1CD50 (DOS alloc) src/sys/GFXSTUBS.ASM:141-147 (_screen_pages_init); src/gfx/GFXMODE.ASM:182-217,62; src/sys/DOSMEM.ASM:40 sure
+AEE1	page_flip_far	far body of page_flip(1): clear rect_queue_cnt[page-1] (g_530F+bx) and flip via page_flip_jt (modes 0-2,5 -> sub_1B251; 3,4 nothing) src/sys/GFXSTUBS.ASM:167-173 (_page_flip); src/gfx/GFXMODE.ASM:326-332,63 sure
+AF14	rect_queue_add_far	append the rectangle record at DX:AX {page,x,y,w,h} to rect_queue[page-1], x/w scaled per mode (rect_xshift_jt), y/h *8; bumps rect_queue_cnt src/gfx/GFXMODE.ASM:354-426; wrapper src/sys/GFXSTUBS.ASM:177-184 sure
+7BEA	rect_queue_add	near wrapper of rect_queue_add_far (no callers found in src) src/sys/GFXSTUBS.ASM:177-186 probable
+AD51	rect_queue_clear_far	rect_queue_cnt[BX-1]=0 for page BX=1 src/gfx/GFXMODE.ASM:85-92 sure
+7B86	rect_queue_clear	near wrapper of rect_queue_clear_far (no callers found in src) src/sys/GFXSTUBS.ASM:101-108 probable
+AFB7	blt_setup	fill blt_* work words from blit object ES:DI (x/stride/w scaled by CX shift, y/h *8; flags +1Ch bits 200h/400h/100h adjust src_x/dst_x/src_y) src/gfx/GFXMODE.ASM:437-570; callers GFXRECT.ASM:54, GFXBLTMM-F sure
+B0BD	blt_set_ptrs	compute blit pointers from blt_*: DS:SI = source (page via screen_pages or object far ptr, normalized by sub_1CE29), ES:DI = destination src/gfx/GFXMODE.ASM:580-630; called after blt_setup GFXRECT.ASM:54-59 sure
+B146	palette_entry_ofs	AX = BX*99, byte offset of palette_table entry BX src/gfx/GFXMODE.ASM:642-652; used by 1B196/1B1B0/1B1F2/1B207 sure
+B196	palette_store_ega	pal_store_jt[1] (EGA): copy 16 bytes at +35 (EGA palette regs) from DS:SI source into palette_table entry src/gfx/GFXMODE.ASM:58,696-705 sure
+B1B0	palette_store_vga	pal_store_jt[2,5] (VGA, VGA256): copy 48 bytes (16 RGB triples) at +51 into palette_table entry (+48 more in mode 5) src/gfx/GFXMODE.ASM:58,711-728 sure
+B1F2	palette_apply_ega	pal_show_jt[1] (EGA): int 10h AX=1002h set all palette registers from entry+35 src/gfx/GFXMODE.ASM:59,755-762 sure
+B207	palette_apply_vga	pal_show_jt[2] (VGA): write 16 RGB triples from entry+51 to DAC 0-7 and 10h-17h (ports 3C8h/3C9h) src/gfx/GFXMODE.ASM:59,768-800 sure
+B251	page_flip_crtc	toggle CRTC start-address-high (reg 0Ch) bit 20h (0x2000: A000<->A200) and swap screen_pages[0].seg with screen_pages[BX].seg src/gfx/GFXMODE.ASM:332,810-824 sure
+B1DD	vga_regs_load	out 7 graphics-controller index/value words (3CEh) from DS:SI then one sequencer word (3C4h); sets up the blit mode src/gfx/GFXMODE.ASM:736-744; callers GFXRECT.ASM:52 (_g_4DE6), GFXBLTMP/E/F probable
+B15F	fill_plane_pattern	AX = fill pattern for the plane in BH: bit n set if byte [SI+22h+n] (n=0..3) has the BH bit, nibble doubled into AL and AH src/gfx/GFXMODE.ASM:661-688; called after map-mask out GFXRECT.ASM:74-77 probable
+CD50	dosmem_alloc_far	far body of dosmem_alloc: DX:AX bytes rounded up to paragraphs, int 21h/48h; returns DX:AX = segment:0 or 0:0 on failure src/sys/DOSMEM.ASM:22-48; wrapper src/sys/MEMSTUBS.ASM:21-29 (_dosmem_alloc); also called by screen_pages_init_far src/gfx/GFXMODE.ASM:211 sure
+CD82	dosmem_free_far	far body of dosmem_free: frees the DOS block whose segment is in AX (int 21h/49h) src/sys/DOSMEM.ASM:58-72; wrapper src/sys/MEMSTUBS.ASM:34-42 (_dosmem_free) sure
+CE29	farptr_norm_far	normalizes the far pointer ES:DI: returns DX = ES + DI/16, AX = DI & 15 src/sys/HUGEPTR.ASM:113-134; callers src/gfx/GFXMODE.ASM:603,628 (blt_set_ptrs), src/sys/UNPACK.ASM:390 etc., src/GFXBLTMM/D/E.ASM; C wrapper src/input/MOUSE.ASM:231-242 sure
+CDA0	farptr_add_far	DX:AX = ES:DI + BX:AX bytes (32-bit count), normalized (huge-pointer add) src/sys/HUGEPTR.ASM:21-64; callers src/sys/UNPACK.ASM:101,176,184 etc. (unpacker); C wrapper src/input/MOUSE.ASM:199-213 sure
+CDE5	farptr_sub_far	DX:AX = ES:DI - BX:AX bytes (32-bit count), normalized (huge-pointer subtract) src/sys/HUGEPTR.ASM:67-110; callers src/sys/UNPACK.ASM:168,655,706,799; C wrapper src/input/MOUSE.ASM:215-229 sure
+9390	farptr_norm	C wrapper (far pointer arg into ES:DI) of the 0CDA:0089 normalize routine; no caller in src/*.C or the IDA listing (seg000:939C is not a proc) src/input/MOUSE.ASM:231-242 sure
+935C	farptr_add	C wrapper (far pointer into ES:DI, long into BX:AX) of the 0CDA:0000 add routine; no caller found src/input/MOUSE.ASM:199-213 sure
+9376	farptr_sub	C wrapper (far pointer into ES:DI, long into BX:AX) of the 0CDA:0045 subtract routine; no caller found src/input/MOUSE.ASM:215-229 sure
+AD50	gfx_nop_far	emptied graphics-driver entry (a bare far ret) between rect_fill's far body and rect_queue_clear_far; only caller is its wrapper; original purpose not recoverable src/gfx/GFXMODE.ASM:73-76; IDA nullsub_3, only xref seg000:7B80 (= src/sys/GFXSTUBS.ASM:97) probable
+7B76	gfx_nop	C wrapper of the emptied driver entry: one far pointer or long argument into DX:AX (same shape as rect_fill, palette_table_set, rect_queue_add); never called src/sys/GFXSTUBS.ASM:90-99; no call in src/*.C, no prototype in src/include/sys.h, not a proc in the IDA listing (no xref) probable
+B1EF	text_char_end_nop	empty near hook (bare retn) called once, as the last step of the modes 1/2/5 character routine after the glyph is blitted to the page src/gfx/GFXMODE.ASM:747-748; only caller src/gfx/GFXTEXT.ASM:730 (_sub_1C197, in _text_char_fns src/gfx/GFXTEXT.ASM:47); IDA nullsub_8 probable
+85B5	music_silence	silences the current device: dispatch on cs:L85B3 (0 speaker, 4 MPU-401, 1 AdLib) to the three all-notes-off routines src/sound/MUSIC.ASM:145-165; called by music_stop :741, music_play :714, song tick :261 sure
+85DB	song_ev_escape	MIDI file F7 (escape) event: dispatch by device src/sound/MUSIC.ASM:168-188; called at :401 after cmp al,0F7h sure
+8600	song_ev_sysex	MIDI file F0 (sysex) event: dispatch by device src/sound/MUSIC.ASM:191-211; called at :404 on al==0F0h sure
+8626	song_ev_channel	channel voice event (status 80h-EFh): dispatch by device; the proc also holds the far timer tick L864C that counts down each track's delta and replays or stops the song src/sound/MUSIC.ASM:214-233, tick :234-325; called at :407 (al<0F0h) sure
+86E9	song_timer_start	computes the tick rate from the division (L85A3) and tempo (L85A5/L85A7) and installs tick L864C on timer channel 0 via _sub_17DF9 src/sound/MUSIC.ASM:329-357 (mul 0F42h, div tempo>>8, cx=offset L864C, bx=0) sure
+8722	song_timer_restart	song_timer_start with bx, dx, ds, es kept; called when a song starts src/sound/MUSIC.ASM:360-371; called at :492 probable
+872E	mpu_send_run	sends al, then cx bytes from ds:si, to the MPU-401 src/sound/MUSIC.ASM:374-383 (lodsb / _sub_189E2 loop) sure
+873C	song_track_step	plays one track's events until a nonzero delta time: channel/F0/F7 dispatch, meta FF 51 tempo, FF 2F end of track (dec track count), FF 20 channel prefix, other meta skipped src/sound/MUSIC.ASM:386-446 sure
+87A2	song_tracks_prime	for each track reads the first delta time, plays its time-0 events and stores the delta at track+40h and the pointer src/sound/MUSIC.ASM:449-469; called from the header parser :561 sure
+87CD	song_start	C entry reached by jmp from music_play: (song far ptr, patch bank far ptr -> g_5580, play count -> L8483); parses the file and starts the timer; returns 1 if started src/sound/MUSIC.ASM:472-501; :715 jmp; GAME.C:1934 sure
+8809	song_parse	checks 'MThd', length 6, format not 2, 1-16 tracks, division; records each 'MTrk' pointer in L81CC; primes the tracks; ax=FFFFh ok, 0 bad src/sound/MUSIC.ASM:504-568 (544Dh 6468h, 544Dh 6B72h) sure
+8891	midi_read_varlen	reads a MIDI variable-length quantity (1-4 bytes) at ds:si into dx:ax; ZF if zero src/sound/MUSIC.ASM:571-619 sure
+892F	music_force_device	body of music_set_device without the once-only guard: lowest set bit of the mask arg becomes the device (L85B3, g_5586); mask 0 installs the speaker tick L9136 on timer channel 1 src/sound/MUSIC.ASM:664-700; music_set_device falls in :654-661 probable
+89E2	mpu_write	waits for port 331h bit 40h clear and writes ah to 330h; on timeout clears the MPU flag g_557C and the track count src/sound/MUSIC.ASM:766-789 sure
+8A0D	midi_send_msg3	sends a 3-byte MIDI message to the MPU: status ah, then the two stack args (note, velocity); midi_drum_on enters with ah=99h src/sound/MUSIC.ASM:799-811; :792-796 sure
+8A23	song_ptr_norm	normalises the far pointer ds:si (si &= 15, ds += si>>4) src/sound/MUSIC.ASM:814-829; called per track :540 and after events :442 sure
+8A3B	spk_io_delay	short delay (loop cx=4) between PIT port writes; dead code after its retn sends CC 7Bh/79h/07h to all 16 MIDI channels src/sound/MUSIC.ASM:832-838 (dead :839-853); called from :1946-1952 sure
+8A65	mpu_send_ctrl_7f	sends status bh, controller bl, value 7Fh to the MPU; only called from the dead code in sub_18A3B src/sound/MUSIC.ASM:857-865 probable
+8A75	mpu_detect	MPU-401 probe: reset FFh to 331h, wait for ack FEh on 330h (3 tries, 1388h polls), then UART mode 3Fh; clears g_557C on failure; returns g_557C src/sound/MUSIC.ASM:868-921; called by music_detect :632 (bit 4) sure
+8AD0	mpu_notes_off	note-on with velocity 0 for notes 7Fh..1 on statuses 99h..91h (MIDI channels 10..2) src/sound/MUSIC.ASM:924-948 (bx=9009h); device 4 branch of music_silence :155 sure
+8AF6	mpu_ev_escape	F7 event on MPU: length byte, then sends the following bytes raw src/sound/MUSIC.ASM:951-962 sure
+8B04	mpu_ev_sysex	F0 event on MPU: sends F0h then the length-counted bytes src/sound/MUSIC.ASM:965-972 sure
+8B0D	mpu_ev_channel	channel event on MPU: status (channel 0 replaced by the track's channel prefix) plus 2 data bytes, 1 for Cx src/sound/MUSIC.ASM:975-991 sure
+8B2A	adlib_detect	sets g_557E: probes the OPL2 and, if found, resets it; returns g_557E; dead code after the retn sets patches 1-6 on voices 0-5 (corrected) src/sound/MUSIC.ASM:994-1006 (dead :1007-1019); music_detect :639 (bit 1) sure
+8B6B	adlib_program	sets patch al on voice ah, all registers kept (wrapper of sub_18B81) src/sound/MUSIC.ASM:1023-1042; called from the Cx handler :1464 sure
+8B81	adlib_bank_patch	looks program bx up in the patch bank at g_5580 ([bank+0Ch] table of 12-byte entries -> index, [bank+10h] + index*30) and loads it on voice ah src/sound/MUSIC.ASM:1045-1085 probable
+8BC8	adlib_load_patch	writes a 30-byte patch at ds:di to voice al: C0+v feedback/connection, then 40/60/80/20/E0 for the modulator and +3 for the carrier (operator offset from g_5593); patch[0] nonzero: modulator registers only at offset 1 src/sound/MUSIC.ASM:1088-1378 sure
+8E2F	adlib_notes_off	calls sub_1905D(voice,0,0,0) for voices 1..9: key off src/sound/MUSIC.ASM:1381-1400; device 1 branch of music_silence :160 sure
+8E48	adlib_ev_escape	F7 event on AdLib: skipped (length byte + data) src/sound/MUSIC.ASM:1403-1410; :183 sure
+8E50	adlib_ev_sysex	F0 event on AdLib: skipped src/sound/MUSIC.ASM:1413-1420; :206 sure
+8E58	adlib_ev_channel	channel event on AdLib (channels 0-8 only): Cx program change, 9x note on, 8x note off (clears key-on bit 20h of the shadowed B0+ch); others skipped src/sound/MUSIC.ASM:1423-1457, note off :1501-1521 sure
+8E93	adlib_ev_program	Cx on AdLib: adlib_program(patch [si], voice = channel) src/sound/MUSIC.ASM:1460-1466 sure
+8EA3	adlib_ev_note_on	9x on AdLib: reads note and velocity and calls sub_1905D(channel, note, velocity, key-on 20h unless velocity 0); the proc also holds the 8x note-off tail src/sound/MUSIC.ASM:1473-1500 sure
+8EEB	adlib_reset	OPL2 reset: total level FFh on all 18 operators, registers 01-3Fh and 60-F5h zeroed, reg 4 = 06h, BDh = 0 src/sound/MUSIC.ASM:1525-1635 sure
+8FB6	adlib_probe	the standard AdLib timer test (reg 4 = 60h,80h; status; reg 2 = FFh; reg 4 = 21h; wait; status & E0h == C0h and first == 0); ZF clear if present src/sound/MUSIC.ASM:1638-1678 sure
+9007	adlib_write	writes value al to OPL2 register ah (388h index, 389h data, in al,dx delays) and keeps a shadow copy in cs:L80CC[reg] src/sound/MUSIC.ASM:1681-1748 sure
+9056	adlib_status	reads the OPL2 status port 388h into al src/sound/MUSIC.ASM:1751-1757 sure
+905D	adlib_note	(voice, note, velocity, key-on bits): carrier level 43h+op from velocity, F-number low to A0+voice, block/F-number high/key-on to B0+voice (fnumtab, octavetab, semitonetab) src/sound/MUSIC.ASM:1760-1856 sure
+9115	spk_notes_off	PC speaker silence: clears the 15 channel notes at L83CC and the speaker gate (port 61h &= FCh); the proc also holds the far speaker tick L9136 (alternates two channels, period table L8489) src/sound/MUSIC.ASM:1859-1878, tick :1879-1938 sure
+91B9	spk_set_divisor	programs PIT channel 2 (43h = B6h, divisor ax to 42h low then high) src/sound/MUSIC.ASM:1942-1954 sure
+91CF	spk_ev_escape	F7 event on the speaker: skipped src/sound/MUSIC.ASM:1957-1964; :173 sure
+91D7	spk_ev_sysex	F0 event on the speaker: skipped src/sound/MUSIC.ASM:1967-1974; :196 sure
+91DF	spk_ev_channel	channel event on the speaker: 9x stores the note in L83CC[channel] (0 if velocity 0), 8x clears it, Cx program change, others skipped src/sound/MUSIC.ASM:1977-2024 sure
+922C	spk_ev_program	Cx on the speaker: stores the program number in L8473[channel] (indexes the transpose table L83F1 in the tick) src/sound/MUSIC.ASM:2027-2039; used :1890-1896 sure
+9241	adlib_sfx	C-callable (patch, note, velocity): loads bank patch on voice 1 and plays a note-on on channel 1 through the message bytes at L9272; no caller found in src/ src/sound/MUSIC.ASM:2042-2066 probable
+C280	unpack_chunks_far	far entry: DI:SI=buffer, BX:AX=packed length, DX:CX=buffer size; checks header, dispatches on type word through the handler table, repeats in place while type word > 0; AX=3 on bad header src/sys/UNPACK.ASM:81-137; src/sys/GFXSTUBS.ASM:76-88; src/game/GAME.C:1856 sure
+C2FE	upk_move_to_top	moves upk_size bytes (rounded up to 16) from the buffer start to just below upk_limit, backwards by words; result in upk_n = 1 done / 2 does not fit src/sys/UNPACK.ASM:143-243; called src/sys/UNPACK.ASM:743 sure
+C413	upk_type_nop	handler for every type but 4 and 12: a bare retn src/sys/UNPACK.ASM:247-249; table src/sys/UNPACK.ASM:57 sure
+C414	upk_type4_rle	type 4 handler: RLE with an escape byte (byte at +0Ch); escape,value,count = run; escape,escape = literal escape src/sys/UNPACK.ASM:253-591 (escape :266, compare :415-419, run loop :497-519) sure
+C730	upk_type12_bitmask	type 12 handler: 1 bit per output byte (32-bit big-endian groups); 1 = the key byte, 0 = next literal byte src/sys/UNPACK.ASM:595-1103 (bit reload :816-851, shift :853-859, literal :860, key byte :987) sure
+CC89	upk_check_header	reads the 12-byte big-endian header at upk_buf (size, aux long, type, XOR check word); CF set when invalid src/sys/UNPACK.ASM:1106-1185; called :105 sure
+FBAD	sprite_bank_fixup_far	far body of sprite_bank_fixup: dispatches by video_mode (T2D09) to the driver's routine that turns a sprite bank's big-endian offset table into far pointers (EGA/VGA L0C34 also fixes each image, CGA L006A, Tandy L27F2, MCGA aborts, VGA256 no-op) src/gfx/SPRITES.ASM:5607-5625 (T2D09), 1698-1727; wrapper src/sound/SPEAKER.ASM:58-65 sure
+FBD5	blit_desc_draw_far	far entry, DX:AX -> blit descriptor (the 18h-byte layout of blit_desc): dispatches by video_mode (T2D37) to the driver's blitter (CGA L048E, EGA/VGA ega_blit, Tandy tdy_blit) src/gfx/SPRITES.ASM:5627-5648 (T2D37); caller src/gfx/GFXTEXT.ASM:406-428 (text glyph, page_blit_req); wrapper src/sound/SPEAKER.ASM:67-76 sure
+FC03	rect_show_far	far entry (x0, x1, y0, y1 at [bp+4..10]): dispatches by video_mode (T2D61) to copy a rectangle of the RAM drawing buffer to video memory at B800 (CGA cga_rect_show, Tandy L25E6); a no-op for EGA/VGA (L0C33) src/gfx/SPRITES.ASM:5650-5669 (T2D61), 100-146, 4877-4925, 1696; wrapper src/sound/SPEAKER.ASM:78-84 (no C caller) probable
+FC2D	sprite_list_draw_far	far entry (far ptr to a null-terminated list of far sprite pointers): loads draw_base_off/seg from the current draw page (*draw_page_ptr) and dispatches by video_mode (T2D9C) to the driver's list drawer src/gfx/SPRITES.ASM:5671-5697 (T2D9C), 1930-1936; called by sprite_draw: 6281-6286; wrapper src/sound/SPEAKER.ASM:86-93 sure
+FC68	clip_rect_set_far	far body of clip_rect_set: dispatches by video_mode (T2DC6) to the driver's clip setup (CGA L0228, EGA/VGA L0DEF, Tandy L283D) src/gfx/SPRITES.ASM:5699-5718 (T2DC6), 1907-1929; wrapper src/sound/SPEAKER.ASM:95-102; src/game/STARTUP.C:320 sure
+FC92	draw_page_set_far	far body of draw_page_set(n): draw_page_ptr = far pointer to screen_pages[n] (offset n*4 + screen_pages, segment DGROUP) src/gfx/SPRITES.ASM:5720-5732; wrapper src/sound/SPEAKER.ASM:104-111; src/game/STARTUP.C:321 sure
+FCAD	sprite_list_prep_far	far entry (far ptr to a null-terminated sprite list): for each sprite looks up its image in its bank ([+6] table, [+4] index), stores the image pointer at [+0Ch] and copies width, height, hot spot and up to 3 extra points from the image header; images flagged packed (header flag 40h) are unpacked, mirrored through flip_table when the sprite's flag 20h is set, into spr_work_buf src/gfx/SPRITES.ASM:5736-5800 (lookup, header), 5831-5858 (packed), 5859-6002 (mirrored), 6004-6070 (plain); called by sprite_draw 6275; wrapper src/sound/SPEAKER.ASM:113-120 probable
+FFF7	flip_table_init_far	far body of flip_table_init: fills the 256-byte flip_table; for CGA (video_mode 0) reverses the four 2-bit pixels of a byte, otherwise reverses the 8 bits src/gfx/SPRITES.ASM:6177-6247; wrapper src/sound/SPEAKER.ASM:122-126; src/game/STARTUP.C:319 sure
+10077	sprite_draw_far	far body of sprite_draw(p): stores p in the one-entry list spr_one_list, its flag byte p[10] in cs:b_320E, then calls sprite_list_prep_far and sprite_list_draw_far on that list src/gfx/SPRITES.ASM:6251-6294; wrapper src/sound/SPEAKER.ASM:128-135 sure
+CEC0	cga_rect_show	CGA (video_mode 0) handler of rect_show_far: copies the rectangle x0..x1, y0..y1 of the 50h-bytes-a-row RAM buffer to the two interleaved row banks at B800 src/gfx/SPRITES.ASM:100-146; T2D61 entry 0 at 5669 probable
+D12D	cga_spr_list_set	CGA: ES:BX = sprite list; stores it in sprite_list/sprite_list_seg and, if not null, draws it (cga_spr_list_draw) src/gfx/SPRITES.ASM:405-414; called from L0262 (T2D9C entry 0) 398-402 sure
+D141	cga_spr_list_draw	CGA: walks the list at sprite_list; for each visible sprite (flag 80h) computes spr_col/spr_row (2 bits a pixel: x >> 2, shift (x & 3) * 2), culls against the clip rectangle and draws it (cga_spr_draw) src/gfx/SPRITES.ASM:417-480 sure
+D20C	cga_spr_clip	CGA: clips one sprite (ES:DI) against the clip rectangle: sets spr_skip_cols/rows, spr_dst_col/row, blit_width, blit_rows, blit_clip_flags and spr_dst_off (50h bytes a row); AX = 0 if nothing is left src/gfx/SPRITES.ASM:508-590; called 597 sure
+D2E6	cga_spr_draw	CGA: clips one sprite (cga_spr_clip), fills the blit descriptor at blit_desc (source, mask, destination, strides 50h) and blits it with L048E src/gfx/SPRITES.ASM:596-633; called 473 sure
+DB37	ega_spr_image_fixup	EGA/VGA: byte-swaps the big-endian header words of one bank image (ES:DI -> its far pointer) and, unless it is packed (flags C0h), reorders the bytes of each 8-byte group from plane-interleaved words to the blitter's order; has a branch for video_mode 0 too (builds 2-bit pixels), not reached from the CGA driver src/gfx/SPRITES.ASM:1731-1906; called from the EGA/VGA bank fixup L0C34 at 1723 probable
+DCF4	ega_spr_list_set	EGA/VGA: ES:BX = sprite list; stores it in sprite_list/sprite_list_seg and, if not null, draws it (ega_spr_list_draw) src/gfx/SPRITES.ASM:1939-1948; called from L0E29 (T2D9C entries 1, 2) 1930-1936 sure
+DD08	ega_spr_list_draw	EGA/VGA: walks the list at sprite_list; for each visible sprite (flag 80h) computes the byte column and bit shift (x - hot x, or mirrored about it when flag 20h; flag 1 rounds to a byte), the row, culls against the clip rectangle and draws it (ega_spr_draw) src/gfx/SPRITES.ASM:1951-2030 sure
+DE10	ega_spr_clip	EGA/VGA: clips one sprite (ES:DI) against the clip rectangle, the twin of cga_spr_clip (28h bytes a row) src/gfx/SPRITES.ASM:2062-2155; called 2159 sure
+DEFD	ega_spr_draw	EGA/VGA: clips one sprite (ega_spr_clip), fills the blit descriptor at blit_desc (blit_mode 0, destination stride 28h, destination segment draw_base_seg) and blits it with ega_blit src/gfx/SPRITES.ASM:2158-2217; called 2022 sure
+DFA1	ega_blit	EGA/VGA planar blitter, DS:SI -> blit descriptor: resets graphics controller registers 5 and 3 (port 3CEh) and the sequencer map mask (3C4h index 2 = 0Fh), picks the shift handler from T328F by mode [si+15h], the plane pattern by the flip bit of cs:b_320E, patches L25E1 and runs the row handlers src/gfx/SPRITES.ASM:2222-2337; T2D37 entries 1, 2 at 5648; called 2214 sure
+F9B0	tdy_blit	Tandy (video_mode 3) blitter, DS:SI -> blit descriptor: picks the row handler from T3335 by mode [si+15h], patches L2BE3 and loops the rows (4 bits a pixel, nibble masks T2BE8) src/gfx/SPRITES.ASM:5471-5577; T2D37 entry 3 at 5648; called from the Tandy sprite setup 5463 (destination stride A0h) sure
+AD09	rect_fill_far	far body of rect_fill: request far ptr in DX:AX, dst size 14h x 19h cells, src kind 2 (none), dst kind 1 (page), dispatch by video_mode through the mode table src/sys/GFXSTUBS.ASM:65-71; src/gfx/GFXRECT.ASM:253-279 sure
+AB90	rect_fill_planar	planar (EGA/VGA, modes 1,2; mode 5's table word is 0 too) fill: load GC regs, blt_setup, blt_set_ptrs, call the draw-op routine picked by request word +1Ch; falls into the op 0 (store) plane loop src/gfx/GFXRECT.ASM:49-83; src/gfx/GFXRECT.ASM:37 (table entry 0000h = segment offset 0) sure
+ABD7	fill_plane_store	fills blt_w x blt_h bytes of one plane with the pattern word in AX (rep stosw per row, dst stride step) src/gfx/GFXRECT.ASM:85-107; called src/gfx/GFXRECT.ASM:78 sure
+AC74	fill_plane_and	ANDs the word in AX into blt_w x blt_h bytes of one plane (the op 2 'clear pattern bits' loop passes NOT pattern) src/gfx/GFXRECT.ASM:166-192; called src/gfx/GFXRECT.ASM:165 sure
+B603	blit_mem_to_mem_far	far body of blit_mem_to_mem: request in DX:AX, src kind 0 and dst kind 0 (memory), dispatch by video_mode src/sound/MUSIC.ASM:61-69; src/gfx/GFXBLTMM.ASM:421-444 sure
+B380	blt_mm_planar	memory-to-memory blit for the planar modes 1,2: blt_setup, plane sizes (stride*h) of src in BP and dst in BX, blt_set_ptrs, call the draw-op routine src/gfx/GFXBLTMM.ASM:48-71; src/gfx/GFXBLTMM.ASM:40 (07F0h = this routine) sure
+B3B3	blt_mm_copy	op 0: copies the 4 planes in turn, stepping both pointers one plane and normalising them (farptr_norm_far) src/gfx/GFXBLTMM.ASM:73-104; src/gfx/GFXBLTMM.ASM:39 (0823h) sure
+B3E8	blt_mm_copy_plane	copies blt_w x blt_h bytes of one plane (rep movsw per row, src/dst stride steps) src/gfx/GFXBLTMM.ASM:106-141; called src/gfx/GFXBLTMM.ASM:78 sure
+B422	blt_mm_masked	op 6: transparent copy; the OR of the 4 source planes is the mask, each dst plane = dst AND NOT mask OR src src/gfx/GFXBLTMM.ASM:143-211; src/gfx/GFXBLTMM.ASM:39 (0892h) sure
+B4AF	blt_mm_and	op 4: patches the plane loop's opcode to AND and runs it over the 4 planes src/gfx/GFXBLTMM.ASM:213-217; src/gfx/GFXBLTMM.ASM:39 (091Fh) sure
+B4B7	blt_mm_or	op 3: patches the plane loop's opcode to OR and runs it src/gfx/GFXBLTMM.ASM:219-223; src/gfx/GFXBLTMM.ASM:39 (0927h) sure
+B4BF	blt_mm_xor	op 5: patches the plane loop's opcode to XOR and runs it; the body shared by and/or/xor follows (then unreferenced leftover loops) src/gfx/GFXBLTMM.ASM:225-275; src/gfx/GFXBLTMM.ASM:39 (092Fh) sure
+B907	blit_mem_to_page_far	far body of blit_mem_to_page: request in DX:AX, dst page (+0Eh) must be <= 1, src kind 0 (memory), dst kind 1 (page), dispatch by video_mode src/sound/MUSIC.ASM:72-80; src/gfx/GFXBLTMP.ASM:472-497 sure
+B630	blt_mp_planar	memory-to-page blit for the planar modes 1,2: load GC regs, blt_setup, src plane size in BP, blt_set_ptrs, call the draw-op routine src/gfx/GFXBLTMP.ASM:48-70; src/gfx/GFXBLTMP.ASM:38 (0AA0h) sure
+B660	blt_mp_copy	op 0: copies each source plane to the screen with the sequencer map mask 1,2,4,8 (rep movsw, 40-byte screen rows) src/gfx/GFXBLTMP.ASM:72-132; src/gfx/GFXBLTMP.ASM:37 (0AD0h) sure
+B6C3	blt_mp_masked	op 6: transparent copy; patches the mask step to nop nop so the OR of the 4 source planes goes to the GC bit mask register, then writes each plane through it src/gfx/GFXBLTMP.ASM:134-138,140-241; src/gfx/GFXBLTMP.ASM:37 (0B33h) sure
+B6CC	blt_mp_masked_inv	op 2: same loop with the mask step patched to NOT AX: writes only where the source is empty (clears the destination outside the source shape) src/gfx/GFXBLTMP.ASM:140-241; src/gfx/GFXBLTMP.ASM:37 (0B3Ch) probable
+B78D	blt_mp_and	op 4: patches the plane loop's opcode to AND and runs it src/gfx/GFXBLTMP.ASM:243-247; src/gfx/GFXBLTMP.ASM:37 (0BFDh) sure
+B795	blt_mp_or	op 3: patches the plane loop's opcode to OR and runs it src/gfx/GFXBLTMP.ASM:249-253; src/gfx/GFXBLTMP.ASM:37 (0C05h) sure
+B79D	blt_mp_xor	op 5: patches the plane loop's opcode to XOR and runs it; the body shared by and/or/xor follows (then unreferenced leftover loops) src/gfx/GFXBLTMP.ASM:255-262; src/gfx/GFXBLTMP.ASM:37 (0C0Dh) sure
+BBB8	blit_page_to_mem_far	far body of blit_page_to_mem: request in DX:AX, src page (+0) must be <= 1, src kind 1 (page), dst kind 0 (memory), dispatch by video_mode src/sound/SPEAKER.ASM:36-44; src/gfx/GFXBLTPM.ASM:421-446 sure
+B940	blt_pm_planar	page-to-memory blit for the planar modes 1,2: load GC regs, blt_setup, dst plane size in BP, blt_set_ptrs, call the draw-op routine src/gfx/GFXBLTPM.ASM:49-71; src/gfx/GFXBLTPM.ASM:39 (0DB0h) sure
+B970	blt_pm_copy	op 0: reads screen planes 0-3 through the GC read map select and copies each to the next memory plane (pointer normalised) src/gfx/GFXBLTPM.ASM:73-98; src/gfx/GFXBLTPM.ASM:38 (0DE0h) sure
+B999	blt_pm_copy_plane	copies blt_w x blt_h bytes of the selected screen plane to memory (rep movsw, 40-byte screen rows, dst stride) src/gfx/GFXBLTPM.ASM:100-130; called src/gfx/GFXBLTPM.ASM:83 sure
+B9CC	blt_pm_masked	op 6: transparent copy; read mode 1 (colour compare) gives the mask of colour-0 screen pixels, each memory plane = dst AND mask OR screen plane src/gfx/GFXBLTPM.ASM:132-200; src/gfx/GFXBLTPM.ASM:38 (0E3Ch) sure
+BA54	blt_pm_and	op 4: patches the plane loop's opcode to AND and runs it src/gfx/GFXBLTPM.ASM:202-206; src/gfx/GFXBLTPM.ASM:38 (0EC4h) sure
+BA5C	blt_pm_or	op 3: patches the plane loop's opcode to OR and runs it src/gfx/GFXBLTPM.ASM:208-212; src/gfx/GFXBLTPM.ASM:38 (0ECCh) sure
+BA64	blt_pm_xor	op 5: patches the plane loop's opcode to XOR and runs it; the body shared by and/or/xor follows (then unreferenced leftover loops) src/gfx/GFXBLTPM.ASM:214-235; src/gfx/GFXBLTPM.ASM:38 (0ED4h) sure
+BDFE	blit_page_to_page_far	far body of blit_page_to_page: request in DX:AX, src page (+0) and dst page (+0Eh) must be <= 1, src and dst kind 1 (page), dispatch by video_mode src/sound/SPEAKER.ASM:47-55; src/gfx/GFXBLTPP.ASM:342-370 sure
+BBF0	blt_pp_planar	page-to-page blit for the planar modes 1,2: load GC regs (write mode 1), blt_setup, blt_set_ptrs, call the draw-op routine src/gfx/GFXBLTPP.ASM:46-65; src/gfx/GFXBLTPP.ASM:36 (1060h) sure
+BC17	blt_pp_copy	op 0: latch copy of all 4 planes at once (map mask 0Fh, write mode 1, rep movsb, 40-byte rows) src/gfx/GFXBLTPP.ASM:67-93; src/gfx/GFXBLTPP.ASM:35,37 (1087h; mode word 0105h) sure
+BC48	blt_pp_masked	op 6: transparent copy; read mode 1 gives the mask of colour-0 source pixels, then each plane (read map / map mask) = dst AND mask OR src src/gfx/GFXBLTPP.ASM:95-171; src/gfx/GFXBLTPP.ASM:35 (10B8h) sure
+BCE7	blt_pp_and	op 4: patches the plane loop's opcode to AND and runs it src/gfx/GFXBLTPP.ASM:173-177; src/gfx/GFXBLTPP.ASM:35 (1157h) sure
+BCEF	blt_pp_or	op 3: patches the plane loop's opcode to OR and runs it src/gfx/GFXBLTPP.ASM:179-183; src/gfx/GFXBLTPP.ASM:35 (115Fh) sure
+BCF7	blt_pp_xor	op 5: patches the plane loop's opcode to XOR and runs it; the body shared by and/or/xor follows (then unreferenced leftover loops) src/gfx/GFXBLTPP.ASM:185-200; src/gfx/GFXBLTPP.ASM:35 (1167h) sure
+C01E	text_glyph_blit	fills page_blit_req (source text_glyph_buf, target screen_pages[text_page] + AX, x/y/w/h from BL,BH,CL,CH, DL) and calls sub_1FBD5 to put the glyph on the page src/gfx/GFXTEXT.ASM:404-430; called src/gfx/GFXTEXT.ASM:728; docs/MATCHING.md:1484 sure
+C07F	text_colors_planar	text_color_fns entry for modes 1,2,5: expands the foreground colour AX into text_fg_planes and the background DX into text_bg_planes src/gfx/GFXTEXT.ASM:450-458; src/gfx/GFXTEXT.ASM:46 (14EFh),130 sure
+C08F	text_color_to_planes	expands colour AX into 4 bytes at SI: byte n = FFh if bit n of the colour is set src/gfx/GFXTEXT.ASM:460-484; called src/gfx/GFXTEXT.ASM:453,456 sure
+C0C0	text_clip_test	carry set if the character box at AX,DX (BH wide, BL high) is not wholly inside text_win_x0..x1, y0..y1 src/gfx/GFXTEXT.ASM:486-516; called src/gfx/GFXTEXT.ASM:704 sure
+C0EF	text_glyph_buf_clear	fills text_glyph_buf (32 four-byte cells) with the background plane bytes text_bg_planes src/gfx/GFXTEXT.ASM:518-551; called src/gfx/GFXTEXT.ASM:555 sure
+C11E	text_glyph_setup	clears the glyph buffer, finds the glyph (font_glyph_ptr) and loads its metrics from the font header and glyph header; leaves ES:DI = text_glyph_buf, BP = text_fg_planes src/gfx/GFXTEXT.ASM:553-573; called src/gfx/GFXTEXT.ASM:630 sure
+C14D	text_glyph_edge_mask	masks the glyph buffer's column holding the right edge: keeps the leftmost (BH and 7) bits of that byte in all 4 planes for BL rows src/gfx/GFXTEXT.ASM:575-626; called src/gfx/GFXTEXT.ASM:635 probable
+C197	text_char_planar	text_char_fns entry for modes 1,2,5: renders one character into text_glyph_buf in the fg/bg planes, advances text_x, clips against the window and blits it (text_glyph_blit) src/gfx/GFXTEXT.ASM:628-735; src/gfx/GFXTEXT.ASM:47 (1607h),258 sure
+7DB2	pit_set_500hz	programs PIT channel 0 with divisor 0951h (2385: about 500 interrupts a second, the base of the tick channels' 500 threshold) src/sys/GFXSTUBS.ASM:403-408; called by timer_install :389 and the dead restore code :856; threshold 1F4h :220 sure
+7DE8	timer_chan_start	C entry (channel 0-3, rate, far handler): loads bx, ax, dx:cx and falls into the register entry; twin of timer_chan_stop; no caller in src/*.C src/sys/GFXSTUBS.ASM:439-450 sure
+7DF9	tick_chan_start	register entry: starts caller channel bx (0-3, stored as slot 2-5) at rate ax (0-499 handler calls a second) with handler dx:cx; returns 1, or 0 when out of range src/sys/GFXSTUBS.ASM:453-470; callers MUSIC.ASM song_timer_start (bx=0), music_force_device (bx=1, rate 100), SPEAKER.ASM:244,292,330,425,515 (bx=2) sure
+7E1F	tick_chan_stop	register entry behind timer_chan_stop: stops caller channel ax (0-3) by zeroing rate and handler of slot ax+2; returns 1 or 0 src/sys/GFXSTUBS.ASM:482-499; callers MUSIC.ASM music_play/music_stop (ax=0), SPEAKER.ASM:433,503 (ax=2) sure
+7E3D	timer_chan_rate	C function (channel 0-3): returns the rate word of tick slot channel+2, 0 when out of range; no caller found src/sys/GFXSTUBS.ASM:502-523 sure
+7E62	tick_slot_set	sets raw tick slot bx (0-5): rate ax, accumulator 0, handler dx:cx (segment at +4, offset at +6); the proc also holds the slot 0 handler L7E7A (chain to old int 8) and the slot 1 handler L7E80 (counters and timeouts) src/sys/GFXSTUBS.ASM:526-573; callers :317,362,367,464,493 sure
+7EB5	tick_counter_set	C function (n 0-13, value): sets tick counter n+2 of the 16-word table tick_counters (all bumped 50 times a second by slot 1); returns 1 or 0; no caller found src/sys/GFXSTUBS.ASM:576-598; counters bumped :544-550, slot 1 rate 32h :363 sure
+7EDE	tick_counter_get	C function (n 0-13): reads tick counter n+2, 0 when out of range; no caller found src/sys/GFXSTUBS.ASM:601-620 sure
+7EFE	tick_sync	C function (n): busy-waits until tick counter 0 is above n, then clears it (frame pacing in 1/50 s); a dead tail after the ret returns counter 0; no caller found src/sys/GFXSTUBS.ASM:623-638 probable
+7F17	tick_delay	C function (n): clears tick counter 1 and busy-waits until it reaches n (a delay of n/50 s); no caller found src/sys/GFXSTUBS.ASM:641-653 sure
+7F2B	timeout_set	C function (slot 0-3, limit, far callback): arms a one-shot timeout slot (count 0, limit, callback) run by the 50 Hz slot 1 handler; returns 1 or 0; no caller found src/sys/GFXSTUBS.ASM:656-687; fired at :553-572 sure
+7F65	timeout_cancel	C function (slot 0-3): disarms a timeout slot (count and limit = FFFFh); returns 1 or 0; no caller found src/sys/GFXSTUBS.ASM:690-714 sure
+7F90	pit_io_delay	I/O delay between PIT port accesses: a chain of nested near calls (falls into three more calls and a ret) src/sys/GFXSTUBS.ASM:717-735; callers :743,746,749,762,767 sure
+7F93	pit_io_delay_2	second level of pit_io_delay's nested calls (a label only: the code falls through) src/sys/GFXSTUBS.ASM:722-725 sure
+7F96	pit_io_delay_3	third level of pit_io_delay's nested calls src/sys/GFXSTUBS.ASM:727-730 sure
+7F99	pit_io_delay_ret	the ret all levels of pit_io_delay return through src/sys/GFXSTUBS.ASM:732-735 sure
+7F9A	pit_set_divisor	programs PIT channel 0 (control 36h: mode 3, low/high byte) with divisor ax src/sys/GFXSTUBS.ASM:738-751; callers :406,424,845 sure
+7FB0	pit_measure	reads PIT channel 0 (latch 06h) 25 times and returns the highest count seen: the divisor in use, kept by timer_install to restore at timer_remove src/sys/GFXSTUBS.ASM:754-784; caller :309-310 sure
+7FDE	timer_int8_replace	C entry (rate index, far int 8 handler) of the register routine below; no caller found src/sys/GFXSTUBS.ASM:787-797 probable
+7FEF	tick_int8_replace	register entry (ax rate index, dx:cx handler), only when the driver is installed: points int 8 at the caller's handler, hooks int 0Fh (IRQ 7) with an EOI-only stub and runs the PIT at the divisor of the table at DS:54DE (about 5 to 20 kHz: sample playback rates, likely); the unlabelled dead code behind its ret undoes it (500 Hz, int 8 = L7C02, int 0Fh back) src/sys/GFXSTUBS.ASM:801-886; divisor table :45-56 probable
+757B	joy_def_set	register entry behind joy_define (DefJoy): stores ES:SI as the definition of logical joystick AL (0-15); out of range prints the DefJoy message and hangs src/input/JOYKEY.ASM:88-108; caller :78 sure
+7717	joy_status	C function (n): returns the mode byte of game-port joystick n&1 (1 present, 0 absent, FFh a bad reading at calibration); no caller found src/input/JOYKEY.ASM:200-222 probable
+773C	joy_stick_bits	reads game-port joystick AL&1 and returns in CH its direction bits (1 up, 2 down from Y in AL; 4 left, 8 right from X in AH; against the calibrated limits) and buttons (10h, 20h from port 201h); kept in joy0_buttons/joy1_buttons src/input/JOYKEY.ASM:226-291; caller joy_test :147 sure
+77D9	joy_calibrate	calibrates joystick AX (0/1): reads the centre position and sets the direction limits at half and three halves of it; marks the stick present (1), absent (0) or untested (FFh) src/input/JOYKEY.ASM:296-353; callers joy_init :51,53 sure
+785A	joy_read_pos	C entry (n) of the game-port read below (falls through); no caller found src/input/JOYKEY.ASM:356-362 sure
+7861	joy_port_read	register entry: times the two axes of joystick AL&1 on port 201h against PIT channel 0; AH = x, AL = y (halved counts, low bytes), AX = FFFFh when absent; probes an untested stick first src/input/JOYKEY.ASM:367-508; callers :232,310,505 sure
+7AD5	key_wait_down	C function (scan code): busy-waits until that key is down in keytab (key_test loop); the proc also holds an unlabelled DOS kbhit (int 21h fn 0Bh, then dos_getch); no caller found src/input/JOYKEY.ASM:704-729 sure
+7AF8	dos_getch	reads one character from DOS without echo (int 21h fn 08h), AL = the character src/input/JOYKEY.ASM:732-741; caller :723 sure
+7B1A	kb_hook_set	C function (far pointer): sets kb_hook, the far routine the int 9 handler calls on every key event; a register twin (DX:AX) follows unlabelled; no caller found src/input/JOYKEY.ASM:763-790; hook called :602 sure
+93E2	blit_desc_draw	C wrapper (far pointer in DX:AX) of SPRITES's _sub_1FBD5, which draws a low-level blit descriptor (the blit_desc/page_blit_req layout) with the blitter of the video mode (T2D37: _sub_1DFA1 on EGA/VGA); no caller in src/*.C src/sound/SPEAKER.ASM:67-76; SPRITES.ASM:5627-5648; far caller GFXTEXT.ASM:428 probable
+93F2	rect_show	C wrapper (x0, x1, y0, y1 on the stack) of SPRITES's _sub_1FC03: copies that rectangle of the drawing buffer to video memory at B800h in the CGA-type modes (T2D61: _sub_1CEC0, L25E6), nothing on EGA/VGA; no caller found src/sound/SPEAKER.ASM:78-85; SPRITES.ASM:5650-5669, :95-100, :4875-4899 probable
+93FC	sprite_list_draw	C wrapper (far pointer to a null-terminated list of s_xyz far pointers) of SPRITES's _sub_1FC2D: sets the draw base from the drawing page and clips and draws the list (T2D9C: L0E29 -> _sub_1DCF4 sets sprite_list); sprite_draw's second half src/sound/SPEAKER.ASM:87-94; SPRITES.ASM:5671-5693, :1930-1952, :6250 sure
+941A	sprite_list_prep	C wrapper (far pointer to a null-terminated list of s_xyz far pointers) of SPRITES's _sub_1FCAD: resolves each sprite (bank[spr] data pointer and header words into the record, work buffer _g_56F0); sprite_draw's first half src/sound/SPEAKER.ASM:114-121; SPRITES.ASM:5734-5790, :6250; bumpy.h:59 probable
+9434	snd_io_delay	I/O delay between speaker/PIT port accesses (two jmp short $+2) src/sound/SPEAKER.ASM:139-144; callers :162,171,373,376,443,446,490,493 sure
+9439	snd_off_test	loads the sound-off word and compares it with 0: ZF set when sound is on; the three tick handlers skip their work otherwise src/sound/SPEAKER.ASM:147-152; callers :355,412,473 sure
+9440	snd_spk_on	PC speaker on (port 61h |= 3: timer 2 gate and data), unless sound is switched off, when it jumps to the speaker-off routine src/sound/SPEAKER.ASM:156-165; callers :245,293,331 sure
+9451	snd_spk_off	PC speaker off (port 61h &= FCh) src/sound/SPEAKER.ASM:167-174; callers :200,434,504 sure
+945B	snd_priority_claim	sound priority gate (ax; a lower number wins): ax = FFh resets; otherwise CF set (refused) when ax is above the current priority word, else ax becomes current src/sound/SPEAKER.ASM:178-187; callers :197,199,218,270,318,431,501 sure
+956D	snd_noise	C function (priority, freq, rate): starts continuous PC-speaker noise on tick channel 2 (noise_isr; no count, runs until snd_silence or another sound); -1 if refused; no caller in src/*.C src/sound/SPEAKER.ASM:306-341, noise_isr :345-398 sure
+92B4	mouse_set_x	C function (x): with a mouse, moves the pointer to x*2 keeping y (int 33h fn 3 then fn 4); no caller found src/input/MOUSE.ASM:60-93 sure
+92E1	mouse_set_y	C function (y): with a mouse, moves the pointer to y keeping x (int 33h fn 3 then fn 4); no caller found src/input/MOUSE.ASM:96-128 sure
+930C	mouse_get_x	returns the pointer x / 2 (int 33h fn 3: 0-639 to 0-319); AL = 0 without a mouse; no caller found src/input/MOUSE.ASM:131-151 sure
+9327	mouse_get_y	returns the pointer y (int 33h fn 3); AL = 0 without a mouse; no caller found src/input/MOUSE.ASM:154-173 sure
+9340	mouse_buttons	returns the left and right button state (int 33h fn 3, BX & 3); AL = 0 without a mouse; no caller found src/input/MOUSE.ASM:176-196 sure
+10360	vsync_wait_far	far entry 1036:0000: saves registers and calls the retrace wait of the adapter type through the near table; called by the near stub vsync_wait VSYNC.ASM:25-40; FARSTUBS.ASM:191-195 sure
+10375	vsync_wait_crt	waits on port 3DAh bit 3 for a vertical retrace to begin and to end; table entries 0, 1, 2, 5 (CGA, EGA, VGA, VGA256) VSYNC.ASM:43-53,19-20 sure
+10383	vsync_none_tandy	a bare ret: table entry 3 (Tandy), no retrace wait VSYNC.ASM:56-59,20; GFXMODE.ASM:34 sure
+10384	vsync_none_mcga	a bare ret: table entry 4 (MCGA), no retrace wait VSYNC.ASM:61-64,20; GFXMODE.ASM:35 sure
+10385	vsync_wait_mono	waits on the monochrome status port 3BAh bit 7 (clear, then set); not in the table, never called VSYNC.ASM:66-77 sure
+CE50	rnd_seed_far	far entry 0CE5:0000: seeds the pseudo-random generator with AX and clears the two other state words; called by the near stub rnd_seed RANDOM.ASM:21-38; MOUSE.ASM:246-254 sure
+CE6F	rnd_word_far	far entry: steps the generator and returns the next pseudo-random word in AX; called by the near stub rnd_word RANDOM.ASM:41-76; MOUSE.ASM:256-260 sure
+102C0	sound_menu_far	far entry 102C:0000: text mode, prints the title and the shown sound menu lines, waits for F5..F8 and stores the sound device; called by the near stub sound_menu (parallel to video_menu_far) SNDMENU.ASM:27-94; FARSTUBS.ASM:37-42; GFXMODE.ASM:248 sure

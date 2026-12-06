@@ -45,8 +45,8 @@ exe_name = "BUMPY.EXE"
 # tools/addrscan.py. No overlays: DGROUP is named by dgroup_para; its static data ends
 # with _BSS at DS:A202 (CC.LIB's HARDERR), so larger displacements are stack/heap.
 dgroup_end = 0xA202
-# TA0C28 is the stage 3 probe (S0C28's last routine), not linked
-library_objects = ["TA0C28"]
+# ASMPROBE is the stage 3 probe (UNPACK's last routine), not linked
+library_objects = ["ASMPROBE"]
 
 [gate]
 # tools/gate.py: the exact link (TLINK, then UNLZEXE's header) must equal [binary] exe;

@@ -10,7 +10,7 @@ while the game loads and the title music starts); up to 12 s for the hold.
 Boots to the main menu (VGA), then for each FUNC: a break at each of its hold points (frames.hold_points,
 one per ret; for a far-call thunk the far routine's exit), up to 3 s for a hold, the breaks taken
 away. Prints one `hold_asm:` line per function (each hold point's address, kind and the two bytes replaced,
-then `held at ADDR (fresh)` or `not held`), and that the menu still runs afterwards (the stack changes again). Status 0
+then `held at ADDR (still)` or `not held`), and that the menu still runs afterwards (the stack changes again). Status 0
 only if every function was held and the game went on.
 The start goes through play_pretty.started: if the main menu's loop is not on the call stack after
 it, a new session is tried (three in all), each failure logged as `hold_asm: start N of 3 failed`."""
@@ -42,7 +42,7 @@ def main():
         desc = ', '.join('%04X (%s), %s' % (ip, kind, sv) for (ip, kind), sv in zip(hs, saved))
         say('%s: %d hold point%s: %s: %s' % (f, len(hs), '' if len(hs) == 1 else 's', desc,
             ', '.join('held at %04X (%s)' % (at[B][0], v) for B, v in got.items()) or 'not held'))
-        return 'fresh' in got.values()
+        return 'still' in got.values()
 
     fails = [0]
 

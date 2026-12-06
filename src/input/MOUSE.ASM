@@ -1,0 +1,262 @@
+; /* target: MOUSE */
+; /* opts: /ml */
+; Mouse driver calls (int 33h) and C-callable wrappers for the far routines
+; of segments 0CDAh and 0CE5h. Linked into the C code's _TEXT.
+		JUMPS
+		LOCALS
+		.model	compact
+
+; far routines of other segments: declared outside any segment, so each fixup takes
+; its frame from the target (inside .data they took DGROUP and overflowed at link time)
+		extrn	_farptr_add_far:far
+		extrn	_farptr_sub_far:far
+		extrn	_farptr_norm_far:far
+		extrn	_rnd_seed_far:far
+		extrn	_rnd_word_far:far
+
+		.data
+		public	_mouse_present
+_mouse_present		db	0		; nonzero when a mouse driver is present (al of int 33h fn 0)
+
+
+		.code
+
+; Reset the mouse driver, remember whether one is present, park the pointer
+; at (0,0) and confine it to 640x200. Returns 0 with a mouse, -1 without.
+		public	_mouse_init
+_mouse_init	proc	near
+		push	di
+		push	si
+		push	bp
+		push	ds
+		push	es
+		mov	ax,0			; reset driver
+		int	33h
+		mov	_mouse_present,al
+		xor	ax,0FFFFh
+		push	ax
+		mov	ax,4			; set pointer position
+		mov	cx,0
+		mov	dx,cx
+		int	33h
+		mov	ax,7			; horizontal range
+		mov	cx,0
+		mov	dx,640
+		int	33h
+		mov	ax,8			; vertical range
+		mov	cx,0
+		mov	dx,200
+		int	33h
+		pop	ax
+		pop	es
+		pop	ds
+		pop	bp
+		pop	si
+		pop	di
+		ret
+_mouse_init	endp
+
+; Move the pointer's x to 2*arg (keeping y).
+		public	_mouse_set_x
+_mouse_set_x	proc	near
+		push	bp
+		mov	bp,sp
+		push	ax
+		push	bx
+		push	cx
+		push	dx
+		push	bp
+		push	di
+		push	si
+		push	ds
+		push	es
+		mov	al,_mouse_present
+		test	al,0FFh
+		je	short @@done
+		mov	ax,3			; read position and buttons
+		int	33h
+		mov	cx,[bp+4]
+		shl	cx,1
+		mov	ax,4			; set pointer position
+		int	33h
+@@done:		pop	es
+		pop	ds
+		pop	si
+		pop	di
+		pop	bp
+		pop	dx
+		pop	cx
+		pop	bx
+		pop	ax
+		pop	bp
+		ret
+_mouse_set_x	endp
+
+; Move the pointer's y to arg (keeping x).
+		public	_mouse_set_y
+_mouse_set_y	proc	near
+		push	bp
+		mov	bp,sp
+		push	ax
+		push	bx
+		push	cx
+		push	dx
+		push	bp
+		push	di
+		push	si
+		push	ds
+		push	es
+		mov	al,_mouse_present
+		test	al,0FFh
+		je	short @@done
+		mov	ax,3
+		int	33h
+		mov	dx,[bp+4]
+		mov	ax,4
+		int	33h
+@@done:		pop	es
+		pop	ds
+		pop	si
+		pop	di
+		pop	bp
+		pop	dx
+		pop	cx
+		pop	bx
+		pop	ax
+		pop	bp
+		ret
+_mouse_set_y	endp
+
+; Pointer x / 2. With no mouse AL is 0 and AH is left as it was (also below).
+		public	_mouse_get_x
+_mouse_get_x	proc	near
+		push	di
+		push	si
+		push	bp
+		push	ds
+		push	es
+		mov	al,_mouse_present
+		test	al,0FFh
+		je	short @@done
+		mov	ax,3
+		int	33h
+		sar	cx,1
+		mov	ax,cx
+@@done:		pop	es
+		pop	ds
+		pop	bp
+		pop	si
+		pop	di
+		ret
+_mouse_get_x	endp
+
+; Pointer y.
+		public	_mouse_get_y
+_mouse_get_y	proc	near
+		push	di
+		push	si
+		push	bp
+		push	ds
+		push	es
+		mov	al,_mouse_present
+		test	al,0FFh
+		je	short @@done
+		mov	ax,3
+		int	33h
+		mov	ax,dx
+@@done:		pop	es
+		pop	ds
+		pop	bp
+		pop	si
+		pop	di
+		ret
+_mouse_get_y	endp
+
+; Left and right button state (bits 0 and 1).
+		public	_mouse_buttons
+_mouse_buttons	proc	near
+		push	di
+		push	si
+		push	bp
+		push	ds
+		push	es
+		mov	al,_mouse_present
+		test	al,0FFh
+		je	short @@done
+		mov	ax,3
+		int	33h
+		mov	ax,bx
+		and	ax,3
+@@done:		pop	es
+		pop	ds
+		pop	bp
+		pop	si
+		pop	di
+		ret
+_mouse_buttons	endp
+
+; C wrappers: far pointer argument into ES:DI, a long into BX:AX.
+		public	_farptr_add
+_farptr_add	proc	near
+		push	bp
+		mov	bp,sp
+		push	di
+		mov	ax,[bp+6]
+		mov	es,ax
+		mov	di,[bp+4]
+		mov	bx,[bp+10]
+		mov	ax,[bp+8]
+		call	_farptr_add_far
+		pop	di
+		pop	bp
+		ret
+_farptr_add	endp
+
+		public	_farptr_sub
+_farptr_sub	proc	near
+		push	bp
+		mov	bp,sp
+		push	di
+		mov	ax,[bp+6]
+		mov	es,ax
+		mov	di,[bp+4]
+		mov	bx,[bp+10]
+		mov	ax,[bp+8]
+		call	_farptr_sub_far
+		pop	di
+		pop	bp
+		ret
+_farptr_sub	endp
+
+		public	_farptr_norm
+_farptr_norm	proc	near
+		push	bp
+		mov	bp,sp
+		push	di
+		mov	ax,[bp+6]
+		mov	es,ax
+		mov	di,[bp+4]
+		call	_farptr_norm_far
+		pop	di
+		pop	bp
+		ret
+_farptr_norm	endp
+
+; Pass the int argument in AX.
+		public	_rnd_seed
+_rnd_seed	proc	near
+		push	bp
+		mov	bp,sp
+		mov	ax,[bp+4]
+		pop	bp
+		call	_rnd_seed_far
+		ret
+_rnd_seed	endp
+
+		public	_rnd_word
+_rnd_word	proc	near
+		call	_rnd_word_far
+		ret
+_rnd_word	endp
+
+		end

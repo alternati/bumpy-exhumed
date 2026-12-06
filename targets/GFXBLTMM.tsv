@@ -1,0 +1,10 @@
+# segment GFXBLTMM base 0xC580 size 0x2AE org 0x7F0
+# asm unit at 0AB9:07F0-0A9D (map/units.tsv); names are listing-style placeholders
+blt_mm_planar	sub_1B380	0x0	0x33
+blt_mm_copy	sub_1B3B3	0x33	0x35
+blt_mm_copy_plane	sub_1B3E8	0x68	0x3A
+blt_mm_masked	sub_1B422	0xA2	0x8D
+blt_mm_and	sub_1B4AF	0x12F	0x8
+blt_mm_or	sub_1B4B7	0x137	0x8
+blt_mm_xor	sub_1B4BF	0x13F	0x144
+blit_mem_to_mem_far	sub_1B603	0x283	0x2B

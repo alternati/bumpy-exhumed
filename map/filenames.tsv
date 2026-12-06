@@ -1,0 +1,31 @@
+# The sources renamed from their addresses and grouped. kind: descriptive (no original names are known).
+# old file	new file	kind	what it holds
+src/T0203.C	src/game/STARTUP.C	descriptive	main, start-up and shutdown, buffers, palettes, text helpers, disk prompts
+src/T0BF9.C	src/game/GAME.C	descriptive	the game: levels, board, ball, monster, animations, menus and screens
+src/T5C87.C	src/game/STEPS.C	descriptive	password entry, HUD, the ball's step handlers, walls, sound effects
+src/DATA25AE.C	src/game/GAMEDAT1.C	descriptive	data only: sound and level tables (DS:25AE-37BD)
+src/DATA37BE.C	src/game/GAMEDAT2.C	descriptive	data only: animation and blit tables (DS:37BE-4C3F)
+src/DATA4C40.ASM	src/game/ANIMSLOT.ASM	descriptive	data only: the animation slot records and their pointer tables
+src/T7120.C	src/disk/DISKIO.C	descriptive	files, directories, drives, the critical-error handler
+src/A7532.ASM	src/input/JOYKEY.ASM	descriptive	joystick and keyboard driver (int 9 handler)
+src/A927C.ASM	src/input/MOUSE.ASM	descriptive	mouse (int 33h) and wrappers for the huge-pointer and random routines
+src/A80AC.ASM	src/sound/MUSIC.ASM	descriptive	the MIDI music player (MPU-401, AdLib, speaker)
+src/A93B8.ASM	src/sound/SPEAKER.ASM	descriptive	PC-speaker sound driver and wrappers for the sprite driver
+src/S102C.ASM	src/sound/SNDMENU.ASM	descriptive	the start-up sound menu (far segment 102Ch)
+src/S0AB9B.ASM	src/gfx/GFXMODE.ASM	descriptive	graphics driver 0AB9h: video modes, pages, palettes, shared blit helpers
+src/S0AB9C.ASM	src/gfx/GFXBLTMM.ASM	descriptive	graphics driver 0AB9h: blit memory to memory
+src/S0AB9D.ASM	src/gfx/GFXBLTMP.ASM	descriptive	graphics driver 0AB9h: blit memory to page
+src/S0AB9E.ASM	src/gfx/GFXBLTPM.ASM	descriptive	graphics driver 0AB9h: blit page to memory
+src/S0AB9F.ASM	src/gfx/GFXBLTPP.ASM	descriptive	graphics driver 0AB9h: blit page to page
+src/S0AB9G.ASM	src/gfx/GFXTEXT.ASM	descriptive	graphics driver 0AB9h: the text renderer
+src/S0AB9.ASM	src/gfx/GFXRECT.ASM	descriptive	graphics driver 0AB9h: rectangle fill
+src/S0CEC.ASM	src/gfx/SPRITES.ASM	descriptive	sprite and blit drivers (far segment 0CECh)
+src/S1036.ASM	src/gfx/VSYNC.ASM	descriptive	wait for the vertical retrace (far segment 1036h)
+src/A7B4A.ASM	src/sys/GFXSTUBS.ASM	descriptive	C-callable stubs for the graphics driver; timer and tick handlers
+src/A808E.ASM	src/sys/MEMSTUBS.ASM	descriptive	C-callable stubs for the DOS memory routines
+src/A97A4.ASM	src/sys/FARSTUBS.ASM	descriptive	call stubs for the far segments 102Ch and 1036h and the text renderer
+src/S0C28.ASM	src/sys/UNPACK.ASM	descriptive	the unpacker (far segment 0C28h)
+src/S0CD5.ASM	src/sys/DOSMEM.ASM	descriptive	DOS memory blocks (far segment 0CD5h)
+src/S0CDA.ASM	src/sys/HUGEPTR.ASM	descriptive	huge-pointer arithmetic (far segment 0CDAh)
+src/S0CE5.ASM	src/sys/RANDOM.ASM	descriptive	pseudo-random numbers (far segment 0CE5h)
+src/TA0C28.ASM	src/sys/ASMPROBE.ASM	descriptive	the assembler fingerprint probe (not linked)

@@ -1,6 +1,20 @@
 [
  [
-  "T0203.C",
+  "disk/DISKIO.C",
+  "publics",
+  [
+   [
+    "disk_check",
+    "disk.h"
+   ],
+   [
+    "dir_list",
+    ""
+   ]
+  ]
+ ],
+ [
+  "game/STARTUP.C",
   "publics",
   [
    [
@@ -14,7 +28,7 @@
   ]
  ],
  [
-  "T0203.C",
+  "game/STARTUP.C",
   "_BSS",
   [
    [
@@ -28,7 +42,7 @@
   ]
  ],
  [
-  "T5C87.C",
+  "game/STEPS.C",
   "publics",
   [
    [
@@ -46,7 +60,7 @@
   ]
  ],
  [
-  "T5C87.C",
+  "game/STEPS.C",
   "publics",
   [
    [
@@ -68,7 +82,7 @@
   ]
  ],
  [
-  "T5C87.C",
+  "game/STEPS.C",
   "publics",
   [
    [
@@ -94,7 +108,7 @@
   ]
  ],
  [
-  "T5C87.C",
+  "game/STEPS.C",
   "publics",
   [
    [
@@ -115,20 +129,6 @@
    ],
    [
     "bpath_35p",
-    ""
-   ]
-  ]
- ],
- [
-  "T7120.C",
-  "publics",
-  [
-   [
-    "disk_check",
-    "disk.h"
-   ],
-   [
-    "dir_list",
     ""
    ]
   ]

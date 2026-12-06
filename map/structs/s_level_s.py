@@ -1,7 +1,7 @@
 KIND = 'struct'; TAG = 's_level'; HEADER = 'bumpy.h'
 TEXT = r'''/* a level's board, 0xC2 bytes: one record per level in the world's D1.BUM (D2.BUM ...),
    LEVELS_PER_WORLD of them after a LEVFILE_HDR-byte header in bumbufv0 (bumtab80 points to the
-   first, cur_bum to the current one); level_copy copies the current one into buf_board (T0BF9,
+   first, cur_bum to the current one); level_copy copies the current one into buf_board (GAME,
    DS:A0E4, 194 bytes), which level_now (DS:A0D8) points to and play changes.
    tile, wall, item: the 6 x 8 board, cell = row * 8 + column (0: empty); startcell and exitcell
    are the ball's start and the exit cell + 1 (0: cell 0), nitems the items to collect.

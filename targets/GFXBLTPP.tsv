@@ -1,0 +1,9 @@
+# segment GFXBLTPP base 0xCDF0 size 0x247 org 0x1060
+# asm unit at 0AB9:1060-12A6 (map/units.tsv); names are listing-style placeholders
+blt_pp_planar	sub_1BBF0	0x0	0x27
+blt_pp_copy	sub_1BC17	0x27	0x31
+blt_pp_masked	sub_1BC48	0x58	0x9F
+blt_pp_and	sub_1BCE7	0xF7	0x8
+blt_pp_or	sub_1BCEF	0xFF	0x8
+blt_pp_xor	sub_1BCF7	0x107	0x107
+blit_page_to_page_far	sub_1BDFE	0x20E	0x39

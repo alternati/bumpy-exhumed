@@ -1,0 +1,4 @@
+# segment DOSMEM base 0xDF50 size 0x43 org 0x0
+# asm unit at 0CD5:0000-0042 (map/units.tsv); names are listing-style placeholders
+dosmem_alloc_far	sub_1CD50	0x0	0x32
+dosmem_free_far	sub_1CD82	0x32	0x11

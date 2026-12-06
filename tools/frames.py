@@ -37,6 +37,7 @@ In an earlier pass's dump (on the copy-protection question): copy_protect's fram
 2D3B at DS:B1E2): val is BP-2, want BP-4, tab2 BP-36h; the array search gives the same.
 """
 import os, re, sys, glob
+CODE_C = ('STARTUP', 'GAME', 'STEPS', 'DISKIO')     # The C files that hold code (were T*.C)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import names                 # Symbol names, carried by make rename ([rename] also)
 
@@ -46,7 +47,7 @@ SIZES = {'char': 1, 'int': 2, 'short': 2, 'long': 4}
 
 
 def function_body(func):
-    for p in sorted(glob.glob(os.path.join(ROOT, 'src', '*.C'))):
+    for p in sorted(glob.glob(os.path.join(ROOT, 'src', '**', '*.C'), recursive=True)):
         t = open(p, encoding='latin1').read()
         m = re.search(r'^[A-Za-z_][\w \*]*\b%s\s*\([^;{]*\)\s*\{' % re.escape(func), t, re.M)
         if not m: continue
@@ -191,12 +192,21 @@ sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get('EXHUME', '~/E
 from tclocals import obj_locals
 
 
+def unit_start(stem):
+    """The offset in _TEXT where the C file STEM starts, from map/units.tsv (the files' names said it
+    until they were renamed: T0BF9 started at 0BF9h)"""
+    for l in open(os.path.join(ROOT, 'map', 'units.tsv')):
+        f = l.split('\t')
+        if f[0] == stem and len(f) > 3: return int(f[3], 16)
+    raise KeyError(stem)
+
+
 def debug_objects(stems=None):
     """the C units compiled with -v into build/debug-v (tclocals.debug_objects); {stem: OBJ}"""
     import tclocals
     return tclocals.debug_objects(os.path.join(ROOT, 'exhume.toml'),
-                                  [os.path.join(ROOT, 'src', s + '.C') for s in stems] if stems
-                                  else sorted(glob.glob(os.path.join(ROOT, 'src', 'T*.C'))))
+                                  [p for s in stems for p in glob.glob(os.path.join(ROOT, 'src', '**', s + '.C'), recursive=True)] if stems
+                                  else sorted(p for s in CODE_C for p in glob.glob(os.path.join(ROOT, 'src', '**', s + '.C'), recursive=True)))
 
 
 def locals_of(func, objs=None):
@@ -209,7 +219,7 @@ def locals_of(func, objs=None):
     got = []
     for st, obj in objs.items():
         if not os.path.exists(obj): continue
-        for s, ls in obj_locals(obj, int(st[1:5], 16)).items():
+        for s, ls in obj_locals(obj, unit_start(st)).items():
             if ip <= s < end: got += ls
     return got
 
@@ -258,7 +268,7 @@ def globals_of(func):
     for l in open(os.path.join(ROOT, 'symbols.tsv'), encoding='latin1'):
         f = l.rstrip('\n').split('\t')
         if len(f) > 1 and f[1].startswith('DS:') and f[0].startswith('_'): ds[f[0][1:]] = int(f[1][3:], 16)
-    src = '\n'.join(open(p, encoding='latin1').read() for p in glob.glob(os.path.join(ROOT, 'src', '*.C')))
+    src = '\n'.join(open(p, encoding='latin1').read() for p in glob.glob(os.path.join(ROOT, 'src', '**', '*.C'), recursive=True))
     out = []
     for w in dict.fromkeys(re.findall(r'\b[A-Za-z_]\w*\b', body)):
         if w not in ds: continue
@@ -490,7 +500,7 @@ def main(argv):
         for name, b in arrays(argv[0]): print(f'{argv[0]}: {name}: {b.hex(" ")}')
         return 0
     funcs = set()
-    for p in glob.glob(os.path.join(ROOT, 'src', '*.C')):
+    for p in glob.glob(os.path.join(ROOT, 'src', '**', '*.C'), recursive=True):
         funcs |= set(re.findall(r'^[A-Za-z_][\w \*]*\b(\w+)\s*\([^;{]*\)\s*\{', open(p, encoding='latin1').read(), re.M))
     for f in sorted(funcs):
         a = arrays(f)

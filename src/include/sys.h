@@ -4,7 +4,7 @@
 
 struct s_obj;
 
-/* A7B4A.ASM */
+/* GFXSTUBS.ASM */
 void gfx_mode_set(void);
 void page_flip(int);
 void palette_apply(int);
@@ -18,7 +18,7 @@ void timer_remove(void);
 void unpack_chunks(void *, long, long);
 void video_menu(void);
 
-/* A97A4.ASM */
+/* FARSTUBS.ASM */
 void font_set(void *);
 void sound_menu(void);
 void text_colors_set(int, int);
@@ -29,7 +29,7 @@ void text_reset(void);
 void text_window_set(int, int, int, int);
 void vsync_wait(void);
 
-/* S102C.ASM */
+/* SNDMENU.ASM */
 extern int sound_dev;
 
 #endif

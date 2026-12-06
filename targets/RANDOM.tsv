@@ -1,0 +1,4 @@
+# segment RANDOM base 0xE050 size 0x6E org 0x0
+# asm unit at 0CE5:0000-006D (map/units.tsv); names are listing-style placeholders
+rnd_seed_far	sub_1CE50	0x0	0x1F
+rnd_word_far	sub_1CE6F	0x1F	0x4F

@@ -1,8 +1,8 @@
-"""Which of the music player's oddities (A80AC.ASM, an earlier pass's comments) the game's own songs meet.
+"""Which of the music player's oddities (MUSIC.ASM, an earlier pass's comments) the game's own songs meet.
 
     python3 tools/midcheck.py [SONG.MID ...]        default: every *.MID of BUMPY_DATA (~/game/data)
 
-A80AC plays standard MIDI files but: (1) a tempo meta (FF 51) after the start is stored and never applied
+MUSIC plays standard MIDI files but: (1) a tempo meta (FF 51) after the start is stored and never applied
 (song_timer_start runs once); (2) running status is not decoded (a data byte where a status is due is
 dropped with the next byte); (3) Dx (channel pressure) is read with two data bytes; (4) notes below 12 get
 OPL block 7; (5) an F0 of length 0 or an F7 of length 1 makes mpu_send_run loop 65536 times; (6) the AdLib

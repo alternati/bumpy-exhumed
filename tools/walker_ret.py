@@ -53,7 +53,7 @@ def main():
         for _ in range(40):
             s.step('w:300'); got = s.stopped_at(*st)
             if got: break
-        if got.get(L) != 'fresh': raise RuntimeError('never held at the walker\'s entry (%r)' % (got,))
+        if got.get(L) != 'still': raise RuntimeError('never held at the walker\'s entry (%r)' % (got,))
         return seg, off, end, op, last, st, L
 
     st_ = P.started(os.path.join(ROOT, 'build/LINK/out/BUMPY.EXE'), out, say, start=start)
@@ -66,7 +66,7 @@ def main():
         sp = [k for k in (at[-1] + 4, at[-1] + 6) if struct.unpack_from('<H', d, k)[0] == CALL + 2]
         if not sp: say('the near return address %04X is not above the pushed pair' % (CALL + 2)); return 1
         sp = sp[0]; ret, above = struct.unpack_from('<HH', d, sp)
-        say('held at the walker\'s entry 0CEC:%04X, proved by a re-pushed interrupt frame; it ends in %s (opcode %02X at 0CEC:%04X); at the stack pointer: %04X, then %04X (the driver segment is %04X)'
+        say('held at the walker\'s entry 0CEC:%04X, proved by its pair on a stack that does not change; it ends in %s (opcode %02X at 0CEC:%04X); at the stack pointer: %04X, then %04X (the driver segment is %04X)'
             % (off, 'retf' if op == 0xCB else 'retn', op, end, ret, above, seg >> 4))
         far = above * 16 + ret; A = '%X' % (seg + AFTER); F = '%X' % far
         s.step('b:' + A)
@@ -75,7 +75,7 @@ def main():
         rb = [list(s.stop_log)]
         if not got: s.steps('w:3000'); got = s.stopped_at(*st); rb.append(list(s.stop_log))
         # What each readback saw, per break: pairs found, waits of 150 ms until the pair was back
-        say('readback: ' + ' | '.join(', '.join('%s: %d pair%s, %d wait%s, %s' % (ad, n, '' if n == 1 else 's', w, '' if w == 1 else 's', r) for ad, n, w, r in l) for l in rb))
+        say('readback: ' + ' | '.join(', '.join('%s: %d pair%s, %d tr%s, %s' % (ad, n, '' if n == 1 else 's', w, 'y' if w == 1 else 'ies', r) for ad, n, w, r in l) for l in rb))
         s.step('s:after')
         if A in got: say('then held at 0CEC:%04X, after the call: the walker came back' % AFTER); say('MODE %d: returns to the caller' % a.mode)
         elif F in got: say('then held at %04X:%04X (%s), the far address the retf took from the stack; not at 0CEC:%04X' % (above, ret, got[F], AFTER)); say('MODE %d: leaves the code' % a.mode)

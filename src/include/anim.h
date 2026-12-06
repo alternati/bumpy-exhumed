@@ -1,5 +1,5 @@
-/* anim.h: board animations and sound effects (T5C87), and the data tables (DATA25AE,
-   DATA37BE, DATA4C40). */
+/* anim.h: board animations and sound effects (STEPS), and the data tables (GAMEDAT1,
+   GAMEDAT2, ANIMSLOT). */
 #ifndef ANIM_H
 #define ANIM_H
 
@@ -7,7 +7,7 @@ struct s_anim;
 struct s_animslot;
 struct s_path;
 
-/* T5C87.C */
+/* STEPS.C */
 void step_keys_no_fire(void);
 void step_wall_25(void);
 void step_wall_26(void);
@@ -77,12 +77,12 @@ void step_wall_34(void);
 void step_wall_35(void);
 void ball_left_enter(void);
 void ball_right_enter(void);
-extern int monsprbase[17];  /* DS:2548, defined in T5C87 */
+extern int monsprbase[17];  /* DS:2548, defined in STEPS */
 void step_wall_right_kill(void);
 void step_above_sound(void);
 void sound_dev_setup(void);
 
-/* DATA25AE.C */
+/* GAMEDAT1.C */
 extern unsigned char bouncesnd_midi[48];
 extern unsigned char bouncesnd_spk[48];
 extern unsigned char hopsnd_midi[48];
@@ -108,7 +108,7 @@ extern unsigned char tilemove_r[48];
 extern unsigned char ceilpath[48];
 extern unsigned char tile0a_next_move[64];
 
-/* DATA37BE.C */
+/* GAMEDAT2.C */
 extern unsigned char tasel_01[48];
 extern unsigned char tasel_02[48];
 extern unsigned char tasel_jump[48];
@@ -130,7 +130,7 @@ extern unsigned char tasel_enter[42];
 extern void (*pathsteps[64][17])(void);
 extern unsigned char wallpath_09[32];
 
-/* DATA4C40.ASM */
+/* ANIMSLOT.ASM */
 extern char joy0_def[];
 extern unsigned char tanim_slot0;
 extern unsigned char tanim_slot1;

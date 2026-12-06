@@ -1,6 +1,0 @@
-# segment S0AB9 base 0xBD90 size 0x1B1 org 0x0
-# asm unit at 0AB9:0000-01B0 (map/units.tsv); names are listing-style placeholders
-rect_fill_planar	sub_1AB90	0x0	0x47
-fill_plane_store	sub_1ABD7	0x47	0x9D
-fill_plane_and	sub_1AC74	0xE4	0x95
-rect_fill_far	sub_1AD09	0x179	0x38

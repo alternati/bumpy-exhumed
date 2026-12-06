@@ -3,39 +3,39 @@
 default_header = "sys.h"
 allow_divergent = true
 [force]
-# assembly-defined; T0203 passes object records, T0BF9 several record kinds: void *
+# assembly-defined; STARTUP passes object records, GAME several record kinds: void *
 sub_193B8 = "void sub_193B8(void *);"
 sub_180BC = "void sub_180BC(void *);"
 
 [[header]]
 name = "game.h"
-desc = "the game: the board, the ball, the monster, drawing them (T0BF9)"
-stems = ["T0BF9"]
+desc = "the game: the board, the ball, the monster, drawing them (GAME)"
+stems = ["GAME"]
 [[header]]
 name = "anim.h"
-desc = "board animations and sound effects (T5C87), and the data tables (DATA25AE, DATA37BE, DATA4C40)"
-stems = ["T5C87", "DATA25AE", "DATA37BE", "DATA4C40"]
+desc = "board animations and sound effects (STEPS), and the data tables (GAMEDAT1, GAMEDAT2, ANIMSLOT)"
+stems = ["STEPS", "GAMEDAT1", "GAMEDAT2", "ANIMSLOT"]
 [[header]]
 name = "start.h"
-desc = "start-up, the title, the level files (T0203)"
-stems = ["T0203"]
+desc = "start-up, the title, the level files (STARTUP)"
+stems = ["STARTUP"]
 [[header]]
 name = "disk.h"
-desc = "files, drives, the video mode (T7120)"
-stems = ["T7120"]
+desc = "files, drives, the video mode (DISKIO)"
+stems = ["DISKIO"]
 [[header]]
 name = "input.h"
-desc = "joystick, keyboard and mouse (A7532, A927C)"
-stems = ["A7532", "A927C"]
+desc = "joystick, keyboard and mouse (JOYKEY, MOUSE)"
+stems = ["JOYKEY", "MOUSE"]
 [[header]]
 name = "music.h"
-desc = "the MIDI/AdLib music player (A80AC)"
-stems = ["A80AC"]
+desc = "the MIDI/AdLib music player (MUSIC)"
+stems = ["MUSIC"]
 [[header]]
 name = "blit.h"
-desc = "the blitter and bit-plane routines (seg 0AB9h, S0CEC) and their C wrappers (A93B8)"
-stems = ["S0AB9", "S0AB9B", "S0AB9C", "S0AB9D", "S0AB9E", "S0AB9F", "S0AB9G", "S0CEC", "A93B8"]
+desc = "the blitter and bit-plane routines (seg 0AB9h, SPRITES) and their C wrappers (SPEAKER)"
+stems = ["GFXRECT", "GFXMODE", "GFXBLTMM", "GFXBLTMP", "GFXBLTPM", "GFXBLTPP", "GFXTEXT", "SPRITES", "SPEAKER"]
 [[header]]
 name = "dosmem.h"
-desc = "DOS memory blocks (S0CD5) and their C wrappers (A808E)"
-stems = ["S0CD5", "A808E"]
+desc = "DOS memory blocks (DOSMEM) and their C wrappers (MEMSTUBS)"
+stems = ["DOSMEM", "MEMSTUBS"]

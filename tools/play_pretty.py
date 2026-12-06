@@ -183,7 +183,7 @@ def pretty(s, log=print, poke=True, password=PASSWORD, video='F3'):
     # VIDEO is the first menu's key. Under the emulator the menu offers F2 (EGA) and F3 (VGA, every
     # control) only; the strings for F1 CGA, F4 Tandy, F5 MCGA and F6 VGA256 exist but those keys do nothing
     # here (the menu stays up and the start fails at the copy-protection question).
-    # The menu is S0AB9B's _video_menu_far: it prints the lines whose _mode_avail byte is 1 (a fixed
+    # The menu is GFXMODE's _video_menu_far: it prints the lines whose _mode_avail byte is 1 (a fixed
     # table in the EXE: 0,1,1,0,0,0; nothing writes it, no hardware is asked) and waits for F2 or F3 only.
     s.steps('w:10000')
     offered = menu_keys(s)
@@ -388,7 +388,7 @@ def hold_at_start(s, func=N.LOOP_A, log=print, key='ArrowDown'):
     raise RuntimeError(f'not held in {func} after the key')
 
 
-BSS = (0x791A, 0xA1B4)       # T0BF9's _BSS (the game state a trace records), from map/bss.tsv
+BSS = (0x791A, 0xA1B4)       # GAME's _BSS (the game state a trace records), from map/bss.tsv
 
 
 def step_frames(s, phys, n, log=print, ms=20, other=None, keys=(), trace=None, mid=None):

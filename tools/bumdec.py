@@ -4,7 +4,7 @@
     python3 tools/bumdec.py [--find TILE] [FILE...]
     python3 tools/bumdec.py --show FILE LEVEL SHOT.png OUT.png   (the level beside a screenshot)
 
-Unpacker: port of S0C28.ASM (_sub_1C280, called through unpack_chunks in A7B4A.ASM).
+Unpacker: port of UNPACK.ASM (_sub_1C280, called through unpack_chunks in GFXSTUBS.ASM).
 A packed block is a list of chunks, each unpacked in place; every chunk's output may be
 another chunk header. Header, 12 bytes, big-endian:
   +0 dword  unpacked size
@@ -20,7 +20,7 @@ another chunk header. Header, 12 bytes, big-endian:
   other types: no handler (data stored as is).
 A file that is not a valid chunk (bad checksum) is used as is (unpack returns 3).
 
-Level layout (T0203.C / bumpy.h): unpacked D?.BUM = 2 bytes, then records of 0xC2 bytes
+Level layout (STARTUP.C / bumpy.h): unpacked D?.BUM = 2 bytes, then records of 0xC2 bytes
 (struct s_level): tile[48], wall[48], item[48], startcell, exitcell, nitems, moncell,
 path, monturn, monkind, pad[0x2B]. Board 6 rows x 8 columns (cell = row*8+col, assumed).
 """

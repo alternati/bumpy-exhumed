@@ -1,18 +1,18 @@
 # linear	reason
 721D	frameless function `call getdisk; ret` after sub_1712C's ret, reached by no call mapsmall follows; the listing has no proc there
-930C	routine with its own entry and ret (split by the A927C agent, merged)
+930C	routine with its own entry and ret (split by the MOUSE agent, merged)
 9327	same
 9340	same
-97BF	routine with its own entry and ret (split by the A97A4 agent, merged)
+97BF	routine with its own entry and ret (split by the FARSTUBS agent, merged)
 97E5	same
 97EB	same
-10375	routine with its own entry and ret (split by the S1036 agent, merged)
+10375	routine with its own entry and ret (split by the VSYNC agent, merged)
 10383	same
 10384	same
 10385	same
-C413	routine with its own entry and ret (split by the S0C28 agent, merged; entries from the table at DS:4E37)
+C413	routine with its own entry and ret (split by the UNPACK agent, merged; entries from the table at DS:4E37)
 C414	same
 C730	same
-AD50	lone retf after sub_1AD09 (split by the S0AB9 agent, merged)
-10077	sub_20077, after the retf at 0CEC:31B6; called far by A93B8 (split by the S0CEC agent, merged)
+AD50	lone retf after sub_1AD09 (split by the GFXRECT agent, merged)
+10077	sub_20077, after the retf at 0CEC:31B6; called far by SPEAKER (split by the SPRITES agent, merged)
 0B1EF	public L065F of seg 0AB9h at +65F, called from four other modules of the segment (an earlier pass split)
