@@ -847,7 +847,7 @@ cblt_and_w27:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_and_w26:
+cblt_and_w26:	; the same code as cblt_and_w27: one more word, 26 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -864,7 +864,7 @@ cblt_and_w26:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_and_w25:
+cblt_and_w25:	; the same code as cblt_and_w27: one more word, 25 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -881,7 +881,7 @@ cblt_and_w25:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_and_w24:
+cblt_and_w24:	; the same code as cblt_and_w27: one more word, 24 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -898,7 +898,7 @@ cblt_and_w24:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_and_w23:
+cblt_and_w23:	; the same code as cblt_and_w27: one more word, 23 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -915,7 +915,7 @@ cblt_and_w23:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_and_w22:
+cblt_and_w22:	; the same code as cblt_and_w27: one more word, 22 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -932,7 +932,7 @@ cblt_and_w22:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_and_w21:
+cblt_and_w21:	; the same code as cblt_and_w27: one more word, 21 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -949,7 +949,7 @@ cblt_and_w21:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_and_w20:
+cblt_and_w20:	; the same code as cblt_and_w27: one more word, 20 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -966,7 +966,7 @@ cblt_and_w20:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_and_w19:
+cblt_and_w19:	; the same code as cblt_and_w27: one more word, 19 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -983,7 +983,7 @@ cblt_and_w19:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_and_w18:
+cblt_and_w18:	; the same code as cblt_and_w27: one more word, 18 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1000,7 +1000,7 @@ cblt_and_w18:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_and_w17:
+cblt_and_w17:	; the same code as cblt_and_w27: one more word, 17 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1017,7 +1017,7 @@ cblt_and_w17:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_and_w16:
+cblt_and_w16:	; the same code as cblt_and_w27: one more word, 16 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1034,7 +1034,7 @@ cblt_and_w16:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_and_w15:
+cblt_and_w15:	; the same code as cblt_and_w27: one more word, 15 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1051,7 +1051,7 @@ cblt_and_w15:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_and_w14:
+cblt_and_w14:	; the same code as cblt_and_w27: one more word, 14 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1068,7 +1068,7 @@ cblt_and_w14:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_and_w13:
+cblt_and_w13:	; the same code as cblt_and_w27: one more word, 13 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1085,7 +1085,7 @@ cblt_and_w13:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_and_w12:
+cblt_and_w12:	; the same code as cblt_and_w27: one more word, 12 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1102,7 +1102,7 @@ cblt_and_w12:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_and_w11:
+cblt_and_w11:	; the same code as cblt_and_w27: one more word, 11 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1119,7 +1119,7 @@ cblt_and_w11:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_and_w10:
+cblt_and_w10:	; the same code as cblt_and_w27: one more word, 10 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1136,7 +1136,7 @@ cblt_and_w10:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_and_w9:
+cblt_and_w9:	; the same code as cblt_and_w27: one more word, 9 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1153,7 +1153,7 @@ cblt_and_w9:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_and_w8:
+cblt_and_w8:	; the same code as cblt_and_w27: one more word, 8 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1170,7 +1170,7 @@ cblt_and_w8:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_and_w7:
+cblt_and_w7:	; the same code as cblt_and_w27: one more word, 7 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1187,7 +1187,7 @@ cblt_and_w7:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_and_w6:
+cblt_and_w6:	; the same code as cblt_and_w27: one more word, 6 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1204,7 +1204,7 @@ cblt_and_w6:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_and_w5:
+cblt_and_w5:	; the same code as cblt_and_w27: one more word, 5 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1221,7 +1221,7 @@ cblt_and_w5:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_and_w4:
+cblt_and_w4:	; the same code as cblt_and_w27: one more word, 4 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1238,7 +1238,7 @@ cblt_and_w4:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_and_w3:
+cblt_and_w3:	; the same code as cblt_and_w27: one more word, 3 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1255,7 +1255,7 @@ cblt_and_w3:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_and_w2:
+cblt_and_w2:	; the same code as cblt_and_w27: one more word, 2 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1272,7 +1272,7 @@ cblt_and_w2:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_and_w1:
+cblt_and_w1:	; the same code as cblt_and_w27: one more word, 1 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1356,7 +1356,7 @@ cblt_or_w27:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_or_w26:
+cblt_or_w26:	; the same code as cblt_or_w27: one more word, 26 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1373,7 +1373,7 @@ cblt_or_w26:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_or_w25:
+cblt_or_w25:	; the same code as cblt_or_w27: one more word, 25 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1390,7 +1390,7 @@ cblt_or_w25:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_or_w24:
+cblt_or_w24:	; the same code as cblt_or_w27: one more word, 24 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1407,7 +1407,7 @@ cblt_or_w24:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_or_w23:
+cblt_or_w23:	; the same code as cblt_or_w27: one more word, 23 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1424,7 +1424,7 @@ cblt_or_w23:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_or_w22:
+cblt_or_w22:	; the same code as cblt_or_w27: one more word, 22 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1441,7 +1441,7 @@ cblt_or_w22:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_or_w21:
+cblt_or_w21:	; the same code as cblt_or_w27: one more word, 21 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1458,7 +1458,7 @@ cblt_or_w21:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_or_w20:
+cblt_or_w20:	; the same code as cblt_or_w27: one more word, 20 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1475,7 +1475,7 @@ cblt_or_w20:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_or_w19:
+cblt_or_w19:	; the same code as cblt_or_w27: one more word, 19 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1492,7 +1492,7 @@ cblt_or_w19:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_or_w18:
+cblt_or_w18:	; the same code as cblt_or_w27: one more word, 18 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1509,7 +1509,7 @@ cblt_or_w18:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_or_w17:
+cblt_or_w17:	; the same code as cblt_or_w27: one more word, 17 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1526,7 +1526,7 @@ cblt_or_w17:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_or_w16:
+cblt_or_w16:	; the same code as cblt_or_w27: one more word, 16 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1543,7 +1543,7 @@ cblt_or_w16:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_or_w15:
+cblt_or_w15:	; the same code as cblt_or_w27: one more word, 15 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1560,7 +1560,7 @@ cblt_or_w15:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_or_w14:
+cblt_or_w14:	; the same code as cblt_or_w27: one more word, 14 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1577,7 +1577,7 @@ cblt_or_w14:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_or_w13:
+cblt_or_w13:	; the same code as cblt_or_w27: one more word, 13 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1594,7 +1594,7 @@ cblt_or_w13:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_or_w12:
+cblt_or_w12:	; the same code as cblt_or_w27: one more word, 12 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1611,7 +1611,7 @@ cblt_or_w12:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_or_w11:
+cblt_or_w11:	; the same code as cblt_or_w27: one more word, 11 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1628,7 +1628,7 @@ cblt_or_w11:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_or_w10:
+cblt_or_w10:	; the same code as cblt_or_w27: one more word, 10 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1645,7 +1645,7 @@ cblt_or_w10:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_or_w9:
+cblt_or_w9:	; the same code as cblt_or_w27: one more word, 9 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1662,7 +1662,7 @@ cblt_or_w9:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_or_w8:
+cblt_or_w8:	; the same code as cblt_or_w27: one more word, 8 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1679,7 +1679,7 @@ cblt_or_w8:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_or_w7:
+cblt_or_w7:	; the same code as cblt_or_w27: one more word, 7 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1696,7 +1696,7 @@ cblt_or_w7:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_or_w6:
+cblt_or_w6:	; the same code as cblt_or_w27: one more word, 6 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1713,7 +1713,7 @@ cblt_or_w6:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_or_w5:
+cblt_or_w5:	; the same code as cblt_or_w27: one more word, 5 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1730,7 +1730,7 @@ cblt_or_w5:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_or_w4:
+cblt_or_w4:	; the same code as cblt_or_w27: one more word, 4 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1747,7 +1747,7 @@ cblt_or_w4:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_or_w3:
+cblt_or_w3:	; the same code as cblt_or_w27: one more word, 3 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1764,7 +1764,7 @@ cblt_or_w3:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_or_w2:
+cblt_or_w2:	; the same code as cblt_or_w27: one more word, 2 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1781,7 +1781,7 @@ cblt_or_w2:
 		and	bx,di
 		mov	dx,bx
 		not	di
-cblt_or_w1:
+cblt_or_w1:	; the same code as cblt_or_w27: one more word, 1 left in the row
 		mov	ax,es:[bp]
 		xchg	al,ah
 		ror	ax,cl
@@ -1813,6 +1813,8 @@ cblt_done:
 ; spr_mode_abort: abort (video_mode 4 in every table): text mode 3, print the character in al, int 20h.
 ; Also reached from _ega_blit (eblt_bad_step, a step that is not 2 or 4) with AH = 1 and AL as it was: the
 ; character printed is then whatever AL held.
+; spr_mode_abort (al = a character): the handler of video mode 4 in every table below, and where _ega_blit
+; goes on a step it does not know: text mode 3, prints al through DOS, and ends the program (int 20h).
 spr_mode_abort:
 		push	ax
 		mov	ax,VID_SET_TEXT_MODE3
@@ -1827,6 +1829,11 @@ ega_rect_show_ret:
 		retn
 ; ega_bank_fixup (es:di -> sprite bank): EGA/VGA sprite_bank_fixup: as cga_bank_fixup, with _ega_spr_image_fixup on each entry.
 ega_bank_fixup:
+; A bank is a list of 4-byte entries, each a 32-bit big-endian offset from the start of the bank's
+; segment. Each
+; becomes a far pointer: the high word (byte-swapped, rotated: x 1000h) and the offset's paragraphs
+; are added to the bank's segment, the low four bits + 800h become the offset. Then the image at
+; that pointer is fixed up, and the next entry is taken until one is 0.
 		mov	ax,es
 		mov	bx,es:[di]
 		xchg	bh,bl
@@ -1854,6 +1861,7 @@ ega_bank_fixup:
 		call	near ptr _ega_spr_image_fixup
 		add	di,4
 		jmp	ega_bank_fixup
+; the entry with both words 0 ends the bank
 ega_bank_done:
 		retn
 
@@ -1876,8 +1884,12 @@ _ega_spr_image_fixup	label	far
 		js	short efix_exit_j
 		je	short efix_exit_j
 		jmp	short efix_header
+; a height of 0 or less: nothing to do
 efix_exit_j:
 		jmp	efix_exit
+; The header words are stored high byte first in the file: each is byte-swapped in place (height above,
+; then width, origin x, origin y, the record count, the format word). A packed or special image
+; (IMGF_FORMAT_MASK) is left as it is.
 efix_header:
 		mov	ax,[di+IMGH_WIDTH]
 		xchg	ah,al
@@ -2004,6 +2016,8 @@ efix_dead_group_j:
 		jmp	efix_dead_cga_group
 efix_dead_row_j:
 		jmp	efix_dead_cga_row
+; EGA/VGA: for each of the height's rows (cx), width/4 groups of 8 bytes; in each group bytes 1..6 are
+; permuted in place (1<-2, 2<-4, 4<-1; 3<-6, 6<-5, 5<-3), bytes 0 and 7 stay.
 efix_row:
 		mov	ax,[di+IMGH_WIDTH]
 		shr	ax,1
@@ -2029,6 +2043,7 @@ efix_group:
 		dec	dx
 		jne	efix_group
 		loop	efix_row
+; restore and return
 efix_exit:
 		pop	cx
 		pop	ax
@@ -2045,6 +2060,8 @@ a_top		=	6
 a_right		=	8
 a_bottom	=	0Ah
 ega_clip_rect_set:
+; x in bytes (8 pixels), rounded down to an even byte: _clip_left = left/8, _clip_x2_or_w = (right+1)/8,
+; _clip_w_or_x2 = their difference; rows as given: _clip_top, _clip_y2_or_h = bottom, _clip_h_or_y2 = bottom - top.
 		mov	ax,[bp+a_left]
 		shr	ax,1
 		shr	ax,1
@@ -2075,6 +2092,7 @@ ega_list_draw:
 		or	bx,bx
 		je	short ega_list_draw_ret
 		call	near ptr _ega_spr_list_set
+; a null list pointer: nothing
 ega_list_draw_ret:
 		retn
 
@@ -2087,12 +2105,15 @@ _ega_spr_list_set	label	far
 		or	ax,si
 		je	short ega_list_set_ret
 		call	near ptr _ega_spr_list_draw
+; null: nothing
 ega_list_set_ret:
 		retn
 
 ; _ega_spr_list_draw (called near): walks the object list at _sprite_list and clips each against the view.
 _ega_spr_list_draw	label	far
 		les	bx,_sprite_list
+; The list is far pointers to sprite objects, ended by a null pointer. es:bx = the list entry, es:di =
+; the object (the list's es is kept on the stack while an object is handled).
 ega_walk_obj:
 		push	es
 		les	di,es:[bx]
@@ -2101,10 +2122,13 @@ ega_walk_obj:
 		je	short ega_walk_end_j
 		push	bx
 		jmp	short ega_walk_test
+; jump islands: the conditional jumps below are out of short range
 ega_walk_end_j:
 		jmp	ega_walk_done
 ega_walk_next_j:
 		jmp	ega_walk_next
+; Skip an object without SPRF_DRAW. Left edge: x - origin x, or for a flipped object x - 4 * width +
+; origin x (width counts 4 pixels a unit here).
 ega_walk_test:
 		mov	al,es:[di+SPR_FLAGS]
 		test	al,SPRF_DRAW
@@ -2120,11 +2144,16 @@ ega_walk_test:
 		jmp	short ega_walk_x_snap
 ega_walk_x_noflip:
 		sub	ax,es:[di+SPR_ORIGIN_X]
+; flag bit 0: snap the left edge to the nearest multiple of 8 pixels
 ega_walk_x_snap:
 		test	byte ptr es:[di+SPR_FLAGS],1
 		je	short ega_walk_cull
 		add	ax,4
 		and	ax,0FFF8h
+; The shift within the byte (x & 7) goes to blt_x_shift, the byte column (x / 8) to _spr_col, the top row
+; (y - origin y) to _spr_row. Then the object is skipped if it is wholly outside: top at or below
+; _clip_y2_or_h, left at or right of _clip_x2_or_w, right edge (column + width/2) negative or left of
+; _clip_left, bottom row (row + height) negative or above _clip_top. Otherwise _ega_spr_draw.
 ega_walk_cull:
 		mov	bx,ax
 		and	bx,7
@@ -2166,11 +2195,13 @@ ega_walk_cull:
 		pop	di
 		pop	bx
 		jmp	ega_walk_next_j
+; next list entry (4 bytes)
 ega_walk_next:
 		pop	bx
 		pop	es
 		add	bx,4
 		jmp	ega_walk_obj
+; the null entry: drop the saved es and return
 ega_walk_done:
 		pop	es
 		retn
@@ -2204,6 +2235,10 @@ ega_dead_cull_test:
 
 ; _ega_spr_clip (called near): the 16-colour twin of _cga_spr_clip (clip window).
 _ega_spr_clip	label	far
+; In: es:di = the object, _spr_col/_spr_row = its top left in bytes and rows. Out: ax = 0 rejected, 1 to
+; draw; _spr_skip_cols/_spr_skip_rows = what is cut off at the left/top, _blit_width (bytes) and
+; _blit_rows = what is left, _spr_dst_off = the page offset of the first byte, _blit_clip_flags bit 1 =
+; cut at the left, bit 0 = cut at the right.
 		mov	byte ptr _blit_clip_flags,0
 		mov	word ptr _spr_dst_col,0
 		mov	ax,word ptr _clip_left
@@ -2212,11 +2247,13 @@ _ega_spr_clip	label	far
 		neg	ax
 		mov	word ptr _spr_dst_col,ax
 		xor	ax,ax
+; _spr_skip_cols = columns left of the clip (0 if none; then _spr_dst_col = the distance into the clip)
 ega_clip_skipc_set:
 		mov	word ptr _spr_skip_cols,ax
 		and	ax,ax
 		je	short ega_clip_right
 		or	byte ptr _blit_clip_flags,2
+; does the right edge (column + width/2 + 1: one more byte for the shifted bits) pass _clip_x2_or_w?
 ega_clip_right:
 		mov	ax,word ptr _clip_x2_or_w
 		sub	ax,word ptr _spr_col
@@ -2231,18 +2268,22 @@ ega_clip_right:
 		sub	ax,word ptr _spr_skip_cols
 		jns	short ega_clip_width_pos
 		xor	ax,ax
+; no cut at the right: the width is width/2 - skipped columns
 ega_clip_width_pos:
 		mov	word ptr _blit_width,ax
 		jmp	short ega_clip_width_set
+; ax = 0: nothing to draw
 ega_clip_reject:
 		xor	ax,ax
 		retn
+; cut at the right: the width is _clip_x2_or_w - column - skipped columns
 ega_clip_right_cut:
 		mov	ax,word ptr _spr_skip_cols
 		neg	ax
 		add	ax,word ptr _clip_x2_or_w
 		sub	ax,word ptr _spr_col
 		or	byte ptr _blit_clip_flags,1
+; the same for the rows: _spr_skip_rows = rows above the clip, else _spr_dst_row = rows into it
 ega_clip_width_set:
 		mov	word ptr _blit_width,ax
 		mov	word ptr _spr_dst_row,0
@@ -2264,12 +2305,14 @@ ega_clip_skipr_set:
 		neg	ax
 		add	ax,es:[di+SPR_HEIGHT]
 		jmp	short ega_clip_rows_set
+; cut at the bottom: rows = top + _clip_h_or_y2 - row - skipped rows
 ega_clip_bottom_cut:
 		mov	ax,word ptr _spr_skip_rows
 		neg	ax
 		add	ax,word ptr _clip_top
 		add	ax,word ptr _clip_h_or_y2
 		sub	ax,word ptr _spr_row
+; destination offset = (_spr_dst_row + _clip_top) * 40 + page base + _spr_dst_col + _clip_left
 ega_clip_rows_set:
 		mov	word ptr _blit_rows,ax
 		mov	ax,word ptr _spr_dst_row
@@ -2278,6 +2321,8 @@ ega_clip_rows_set:
 		je	short ega_clip_dst_off
 		mov	bl,EGA_ROW_BYTES
 		mul	bl
+; add the page base and the columns; then reject an empty or negative width or row count, and 100
+; rows or more (SPR_ROWS_LIMIT)
 ega_clip_dst_off:
 		add	ax,word ptr _draw_base_off
 		add	ax,word ptr _spr_dst_col
@@ -2300,6 +2345,10 @@ ega_clip_reject_j:
 
 ; _ega_spr_draw (called near): sets up the blit descriptor at _blit_desc and calls _ega_blit.
 _ega_spr_draw	label	far
+; The clip's answer in ax is not tested here; _ega_blit itself returns at once only when the row count
+; is 0 or less.
+; Source offset = skipped rows * (2 * width) + 4 * skipped columns: an image row is 4 bytes (one per
+; plane) for each 8-pixel column, and SPR_WIDTH counts half-columns.
 		call	near ptr _ega_spr_clip
 		mov	ax,word ptr _spr_skip_rows
 		test	ax,ax
@@ -2339,6 +2388,8 @@ ega_dead_m1_src_off:
 		sub	cl,al
 		xor	ch,ch
 		mov	byte ptr _blit_mode,1
+; Fill the descriptor: shift, source = image + offset, destination = page + _spr_dst_off, destination
+; stride 40, source stride = width/2 (dx), and draw.
 ega_draw_desc:
 		push	es
 		push	di
@@ -2374,7 +2425,12 @@ _ega_blit	label	far
 		dec	ax
 		mov	cs:blt_rows_left,ax
 		js	eblt_done
+; (a row count of 0 or less: return at once)
 eblt_setup:
+; bx = width in columns; blt_dst_row_step = destination stride - width; cx = source stride - width
+; (scaled below by the mode's bytes per column). Then the adapter is put in a known state: graphics
+; mode register 0 (write mode 0), data rotate 0 (replace), map mask all planes. The pairs of short
+; jumps are I/O delays.
 		mov	bx,[si+BLITD_WIDTH]
 		mov	ax,[si+BLITD_DST_STRIDE]
 		sub	ax,bx
@@ -2424,6 +2480,9 @@ eblt_seq2_data:
 		out	dx,al
 		pop	ax
 		pop	dx
+; eblt_step_modes[mode] (6 bytes: handler list, row entry, bytes per column). The row's handler is
+; list[width]: the unrolled code is entered where exactly `width` columns are left. Its offset is
+; patched into the jump at eblt_handler_patch; ax = the row entry.
 		add	bx,bx
 		xor	ah,ah
 		add	ax,ax
@@ -2444,6 +2503,7 @@ eblt_seq2_data:
 		and	al,40h
 		je	short eblt_planes_copy
 		mov	bx,offset ega_plane_seq_alt
+; copy the four map mask values (plane order) the column code uses into its cs: variables
 eblt_planes_copy:
 		mov	ax,cs:[bx]
 		mov	cs:eblt_mapmask_first,ax
@@ -2469,11 +2529,13 @@ eblt_planes_copy:
 		je	short eblt_bad_step_j
 		cmp	dx,3
 		je	short eblt_bad_step_j
+; a step other than 2 or 4: abort (the tables hold only 4 and 2)
 eblt_bad_step:
 		mov	ah,1
 		jmp	spr_mode_abort
 eblt_bad_step_j:
 		jmp	eblt_bad_step
+; blt_src_row_step = (source stride - width) * bytes per column; es:bp = source, ds:si = destination, di = the edge mask for the shift; then the row entry
 eblt_step4:
 		add	cx,cx
 eblt_step2:
@@ -2487,6 +2549,13 @@ eblt_mapmask_3		db	0
 eblt_mapmask_4		db	0
 ega_plane_seq		dw	0102h,2,4,8		; plane patterns, mode bit 40h clear
 ega_plane_seq_alt		dw	0102h,2,8,4		; mode bit 40h set
+; One 8-pixel column of a mode 0 image: four source bytes, one per plane (ax = planes a,b; dx = c,d).
+; Both words are rotated right by the shift; the mask di keeps, in each byte, the bits that stay in this
+; column, and they are joined with the bits carried from the column before (bx, cx). The OR of the four
+; plane bytes goes to the bit mask register: only pixels with a colour other than 0 are written. The
+; read of [si] loads the latches; then each plane byte is written with the map mask on its plane
+; (eblt_mapmask_first..4). Last, the rotated words are taken back and the bits the rotation moved out
+; (the other mask) become the carry for the next column, with the bytes of each word swapped back.
 eblt_col_40:
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
@@ -2533,7 +2602,7 @@ eblt_col_40:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_39:
+eblt_col_39:	; the same code as eblt_col_40: one more 8-pixel column, 39 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -2579,7 +2648,7 @@ eblt_col_39:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_38:
+eblt_col_38:	; the same code as eblt_col_40: one more 8-pixel column, 38 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -2625,7 +2694,7 @@ eblt_col_38:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_37:
+eblt_col_37:	; the same code as eblt_col_40: one more 8-pixel column, 37 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -2671,7 +2740,7 @@ eblt_col_37:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_36:
+eblt_col_36:	; the same code as eblt_col_40: one more 8-pixel column, 36 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -2717,7 +2786,7 @@ eblt_col_36:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_35:
+eblt_col_35:	; the same code as eblt_col_40: one more 8-pixel column, 35 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -2763,7 +2832,7 @@ eblt_col_35:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_34:
+eblt_col_34:	; the same code as eblt_col_40: one more 8-pixel column, 34 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -2809,7 +2878,7 @@ eblt_col_34:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_33:
+eblt_col_33:	; the same code as eblt_col_40: one more 8-pixel column, 33 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -2855,7 +2924,7 @@ eblt_col_33:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_32:
+eblt_col_32:	; the same code as eblt_col_40: one more 8-pixel column, 32 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -2901,7 +2970,7 @@ eblt_col_32:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_31:
+eblt_col_31:	; the same code as eblt_col_40: one more 8-pixel column, 31 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -2947,7 +3016,7 @@ eblt_col_31:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_30:
+eblt_col_30:	; the same code as eblt_col_40: one more 8-pixel column, 30 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -2993,7 +3062,7 @@ eblt_col_30:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_29:
+eblt_col_29:	; the same code as eblt_col_40: one more 8-pixel column, 29 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3039,7 +3108,7 @@ eblt_col_29:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_28:
+eblt_col_28:	; the same code as eblt_col_40: one more 8-pixel column, 28 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3085,7 +3154,7 @@ eblt_col_28:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_27:
+eblt_col_27:	; the same code as eblt_col_40: one more 8-pixel column, 27 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3131,7 +3200,7 @@ eblt_col_27:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_26:
+eblt_col_26:	; the same code as eblt_col_40: one more 8-pixel column, 26 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3177,7 +3246,7 @@ eblt_col_26:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_25:
+eblt_col_25:	; the same code as eblt_col_40: one more 8-pixel column, 25 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3223,7 +3292,7 @@ eblt_col_25:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_24:
+eblt_col_24:	; the same code as eblt_col_40: one more 8-pixel column, 24 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3269,7 +3338,7 @@ eblt_col_24:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_23:
+eblt_col_23:	; the same code as eblt_col_40: one more 8-pixel column, 23 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3315,7 +3384,7 @@ eblt_col_23:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_22:
+eblt_col_22:	; the same code as eblt_col_40: one more 8-pixel column, 22 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3361,7 +3430,7 @@ eblt_col_22:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_21:
+eblt_col_21:	; the same code as eblt_col_40: one more 8-pixel column, 21 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3407,7 +3476,7 @@ eblt_col_21:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_20:
+eblt_col_20:	; the same code as eblt_col_40: one more 8-pixel column, 20 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3453,7 +3522,7 @@ eblt_col_20:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_19:
+eblt_col_19:	; the same code as eblt_col_40: one more 8-pixel column, 19 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3499,7 +3568,7 @@ eblt_col_19:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_18:
+eblt_col_18:	; the same code as eblt_col_40: one more 8-pixel column, 18 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3545,7 +3614,7 @@ eblt_col_18:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_17:
+eblt_col_17:	; the same code as eblt_col_40: one more 8-pixel column, 17 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3591,7 +3660,7 @@ eblt_col_17:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_16:
+eblt_col_16:	; the same code as eblt_col_40: one more 8-pixel column, 16 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3637,7 +3706,7 @@ eblt_col_16:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_15:
+eblt_col_15:	; the same code as eblt_col_40: one more 8-pixel column, 15 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3683,7 +3752,7 @@ eblt_col_15:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_14:
+eblt_col_14:	; the same code as eblt_col_40: one more 8-pixel column, 14 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3729,7 +3798,7 @@ eblt_col_14:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_13:
+eblt_col_13:	; the same code as eblt_col_40: one more 8-pixel column, 13 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3775,7 +3844,7 @@ eblt_col_13:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_12:
+eblt_col_12:	; the same code as eblt_col_40: one more 8-pixel column, 12 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3821,7 +3890,7 @@ eblt_col_12:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_11:
+eblt_col_11:	; the same code as eblt_col_40: one more 8-pixel column, 11 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3867,7 +3936,7 @@ eblt_col_11:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_10:
+eblt_col_10:	; the same code as eblt_col_40: one more 8-pixel column, 10 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3913,7 +3982,7 @@ eblt_col_10:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_9:
+eblt_col_9:	; the same code as eblt_col_40: one more 8-pixel column, 9 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -3959,7 +4028,7 @@ eblt_col_9:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_8:
+eblt_col_8:	; the same code as eblt_col_40: one more 8-pixel column, 8 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -4005,7 +4074,7 @@ eblt_col_8:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_7:
+eblt_col_7:	; the same code as eblt_col_40: one more 8-pixel column, 7 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -4051,7 +4120,7 @@ eblt_col_7:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_6:
+eblt_col_6:	; the same code as eblt_col_40: one more 8-pixel column, 6 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -4097,7 +4166,7 @@ eblt_col_6:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_5:
+eblt_col_5:	; the same code as eblt_col_40: one more 8-pixel column, 5 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -4143,7 +4212,7 @@ eblt_col_5:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_4:
+eblt_col_4:	; the same code as eblt_col_40: one more 8-pixel column, 4 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -4189,7 +4258,7 @@ eblt_col_4:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_3:
+eblt_col_3:	; the same code as eblt_col_40: one more 8-pixel column, 3 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -4235,7 +4304,7 @@ eblt_col_3:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_2:
+eblt_col_2:	; the same code as eblt_col_40: one more 8-pixel column, 2 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -4281,7 +4350,7 @@ eblt_col_2:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_col_1:
+eblt_col_1:	; the same code as eblt_col_40: one more 8-pixel column, 1 left in the row
 		mov	ax,es:[bp]
 		mov	dx,es:[bp+2]
 		add	bp,4
@@ -4352,11 +4421,15 @@ eblt_col_1:
 		mov	al,cs:eblt_mapmask_4
 		out	dx,al
 		mov	[si],ch
+; After the last column: unless the row is cut at the right (clip bit 0), the carried bits are written
+; into one more byte, the same way. Then the next row: both pointers go on by their row steps.
 eblt_row_next:
 		dec	word ptr cs:blt_rows_left
 		js	short eblt_done
 		add	bp,cs:blt_src_row_step
 		add	si,cs:blt_dst_row_step
+; Row entry: no carry; but if the row is cut at the left (clip bit 1), the carry is made from the
+; column just before the first one drawn ([bp-4], [bp-2]).
 eblt_row_start:
 		xor	bx,bx
 		xor	cx,cx
@@ -4377,12 +4450,15 @@ eblt_row_start:
 		not	di
 eblt_row_go:
 		jmp	eblt_handler_patch
+; bit mask back to all bits, and return
 eblt_done:
 		mov	dx,PORT_GC_INDEX
 		mov	ax,GC_BITMASK_ALL
 		out	dx,ax
 		pop	ds
 		retn
+; One column of a mode 1 image: two source bytes. Their OR is the bit mask; the first byte is written
+; to plane 2, the second to plane 3, and 0 to planes 0 and 1. No shift and no carry in this mode.
 eblt_m1_col_27:
 		mov	ax,es:[bp]
 		mov	bx,ax
@@ -4406,7 +4482,7 @@ eblt_m1_col_27:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-eblt_m1_col_26:
+eblt_m1_col_26:	; the same code as eblt_m1_col_27: one more column, 26 left in the row
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4429,7 +4505,7 @@ eblt_m1_col_26:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-eblt_m1_col_25:
+eblt_m1_col_25:	; the same code as eblt_m1_col_27: one more column, 25 left in the row
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4452,7 +4528,7 @@ eblt_m1_col_25:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-eblt_m1_col_24:
+eblt_m1_col_24:	; the same code as eblt_m1_col_27: one more column, 24 left in the row
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4475,7 +4551,7 @@ eblt_m1_col_24:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-eblt_m1_col_23:
+eblt_m1_col_23:	; the same code as eblt_m1_col_27: one more column, 23 left in the row
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4498,7 +4574,7 @@ eblt_m1_col_23:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-eblt_m1_col_22:
+eblt_m1_col_22:	; the same code as eblt_m1_col_27: one more column, 22 left in the row
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4521,7 +4597,7 @@ eblt_m1_col_22:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-eblt_m1_col_21:
+eblt_m1_col_21:	; the same code as eblt_m1_col_27: one more column, 21 left in the row
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4544,7 +4620,7 @@ eblt_m1_col_21:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-eblt_m1_col_20:
+eblt_m1_col_20:	; the same code as eblt_m1_col_27: one more column, 20 left in the row
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4567,7 +4643,7 @@ eblt_m1_col_20:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-eblt_m1_col_19:
+eblt_m1_col_19:	; the same code as eblt_m1_col_27: one more column, 19 left in the row
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4590,7 +4666,7 @@ eblt_m1_col_19:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-eblt_m1_col_18:
+eblt_m1_col_18:	; the same code as eblt_m1_col_27: one more column, 18 left in the row
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4613,7 +4689,7 @@ eblt_m1_col_18:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-eblt_m1_col_17:
+eblt_m1_col_17:	; the same code as eblt_m1_col_27: one more column, 17 left in the row
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4636,7 +4712,7 @@ eblt_m1_col_17:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-eblt_m1_col_16:
+eblt_m1_col_16:	; the same code as eblt_m1_col_27: one more column, 16 left in the row
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4659,7 +4735,7 @@ eblt_m1_col_16:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-eblt_m1_col_15:
+eblt_m1_col_15:	; the same code as eblt_m1_col_27: one more column, 15 left in the row
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4682,7 +4758,7 @@ eblt_m1_col_15:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-eblt_m1_col_14:
+eblt_m1_col_14:	; the same code as eblt_m1_col_27: one more column, 14 left in the row
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4705,7 +4781,7 @@ eblt_m1_col_14:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-eblt_m1_col_13:
+eblt_m1_col_13:	; the same code as eblt_m1_col_27: one more column, 13 left in the row
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4728,7 +4804,7 @@ eblt_m1_col_13:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-eblt_m1_col_12:
+eblt_m1_col_12:	; the same code as eblt_m1_col_27: one more column, 12 left in the row
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4751,7 +4827,7 @@ eblt_m1_col_12:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-eblt_m1_col_11:
+eblt_m1_col_11:	; the same code as eblt_m1_col_27: one more column, 11 left in the row
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4774,7 +4850,7 @@ eblt_m1_col_11:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-eblt_m1_col_10:
+eblt_m1_col_10:	; the same code as eblt_m1_col_27: one more column, 10 left in the row
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4797,7 +4873,7 @@ eblt_m1_col_10:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-eblt_m1_col_9:
+eblt_m1_col_9:	; the same code as eblt_m1_col_27: one more column, 9 left in the row
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4820,7 +4896,7 @@ eblt_m1_col_9:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-eblt_m1_col_8:
+eblt_m1_col_8:	; the same code as eblt_m1_col_27: one more column, 8 left in the row
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4843,7 +4919,7 @@ eblt_m1_col_8:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-eblt_m1_col_7:
+eblt_m1_col_7:	; the same code as eblt_m1_col_27: one more column, 7 left in the row
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4866,7 +4942,7 @@ eblt_m1_col_7:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-eblt_m1_col_6:
+eblt_m1_col_6:	; the same code as eblt_m1_col_27: one more column, 6 left in the row
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4889,7 +4965,7 @@ eblt_m1_col_6:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-eblt_m1_col_5:
+eblt_m1_col_5:	; the same code as eblt_m1_col_27: one more column, 5 left in the row
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4912,7 +4988,7 @@ eblt_m1_col_5:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-eblt_m1_col_4:
+eblt_m1_col_4:	; the same code as eblt_m1_col_27: one more column, 4 left in the row
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4935,7 +5011,7 @@ eblt_m1_col_4:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-eblt_m1_col_3:
+eblt_m1_col_3:	; the same code as eblt_m1_col_27: one more column, 3 left in the row
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4958,7 +5034,7 @@ eblt_m1_col_3:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-eblt_m1_col_2:
+eblt_m1_col_2:	; the same code as eblt_m1_col_27: one more column, 2 left in the row
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -4981,7 +5057,7 @@ eblt_m1_col_2:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
-eblt_m1_col_1:
+eblt_m1_col_1:	; the same code as eblt_m1_col_27: one more column, 1 left in the row
 		mov	ax,es:[bp]
 		mov	bx,ax
 		or	ah,al
@@ -5004,6 +5080,7 @@ eblt_m1_col_1:
 		mov	byte ptr [si],0
 		inc	si
 		pop	dx
+; next row of a mode 1 image
 eblt_m1_row_next:
 		dec	word ptr cs:blt_rows_left
 		js	short eblt_m1_done_j
@@ -5013,6 +5090,7 @@ eblt_m1_row_start:
 		jmp	short eblt_handler_patch
 eblt_m1_done_j:
 		jmp	eblt_done
+; the jump to the row's first column: the operand of this mov is patched by _ega_blit's setup
 eblt_handler_patch:
 		mov	ax,0
 		jmp	ax
@@ -5757,6 +5835,7 @@ tdy_nibble_masks		db	0FFh,15 dup (0F0h)	; 16x16 nibble mask table for _tdy_blit
 		db	0Fh,15 dup (0)
 		db	0Fh,15 dup (0)
 		db	0Fh,15 dup (0)
+; the handlers of video mode 5 in the five tables below: each a bare retn
 bank_fixup_m5_ret:
 		retn
 blit_desc_m5_ret:
@@ -5929,6 +6008,7 @@ _sprite_list_prep_far	label	far
 a_list		=	4	; stack argument of sprite_list_prep: far pointer to the list
 		les	si,[bp+a_list]
 		mov	word ptr _spr_work_ptr,offset _spr_work_buf
+; es:si = the list entry; a null pointer ends the list
 prep_sprite:
 		push	es
 		les	bx,es:[si]
@@ -5942,6 +6022,8 @@ prep_sprite:
 		pop	si
 		pop	di
 		retf
+; SPR_IMAGE = entry SPR_IMG_NO of the far-pointer table SPR_IMG_TABLE. A null image clears the object's
+; flags (the walker then skips it); the header is read all the same.
 prep_have_obj:
 		mov	ax,es:[bx+SPR_IMG_NO]
 		shl	ax,1
@@ -5957,6 +6039,7 @@ prep_have_obj:
 		or	ax,di
 		jne	short prep_copy_header
 		mov	word ptr es:[bx+SPR_FLAGS],0
+; copy height, width and the two origins from the image header into the object
 prep_copy_header:
 		mov	ax,[di+IMGH_HEIGHT]
 		mov	es:[bx+SPR_HEIGHT],ax
@@ -5971,6 +6054,7 @@ prep_copy_header:
 		cmp	ax,3
 		jb	short prep_recs_clamped
 		mov	ax,3
+; at most three records
 prep_recs_clamped:
 		mov	es:[bx+SPR_REC_COUNT],ax
 		or	ax,ax
@@ -5983,6 +6067,8 @@ prep_recs_clamped:
 		mov	cx,ax
 		lea	si,[di+IMGH_REC_COUNT]
 		lea	di,[bx+SPR_RECS]
+; the records lie below the header; their words are copied in descending address order (after each
+; movsw si steps back two words)
 prep_rec_copy:
 		dec	si
 		dec	si
@@ -6005,15 +6091,18 @@ prep_rec_copy:
 		pop	es
 		pop	di
 		pop	ds
+; keep the format byte; a plain image needs nothing more
 prep_flags:
 		mov	al,[di+IMGH_FLAGS]
 		mov	es:[bx+SPR_IMG_FLAGS],al
 		and	al,IMGF_FORMAT_MASK
 		jne	short prep_packed
+; next list entry
 prep_next:
 		add	si,4
 		pop	es
 		jmp	prep_sprite
+; packed (bit 40h): unpack; bit 80h alone: nothing
 prep_packed:
 		test	al,IMGF_PACKED
 		je	prep_plain_skip
@@ -6382,6 +6471,7 @@ _flip_table_init_far	label	far
 		mov	ax,word ptr _video_mode
 		cmp	ax,0
 		jne	short flip_ega_byte
+; mode 0: entry i = byte i with its four 2-bit pixels in reverse order
 flip_cga_byte:
 		mov	dl,cl
 		shr	dl,1
@@ -6410,6 +6500,7 @@ flip_cga_byte:
 		cmp	cx,0FFh
 		jle	flip_cga_byte
 		jmp	short flip_init_done
+; other modes: entry i = byte i with its eight bits in reverse order
 flip_ega_byte:
 		mov	ah,cl
 		shr	ah,1
@@ -6433,6 +6524,7 @@ flip_ega_byte:
 		inc	cx
 		cmp	cx,0FFh
 		jle	flip_ega_byte
+; restore and return
 flip_init_done:
 		pop	es
 		pop	ds
