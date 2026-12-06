@@ -5195,7 +5195,7 @@ tfix_row:	; dx = the big-endian word at -22h, / 4: 0 or negative, nothing to do;
 		xchg	ah,al
 		cmp	ax,3
 		jne	tfix_not3_j
-tfix_group:
+tfix_group:	; dead (video mode 3): one 8-byte group. The four plane words are byte-swapped, then their bits are rotated out one from each plane in turn (dx, cx, bx, ax) into di, 16 at a time, and stored byte-swapped as the four words of the group: 4 bits a pixel
 		push	cx
 		push	dx
 		push	di
@@ -6240,7 +6240,7 @@ unpack_flip_b7:	; byte 6 of the group is done (taken if its control bit was set,
 		adc	bh,0
 		mov	al,es:[bx]
 		inc	si
-unpack_flip_order:
+unpack_flip_order:	; the eighth byte: al is stored and the byte held in ah goes to cl; video mode 0 takes the lines below, the others go to unpack_flip_store
 		stosb
 		mov	cl,ah
 		mov	ax,cs:spr_video_mode_save
@@ -6391,7 +6391,7 @@ dead_mirror_plain:
 		mov	es,dx
 		mov	ds,ax
 		mov	bx,offset _flip_table
-dead_mirror_row:
+dead_mirror_row:	; dead: one row: di goes 4 * width bytes on, to the end of the row in the destination; width / 4 groups
 		push	cx
 		mov	cx,bp
 		shl	cx,1
@@ -6400,7 +6400,7 @@ dead_mirror_row:
 		mov	cx,bp
 		shr	cx,1
 		shr	cx,1
-dead_mirror_group:
+dead_mirror_group:	; dead: one 8-byte group read forwards, each byte through _flip_table (xlatb): the first four are held in cx and dx, the last four stored first
 		push	cx
 		mov	al,es:[si]
 		inc	si
@@ -6449,7 +6449,7 @@ dead_mirror_group:
 		mov	[di+IMGH_WIDTH],ax
 		xchg	dh,dl
 		xchg	ch,cl
-dead_mirror_store:
+dead_mirror_store:	; dead: the four held bytes follow, and di goes back 12 bytes: the row is written from its end to its start
 		mov	[di],cx
 		mov	[di+2],dx
 		sub	di,12
