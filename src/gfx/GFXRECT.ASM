@@ -107,7 +107,7 @@ _rect_fill_planar	proc	far
 ; op 0 (002Bh), store. Plane loop: BH = map mask bit (1, 2, 4, 8), BL counts with it (1..4, not used).
 rect_fill_op_copy:
 		mov	bx,101h
-fill_store_plane:
+fill_store_plane:	; one plane: select it for writing, get its pattern word, store it over the rectangle
 		mov	dx,PORT_SEQ_INDEX	; sequencer
 		mov	ah,bh
 		mov	al,SEQ_MAP_MASK	; index 2 = map mask: write plane BH only
@@ -134,7 +134,7 @@ _fill_plane_store	proc	far
 		mov	cx,ds:_blt_w
 		mov	dh,cl	; DH = width in bytes, CH = 0
 		pop	ds
-fstore_row:
+fstore_row:	; one row: _blt_w / 2 words
 		cmp	dl,ch	; CH is 0: no rows left
 		je	short fstore_done
 		dec	dl
@@ -144,7 +144,7 @@ fstore_row:
 		sub	di,cx	; back to the row's start
 		add	di,bp	; next row
 		jmp	fstore_row
-fstore_done:
+fstore_done:	; di back to the top left
 		pop	di
 		retn
 fill_store_ret:	; end of op 0
@@ -155,20 +155,20 @@ fill_store_ret:	; end of op 0
 ; uses whichever plane was selected last, not the plane being written.
 rect_fill_op_masked:
 		mov	bx,101h
-fill_set_plane:
+fill_set_plane:	; one plane: select it, get its pattern word, then the inline row loop
 		mov	dx,PORT_SEQ_INDEX
 		mov	ah,bh
 		mov	al,SEQ_MAP_MASK	; map mask: plane BH
 		out	dx,ax
 		call	near ptr _fill_plane_pattern
 		jmp	short fill_set_rows
-fill_set_next:
+fill_set_next:	; the next plane; after plane 8, the end
 		inc	bl
 		shl	bh,1
 		cmp	bh,8
 		jg	short fill_set_ret
 		jmp	fill_set_plane
-fill_set_rows:
+fill_set_rows:	; bp = the page stride, dl = the rows, dh = the width in bytes; si = not pattern
 		push	di
 		push	ds
 		mov	bp,DGROUP
@@ -180,12 +180,12 @@ fill_set_rows:
 		pop	ds
 		mov	si,ax
 		not	si	; SI = not pattern
-fill_set_row:
+fill_set_row:	; one row, until dl is 0
 		cmp	dl,ch
 		je	short fill_set_rows_done
 		dec	dl
 		shr	cx,1
-fill_set_word:
+fill_set_word:	; one word: and with not pattern, or with the pattern
 		and	es:[di],si
 		or	es:[di],ax
 		add	di,2
@@ -194,7 +194,7 @@ fill_set_word:
 		sub	di,cx
 		add	di,bp
 		jmp	fill_set_row
-fill_set_rows_done:
+fill_set_rows_done:	; di back to the top left; the next plane
 		pop	di
 		jmp	fill_set_next
 fill_set_ret:	; end of op 6
@@ -202,7 +202,7 @@ fill_set_ret:	; end of op 6
 ; op 2 (00C6h): per plane, dst = dst and not pattern (clears the pattern's bits).
 rect_fill_op_special:
 		mov	bx,101h
-fill_clr_plane:
+fill_clr_plane:	; one plane: select it, and the rectangle with not pattern
 		mov	dx,PORT_SEQ_INDEX
 		mov	ah,bh
 		mov	al,SEQ_MAP_MASK	; map mask: plane BH
@@ -230,12 +230,12 @@ _fill_plane_and	proc	far
 		mov	cx,ds:_blt_w
 		mov	dh,cl
 		pop	ds
-fand_row:
+fand_row:	; one row, until dl is 0
 		cmp	dl,ch
 		je	short fand_done
 		dec	dl
 		shr	cx,1
-fand_word:
+fand_word:	; one word
 		and	es:[di],ax
 		add	di,2
 		loop	fand_word
@@ -243,7 +243,7 @@ fand_word:
 		sub	di,cx
 		add	di,bp
 		jmp	fand_row
-fand_done:
+fand_done:	; di back to the top left
 		pop	di
 		retn
 fill_clr_ret:	; end of op 2
@@ -259,9 +259,9 @@ rect_fill_op_or:
 		jmp	short fill_logic_start
 rect_fill_op_xor:
 		mov	byte ptr cs:fill_logic_patch+1,OPC_XOR		; patch opcode: xor
-fill_logic_start:
+fill_logic_start:	; the plane loop of ops 3, 4 and 5: bh = the map mask bit, from 1
 		mov	bx,101h
-fill_logic_plane:
+fill_logic_plane:	; one plane: select it, get its pattern word, run the row loop
 		mov	dx,PORT_SEQ_INDEX
 		mov	ah,bh
 		mov	al,SEQ_MAP_MASK	; map mask: plane BH
@@ -284,12 +284,12 @@ fill_logic_rows:
 		mov	cx,ds:_blt_w
 		mov	dh,cl
 		pop	ds
-fill_logic_row:
+fill_logic_row:	; one row, until dl is 0
 		cmp	dl,ch
 		je	short fill_logic_rows_done
 		dec	dl
 		shr	cx,1
-fill_logic_patch:
+fill_logic_patch:	; the instruction whose opcode byte the three entries above set
 		and	es:[di],ax	; patched: and / or / xor
 		add	di,2
 		loop	fill_logic_patch
@@ -297,12 +297,12 @@ fill_logic_patch:
 		sub	di,cx
 		add	di,bp
 		jmp	fill_logic_row
-fill_logic_rows_done:
+fill_logic_rows_done:	; di back to the top left
 		pop	di
 		retn
 fill_logic_ret:	; end of ops 3, 4, 5
 		retn
-rect_fill_op_none:
+rect_fill_op_none:	; draw op 1
 		retn	; 0178h: op 1 (nothing)
 _fill_plane_and	endp
 
@@ -335,11 +335,11 @@ _rect_fill_far	proc	far
 		pop	si
 		pop	di
 		ret
-rect_fill_mode_cga:
+rect_fill_mode_cga:	; video mode 0
 		retn	; 01AEh: mode 0 (CGA): nothing
-rect_fill_mode_tandy:
+rect_fill_mode_tandy:	; video mode 3
 		retn	; 01AFh: mode 3 (Tandy): nothing
-rect_fill_mode_mcga:
+rect_fill_mode_mcga:	; video mode 4
 		retn	; 01B0h: mode 4 (MCGA): nothing
 _rect_fill_far	endp
 
