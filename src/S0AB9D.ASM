@@ -14,6 +14,8 @@
 ; are segment offsets, and the jump tables in _DATA hold handler offsets in this segment as
 ; plain numbers. _video_mode: 0 CGA, 1 EGA, 2 VGA, 3 Tandy, 4 MCGA, 5 VGA256 (the menu's
 ; order); _video_menu_far can only choose 1 or 2, which share every handler but the palette ones.
+; Not live in this release: every handler and table entry for modes 0 (CGA), 3 (Tandy), 4 (MCGA)
+; and 5 (VGA256). S0AB9B's _mode_avail is 0,1,1,0,0,0 and nothing writes it; the menu tests F2 and F3 only.
 ; The request block (far pointer in DX:AX at the far entries, ES:DI inside) is described at
 ; _blt_setup in S0AB9B.ASM.
 		JUMPS

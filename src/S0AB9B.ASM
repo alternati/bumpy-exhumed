@@ -14,6 +14,8 @@
 ; are segment offsets, and the jump tables in _DATA hold handler offsets in this segment as
 ; plain numbers. _video_mode: 0 CGA, 1 EGA, 2 VGA, 3 Tandy, 4 MCGA, 5 VGA256 (the menu's
 ; order); _video_menu_far can only choose 1 or 2, which share every handler but the palette ones.
+; Not live in this release: every handler and table entry for modes 0 (CGA), 3 (Tandy), 4 (MCGA)
+; and 5 (VGA256). S0AB9B's _mode_avail is 0,1,1,0,0,0 and nothing writes it; the menu tests F2 and F3 only.
 		JUMPS
 
 
@@ -77,6 +79,8 @@ _page_flip_jt		dw	00379h,00379h,00379h,0037Eh,0037Eh,00379h
 ; x scale for the rectangle queue: 0, 1, 2 -> 03D6h (scale 2); 3, 4 -> L03DB (scale = mode * 2, left in BX).
 ; Five entries only: mode 5 would take the first two bytes of _mode_avail as its handler.
 _rect_xshift_jt		dw	003D6h,003D6h,003D6h,003DBh,003DBh
+; This table is why only EGA and VGA exist for a player. Nothing writes it (no hardware is
+; asked); with it at 0 the CGA, Tandy, MCGA and VGA256 handlers of this segment and of S0CEC are dead.
 _mode_avail		db	0,1,1,0,0,0	; mode available flags, one per menu line
 		db	0
 _DATA		ends

@@ -8,6 +8,12 @@
 ; L048E (mode 0); ega_* with L0C33, L0C34, L0DEF and L0E29 (modes 1 and 2: EGA and VGA share
 ; every handler); _tdy_blit and the L25E6.. group (mode 3, Tandy). The handlers (_ega_blit,
 ; _tdy_blit and the cga_*/ega_* labels) are declared 'label far' but are called near and end in retn.
+; NOT LIVE IN THIS RELEASE: only video modes 1 (EGA) and 2 (VGA) can be chosen. S0AB9B's
+; _mode_avail is 0,1,1,0,0,0, nothing writes it, and _video_menu_far tests F2 and F3 only. So the CGA
+; code (mode 0: _cga_rect_show to the end of L048E's blitters) and the Tandy code (mode 3: L25E6 to
+; _tdy_blit) are never reached, nor is the abort L0C24 (mode 4) or the retn of mode 5. Forced by a poke
+; mode 0 draws into BIOS mode 0Dh with no palette (a black screen) and mode 3 sets no mode
+; at all. The latent bugs noted in those handlers cannot show.
 ; The blitters patch their own code: the 'mov ax,0 / jmp ax'
 ; at L051D, L08B5, L08D6, L053E, L25E1 and L2BE3 get handler offsets from the
 ; tables at the end (T3217...T333B). cs: variables live at w_0DED, w_11D5 and b_320E.
@@ -99,6 +105,7 @@ _DATA		ends
 		public	_flip_table_init_far
 		public	_sprite_draw_far
 
+; ---- CGA (video mode 0): not live in this release (see the head of this file and S0AB9B's _mode_avail) ----
 ; _cga_rect_show (called near): copies a rectangle (x [bp+4..6], y [bp+8..10]) of the draw
 ; page to video memory at B800h, even and odd rows interleaved. L006A, L0228 and L0262 below
 ; are the CGA sprite bank fixup, clip setup and list walker (reached through T2D09..T2DC6).
@@ -4901,6 +4908,7 @@ L25E1:
 		mov	ax,0
 		jmp	ax
 
+; ---- Tandy (video mode 3): not live in this release (see the head of this file and S0AB9B's _mode_avail) ----
 ; L25E6: the Tandy (mode 3) rectangle copy; L266A converts planar words;
 ; L27F2/L283D/L286B: the Tandy (mode 3) variants of L006A, L0228, L0262 and _ega_spr_list_draw.
 L25E6:
@@ -5780,6 +5788,11 @@ _draw_page_set_far	label	far
 ; (bit 40h: the header is copied to the work buffer), unpack_flip / unpack_flip_row / unpack_flip_group /
 ; unpack_flip_end (the record's flip: the mirror image, right), unpack_noflip_group (no flip: the loop that
 ; tests the wrong byte), prep_plain_skip (bit 80h only: nothing; the mirror path after it is dead).
+; The inner labels too. unpack_flip_b1..b7 and unpack_noflip_b1..b7: where the group's byte 1..7
+; is taken if its control bit is set (byte 0 is taken at the group label itself); unpack_flip_order: all
+; eight are read, the CGA byte order if cs:w_0DED is 0; unpack_flip_store: the four held bytes are stored;
+; unpack_flip_row_end; unpack_noflip_last: byte 7 is stored. dead_mirror_plain / dead_mirror_row /
+; dead_mirror_group / dead_mirror_store: the unreachable mirror path for plain images.
 _sprite_list_prep_far	label	far
 		push	di
 		push	si
@@ -5927,89 +5940,89 @@ unpack_flip_group:
 		xor	ah,ah
 		xor	al,al
 		test	cl,80h
-		je	short L2F20
+		je	short unpack_flip_b1
 		mov	al,[si]
 		mov	bx,offset _flip_table
 		add	bx,ax
 		mov	al,es:[bx]
 		inc	si
-L2F20:
+unpack_flip_b1:
 		mov	ch,al
 		xor	al,al
 		test	cl,40h
-		je	short L2F34
+		je	short unpack_flip_b2
 		mov	al,[si]
 		mov	bx,offset _flip_table
 		add	bx,ax
 		mov	al,es:[bx]
 		inc	si
-L2F34:
+unpack_flip_b2:
 		stosb
 		xor	al,al
 		test	cl,20h
-		je	short L2F47
+		je	short unpack_flip_b3
 		mov	al,[si]
 		mov	bx,offset _flip_table
 		add	bx,ax
 		mov	al,es:[bx]
 		inc	si
-L2F47:
+unpack_flip_b3:
 		mov	dl,al
 		xor	al,al
 		test	cl,10h
-		je	short L2F5B
+		je	short unpack_flip_b4
 		mov	al,[si]
 		mov	bx,offset _flip_table
 		add	bx,ax
 		mov	al,es:[bx]
 		inc	si
-L2F5B:
+unpack_flip_b4:
 		stosb
 		xor	al,al
 		test	cl,8
-		je	short L2F6E
+		je	short unpack_flip_b5
 		mov	al,[si]
 		mov	bx,offset _flip_table
 		add	bx,ax
 		mov	al,es:[bx]
 		inc	si
-L2F6E:
+unpack_flip_b5:
 		mov	dh,al
 		xor	al,al
 		test	cl,4
-		je	short L2F82
+		je	short unpack_flip_b6
 		mov	al,[si]
 		mov	bx,offset _flip_table
 		add	bx,ax
 		mov	al,es:[bx]
 		inc	si
-L2F82:
+unpack_flip_b6:
 		stosb
 		xor	al,al
 		test	cl,2
-		je	short L2F95
+		je	short unpack_flip_b7
 		mov	al,[si]
 		mov	bx,offset _flip_table
 		add	bx,ax
 		mov	al,es:[bx]
 		inc	si
-L2F95:
+unpack_flip_b7:
 		mov	ah,al
 		xor	al,al
 		test	cl,1
-		je	short L2FAC
+		je	short unpack_flip_order
 		mov	al,[si]
 		mov	bx,offset _flip_table
 		add	bl,al
 		adc	bh,0
 		mov	al,es:[bx]
 		inc	si
-L2FAC:
+unpack_flip_order:
 		stosb
 		mov	cl,ah
 		mov	ax,cs:w_0DED
 		cmp	ax,0
-		jne	short L2FD0
+		jne	short unpack_flip_store
 		mov	ax,es:[di-2]
 		xchg	ah,al
 		mov	es:[di-2],ax
@@ -6018,7 +6031,7 @@ L2FAC:
 		mov	es:[di-4],ax
 		xchg	ch,dl
 		xchg	dh,cl
-L2FD0:
+unpack_flip_store:
 		mov	al,ch
 		stosb
 		mov	al,dl
@@ -6032,9 +6045,9 @@ L2FD0:
 		pop	cx
 		dec	cx
 		or	cx,cx
-		je	short L2FE9
+		je	short unpack_flip_row_end
 		jmp	unpack_flip_group
-L2FE9:
+unpack_flip_row_end:
 		pop	cx
 		dec	cx
 		or	cx,cx
@@ -6061,48 +6074,48 @@ unpack_noflip_group:
 		inc	bx
 		xor	ax,ax
 		shl	cx,1
-		jae	short L3010
+		jae	short unpack_noflip_b1
 		mov	al,[si]
 		inc	si
-L3010:
+unpack_noflip_b1:
 		stosb
 		shl	cx,1
-		jae	short L3018
+		jae	short unpack_noflip_b2
 		mov	ah,[si]
 		inc	si
-L3018:
+unpack_noflip_b2:
 		xor	al,al
 		shl	cx,1
-		jae	short L3021
+		jae	short unpack_noflip_b3
 		mov	al,[si]
 		inc	si
-L3021:
+unpack_noflip_b3:
 		stosb
 		xor	ch,ch
 		shl	cx,1
-		jae	short L302B
+		jae	short unpack_noflip_b4
 		mov	ch,[si]
 		inc	si
-L302B:
+unpack_noflip_b4:
 		xor	al,al
 		shl	cx,1
-		jae	short L3034
+		jae	short unpack_noflip_b5
 		mov	al,[si]
 		inc	si
-L3034:
+unpack_noflip_b5:
 		stosb
 		xor	dl,dl
 		shl	cx,1
-		jae	short L303E
+		jae	short unpack_noflip_b6
 		mov	dl,[si]
 		inc	si
-L303E:
+unpack_noflip_b6:
 		xor	al,al
 		shl	cx,1
-		jae	short L3047
+		jae	short unpack_noflip_b7
 		mov	al,[si]
 		inc	si
-L3047:
+unpack_noflip_b7:
 		stosb
 		mov	al,ah
 		stosb
@@ -6112,10 +6125,10 @@ L3047:
 		stosb
 		xor	al,al
 		shl	cx,1
-		jae	short L305A
+		jae	short unpack_noflip_last
 		mov	al,[si]
 		inc	si
-L305A:
+unpack_noflip_last:
 		stosb
 		pop	cx
 		loop	unpack_noflip_group
@@ -6126,6 +6139,7 @@ L305A:
 prep_plain_skip:
 		jmp	prep_next
 ; dead code: nothing reaches this (to _flip_table_init_far): a mirror path for unpacked images.
+dead_mirror_plain:
 		push	si
 		push	di
 		mov	ax,es:_spr_work_ptr
@@ -6150,7 +6164,7 @@ prep_plain_skip:
 		mov	es,dx
 		mov	ds,ax
 		mov	bx,offset _flip_table
-L30A7:
+dead_mirror_row:
 		push	cx
 		mov	cx,bp
 		shl	cx,1
@@ -6159,7 +6173,7 @@ L30A7:
 		mov	cx,bp
 		shr	cx,1
 		shr	cx,1
-L30B6:
+dead_mirror_group:
 		push	cx
 		mov	al,es:[si]
 		inc	si
@@ -6199,7 +6213,7 @@ L30B6:
 		inc	di
 		mov	ax,cs:w_0DED
 		cmp	ax,0
-		jne	short L3110
+		jne	short dead_mirror_store
 		mov	ax,[di-2]
 		xchg	ah,al
 		mov	[di-2],ax
@@ -6208,14 +6222,14 @@ L30B6:
 		mov	[di-4],ax
 		xchg	dh,dl
 		xchg	ch,cl
-L3110:
+dead_mirror_store:
 		mov	[di],cx
 		mov	[di+2],dx
 		sub	di,12
 		pop	cx
-		loop	L30B6
+		loop	dead_mirror_group
 		pop	cx
-		loop	L30A7
+		loop	dead_mirror_row
 		mov	ax,es
 		mov	dx,ds
 		mov	es,dx
