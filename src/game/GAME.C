@@ -1229,7 +1229,7 @@ void ball_longhop_left(void)
             ball_set_path(0x38);
         else {
             cell_get_tile(cell_ix - 1);
-            if (m_tile == 0x0B)
+            if (m_tile == TILE_BLOCK)
                 ball_set_path(0x3A);
             else if (column_of_ball == 1) {
                 the_wall = 0x1F;
@@ -1240,7 +1240,7 @@ void ball_longhop_left(void)
                     ball_set_path(0x34);
                 else {
                     cell_get_tile(cell_ix - 2);
-                    ball_set_path(m_tile == 0x0B ? 0x36 : 0x1A);
+                    ball_set_path(m_tile == TILE_BLOCK ? 0x36 : 0x1A);
                 }
             }
         }
@@ -1262,7 +1262,7 @@ void ball_longhop_right(void)
             ball_set_path(0x39);
         else {
             cell_get_tile(cell_ix + 1);
-            if (m_tile == 0x0B)
+            if (m_tile == TILE_BLOCK)
                 ball_set_path(0x3B);
             else if (column_of_ball == 6) {
                 the_wall = 0x1F;
@@ -1273,7 +1273,7 @@ void ball_longhop_right(void)
                     ball_set_path(0x35);
                 else {
                     cell_get_tile(cell_ix + 2);
-                    ball_set_path(m_tile == 0x0B ? 0x37 : 0x1B);
+                    ball_set_path(m_tile == TILE_BLOCK ? 0x37 : 0x1B);
                 }
             }
         }
@@ -1308,7 +1308,7 @@ void ball_fly_l_end(void)
 void ball_left_25(void)
 {
     cell_get_tile(cell_ix - 1);
-    ball_set_path(m_tile == 0x0B ? 0x29 : 0x25);
+    ball_set_path(m_tile == TILE_BLOCK ? 0x29 : 0x25);
 }
 
 /* Path 26h end: down/fire (cmd & 0x12; was up/fire) -> 33h, else right with wall check. */
@@ -1337,7 +1337,7 @@ void ball_fly_r_end(void)
 void ball_right_26(void)
 {
     cell_get_tile(cell_ix + 1);
-    ball_set_path(m_tile == 0x0B ? 0x2A : 0x26);
+    ball_set_path(m_tile == TILE_BLOCK ? 0x2A : 0x26);
 }
 
 /* Caught by the monster: dying_cnt=1, path 2Eh. */
@@ -1473,10 +1473,10 @@ void ball_hang_wait(void)
     }
 }
 
-/* Path 0Ch end: keys if on a tile or 0Bh below, else fall. */
+/* Path 0Ch end: keys if on a tile or TILE_BLOCK below, else fall. */
 void ball_unhang_end(void)
 {
-    if (g_tileu || level_now->tile[cell_ix + BOARD_COLS] == 0x0B)
+    if (g_tileu || level_now->tile[cell_ix + BOARD_COLS] == TILE_BLOCK)
         ball_on_keys();
     else
         ball_fall();
@@ -1555,7 +1555,7 @@ void ball_hop_left(void)
             ball_set_path(wpath);
         else {
             cell_get_tile(b_wanim_square);
-            ball_set_path(m_tile == 0x0B ? 0x16 : 1);
+            ball_set_path(m_tile == TILE_BLOCK ? 0x16 : 1);
         }
     }
     ball_path_handler();
@@ -1577,7 +1577,7 @@ void ball_hop_right(void)
             ball_set_path(wpath);
         else {
             cell_get_tile(cell_ix + 1);
-            ball_set_path(m_tile == 0x0B ? 0x17 : 2);
+            ball_set_path(m_tile == TILE_BLOCK ? 0x17 : 2);
         }
     }
     ball_path_handler();
@@ -1598,7 +1598,7 @@ void ball_hop_left_8(void)
             ball_set_path(wpath);
         else {
             cell_get_tile(b_wanim_square);
-            ball_set_path(m_tile == 0x0B ? 0x18 : 8);
+            ball_set_path(m_tile == TILE_BLOCK ? 0x18 : 8);
         }
     }
     ball_path_handler();
@@ -1619,7 +1619,7 @@ void ball_hop_right_9(void)
             ball_set_path(wpath);
         else {
             cell_get_tile(cell_ix + 1);
-            ball_set_path(m_tile == 0x0B ? 0x19 : 9);
+            ball_set_path(m_tile == TILE_BLOCK ? 0x19 : 9);
         }
     }
     ball_path_handler();
@@ -1683,7 +1683,7 @@ void ball_land(void)
             sfx_play(sound_dev != SND_MT32 ? SFX_FALL : SFXM_TELEPORT);
         if (g_tileu == TILE_LIFT)
             ball_lift_start();
-        else if (g_tileu == 3)
+        else if (g_tileu == TILE_REST)
             ball_land_rest();
         else
             ball_land_keys();

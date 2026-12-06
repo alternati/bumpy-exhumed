@@ -119,12 +119,12 @@ void mon_think(void)
                 shut_down_now = 0;
             if (b_enemy_col_no && !*(level_now->tile + monster_cell_ix + 0x2F)) {
                 shut_left_now = 0;
-                if (level_now->tile[monster_cell_ix - 1] == 0x0B)
+                if (level_now->tile[monster_cell_ix - 1] == TILE_BLOCK)
                     shut_left_now = 1;
             }
             if (b_enemy_col_no != BOARD_LAST_COL && !level_now->wall[monster_cell_ix]) {
                 right_shut = 0;
-                if (level_now->tile[monster_cell_ix + 1] == 0x0B)
+                if (level_now->tile[monster_cell_ix + 1] == TILE_BLOCK)
                     right_shut = 1;
             }
             if (shut_over_now + shut_down_now + shut_left_now + right_shut == 4)

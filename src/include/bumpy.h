@@ -73,6 +73,7 @@ struct s_pal { char hdr[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
    hold (tile and wall animations' sounds) are not named. */
 #define SFX_LONGHOP     2       /* ball_longhop_left, ball_longhop_right */
 #define SFX_FALL        3       /* a long falling tone: every death (SFXM_DEATH), and the teleport, landing on tile 20h and map_enter_level (SFXM_TELEPORT) */
+#define SFX_TILE_DROP   4       /* step_down_key: the down key on TILE_DROP (the MT-32 plays SFXM_BOUNCE) */
 #define SFX_HOP         8       /* step_hop_left_8, step_hop_right_9 */
 #define SFX_ALL_ITEMS   0x0B    /* item_collect: the last item (the exit opens); step_sound_b */
 #define SFX_ITEM        0x0E    /* item_collect: any other item; step_sound_e */
@@ -80,7 +81,7 @@ struct s_pal { char hdr[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
 #define SFX_WALL_OPEN   0x11    /* wall_open_step */
 #define SFX_BOUNCE      0x14    /* ball_rise_end, ball_stay_down, ball_up_path, ball_land_nokey */
 #define SFX_FLY_END     0x15    /* ball_fly_l_end, ball_fly_r_end */
-#define SFXM_BOUNCE     9       /* MT-32: with SFX_BOUNCE */
+#define SFXM_BOUNCE     9       /* MT-32: with SFX_BOUNCE and SFX_TILE_DROP */
 #define SFXM_DEATH      0x0D    /* MT-32: ball_fall_off, mon_check_catch and the kill steps (the speaker plays SFX_FALL) */
 #define SFXM_WALL_OPEN  0x0E    /* MT-32: with SFX_WALL_OPEN */
 #define SFXM_ITEM       0x21    /* MT-32: with SFX_ITEM */
@@ -117,6 +118,9 @@ struct s_pal { char hdr[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
 /* Tile numbers (s_level.tile[], and g_tileu, the tile under the ball), only those a handler proves:
    the others stay numbers in the code. */
 #define TILE_NONE       0       /* no tile: ball_land lets the ball fall */
+#define TILE_DROP       2       /* step_down_key: the down key starts its drop animation, then ball_land lets the ball fall */
+#define TILE_REST       3       /* ball_land: ball_land_rest, the keys are read only every third landing */
+#define TILE_BLOCK      0x0B    /* mon_think: shuts the monster's way left or right; the ball's moves take another path beside it (name chosen) */
 #define TILE_CLIMB      0x0E    /* above the ball: ball_rise_end and ball_land_nokey go up to it, not bounce */
 #define TILE_TELEPORT   0x0F    /* ball_enter_teleport; ball_teleport moves the ball to the next one */
 #define TILE_KILL_A     0x12    /* ball_stay_down: the ball bursts (ball_burst_end) */

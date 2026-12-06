@@ -173,11 +173,11 @@ void step_jump_key(void)
         tileanim_jump(tasel_jump[enter_tile0 = g_tileu]);
 }
 
-/* Path step: on down over tile 2, a sound and tile anim 0x34 (cur_drop_anim_no). */
+/* Path step: on down over TILE_DROP, a sound and tile anim 0x34 (cur_drop_anim_no). */
 void step_down_key(void)
 {
-    if (!jump_fx_val && g_tileu == 2 && (cmd & JOY_DOWN)) {
-        sfx_play(sound_dev != SND_MT32 ? 4 : 9);
+    if (!jump_fx_val && g_tileu == TILE_DROP && (cmd & JOY_DOWN)) {
+        sfx_play(sound_dev != SND_MT32 ? SFX_TILE_DROP : SFXM_BOUNCE);
         g_tanim_cell_ix = cell_ix;
         cur_drop_anim_no = 0x34;
         tileanim_start(0x34);
