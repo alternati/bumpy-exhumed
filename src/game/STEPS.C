@@ -1095,7 +1095,9 @@ unsigned char password_input(unsigned char row, unsigned char col)
     return found;
 }
 
-/* Clears the entry cell, draws a letter sprite there, waits 8 frames; password_input, hiscore_name_enter. */
+/* Clears the entry cell at column x (rect_fill of blt_work, whose y the caller set), places the letter
+   sprite at (x * 16, y), draws it only if `draw` is not 0, and waits 8 frames; password_input,
+   hiscore_name_enter. */
 void letter_entry_draw(unsigned char y, unsigned char x, int sprite, unsigned char draw)
 {
     blt_work->x = x;
@@ -1108,7 +1110,8 @@ void letter_entry_draw(unsigned char y, unsigned char x, int sprite, unsigned ch
     frames_wait(8);
 }
 
-/* Draws a number in sprite digits (0x17C+), n columns 16 px apart; hiscore_list scores. */
+/* Draws n in decimal as `digits` sprites 16 pixels apart from (x, y), with leading zeros; a digit's sprite
+   is its character + 17Ch (1ACh is 0). hiscore_list's scores. */
 void num_sprite_draw(unsigned long n, unsigned char digits, register int x, int y)
 {
     unsigned char d;
@@ -1182,7 +1185,9 @@ void wall_match_check(void)
     }
 }
 
-/* Per frame (game_run): every 10 frames starts wall anim 0x18 with a sound on the next listed cell. */
+/* Per frame (game_run): while wall_open_queue lists a cell, starts wall animation 18h on it with a sound,
+   then lets ten calls pass (one cell every eleventh call); at the list's end (FFh) rewinds and empties
+   it. */
 void wall_open_step(void)
 {
     if (*the_wall_open == 0xFF) {

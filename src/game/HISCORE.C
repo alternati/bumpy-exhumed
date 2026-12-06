@@ -40,7 +40,9 @@ struct s_drawspr;
 
 #pragma option -a  /* as in the second half of GAME.C, where this code was */
 
-/* High score screen. */
+/* The high score screen: reads file 3 of gamefiles (a packed picture), unpacks it, in EGA gives it the
+   colour map ega_map_score, wipes the screen, copies the picture to page 1 with its palette, shows that
+   page, and calls hiscore_list. */
 void hiscore_show(void)
 {
     long n;
@@ -81,7 +83,10 @@ void hiscore_show(void)
     hiscore_list();
 }
 
-/* Shows the table, inserts a new score. */
+/* Draws the seven rows (name in letter sprites, score in seven digits) on page 0. The first row whose
+   score is below s_game_score_cur takes the new score: the rows from it move one down, the last row's
+   name buffer is reused for it and set to AAAAAAAA. A full stop in a name is drawn as a blank (as sprite
+   1D0h in the new row). Then hiscore_name_enter for a new row, or a key wait. */
 void hiscore_list(void)
 {
     unsigned char i, pos;
@@ -123,7 +128,7 @@ void hiscore_list(void)
     draw_page_set(1);
 }
 
-/* Edits a name. */
+/* Edits the eight letters of row `row` of the table in place until fire; hiscore_list. */
 void hiscore_name_enter(unsigned char row)
 {
     unsigned char key, pos, blink;

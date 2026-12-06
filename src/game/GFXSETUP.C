@@ -55,7 +55,9 @@ void page_copy(int src_page, int dst_page)
     blit_page_to_page(blt_work);
 }
 
-/* Cuts tables from the sprite sheet. */
+/* Copies seven pieces of the picture in iobuf (20 x 25 blit units, after its PIC_HDR) into buffers of
+   their own: 3 x 2 at (0, 0) and at (4, 0); 1 x 4 at (0, 8) and at (0, 3); 6 x 2 at (0, 0Dh), (0, 11h)
+   and (0, 15h). */
 void tiles_cut(void)
 {
     blt_work->img = (unsigned char *)iobuf + PIC_HDR;
