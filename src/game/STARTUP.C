@@ -508,8 +508,9 @@ void font_arrow_load(void)
     sprite_bank_fixup(far_arrow_spr_buf);
 }
 
-/* Draw the tile(s) of background cell (b, c) from the D1.PAV tile sheet: a is curlvl10->bg[b][c / 2][0];
-   at most 240 it is the tile number + 1 of the one layer, above 240 layers 1 .. 250 - a are drawn.
+/* Draw the tile(s) of background cell (x, y) on page `page` from the D1.PAV tile sheet: `tile` is
+   curlvl10->bg[x][y / 2][0]; at most 240 it is the tile number + 1 of the one layer, above 240 layers
+   1 .. 250 - tile are drawn. The cell is one column wide and two rows high (one row at y = 24).
    Tile n is at column n % 20, row pair n / 20 of the 20 x 24-cell sheet. */
 void bgcell_draw(unsigned char tile, int x, int y, int page)
 {
@@ -545,7 +546,8 @@ void bgcell_draw(unsigned char tile, int x, int y, int page)
     }
 }
 
-/* Blit through blt_work at (x, y), f0E = d (rect_fill). */
+/* Fills background cell (x, y) of page `page` with colour 0 (rect_fill through blt_work): one column wide,
+   two rows high (one row at y = 24). */
 void bgcell_clear(int x, int y, int page)
 {
     blt_work->dpage = page;
