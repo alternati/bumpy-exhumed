@@ -10,5 +10,7 @@ TEXT = r'''/* a sprite to draw (txt_sprite, the_mon_spr, hud_icons; S0CEC's spri
    rounded to a byte column ((x + 4) & ~7). b1, b3, b4: the engine tests none of them; the game
    clears b3 and b4 at start. Seen on screen by poking a record in play: shown, swap23,
    snap8 (the drawn x steps by 8, not 4) and flip's placement (2 pixels left for the ball); the poked
-   flip does not mirror the image itself (156 of 157 pixels as before). */
+   flip does not mirror the image itself (156 of 157 pixels as before): sprite_list_prep_far mirrors
+   only a packed sprite (format byte bit 40h) as it unpacks it, its mirror path for plain images is
+   dead code, and the level's sheet holds no packed sprite (569 headers, formats 03h and 00h). */
 struct s_drawspr { int x, y, spr; void *bank; unsigned snap8:1, b1:2, b3:1, b4:1, flip:1, swap23:1, shown:1; char pad[9]; int hx, hy; };'''
