@@ -1913,7 +1913,7 @@ efix_header:
 		mov	ax,cs:spr_video_mode_save
 		cmp	ax,0
 		jne	efix_row
-efix_dead_cga_row:
+efix_dead_cga_row:	; dead (video mode 0): dx = width / 4 groups a row; none, nothing to do
 		mov	ax,[di+IMGH_WIDTH]
 		shr	ax,1
 		shr	ax,1
@@ -1921,7 +1921,7 @@ efix_dead_cga_row:
 		and	dx,dx
 		js	efix_exit_j
 		je	efix_exit_j
-efix_dead_cga_group:
+efix_dead_cga_group:	; dead: one 8-byte group, bytes exchanged in place
 		mov	al,[si+2]
 		mov	ah,[si+1]
 		mov	[si+1],al
@@ -2012,9 +2012,9 @@ efix_dead_cga_group:
 		jne	short efix_dead_group_j
 		loop	short efix_dead_row_j
 		jmp	short efix_exit
-efix_dead_group_j:
+efix_dead_group_j:	; a relay (dead)
 		jmp	efix_dead_cga_group
-efix_dead_row_j:
+efix_dead_row_j:	; a relay (dead)
 		jmp	efix_dead_cga_row
 ; EGA/VGA: for each of the height's rows (cx), width/4 groups of 8 bytes; in each group bytes 1..6 are
 ; permuted in place (1<-2, 2<-4, 4<-1; 3<-6, 6<-5, 5<-3), bytes 0 and 7 stay.
@@ -2026,7 +2026,7 @@ efix_row:
 		and	dx,dx
 		js	short efix_exit
 		je	short efix_exit
-efix_group:
+efix_group:	; one 8-byte group: the permutation described above
 		mov	al,[si+2]
 		mov	ah,[si+1]
 		mov	[si+1],al
@@ -2059,7 +2059,7 @@ a_left		=	4
 a_top		=	6
 a_right		=	8
 a_bottom	=	0Ah
-ega_clip_rect_set:
+ega_clip_rect_set:	; the live handler: left, top, right, bottom
 ; x in bytes (8 pixels), rounded down to an even byte: _clip_left = left/8, _clip_x2_or_w = (right+1)/8,
 ; _clip_w_or_x2 = their difference; rows as given: _clip_top, _clip_y2_or_h = bottom, _clip_h_or_y2 = bottom - top.
 		mov	ax,[bp+a_left]
@@ -2087,7 +2087,7 @@ ega_clip_rect_set:
 ; ega_list_draw: EGA/VGA sprite_list_draw (list pointer at [bp+4]).
 ; stack argument of sprite_list_draw
 a_list		=	4	; far pointer to the list of sprite objects
-ega_list_draw:
+ega_list_draw:	; a null list pointer draws nothing
 		les	bx,[bp+a_list]
 		or	bx,bx
 		je	short ega_list_draw_ret
@@ -2125,7 +2125,7 @@ ega_walk_obj:
 ; jump islands: the conditional jumps below are out of short range
 ega_walk_end_j:
 		jmp	ega_walk_done
-ega_walk_next_j:
+ega_walk_next_j:	; a relay, to the next object
 		jmp	ega_walk_next
 ; Skip an object without SPRF_DRAW. Left edge: x - origin x, or for a flipped object x - 4 * width +
 ; origin x (width counts 4 pixels a unit here).
@@ -2142,7 +2142,7 @@ ega_walk_test:
 		sub	ax,bx
 		add	ax,es:[di+SPR_ORIGIN_X]
 		jmp	short ega_walk_x_snap
-ega_walk_x_noflip:
+ega_walk_x_noflip:	; not flipped: left edge = x - origin x
 		sub	ax,es:[di+SPR_ORIGIN_X]
 ; flag bit 0: snap the left edge to the nearest multiple of 8 pixels
 ega_walk_x_snap:
@@ -2208,9 +2208,9 @@ ega_walk_done:
 ; dead code: nothing reaches this alternate cull entry (it would fall into _ega_spr_clip).
 		test	byte ptr es:[di+SPR_FLAGS],SPRF_DRAW
 		jne	short ega_dead_cull_test
-ega_dead_cull_out_j:
+ega_dead_cull_out_j:	; dead, with the code above it
 		jmp	ega_clip_reject
-ega_dead_cull_test:
+ega_dead_cull_test:	; dead: edge tests on _spr_col and _spr_row (width / 2 bytes; 100 rows or more fail), each failing to ega_clip_reject
 		mov	ax,es:[di+SPR_WIDTH]
 		shr	ax,1
 		add	ax,_spr_col
@@ -2293,7 +2293,7 @@ ega_clip_width_set:
 		neg	ax
 		mov	word ptr _spr_dst_row,ax
 		xor	ax,ax
-ega_clip_skipr_set:
+ega_clip_skipr_set:	; _spr_skip_rows = the rows above the clip top; then the bottom edge, _clip_top + _clip_h_or_y2
 		mov	word ptr _spr_skip_rows,ax
 		mov	ax,word ptr _clip_top
 		add	ax,word ptr _clip_h_or_y2
@@ -2340,7 +2340,7 @@ ega_clip_dst_off:
 		jge	short ega_clip_reject_j
 		or	ax,1
 		retn
-ega_clip_reject_j:
+ega_clip_reject_j:	; a relay
 		jmp	ega_clip_reject
 
 ; _ega_spr_draw (called near): sets up the blit descriptor at _blit_desc and calls _ega_blit.
@@ -2356,7 +2356,7 @@ _ega_spr_draw	label	far
 		mov	bl,byte ptr es:[di+SPR_WIDTH]
 		add	bl,bl
 		mul	bl
-ega_draw_src_off:
+ega_draw_src_off:	; source offset = skipped rows * 2 * width (its low byte) + 4 * skipped columns, four plane bytes a column; dx = width / 2; blit mode 0
 		add	ax,word ptr _spr_skip_cols
 		add	ax,word ptr _spr_skip_cols
 		add	ax,word ptr _spr_skip_cols
@@ -2377,7 +2377,7 @@ ega_draw_src_off:
 		je	short ega_dead_m1_src_off
 		mov	bl,byte ptr es:[di+SPR_WIDTH]
 		mul	bl
-ega_dead_m1_src_off:
+ega_dead_m1_src_off:	; dead: the mode 1 variant, 2 bytes a skipped column
 		add	ax,word ptr _spr_skip_cols
 		add	ax,word ptr _spr_skip_cols
 		mov	word ptr _spr_src_off,ax
@@ -2444,9 +2444,9 @@ eblt_setup:
 		mov	al,GC_IX_MODE
 		out	dx,al
 		jmp	short eblt_gc5_delay
-eblt_gc5_delay:
+eblt_gc5_delay:	; a jump to the next instruction: a short delay between the two port writes
 		jmp	short eblt_gc5_data
-eblt_gc5_data:
+eblt_gc5_data:	; graphics controller, mode register = 0
 		inc	dx
 		mov	al,0
 		out	dx,al
@@ -2458,9 +2458,9 @@ eblt_gc5_data:
 		mov	al,GC_IX_DATA_ROTATE
 		out	dx,al
 		jmp	short eblt_gc3_delay
-eblt_gc3_delay:
+eblt_gc3_delay:	; a jump to the next instruction: a short delay between the two port writes
 		jmp	short eblt_gc3_data
-eblt_gc3_data:
+eblt_gc3_data:	; graphics controller, data rotate register = 0
 		inc	dx
 		mov	al,0
 		out	dx,al
@@ -2472,9 +2472,9 @@ eblt_gc3_data:
 		mov	al,SEQ_IX_MAP_MASK
 		out	dx,al
 		jmp	short eblt_seq2_delay
-eblt_seq2_delay:
+eblt_seq2_delay:	; a jump to the next instruction: a short delay between the two port writes
 		jmp	short eblt_seq2_data
-eblt_seq2_data:
+eblt_seq2_data:	; sequencer, map mask = all planes
 		inc	dx
 		mov	al,MAPMASK_ALL_PLANES
 		out	dx,al
@@ -2533,12 +2533,12 @@ eblt_planes_copy:
 eblt_bad_step:
 		mov	ah,1
 		jmp	spr_mode_abort
-eblt_bad_step_j:
+eblt_bad_step_j:	; a relay
 		jmp	eblt_bad_step
 ; blt_src_row_step = (source stride - width) * bytes per column; es:bp = source, ds:si = destination, di = the edge mask for the shift; then the row entry
 eblt_step4:
 		add	cx,cx
-eblt_step2:
+eblt_step2:	; a step of 2 doubles the count once; a step of 4 came in one instruction higher and doubles it twice
 		add	cx,cx
 		mov	cs:blt_src_row_step,cx
 		jmp	ax
@@ -4448,7 +4448,7 @@ eblt_row_start:
 		and	bx,di
 		and	cx,di
 		not	di
-eblt_row_go:
+eblt_row_go:	; to the patched jump, for the row's first column
 		jmp	eblt_handler_patch
 ; bit mask back to all bits, and return
 eblt_done:
@@ -5086,9 +5086,9 @@ eblt_m1_row_next:
 		js	short eblt_m1_done_j
 		add	bp,cs:blt_src_row_step
 		add	si,cs:blt_dst_row_step
-eblt_m1_row_start:
+eblt_m1_row_start:	; to the patched jump
 		jmp	short eblt_handler_patch
-eblt_m1_done_j:
+eblt_m1_done_j:	; a relay
 		jmp	eblt_done
 ; the jump to the row's first column: the operand of this mov is patched by _ega_blit's setup
 eblt_handler_patch:
@@ -6354,7 +6354,7 @@ unpack_noflip_b7:	; byte 6 of the group is done (taken if its control bit was se
 		jae	short unpack_noflip_last
 		mov	al,[si]
 		inc	si
-unpack_noflip_last:
+unpack_noflip_last:	; store the byte: 0 for a clear flag bit
 		stosb
 		pop	cx
 		loop	unpack_noflip_group
