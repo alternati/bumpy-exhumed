@@ -88,9 +88,10 @@ _upk_type		dw	00000h
 _upk_outlen_lo		dw	00000h
 _upk_outlen_hi		dw	00000h
 ; pass handler offsets into S0C28_TEXT, one per type ((type & 7FFFh) - 1)
-_upk_handlers		dw	00193h,00193h,00193h,00194h,00193h,00193h,00193h,00193h
-		dw	00193h,00193h,00193h,004B0h,00193h,00193h,00193h,00193h
-		dw	00193h,00193h
+_upk_handlers		dw	offset _upk_type_nop,offset _upk_type_nop,offset _upk_type_nop,offset _upk_type4_rle	; types 1-4
+		dw	offset _upk_type_nop,offset _upk_type_nop,offset _upk_type_nop,offset _upk_type_nop	; 5-8
+		dw	offset _upk_type_nop,offset _upk_type_nop,offset _upk_type_nop,offset _upk_type12_bitmask	; 9-12
+		dw	offset _upk_type_nop,offset _upk_type_nop,offset _upk_type_nop,offset _upk_type_nop,offset _upk_type_nop,offset _upk_type_nop	; 13-18
 ; per-type validity words: the header check rejects a type whose entry is negative
 _upk_type_ok		dw	0FFFFh,00000h,00000h,00000h,00000h,00000h,00000h,00001h
 		dw	00001h,00001h,00002h,00002h,00000h,00001h,00003h,00003h
