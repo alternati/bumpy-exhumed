@@ -289,7 +289,7 @@ void mon_hitbox(void)
 /* Box overlap. */
 void mon_check_catch(void)
 {
-    if (monster_cell_ix != MONSTER_NONE && !dying_cnt && !balldead && g_path != 0x30) {
+    if (monster_cell_ix != MONSTER_NONE && !dying_cnt && !balldead && g_path != PATH_EXIT) {
         if (mon_hit_l > ball_hit_r)
             monster_caught_flag = 0;
         else if (ball_hit_l > mon_hit_r)

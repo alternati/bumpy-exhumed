@@ -68,7 +68,7 @@ void ball_set_path(unsigned char path)
     cmd = 0;
     if (!cur_land_rest_cnt) {
         g_path = path;
-        if (g_path != 5 && g_path != 0x0B && g_path != 0x1C) {
+        if (g_path != PATH_REST && g_path != PATH_HANG_WAIT && g_path != PATH_LIFT_WAIT) {
             the_aframe_no = 0;
             q = ballpaths[g_path];
             steps_val = q->n;
@@ -82,7 +82,7 @@ void ball_set_path(unsigned char path)
 void ball_fall_off(void)
 {
     sfx_play(sound_dev != SND_MT32 ? SFX_FALL : SFXM_DEATH);
-    ball_set_path(0x2D);
+    ball_set_path(PATH_FELL_OFF);
     ball_path_handler();
 }
 
@@ -391,7 +391,7 @@ void ball_enter_teleport(void)
     sfx_play(sound_dev != SND_MT32 ? SFX_FALL : SFXM_TELEPORT);
     g_tanim_cell_ix = cell_ix;
     tileanim_start(0x27);
-    ball_set_path(0x0E);
+    ball_set_path(PATH_TELEPORT);
     ball_path_handler();
 }
 

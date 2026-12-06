@@ -761,7 +761,7 @@ void mon_keep_rect(void)
 /* Applies one (frame,dx,dy) step of ball_path. */
 void ball_path_step(void)
 {
-    if (!cur_land_rest_cnt && steps_val && g_path != 5 && g_path != 0x0B && g_path != 0x1C) {
+    if (!cur_land_rest_cnt && steps_val && g_path != PATH_REST && g_path != PATH_HANG_WAIT && g_path != PATH_LIFT_WAIT) {
         spr_now = ball_path[0];
         bflip ? (the_bx_cur = the_bx_cur + -ball_path[1]) : (the_bx_cur += ball_path[1]);
         the_by_cur += ball_path[2];
@@ -1345,7 +1345,7 @@ void ball_caught(void)
 {
     dying_cnt = 1;
     monster_caught_flag = cur_path_step_ch = 0;
-    ball_set_path(0x2E);
+    ball_set_path(PATH_DYING);
 }
 
 /* Loses a life (paths 10h/2Ch end; deadly tiles 12h/1Fh). */
@@ -1366,7 +1366,7 @@ void ball_dying_step(void)
     if (++dying_cnt == 3)
         life_lose();
     else {
-        ball_set_path(0x2E);
+        ball_set_path(PATH_DYING);
         ball_path_handler();
     }
 }
@@ -1453,7 +1453,7 @@ void ball_rest_wait(void)
 void ball_hang_end(void)
 {
     s_cnt_down = 8;
-    ball_set_path(0x0B);
+    ball_set_path(PATH_HANG_WAIT);
     ball_path_handler();
 }
 
@@ -1468,7 +1468,7 @@ void ball_hang_wait(void)
     sprites = hang_sprites;
     ball_anim_tick(nframes, ticks, sprites);
     if (cmd & JOY_DOWN) {
-        ball_set_path(0x0C);
+        ball_set_path(PATH_UNHANG);
         ball_path_handler();
     }
 }
@@ -1512,7 +1512,7 @@ void ball_stay_down(void)
         tileanim_start(0x24);
         s_cnt_down = 0;
     }
-    ball_set_path(0x0D);
+    ball_set_path(PATH_STAY_DOWN);
     ball_path_handler();
 }
 
@@ -1532,7 +1532,7 @@ void ball_teleport(void)
             the_by_cur = the_by_cur + 0x0D;
             tileanim_start(0x27);
             sfx_play(sound_dev != SND_MT32 ? SFX_FALL : SFXM_TELEPORT);
-            ball_set_path(0x0F);
+            ball_set_path(PATH_RISE_B);
             ball_path_handler();
             done = 1;
         }
@@ -1642,7 +1642,7 @@ void ball_up_path(void)
 {
     unsigned char above, bounce, tanim, snd;
 
-    if (done_path_no != 3 && done_path_no != 0x0D && done_path_no != 0x10) {
+    if (done_path_no != PATH_RISE && done_path_no != PATH_STAY_DOWN && done_path_no != PATH_BURST) {
         snd = sound_dev != SND_MT32 ? upsnd_spk[enter_tile0] : upsnd_midi[enter_tile0];
         if (snd)
             sfx_play(snd);
@@ -1654,7 +1654,7 @@ void ball_up_path(void)
         bounce = tilefx[above].bounce;
         tanim = tilefx[above].anim;
         ball_set_path(bounce);
-        if (g_path == 0x0A)
+        if (g_path == PATH_HANG)
             sfx_play(sound_dev != SND_MT32 ? SFX_BOUNCE : SFXM_BOUNCE);
         if (tanim)
             tileanim_start(tanim);
@@ -1717,7 +1717,7 @@ void ball_land_nokey(void)
     else {
         sfx_play(sound_dev != SND_MT32 ? SFX_BOUNCE : SFXM_BOUNCE);
         tileanim_start(0x24);
-        ball_set_path(0x0A);
+        ball_set_path(PATH_HANG);
     }
 }
 

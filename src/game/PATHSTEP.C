@@ -71,7 +71,7 @@ void step_wall_left_kill(void)
     if (column_of_ball && *(level_now->tile + cell_ix + 0x2F) == WALL_KILL) {
         cur_path_step_ch = 0;
         dying_cnt = 1;
-        ball_set_path(0x2E);
+        ball_set_path(PATH_DYING);
         sfx_play(sound_dev != SND_MT32 ? SFX_FALL : SFXM_DEATH);
     }
 }
@@ -82,7 +82,7 @@ void step_wall_right_kill(void)
     if (column_of_ball != BOARD_LAST_COL && level_now->wall[cell_ix] == WALL_KILL) {
         cur_path_step_ch = 0;
         dying_cnt = 1;
-        ball_set_path(0x2E);
+        ball_set_path(PATH_DYING);
         sfx_play(sound_dev != SND_MT32 ? SFX_FALL : SFXM_DEATH);
     }
 }
@@ -92,7 +92,7 @@ void ball_hop_sound(void)
 {
     unsigned char c;
 
-    if (done_path_no != 3 && done_path_no != 0x0F) {
+    if (done_path_no != PATH_RISE && done_path_no != PATH_RISE_B) {
         c = sound_dev != SND_MT32 ? hopsnd_spk[g_tileu] : hopsnd_midi[g_tileu];
         if (c)
             sfx_play(c);
@@ -230,7 +230,7 @@ void step_bounce(void)
 /* Path step 0 of the left hops: tile anim tasel_01, wall anim wasel_01 if not at column 0. */
 void step_hop_left(void)
 {
-    if (done_path_no != 3 && done_path_no != 0x0F)
+    if (done_path_no != PATH_RISE && done_path_no != PATH_RISE_B)
         tileanim_ball_sel(tasel_01);
     if (column_of_ball)
         wallanim_start(wasel_01[the_wall]);
@@ -239,7 +239,7 @@ void step_hop_left(void)
 /* Path step 0 of the right hops: tile anim tasel_02, wall anim wasel_02 if not at column 7. */
 void step_hop_right(void)
 {
-    if (done_path_no != 3 && done_path_no != 0x0F)
+    if (done_path_no != PATH_RISE && done_path_no != PATH_RISE_B)
         tileanim_ball_sel(tasel_02);
     if (column_of_ball != BOARD_LAST_COL)
         wallanim_start(wasel_02[the_wall]);

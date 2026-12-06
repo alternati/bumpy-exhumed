@@ -99,6 +99,21 @@ struct s_pal { char hdr[0x23]; unsigned char map[16]; unsigned char rgb[16][3]; 
 #define BOARD_LAST_ROW  (BOARD_CELLS - BOARD_COLS)  /* 28h: the first cell of the bottom row */
 #define BOARD_LAST_COL   (BOARD_COLS - 1)            /* 7: column_of_ball and the monster's column in the rightmost column */
 #define MONSTER_NONE    0xFF    /* monster_cell_ix (from s_level.moncell) of a level without a monster: every monster routine tests it first */
+/* The ball's path numbers (g_path, done_path_no, ball_set_path), only those with an end handler of their own
+   in ball_after_path[] (GAME.C); the 45 paths that end in ball_land are moves and stay numbers. */
+#define PATH_RISE       3       /* ends in ball_rise_end */
+#define PATH_REST       5       /* ends in ball_rest_wait */
+#define PATH_HANG       0x0A    /* ends in ball_hang_end */
+#define PATH_HANG_WAIT  0x0B    /* ends in ball_hang_wait */
+#define PATH_UNHANG     0x0C    /* ends in ball_unhang_end */
+#define PATH_STAY_DOWN  0x0D    /* set by ball_stay_down; ends in ball_on_keys */
+#define PATH_TELEPORT   0x0E    /* set by ball_enter_teleport; ends in ball_teleport */
+#define PATH_RISE_B     0x0F    /* set by ball_teleport; ends in ball_rise_end, as PATH_RISE */
+#define PATH_BURST      0x10    /* ends in ball_burst_end (so does 2Ch) */
+#define PATH_LIFT_WAIT  0x1C    /* ends in ball_lift_wait */
+#define PATH_FELL_OFF   0x2D    /* set by ball_fall_off; ends in ball_fell_off_end */
+#define PATH_DYING      0x2E    /* set by the kill steps; ends in ball_dying_step */
+#define PATH_EXIT       0x30    /* ends in ball_exit_end */
 /* Tile numbers (s_level.tile[], and g_tileu, the tile under the ball), only those a handler proves:
    the others stay numbers in the code. */
 #define TILE_NONE       0       /* no tile: ball_land lets the ball fall */
