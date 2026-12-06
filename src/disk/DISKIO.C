@@ -159,7 +159,9 @@ long file_size(int idx)
     return len;
 }
 
-/* Opens file table entry idx, checking the disk (disk_check) and calling the swap callback, up to 10 tries. */
+/* Opens file table entry idx, checking the disk (disk_check) and calling the swap callback, up to 10 tries.
+   Returns the handle. After ten failed disk checks the open is skipped and disk_check's nonzero answer is
+   returned as if it were a handle (FINDINGS.md). Drive 'z' skips the disk check. */
 int file_open(int idx, int mode)
 {
     unsigned char tries = 0;
@@ -216,7 +218,8 @@ static void disk_swap_none(void)
 {
 }
 
-/* Reads QUELDISK and compares its disk letter with the wanted one ('z' = any); 0 when right. */
+/* Reads QUELDISK and compares its disk letter with the wanted one ('z' = any); 0 when right, the letter
+   difference when wrong, open's -1 when QUELDISK cannot be opened. */
 int disk_check(unsigned char drive, int mode)
 {
     int fd;
