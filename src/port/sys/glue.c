@@ -178,6 +178,15 @@ uint32_t sprtdy_blit(void);
 /* sys/sprblit.c */
 uint32_t sprblit_ega_blit(void);
 
+/* one rows file per part (MUSIC's: sys/music.glue, sys/musmpu.glue, sys/musadlib.glue),
+   each a list of GLUE(segment, offset, function, "name") lines, read twice: the declarations here,
+   the rows in the table. A part's author edits only its own file, not this one. */
+#define GLUE(seg, off, fn, name) uint32_t fn(void);
+#include "music.glue"
+#include "musmpu.glue"
+#include "musadlib.glue"
+#undef GLUE
+
 #define HUGEPTR_SEG 0x0CDA
 /* sys/sprites.c */
 uint32_t sprites_spr_mode_abort(void);
@@ -399,6 +408,11 @@ const struct asm_glue asm_glues[] = {
     { 0x0CEC, 0x2AF0, sprtdy_blit, "_tdy_blit" },
     /* sys/sprblit.c */
     { 0x0CEC, 0x10E1, sprblit_ega_blit, "_ega_blit" },
+#define GLUE(seg, off, fn, name) { seg, off, fn, name },
+#include "music.glue"
+#include "musmpu.glue"
+#include "musadlib.glue"
+#undef GLUE
     { 0, 0, 0, 0 }
 };
 const int asm_nglues = (int)(sizeof asm_glues / sizeof asm_glues[0]) - 1;
