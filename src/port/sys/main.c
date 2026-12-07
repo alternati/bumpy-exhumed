@@ -77,6 +77,7 @@ void port_game_nulls(unsigned char *ds0, unsigned char *ivt)
 }
 
 int PORT_GAME_MAIN(int argc, char *argv[]);
+void textmode_scanout(uint8_t *pix, int *w, int *h, uint8_t rgb6[768]);   /* sys/textmode.c */
 
 /* Whether DIR holds NAME (any case: a folder copied from DOS is upper case), and the
    folder the program is in */
@@ -263,7 +264,7 @@ int main(int argc, char *argv[])
     sound_init(!cfg.hidden && !no_audio, wav);   /* the speaker, the OPL2 and the MPU-401; --no-audio; --audio-wav FILE */
     vga_window_init();          /* A000:0000 in the paragraph map: the emulated VGA (gfx/vga.c) */
     vga_set_mode(3);            /* as DOS starts a program: text mode */
-    hooks.scanout = vga_scanout;
+    hooks.scanout = textmode_scanout;   /* The text screen while a text mode is set (sys/textmode.c), else the VGA's */
     hooks.key = port_key;
     if (script) {               /* keys at set times, for tests (the runtime's sys/inscript.c) */
         if (inscript_load(script, port_key, NULL) != 0) return 2;

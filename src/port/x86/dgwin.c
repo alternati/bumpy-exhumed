@@ -160,11 +160,12 @@ uint32_t asm_divfault(uint16_t seg, uint16_t ip, unsigned len)
 /* The BIOS and DOS calls the translated modules make (int 10h: GFXMODE; int 21h: the start-up
    menus' text). What the game does not reach yet is logged once and skipped. */
 static uint8_t cur_row, cur_col;
+void textmode_mode(int mode), textmode_cursor(int row, int col), textmode_putc(int ch);   /* sys/textmode.c */
 uint32_t asm_int(uint8_t n)
 {
     static int said[256];
-    if (n == 0x10 && AH == 0x00) { vga_set_mode(AL & 0x7F); return 0; }
-    if (n == 0x10 && AH == 0x02) { cur_row = DH; cur_col = DL; return 0; }
+    if (n == 0x10 && AH == 0x00) { vga_set_mode(AL & 0x7F); textmode_mode(AL); return 0; }
+    if (n == 0x10 && AH == 0x02) { cur_row = DH; cur_col = DL; textmode_cursor(DH, DL); return 0; }
     if (n == 0x10 && AX == 0x1002) {       /* the 16 palette registers and the overscan from ES:DX */
         int i;
         for (i = 0; i < 17; i++) {
@@ -176,9 +177,9 @@ uint32_t asm_int(uint8_t n)
         vga_outb(0x3C0, 0x20);
         return 0;
     }
-    if (n == 0x21 && AH == 0x09) {         /* a '$' string at DS:DX: the start-up menus' text, to the log */
+    if (n == 0x21 && AH == 0x09) {         /* a '$' string at DS:DX: the start-up menus' text, to the window's text screen and the log */
         char line[128]; int i;
-        for (i = 0; i < 127 && rb(pDS, (uint16_t)(DX + i)) != '$'; i++) line[i] = (char)rb(pDS, (uint16_t)(DX + i));
+        for (i = 0; i < 127 && rb(pDS, (uint16_t)(DX + i)) != '$'; i++) { line[i] = (char)rb(pDS, (uint16_t)(DX + i)); textmode_putc((uint8_t)line[i]); }
         line[i] = 0;
         fprintf(stderr, PORT_NAME ": text %u,%u: %s\n", cur_row, cur_col, line);
         return 0;
