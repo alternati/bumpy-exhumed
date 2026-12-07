@@ -77,11 +77,14 @@ void port_key(uint8_t scancode);    /* sys/input.c */
 
 void pit_start(void);            /* the runtime's sys/pit.c: the BIOS clock an input script is timed by */
 
+void portlog_init(void);
+
 static int game_thread(void *arg)
 {
     char *args[2] = { "BUMPY.EXE", NULL };
 
     (void)arg;
+    portlog_init();             /* sys/portlog.c: BUMPY_PORTLOG (M5) */
     pit_start();
     fprintf(stderr, PORT_NAME ": running the game's main\n");
     PORT_GAME_MAIN(1, args);   /* void in the original: its return value is not used (portable.h, GAME_MAIN) */
