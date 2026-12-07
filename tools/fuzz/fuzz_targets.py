@@ -439,3 +439,23 @@ TARGETS += [
     T('blitstub_draw_page_set', 0x0000, 0x9410, 'near', lambda rng, k: _near_args(rng, _pick(rng, 0, 3) & 0xFFFF),
       regs=_BREGS, flags=(), what='draw_page_set(n): the frame at [bp+4] and the page chosen', stack=True),
 ]
+
+# ---- FARSTUBS (M7: hand-written C, src/port/sys/farstubs.c): the near stubs at 0000:97A4h.. --
+# The C's arguments on the stack after the return address (random words), DS = DGROUP. Each stub loads
+# them into registers (AL, AX/BX/CX/DX) and calls GFXTEXT's far routine (translated) with the original's
+# return address; compared: the registers, the stack bytes (BP pushed, CS:97xxh left below SP), DGROUP.
+_FREGS = ('eax', 'ebx', 'ecx', 'edx', 'esp', 'ds', 'es', 'esi', 'edi', 'ebp')
+TARGETS += [
+    T('farstubs_text_x_get', 0x0000, 0x97E5, 'near', g_gfxstub, regs=_FREGS, flags=(),
+      what='_text_x_get: no frame, a far call, AX back', stack=True),
+    T('farstubs_text_colors_set', 0x0000, 0x97C5, 'near', g_gfxstub, regs=_FREGS, flags=(),
+      what='_text_colors_set(fg, bg): AX, DX from [bp+4], [bp+6]', stack=True),
+    T('farstubs_text_goto', 0x0000, 0x9837, 'near', g_gfxstub, regs=_FREGS, flags=(),
+      what='_text_goto(x, y): AX, DX from [bp+4], [bp+6]', stack=True),
+    T('farstubs_text_window_set', 0x0000, 0x9821, 'near', g_gfxstub, regs=_FREGS, flags=(),
+      what='_text_window_set(l, t, r, b): AX, BX, CX, DX from [bp+4..0Ah]', stack=True),
+    T('farstubs_text_line_h_set', 0x0000, 0x9847, 'near', g_gfxstub, regs=_FREGS, flags=(),
+      what='_text_line_h_set(h): AL from [bp+4], AH kept', stack=True),
+    T('farstubs_text_page_set', 0x0000, 0x9814, 'near', g_gfxstub, regs=_FREGS, flags=(),
+      what='_text_page_set(n): BX from [bp+4]', stack=True),
+]

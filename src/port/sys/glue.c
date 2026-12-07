@@ -63,6 +63,26 @@ uint32_t blitstub_sprite_list_prep(void);
 uint32_t blitstub_flip_table_init(void);
 uint32_t blitstub_sprite_draw(void);
 
+/* sys/farstubs.c */
+uint32_t fars_sound_menu(void);
+uint32_t fars_key_test_far(void);
+uint32_t fars_kbd_flush_far(void);
+uint32_t fars_text_char_w(void);
+uint32_t fars_text_widest_char(void);
+uint32_t fars_text_colors_set(void);
+uint32_t fars_font_set(void);
+uint32_t fars_text_x_get(void);
+uint32_t fars_text_y_get(void);
+uint32_t fars_text_reset(void);
+uint32_t fars_text_putc(void);
+uint32_t fars_text_print(void);
+uint32_t fars_text_page_set(void);
+uint32_t fars_text_window_set(void);
+uint32_t fars_text_goto(void);
+uint32_t fars_text_line_h_set(void);
+uint32_t fars_text_str_w(void);
+uint32_t fars_vsync_wait(void);
+
 #define HUGEPTR_SEG 0x0CDA
 const struct asm_glue asm_glues[] = {
     { HUGEPTR_SEG, 0x0000, hugeptr_add,  "_farptr_add_far" },
@@ -114,6 +134,24 @@ const struct asm_glue asm_glues[] = {
     { 0x0000, 0x7BEA, gfxs_rect_queue_add, "_rect_queue_add" },
     { 0x0000, 0x7BFA, gfxs_key_test_retf, "_key_test_retf" },
     { 0x0000, 0x7BFE, gfxs_kbd_flush_retf, "_kbd_flush_retf" },
+    { 0x0000, 0x97A4, fars_sound_menu, "_sound_menu" },
+    { 0x0000, 0x97AA, fars_key_test_far, "_key_test_far" },
+    { 0x0000, 0x97AE, fars_kbd_flush_far, "_kbd_flush_far" },
+    { 0x0000, 0x97B2, fars_text_char_w, "_text_char_w" },
+    { 0x0000, 0x97BF, fars_text_widest_char, "_text_widest_char" },
+    { 0x0000, 0x97C5, fars_text_colors_set, "_text_colors_set" },
+    { 0x0000, 0x97D5, fars_font_set, "_font_set" },
+    { 0x0000, 0x97E5, fars_text_x_get, "_text_x_get" },
+    { 0x0000, 0x97EB, fars_text_y_get, "_text_y_get" },
+    { 0x0000, 0x97F1, fars_text_reset, "_text_reset" },
+    { 0x0000, 0x97F7, fars_text_putc, "_text_putc" },
+    { 0x0000, 0x9804, fars_text_print, "_text_print" },
+    { 0x0000, 0x9814, fars_text_page_set, "_text_page_set" },
+    { 0x0000, 0x9821, fars_text_window_set, "_text_window_set" },
+    { 0x0000, 0x9837, fars_text_goto, "_text_goto" },
+    { 0x0000, 0x9847, fars_text_line_h_set, "_text_line_h_set" },
+    { 0x0000, 0x9854, fars_text_str_w, "_text_str_w" },
+    { 0x0000, 0x9864, fars_vsync_wait, "_vsync_wait" },
     { 0, 0, 0, 0 }
 };
 const int asm_nglues = (int)(sizeof asm_glues / sizeof asm_glues[0]) - 1;
