@@ -245,17 +245,17 @@ def _mask(rng):
 
 def g_set_device(rng, k):
     r, mem = _near_args(rng, _mask(rng))
-    return r, mem + _spk_state(rng) + [_dg(_DG_MUSIC_STATE, _w(rng.choice((1, 1, 1, 0, 2))))]
+    return r, mem + _music_spk_state(rng) + [_dg(_DG_MUSIC_STATE, _w(rng.choice((1, 1, 1, 0, 2))))]
 
 
-def _spk_state(rng):
+def _music_spk_state(rng):
     """the speaker's gate and divisor as spk_tick may have left them"""
     return [_cs(0x83EE, bytes((rng.choice((0, 1, 0xFF)),))), _cs(0x83EF, _w(rng.getrandbits(16)))]
 
 
 def g_force_device(rng, k):
     r, mem = _near_args(rng, _mask(rng))
-    return r, mem + _spk_state(rng)
+    return r, mem + _music_spk_state(rng)
 
 
 # ---- music_playing, music_stop, song_ptr_norm ----------------------------------------------------

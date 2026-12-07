@@ -1898,6 +1898,12 @@ TARGETS += [
 # file's namespace (T, the helpers and constants above; it adds to TARGETS and REGIONS). An agent
 # writes its own part's file, so merging no longer edits this one (an earlier pass's merges each lost a
 # bracket or put a block inside a function here).
+# A part that rebinds a name already defined (another part's helper, or this file's) is refused:
+# the parts share one namespace (two parts' _spk_state, the later one won).
 for _part in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'parts', '*.py'))):
+    _before = {k: v for k, v in globals().items() if k not in ('TARGETS', 'REGIONS')}
     with open(_part) as _f:
         exec(compile(_f.read(), _part, 'exec'))
+    _clash = sorted(k for k, v in _before.items() if k in globals() and globals()[k] is not v and not k.startswith('_part') and k not in ('_f', '_before'))
+    if _clash:
+        raise SystemExit(f'fuzz_targets.py: {os.path.basename(_part)} rebinds {", ".join(_clash)}: prefix its own names')
