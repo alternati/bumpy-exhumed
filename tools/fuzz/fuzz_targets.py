@@ -184,6 +184,35 @@ TARGETS += [
 ]
 
 
+# SPEAKER as readable C (sys/speaker.c). _snd_noise, and the three tick handlers the starters
+# install on tick channel 2 (far, no arguments): their state is the cs: words at 9788h..97A2h, set here
+# with small counts so that every branch (a step due, a sweep ended, the effect over) is reached.
+_SPK_STATE = LOAD * 16 + 0x9788
+
+
+def g_snd_noise(rng, k):
+    return _near_args(rng, _pick(rng, 0, 8) & 0xFFFF, rng.getrandbits(16), rng.getrandbits(16))
+
+
+def g_spk_isr(rng, k):
+    r, mem = _near_args(rng)
+    w = [rng.choice((0, 1, 2, rng.randrange(0, 8), rng.getrandbits(16))) for _ in range(9)]
+    st = struct.pack('<9H', *w) + bytes([rng.choice((0, 1, rng.getrandbits(8)))]) + rng.randbytes(4)
+    st += struct.pack('<HH', rng.getrandbits(16), rng.getrandbits(16))
+    return r, mem + [(_SPK_STATE, st)]
+
+
+TARGETS += [
+    T('snd_noise', 0x0000, 0x956D, 'near', g_snd_noise, regs=_TREGS, flags=(), ports=True,
+      what='noise started: the channel, the state and its port writes'),
+    T('snd_noise_isr', 0x0000, 0x95B5, 'far', g_spk_isr, regs=_SREGS, flags=(), ports=True,
+      what='one noise tick: the state and the port writes'),
+    T('snd_sweep_isr', 0x0000, 0x9631, 'far', g_spk_isr, regs=_SREGS, flags=(), ports=True,
+      what='one tone-sweep tick: the state and the port writes'),
+    T('snd_nsweep_isr', 0x0000, 0x96C4, 'far', g_spk_isr, regs=_SREGS, flags=(), ports=True,
+      what='one noise-sweep tick: the state and the port writes'),
+]
+
 # MUSIC: music_silence dispatches on cs:music_dev_word (0 speaker, 4 MPU-401, 1 AdLib, else
 # nothing) to the device's notes-off routine. Every OUT is compared write for write; IN answers 0 on
 # both sides (the MPU-401 reads ready, the AdLib's delay reads return 0).

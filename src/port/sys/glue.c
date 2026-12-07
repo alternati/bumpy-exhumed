@@ -7,11 +7,37 @@
 
 uint32_t hugeptr_add(void), hugeptr_sub(void), hugeptr_norm(void);   /* sys/hugeptr.c */
 
+/* sys/speaker.c */
+uint32_t speaker_io_delay(void);
+uint32_t speaker_off_test(void);
+uint32_t speaker_spk_on(void);
+uint32_t speaker_spk_off(void);
+uint32_t speaker_priority_claim(void);
+uint32_t speaker_silence(void);
+uint32_t speaker_tone_sweep(void);
+uint32_t speaker_noise_sweep(void);
+uint32_t speaker_noise(void);
+uint32_t speaker_noise_isr(void);
+uint32_t speaker_sweep_isr(void);
+uint32_t speaker_nsweep_isr(void);
+
 #define HUGEPTR_SEG 0x0CDA
 const struct asm_glue asm_glues[] = {
     { HUGEPTR_SEG, 0x0000, hugeptr_add,  "_farptr_add_far" },
     { HUGEPTR_SEG, 0x0045, hugeptr_sub,  "_farptr_sub_far" },
     { HUGEPTR_SEG, 0x0089, hugeptr_norm, "_farptr_norm_far" },
+    { 0x0000, 0x9434, speaker_io_delay, "_snd_io_delay" },
+    { 0x0000, 0x9439, speaker_off_test, "_snd_off_test" },
+    { 0x0000, 0x9440, speaker_spk_on, "_snd_spk_on" },
+    { 0x0000, 0x9451, speaker_spk_off, "_snd_spk_off" },
+    { 0x0000, 0x945B, speaker_priority_claim, "_snd_priority_claim" },
+    { 0x0000, 0x946E, speaker_silence, "_snd_silence" },
+    { 0x0000, 0x9488, speaker_tone_sweep, "_snd_tone_sweep" },
+    { 0x0000, 0x9502, speaker_noise_sweep, "_snd_noise_sweep" },
+    { 0x0000, 0x956D, speaker_noise, "_snd_noise" },
+    { 0x0000, 0x95B5, speaker_noise_isr, "noise_isr" },
+    { 0x0000, 0x9631, speaker_sweep_isr, "sweep_isr" },
+    { 0x0000, 0x96C4, speaker_nsweep_isr, "nsweep_isr" },
     { 0, 0, 0, 0 }
 };
 const int asm_nglues = (int)(sizeof asm_glues / sizeof asm_glues[0]) - 1;
