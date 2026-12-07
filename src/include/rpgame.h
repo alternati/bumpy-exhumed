@@ -30,6 +30,7 @@ extern int16 the_bx_cur;
 extern int16 the_by_cur;
 extern int32 s_game_score_cur;
 extern unsigned char buf_board[194];
+extern uint16 rnd_value, rnd_mix_b, rnd_mix_c;   /* RANDOM.ASM (the port: sys/random.c) */
 
 void video_mode_set OLDSTYLE((unsigned char));   /* STARTUP.C */
 
@@ -63,13 +64,16 @@ static int16 rp_bumpy_w[2];
 
 /* The game's state in a dump: STAT, the small variables; BORD, the work copy of the level
    (buf_board, DS:A0E4). Both exist from the start, so there is no "level loaded" test. */
+/* The RAND section is the game's own generator (two of its three state words; the third
+   is STAT's last word), not Borland's rand seed, which BUMPY does not link. */
+#define RP_RAND_SEED()      ((uint32)rnd_value | (uint32)rnd_mix_b << 16)
 #define RP_LEVEL            1
 #define RP_DUMP(full, level, fb) { \
-    section("STAT", 16); \
+    section("STAT", 18); \
     dump_word(video_mode); dump_word(sound_dev); \
     dump_word(world_id); dump_word(the_stage); dump_word(cur_life_ball); \
     dump_word(the_bx_cur); dump_word(the_by_cur); \
-    dump_word(cell_ix | balldead << 8); \
+    dump_word(cell_ix | balldead << 8); dump_word(rnd_mix_c); \
     section("SCOR", 6); dump_dword(s_game_score_cur); dump_word(gameend); \
     section("BORD", 194); dump_bytes(buf_board, 194); \
     dump_rand(); dump_null(); dump_counts(); \

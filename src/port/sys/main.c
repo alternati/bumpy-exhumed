@@ -97,6 +97,10 @@ static int game_thread(void *arg)
 struct fileent { char *name; unsigned char drive; char pad; int32_t size; };   /* bumpy.h's, packed as the game's */
 #pragma pack(pop)
 extern struct fileent levelfiles[10], gamefiles[19];
+#pragma pack(push, 1)
+struct s_hs { char *name; uint32_t score; };                               /* bumpy.h's */
+#pragma pack(pop)
+extern struct s_hs hiscores[7];
 extern int16_t rp_request;              /* runtime/replay/replay.c */
 
 /* BUMPY_VGASTAT=MS: once, MS milliseconds of ticks in, how much of the emulated VGA is not zero */
@@ -169,6 +173,8 @@ int main(int argc, char *argv[])
         int k;
         for (k = 0; k < 10; k++) if (levelfiles[k].name) levelfiles[k].name = strdup(levelfiles[k].name);
         for (k = 0; k < 19; k++) if (gamefiles[k].name) gamefiles[k].name = strdup(gamefiles[k].name);
+        /* The high-score names too: name entry writes their letters */
+        for (k = 0; k < 7; k++) if (hiscores[k].name) hiscores[k].name = strdup(hiscores[k].name);
     }
     vga_window_init();          /* A000:0000 in the paragraph map: the emulated VGA (gfx/vga.c) */
     vga_set_mode(3);            /* as DOS starts a program: text mode */

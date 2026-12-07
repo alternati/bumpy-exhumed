@@ -1,0 +1,57 @@
+# tools/literalaudit.txt: each place a string literal reaches a char * in the game's C, as read.
+# file<TAB>the line<TAB>verdict. A place not here fails tools/literalaudit.py --check.
+src/game/GAME.C	{ "BIG JIM.", 5000000L },	WRITTEN: a high-score name; name entry writes its letters (HISCORE.C). The port gives hiscores names of its own (sys/main.c)
+src/game/GAME.C	{ "SUPER JO", 3000000L },	WRITTEN: a high-score name; name entry writes its letters (HISCORE.C). The port gives hiscores names of its own (sys/main.c)
+src/game/GAME.C	{ "STEVE...", 1000000L },	WRITTEN: a high-score name; name entry writes its letters (HISCORE.C). The port gives hiscores names of its own (sys/main.c)
+src/game/GAME.C	{ "WILIAM..", 200000L },	WRITTEN: a high-score name; name entry writes its letters (HISCORE.C). The port gives hiscores names of its own (sys/main.c)
+src/game/GAME.C	{ "JOHNNY..", 30000L },	WRITTEN: a high-score name; name entry writes its letters (HISCORE.C). The port gives hiscores names of its own (sys/main.c)
+src/game/GAME.C	{ "FRANK...", 4000L },	WRITTEN: a high-score name; name entry writes its letters (HISCORE.C). The port gives hiscores names of its own (sys/main.c)
+src/game/GAME.C	{ "MIKE....", 500L }	WRITTEN: a high-score name; name entry writes its letters (HISCORE.C). The port gives hiscores names of its own (sys/main.c)
+src/game/GAME.C	{ "BUMSPJEU.BIN", 0x61, 0, 90000L },	read only: a name of gamefiles (the port copies them all the same, sys/main.c)
+src/game/GAME.C	{ "MASKBUMP.VEC", 0x61, 0, 32099L },	read only: a name of gamefiles (the port copies them all the same, sys/main.c)
+src/game/GAME.C	{ "BUMPRESE.VEC", 0x61, 0, 32099L },	read only: a name of gamefiles (the port copies them all the same, sys/main.c)
+src/game/GAME.C	{ "SCORE.VEC", 0x61, 0, 32099L },	read only: a name of gamefiles (the port copies them all the same, sys/main.c)
+src/game/GAME.C	{ "BUMPY.BNK", 0x62, 0, 6748L },	read only: a name of gamefiles (the port copies them all the same, sys/main.c)
+src/game/GAME.C	{ "BUMPY.MID", 0x62, 0, 35141L },	read only: a name of gamefiles (the port copies them all the same, sys/main.c)
+src/game/GAME.C	{ " ", 0x7A, 0, 0L },	read only: a name of gamefiles (the port copies them all the same, sys/main.c)
+src/game/GAME.C	{ " ", 0x7A, 0, 0L },	read only: a name of gamefiles (the port copies them all the same, sys/main.c)
+src/game/GAME.C	{ "MONDE1.VEC", 0x61, 0, 32099L },	read only: a name of gamefiles (the port copies them all the same, sys/main.c)
+src/game/GAME.C	{ "MONDE2.VEC", 0x61, 0, 32099L },	read only: a name of gamefiles (the port copies them all the same, sys/main.c)
+src/game/GAME.C	{ "MONDE3.VEC", 0x61, 0, 32099L },	read only: a name of gamefiles (the port copies them all the same, sys/main.c)
+src/game/GAME.C	{ "MONDE4.VEC", 0x61, 0, 32099L },	read only: a name of gamefiles (the port copies them all the same, sys/main.c)
+src/game/GAME.C	{ "MONDE5.VEC", 0x61, 0, 32099L },	read only: a name of gamefiles (the port copies them all the same, sys/main.c)
+src/game/GAME.C	{ "MONDE6.VEC", 0x61, 0, 32099L },	read only: a name of gamefiles (the port copies them all the same, sys/main.c)
+src/game/GAME.C	{ "MONDE7.VEC", 0x61, 0, 32099L },	read only: a name of gamefiles (the port copies them all the same, sys/main.c)
+src/game/GAME.C	{ "MONDE8.VEC", 0x61, 0, 32099L },	read only: a name of gamefiles (the port copies them all the same, sys/main.c)
+src/game/GAME.C	{ "MONDE9.VEC", 0x61, 0, 32099L },	read only: a name of gamefiles (the port copies them all the same, sys/main.c)
+src/game/GAME.C	{ "DESSFIN.VEC", 0x62, 0, 32099L },	read only: a name of gamefiles (the port copies them all the same, sys/main.c)
+src/game/GAME.C	{ "TITRE.VEC", 0x62, 0, 32099L }	read only: a name of gamefiles (the port copies them all the same, sys/main.c)
+src/game/GAME.C	char *msg[1] = { "YOUR PASSWORD" };	read only: drawn by text_print (GFXTEXT.ASM reads it) or as sprite letters
+src/game/GAME.C	char *m1[1] = { "ENTER YOUR PASSWORD" };	read only: drawn by text_print (GFXTEXT.ASM reads it) or as sprite letters
+src/game/GAME.C	char *m2[1] = { " PASSWORD OK  " };	read only: drawn by text_print (GFXTEXT.ASM reads it) or as sprite letters
+src/game/GAME.C	char *m3[1] = { "PASSWORD ERROR" };	read only: drawn by text_print (GFXTEXT.ASM reads it) or as sprite letters
+src/game/GAME.C	char *msg[1] = { "GAME OVER" };	read only: drawn by text_print (GFXTEXT.ASM reads it) or as sprite letters
+src/game/GAME.C	text_at("Enter the platform number", 0x54, 0x87);	read only: drawn by text_print (GFXTEXT.ASM reads it) or as sprite letters
+src/game/GAME.C	text_at("    ", 0x98, 0x96);	read only: drawn by text_print (GFXTEXT.ASM reads it) or as sprite letters
+src/game/GAME.C	text_at("    ", 0x98, 0x96);	read only: drawn by text_print (GFXTEXT.ASM reads it) or as sprite letters
+src/game/GAME.C	text_at("ERROR", 0x8C, 0xA8);	read only: drawn by text_print (GFXTEXT.ASM reads it) or as sprite letters
+src/game/STARTUP.C	{ "D1.PAV", 'b', 0, 0x7806L },	WRITTEN in three: world_load puts the world's digit into the names of levelfiles 0, 1 and 8. The port gives levelfiles names of its own (sys/main.c)
+src/game/STARTUP.C	{ "D1.DEC", 'b', 0, 0x2F96L },	WRITTEN in three: world_load puts the world's digit into the names of levelfiles 0, 1 and 8. The port gives levelfiles names of its own (sys/main.c)
+src/game/STARTUP.C	{ "SPRITE  .BIN", 'a', 0, 0xBB8L },	WRITTEN in three: world_load puts the world's digit into the names of levelfiles 0, 1 and 8. The port gives levelfiles names of its own (sys/main.c)
+src/game/STARTUP.C	{ "GRILLE  .VEC", 'a', 0, 0x7D63L },	WRITTEN in three: world_load puts the world's digit into the names of levelfiles 0, 1 and 8. The port gives levelfiles names of its own (sys/main.c)
+src/game/STARTUP.C	{ "DDFNT2  .CAR", 'a', 0, 0x7C3L },	WRITTEN in three: world_load puts the world's digit into the names of levelfiles 0, 1 and 8. The port gives levelfiles names of its own (sys/main.c)
+src/game/STARTUP.C	{ "BUMPYOBJ.VEC", 'a', 0, 0x7D63L },	WRITTEN in three: world_load puts the world's digit into the names of levelfiles 0, 1 and 8. The port gives levelfiles names of its own (sys/main.c)
+src/game/STARTUP.C	{ "BUMPYSPR.BIN", 'a', 0, 0x80E8L },	WRITTEN in three: world_load puts the world's digit into the names of levelfiles 0, 1 and 8. The port gives levelfiles names of its own (sys/main.c)
+src/game/STARTUP.C	{ "GRILLOBJ.VEC", 'a', 0, 0x7D63L },	WRITTEN in three: world_load puts the world's digit into the names of levelfiles 0, 1 and 8. The port gives levelfiles names of its own (sys/main.c)
+src/game/STARTUP.C	{ "D1.BUM", 'b', 0, 0xB60L },	WRITTEN in three: world_load puts the world's digit into the names of levelfiles 0, 1 and 8. The port gives levelfiles names of its own (sys/main.c)
+src/game/STARTUP.C	{ "FLECHE.BIN", 'a', 0, 0x898L }	WRITTEN in three: world_load puts the world's digit into the names of levelfiles 0, 1 and 8. The port gives levelfiles names of its own (sys/main.c)
+src/game/STARTUP.C	text_at_cell("INSERT THE OTHER DISK AND PRESS A KEY !", 3, 20);	read only: drawn by text_print (GFXTEXT.ASM reads it) or as sprite letters
+src/game/STARTUP.C	text_at("OVER FLOW !", x, y);	read only: drawn by text_print (GFXTEXT.ASM reads it) or as sprite letters
+src/game/STEPS.C	"ACCESS",	read only: a password, compared and drawn
+src/game/STEPS.C	"BUTTON",	read only: a password, compared and drawn
+src/game/STEPS.C	"ISLAND",	read only: a password, compared and drawn
+src/game/STEPS.C	"PRETTY",	read only: a password, compared and drawn
+src/game/STEPS.C	"WINNER",	read only: a password, compared and drawn
+src/game/STEPS.C	"ZOMBIE",	read only: a password, compared and drawn
+src/game/STEPS.C	"LOVELY",	read only: a password, compared and drawn
+src/game/STEPS.C	"SYSTEM"	read only: a password, compared and drawn

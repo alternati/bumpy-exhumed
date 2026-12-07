@@ -122,3 +122,12 @@ int file_open(int idx, int mode)
     }
     return r;
 }
+
+/* Int 10h AH=0 in DOS (DISKIO.C): main sets text mode 3 at exit, and so does a replay's end
+   (rpgame.h's RP_SHUTDOWN). The emulated card's mode set, as the translated assembly's
+   int 10h does it (x86/dgwin.c). */
+void vga_set_mode(int m);
+void video_mode_set(unsigned char mode)
+{
+    vga_set_mode(mode & 0x7F);
+}
