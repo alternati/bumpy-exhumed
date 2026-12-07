@@ -154,6 +154,9 @@ _sndplay = ["w:15000", "k:Space", "w:6000", "h:Enter,300", "w:8000", "s:map", "h
 adlib = ["@_menus_adlib", "@_sndplay"]
 mpu = ["@_menus_mpu", "@_sndplay"]
 
+# Session 10, the AdLib (F7) and 45 s on the title screen, for its music; then the menu
+titlemusic = ["@_menus_adlib", "w:15000", "s:title", "w:45000", "s:title2", "k:Space", "w:6000", "s:menu", "h:F12,2000", "w:2000"]
+
 [asm2c]
 # tools/asm2c.py (docs/PORT.md, M4): the spec and outputs live in src/port, never in Exhume
 spec = "src/port/asm2c_spec.py"
@@ -163,3 +166,26 @@ spec = "src/port/asm2c_spec.py"
 targets = "tools/fuzz/fuzz_targets.py"
 host_glue = "tools/fuzz/fuzzhost-bumpy.c"
 main = "sys/main.c"
+
+[test]
+# `make test`, what the pre-push hook runs (make hooks HOOK="make test";
+# local only: this repository has no remote and none is added). No emulator in the fast tier.
+fast = [
+    ["the gate", "make check"],
+    ["port build", "{python} {exhume}/tools/portbuild.py --config {config}"],
+    ["fuzzing, quick", "{python} {exhume}/tools/fuzzasm.py --config {config}", "port build"],
+    ["sessions against the goldens", "sh tests/portverify.sh", "port build"],
+    ["host hazard audits", "sh tests/hostaudit.sh"],
+    ["the black box", "sh tests/blackbox.sh", "port build"],
+]
+full = [
+    ["the gate", "make check"],
+    ["port build", "{python} {exhume}/tools/portbuild.py --config {config}"],
+    ["goldens from DOS, twice each", "{python} {exhume}/tools/replay.py --config {config} golden all -j 6"],
+    ["sessions against the goldens", "sh tests/portverify.sh", "port build"],
+    ["sessions under ASan and UBSan", "sh tests/portasan.sh"],
+    ["sound devices, write for write", "sh tests/portsound.sh", "port build"],
+    ["fuzzing, deep", "{python} {exhume}/tools/fuzzasm.py --config {config} --deep", "port build"],
+    ["host hazard audits", "sh tests/hostaudit.sh"],
+    ["the black box", "sh tests/blackbox.sh", "port build"],
+]

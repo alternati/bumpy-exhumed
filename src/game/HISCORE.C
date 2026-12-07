@@ -137,6 +137,8 @@ void hiscore_name_enter(unsigned char row)
     /* The name is edited in place in the table's row (eight places, starting from A). ch is the sprite of
        the letter under the cursor, character + 175h, as in password_input, which this function repeats
        almost line for line. */
+    STACK_JUNK_SET(blink, 0);   /* Read before it is set, below. Nothing
+                                   under Turbo C; 0 in the replay build and the port, so both blink alike */
     pos = 0;
     recptr = &hiscores[row];
     ch = 0x1B6;

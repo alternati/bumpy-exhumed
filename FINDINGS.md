@@ -28,6 +28,9 @@ can be reached; the rest is listed so that nobody "fixes" it by accident and cha
   so the stray bit never shows (read, not run on a card; a port's DAC must keep the low 6 bits).
 - The mouse is initialised (`mouse_init`, STARTUP.C) and never read: the readers of MOUSE.ASM have no
   caller.
+- `hiscore_name_enter` (HISCORE.C) increments its local `blink` before any store: the name entry's
+  cursor blinks from whatever the stack held, so its first blink comes at an arbitrary frame (found by
+  clang's analyzer). The bytes are kept; off DOS `STACK_JUNK_SET(blink, 0)` starts it at 0.
 
 ## Recovered rules (see src/game/README.md for the tables)
 

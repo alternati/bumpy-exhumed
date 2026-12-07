@@ -128,8 +128,28 @@ void timer_poll(void)
     while (n-- > 0) { timer_tick(); done++; }
 }
 
+/* The title's music. title_music (GAME.C) waits in a loop of music_playing and joy_test
+   with no frame wait, so under record or replay, where the ticks go by the frame, its tune never
+   moved (sessions 8 and 10 gave the same AdLib writes). Under record or replay one tick is run
+   every MUSIC_POLLS_PER_TICK calls of music_playing: session 10's recording has 2,443,248 polls
+   (one music_playing and one joy_test a turn) in its 60 s on the title, 41 turns a 500 Hz tick on
+   the machine it was recorded on. The replay DOS build does the same with RPSOUND
+   (src/replay/RPSOUND.C's rp_music_playing). Plain play: the host's clock, as before. */
+#define MUSIC_POLLS_PER_TICK 41
+void timer_music_poll(void)
+{
+    static unsigned polls;
+    if (!timer_session) { timer_poll(); return; }
+    if (installed && ++polls >= MUSIC_POLLS_PER_TICK) { polls = 0; timer_tick(); }
+}
+
+void port_pause_wait(void);         /* the runtime's sys/pit.c */
+
 void timer_frame(void)
 {
+    port_pause_wait();              /* The frame wait is BUMPY's clock read: a pause waits here, and an
+                                       input script's "fault" event (the black box's check) faults here, on
+                                       the game's thread */
     if (!installed) return;
     if (timer_session) {
         frame_acc += TICK_BASE_HZ;

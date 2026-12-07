@@ -4,6 +4,8 @@
 # -fsanitize=array-bounds (portbuild.py --debug --sanitize address,array-bounds, build/port-debug):
 # no report, and every dump identical with the normal build's replay. No emulator (the fast set).
 # Then a deliberately wrong index (PATHSTEP's flat index taken out) is reported.
+# The sanitizers are address and undefined (all of UBSan: null, bounds, shifts, alignment,
+# signed overflow; array-bounds is part of it), so this control is the UBSan run too.
 PY=${PY:-${EXHUME:-$HOME/Exhume}/.venv/bin/python}
 EX=${EXHUME:-$HOME/Exhume}
 export CC=${CC:-clang}
@@ -14,7 +16,7 @@ if [ ! -f build/libs/lib/pkgconfig/sdl3.pc ]; then
     mkdir -p build; ln -s "$L" build/libs
 fi
 $PY $EX/tools/portbuild.py > $T/build.log 2>&1 || { echo "FAIL  portasan: the port does not build: $(grep -v warning $T/build.log | tail -1)"; exit 1; }
-$PY $EX/tools/portbuild.py --debug --sanitize address,array-bounds > $T/build-debug.log 2>&1 \
+$PY $EX/tools/portbuild.py --debug --sanitize address,undefined > $T/build-debug.log 2>&1 \
     || { echo "FAIL  portasan: the sanitizer build: $(grep -v warning $T/build-debug.log | tail -1)"; exit 1; }
 R=$(pwd)
 run() {  # run EXE DIR REC
@@ -30,7 +32,7 @@ for REC in sessions/*/RECORD.OUT; do
     k=$(grep -c 'ERROR: AddressSanitizer\|runtime error' $T/$s/asan/run.log)
     [ "$k" = 0 ] || { echo "FAIL  portasan: $s: $(grep -m1 'ERROR: AddressSanitizer\|runtime error' $T/$s/asan/run.log | cut -c1-200)"; exit 1; }
     o=$($PY $EX/tools/replay.py compare $T/$s/plain $T/$s/asan --same-build 2>&1 | tail -1)
-    [ "$o" = identical ] && echo "ok    portasan: $s: no AddressSanitizer or array-bounds report, dumps identical with the normal build" \
+    [ "$o" = identical ] && echo "ok    portasan: $s: no AddressSanitizer or UBSan report, dumps identical with the normal build" \
         || { echo "FAIL  portasan: $s: $o"; exit 1; }
     n=$((n + 1))
 done

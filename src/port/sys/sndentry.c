@@ -26,7 +26,7 @@ void snd_noise_sweep(int a, int b, int c, int d, int e, int f)
 int music_detect(void) { return call(0x88E5, 0); }
 void music_set_device(int dev) { w(dev); call(0x891E, 1); }
 void music_play(void *song, void *bank, int n) { w(n); p(bank); p(song); call(0x8977, 5); }
-void timer_poll(void);   /* sys/timer.c: plain play's ticks, by the clock */
-int music_playing(void) { timer_poll(); return call(0x8999, 0); }
+void timer_music_poll(void);   /* sys/timer.c: plain play's ticks, by the clock; a session's, by the polls */
+int music_playing(void) { timer_music_poll(); return call(0x8999, 0); }
 void music_stop(void) { call(0x89A8, 0); }
 void midi_drum_on(int a, int b) { w(b); w(a); call(0x8A07, 2); }

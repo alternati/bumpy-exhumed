@@ -35,6 +35,7 @@
 #undef music_detect
 #undef music_set_device
 #undef music_play
+#undef music_playing
 #undef music_stop
 #undef midi_drum_on
 
@@ -165,6 +166,15 @@ void rp_music_play(void *s, void *b, int n)
 {
     if (!active()) { music_play(s, b, n); return; }
     TF_ON(); music_play(s, b, n); TF_OFF(); flush();
+}
+/* title_music (GAME.C) waits on music_playing with no frame wait, so the tune never moved
+   with the ticks by the frame alone. One tick every 41 calls, as the port's timer_music_poll does
+   (src/port/sys/timer.c, where the number is explained). */
+int rp_music_playing(void)
+{
+    static unsigned polls;
+    if (active() && installed && ++polls >= 41) { polls = 0; tick(); flush(); }
+    return music_playing();
 }
 void rp_music_stop(void)
 {

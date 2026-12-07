@@ -13,4 +13,11 @@
 #define PORT_GAME_FOLDER "BUMPY"    /* the folder that holds it in an install (sys/gamedir.c) */
 #define PORT_DATA_ENV "BUMPY_DATA"  /* the game's folder, as src/port/diskio.c reads it */
 
+/* The black box (Exhume's runtime/port/sys/blackbox.c; docs/PORT.md, M6): every player's
+   session is recorded to HOME/recordings/YYYYMMDD-HHMMSS/RECORD.OUT, the newest five kept. BUMPY keeps
+   no file of its own in the home directory (it writes none: no saved games, no configuration), so
+   nothing is staged: the one name below never exists there. */
+#define PORT_BLACKBOX 1
+#define BLACKBOX_STAGE "BUMPY-STAGES-NOTHING"
+
 #endif

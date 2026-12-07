@@ -157,7 +157,7 @@ verify:
 	@$(PORT)/replay.py --config exhume.toml verify all
 
 blackbox:
-	@$(PORT)/blackboxcheck.py --config exhume.toml
+	@sh tests/blackbox.sh
 
 golden:
 	@$(PORT)/replay.py --config exhume.toml golden all

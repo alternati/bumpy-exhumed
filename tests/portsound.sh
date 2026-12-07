@@ -15,7 +15,7 @@ if [ ! -f build/port/bumpyport ] || [ -n "$(find src/port src/game src/include -
     $PY $EX/tools/portbuild.py > $T/portbuild.log 2>&1 || { echo "FAIL  portsound: the port does not build: $(grep -v warning $T/portbuild.log | tail -1)"; exit 1; }
 fi
 R=$(pwd)
-# Sessions 7 (speaker), 8 (AdLib) and 9 (MPU-401), side by side; every device's writes must be
+# Sessions 7 (speaker), 8 (AdLib) and 9 (MPU-401), side by side, and an earlier pass: session 10 (the title's music on the AdLib, 60 s of it); every device's writes must be
 # identical (the port has an OPL2 and an MPU-401 now: src/port/sys/sound.c)
 one() {
     s=$1; D=$T/$s; REC=sessions/$s/RECORD.OUT; mkdir -p $D/dos $D/port
@@ -33,9 +33,9 @@ one() {
       [ "$(echo "$o" | tail -1)" = identical ] && echo "ok    portsound: $s in DOS (ticking as the port) and in the port: $k dumps identical; port writes identical, write for write: $(echo "$o" | grep -v '^identical' | sed 's/: identical,/ /' | tr '\n' ';' | sed 's/;$//; s/;/; /g')" \
           || echo "FAIL  portsound: $s: $(echo "$o" | tr '\n' ' ')"; } > $D/result
 }
-for s in s7 s8 s9; do one $s & done
+for s in s7 s8 s9 s10; do one $s & done
 wait
-for s in s7 s8 s9; do
+for s in s7 s8 s9 s10; do
     r=$(cat $T/$s/result 2>/dev/null); echo "${r:-FAIL  portsound: $s: no result}"
     case "$r" in ok*) ;; *) exit 1;; esac
 done

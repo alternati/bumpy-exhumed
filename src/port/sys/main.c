@@ -79,6 +79,8 @@ void port_key(uint8_t scancode);    /* sys/input.c */
 void pit_start(void);            /* the runtime's sys/pit.c: the BIOS clock an input script is timed by */
 
 void portlog_init(void);
+int port_blackbox_start(const char *home);   /* the runtime's sys/blackbox.c */
+void port_blackbox_close(int crashed);
 extern int timer_session;
 void sound_init(int device, const char *wav);   /* sys/sound.c (M5) */
 
@@ -97,7 +99,7 @@ static int game_thread(void *arg)
 
 /* Options: -v trace; --hidden no visible window; --exit-on-halt end at a stub (status 3);
    --exit-after MS; --exe PATH the user's BUMPY.EXE; --input-script FILE; --shot PATH (with --shot-after MS, default 1000): the screen as a PNG;
-   --no-audio: no audio device; --audio-wav FILE: everything rendered, as a WAV (works with --hidden). */
+   --no-recording: no black box; --no-audio: no audio device; --audio-wav FILE: everything rendered, as a WAV (works with --hidden). */
 #include "asmgame.h"
 #include "sys/inscript.h"
 #pragma pack(push, 1)
@@ -153,7 +155,7 @@ int main(int argc, char *argv[])
     const char *exe = getenv("BUMPY_EXE");
     char exebuf[1024];
     const char *script = NULL;
-    int rp_mode = 0, no_audio = 0;
+    int rp_mode = 0, no_audio = 0, no_recording = 0;
     const char *wav = NULL, *rec = NULL, *home = NULL;
 
     memset(&cfg, 0, sizeof cfg); memset(&hooks, 0, sizeof hooks);
@@ -166,6 +168,7 @@ int main(int argc, char *argv[])
         else if (!strcmp(argv[i], "--shot") && i + 1 < argc) { cfg.screenshot_path = argv[++i]; if (!cfg.screenshot_after_ms) cfg.screenshot_after_ms = 1000; }
         else if (!strcmp(argv[i], "--exe") && i + 1 < argc) exe = argv[++i];
         else if (!strcmp(argv[i], "--no-audio")) no_audio = 1;
+        else if (!strcmp(argv[i], "--no-recording")) no_recording = 1;
         else if (!strcmp(argv[i], "--audio-wav") && i + 1 < argc) wav = argv[++i];
         else if (!strcmp(argv[i], "--record")) rp_mode = 1;
         else if (!strcmp(argv[i], "--replay")) {    /* --replay: REPLAY.IN in the current directory; --replay FILE (Exhume's replay.py): that file */
@@ -214,5 +217,16 @@ int main(int argc, char *argv[])
                                            STATE.OUT in the current directory, as in DOS */
     if (rp_mode) plat_files_init(".", ".");   /* replay.c's files go through the runtime's file layer; the game's own
                                            files do not (diskio.c, $BUMPY_DATA) */
-    return plat_run(&cfg, &hooks, game_thread, NULL);
+    /* The black box: a player's run (a window; neither --record nor --replay; not --no-recording)
+       records its session under the home directory (--home, else the current directory):
+       recordings/YYYYMMDD-HHMMSS/RECORD.OUT. BUMPY_BLACKBOX=1 turns it on for a hidden run (a test). */
+    if (!rp_mode && !no_recording && (!cfg.hidden || getenv("BUMPY_BLACKBOX"))) {
+        plat_files_init(".", ".");
+        if (port_blackbox_start(".") != 0) fprintf(stderr, PORT_NAME ": the black box could not start; this session is not recorded\n");
+    }
+    {
+        int rc = plat_run(&cfg, &hooks, game_thread, NULL);
+        port_blackbox_close(0);         /* the recording's last runs, when the window closed with the game still running */
+        return rc;
+    }
 }

@@ -53,6 +53,7 @@
 #define music_detect      rp_music_detect
 #define music_set_device  rp_music_set_device
 #define music_play        rp_music_play
+#define music_playing     rp_music_playing   /* The title's music ticks by its polls */
 #define music_stop        rp_music_stop
 #define midi_drum_on      rp_midi_drum_on
 #endif

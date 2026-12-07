@@ -1,0 +1,24 @@
+{
+ "format": 1,
+ "session": "titlemusic",
+ "recording": {
+  "path": "tests/replay/titlemusic.rec",
+  "sha256": "4e3dbb1aea91bb58ee81dd65fcaca423a18401b940b7fee588c576271a5f10ff"
+ },
+ "cfg": null,
+ "stage": null,
+ "replay_build": {
+  "exe_sha256": "01e46bc1307883d83dbf98ac7d9aa1d492bafe753388a6c9ca8d3da8cf1a8dbf"
+ },
+ "dos": {
+  "backend": "dosbox-x",
+  "runs": 2,
+  "identical": true
+ },
+ "digest": "BLAKE2b-64 of each section as DOS and the port are compared (tools/golden.py, canon)",
+ "saves": {},
+ "checkpoints": [
+  {"i":0,"ck":[1,1,4,0],"secs":{"STAT":"4bd2644d7d0d73dc","SCOR":"3346a0d3f9b3a626","BORD":"5b1ed539599147bb","RAND":"4e842f2f50cc089e","CNTS":"968c1d3141bf86fd","PAL":"7ff2c52f384eeffe","CRTC":"bc4f5e49efaf1796","VGA":"d981f2b25e767de5"},"png":"ck0000.png"},
+  {"i":1,"ck":[4,0,2443250,0],"secs":{"STAT":"bc3cd9165d9bcb51","SCOR":"3346a0d3f9b3a626","BORD":"5b1ed539599147bb","RAND":"4e842f2f50cc089e","CNTS":"34c790796be35be7","PAL":"cb38ffbd8557abca","CRTC":"368e35238e9d4c9b","VGA":"30231b165e4279ef"},"png":"ck0001.png"}
+ ]
+}
