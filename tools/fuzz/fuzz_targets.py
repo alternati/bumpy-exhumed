@@ -143,6 +143,8 @@ def g_timeout_set(rng, k): return _near_args(rng, _pick(rng, 0, 4) & 0xFFFF, rng
 def g_timeout_cancel(rng, k): return _near_args(rng, _pick(rng, 0, 4) & 0xFFFF)
 
 
+# SPRITES keeps its blit variables in its code segment (CODE_SPRITES in the port, outside the regions)
+_SPRSEG = [((0x0CEC + LOAD) * 16, (0x0CEC + LOAD) * 16 + 0x10000)]
 _TREGS = ('eax', 'ebx', 'ecx', 'edx', 'esp', 'ds', 'es', 'esi', 'edi', 'ebp')
 TARGETS += [
     T('tick_chan_start', 0x0000, 0x7DF9, 'near', g_chan_start, regs=_TREGS, flags=(), what='a tick channel set (BX, AX, DX:CX): the table and AX'),
@@ -765,4 +767,155 @@ TARGETS += [
       what='_rect_queue_add_far (EGA): the entry scaled and stored, the count'),
     T('gfxmode_palette_store_far', GFX, 0x01E1, 'far', g_gm_far, port='farmode1', regs=_GM, stack=True,
       what='_palette_store_far (EGA): the table call, _palette_store_ega\'s copy'),
+]
+
+# ---- GFXTEXT (M7: hand-written C, src/port/sys/gfxtext.c): the text renderer at 0AB9:12B0h.. -------
+# A random font at SCRATCH:1000h (first..last characters, baseline, height, spacing, the big-endian
+# glyph table, glyphs of width 0-16 and up to 16 rows), _text_font pointed at it (DGROUP:68A2h,
+# DGROUP's own bytes, as are the pen, the window, the page and the colour planes, all set at random
+# here). Strings at SCRATCH:0100h. The draw targets run with _video_mode 1 (farmode1) and the two
+# screen pages at SCRATCH:8000h and SCRATCH:A000h, so _blit_desc_draw_far (SPRITES, translated)
+# draws into plain memory on both sides. Compared: the registers, the flags where the routine leaves
+# them, the stack below SP (the internal calls' return addresses), DGROUP and the scratch bytes.
+_FONT = 0x1000
+_STR = 0x0100
+_DG_TEXT_FONT = 0x68A2
+_DG_TEXT_PLANES = 0x68A6
+_DG_TEXT_WIN = 0x6936
+
+
+def _font(rng):
+    first = rng.choice((0x20, 0x00, rng.randrange(0, 200)))
+    n = rng.choice((1, 2, rng.randrange(1, 40)))
+    height = rng.choice((8, rng.randrange(1, 15)))
+    hdr = bytes((first, first + n, rng.randrange(0, 12), height, rng.choice((0, 1, rng.randrange(0, 8))), 0))
+    glyphs = b''
+    table = b''
+    base = 6 + 2 * n
+    for _ in range(n):
+        table += struct.pack('>H', base + len(glyphs))
+        w = rng.choice((0, 8, 16, rng.randrange(0, 17), rng.randrange(1, 17)))
+        rows = rng.randrange(0, height + 1)
+        top = rng.randrange(0, height - rows + 1)
+        glyphs += bytes((w, rows, top)) + bytes(rng.getrandbits(8) for _ in range(rows * ((w + 7) // 8 or 1)))
+    return first, n, hdr + table + glyphs
+
+
+def _text_state(rng):
+    """the pen, the clip window, the line height, the page (0 or 1), the colour planes"""
+    planes = bytes(rng.choice((0, 0xFF, 0xFF, rng.getrandbits(8))) for _ in range(8))
+    win = (rng.choice((0, 0, 0, rng.randrange(0, 160))), rng.choice((0, 0, 0, rng.randrange(0, 100))),
+           rng.choice((0x13F, 0x13F, 0x13F, rng.randrange(0, 330))), rng.choice((0xC7, 0xC7, 0xC7, rng.randrange(0, 210))))
+    st = struct.pack('<hhhhHHHH', *win, rng.getrandbits(16), rng.randrange(0, 2),
+                     rng.choice((rng.randrange(0, 300), rng.randrange(0, 300), rng.randrange(-20, 0) & 0xFFFF, 0xFC)),
+                     rng.choice((rng.randrange(12, 185), rng.randrange(12, 185), rng.randrange(0, 210), rng.randrange(0, 30))))
+    return [(DGROUP * 16 + _DG_TEXT_PLANES, planes), (DGROUP * 16 + _DG_TEXT_WIN, st)]
+
+
+def _text_case(rng, string=False):
+    r = base_regs(rng)
+    first, n, font = _font(rng)
+    mem = [(SCRATCH * 16 + _FONT, font),
+           (DGROUP * 16 + _DG_TEXT_FONT, struct.pack('<HH', _FONT, SCRATCH)),
+           (DGROUP * 16 + _SCREEN_PAGES, struct.pack('<HHHH', 0x8000, SCRATCH, 0xA000, SCRATCH)),
+           (SCRATCH * 16 + 0x8000, bytes(rng.getrandbits(8) for _ in range(0x4000))),
+           (DGROUP * 16 + VIDEO_MODE, b'\x01\x00')] + _text_state(rng)
+    ch = first + rng.randrange(0, n + 1) if rng.randrange(4) else rng.getrandbits(8)
+    r['eax'] = (r['eax'] & ~0xFF) | (ch & 0xFF)
+    if string:
+        s = bytes((first + rng.randrange(0, n + 1)) & 0xFF or 1 for _ in range(rng.randrange(0, 12))) + b'\0'
+        mem.append((SCRATCH * 16 + _STR, s))
+        r['edx'] = SCRATCH; r['eax'] = _STR
+    return r, mem
+
+
+def g_text_char(rng, k): return _text_case(rng)
+def g_text_str(rng, k): return _text_case(rng, string=True)
+
+
+def g_text_colors(rng, k):
+    r, mem = _text_case(rng)
+    r['eax'] = rng.choice((rng.getrandbits(32), rng.randrange(0, 16)))
+    r['edx'] = rng.choice((rng.getrandbits(32), rng.randrange(0, 16)))
+    return r, mem
+
+
+def g_text_font_set(rng, k):
+    r, mem = _text_case(rng)
+    r['edx'] = SCRATCH; r['eax'] = _FONT
+    return r, mem
+
+
+def g_text_clip(rng, k):
+    """_text_clip_test: DS = DGROUP, AX, DX, BH, BL at the window's edges"""
+    r, mem = _text_case(rng)
+    r['ds'] = DGROUP
+    r['eax'] = rng.choice((rng.getrandbits(16), rng.randrange(0, 330), 0x00F8, 0x7FFF, 0x8000))
+    r['edx'] = rng.choice((rng.getrandbits(16), rng.randrange(0, 210), 0x00FE))
+    r['ebx'] = rng.getrandbits(16)
+    if rng.randrange(2):                        # A box ending on the window's edge, +-1
+        x0, y0, x1, y1 = struct.unpack('<hhhh', dict(mem)[DGROUP * 16 + _DG_TEXT_WIN][:8])
+        w, h = rng.randrange(1, 33), rng.randrange(1, 33)
+        r['ebx'] = (w << 8) | h
+        r['eax'] = (x1 - w + 1 + rng.choice((-1, 0, 0, 1)) if rng.randrange(2) else x0 + rng.choice((-1, 0, 1))) & 0xFFFF
+        r['edx'] = (y1 - h + 1 + rng.choice((-1, 0, 0, 1)) if rng.randrange(2) else y0 + rng.choice((-1, 0, 1))) & 0xFFFF
+    return r, mem
+
+
+def g_text_planes(rng, k):
+    """_text_color_to_planes: AX a colour, DS:SI four bytes in the scratch segment"""
+    r = base_regs(rng)
+    r['esi'] = rng.randrange(0, 0x100)
+    return r, []
+
+
+def g_text_edge(rng, k):
+    """_text_glyph_edge_mask: ES:DI a buffer in the scratch segment, CL width, BH advance, BL rows"""
+    r = base_regs(rng)
+    r['edi'] = 0x2000
+    r['ecx'] = (r['ecx'] & ~0xFF) | rng.randrange(0, 17)
+    r['ebx'] = (r['ebx'] & ~0xFFFF) | rng.getrandbits(8) << 8 | rng.choice((0, 1, rng.randrange(0, 17)))
+    return r, [(SCRATCH * 16 + 0x2000, bytes(rng.getrandbits(8) for _ in range(0x100)))]
+
+
+def g_text_buf_clear(rng, k):
+    r, mem = _text_case(rng)
+    r['ds'] = DGROUP
+    return r, mem
+
+
+def g_text_glyph_ptr(rng, k):
+    r, mem = _text_case(rng)
+    r['es'] = SCRATCH; r['edi'] = _FONT
+    return r, mem
+
+
+_TREGS = ('eax', 'ebx', 'ecx', 'edx', 'esp', 'ds', 'es', 'esi', 'edi', 'ebp')
+TARGETS += [
+    T('gfxtext_char_w', GFX, 0x12B0, 'far', g_text_char, regs=_TREGS, stack=True,
+      what='_text_char_w_far: the advance of AL (no range check)'),
+    T('gfxtext_widest_char', GFX, 0x12D5, 'far', g_text_char, regs=_TREGS, stack=True,
+      what='_text_widest_char_far: the widest character, first..last'),
+    T('gfxtext_str_w', GFX, 0x146B, 'far', g_text_str, regs=_TREGS, stack=True,
+      what='_text_str_w_far: the sum of a string\'s advances'),
+    T('gfxtext_font_set', GFX, 0x132B, 'far', g_text_font_set, regs=_TREGS, stack=True,
+      what='_font_set_far: _text_font and the line height'),
+    T('gfxtext_colors_set', GFX, 0x1311, 'far', g_text_colors, port='farmode1', regs=_TREGS, flags=(), stack=True,
+      what='_text_colors_set_far through the mode table: the two sets of plane bytes'),
+    T('gfxtext_color_to_planes', GFX, 0x14FF, 'near', g_text_planes, regs=_TREGS, stack=True,
+      what='_text_color_to_planes: four plane bytes from AX'),
+    T('gfxtext_clip_test', GFX, 0x1530, 'near', g_text_clip, regs=_TREGS, stack=True,
+      what='_text_clip_test: CF and the compare flags, AX, DX kept'),
+    T('gfxtext_glyph_edge_mask', GFX, 0x15BD, 'near', g_text_edge, regs=_TREGS, stack=True,
+      what='_text_glyph_edge_mask: the masked plane bytes, every register kept'),
+    T('gfxtext_glyph_buf_clear', GFX, 0x155F, 'near', g_text_buf_clear, regs=_TREGS, stack=True,
+      what='_text_glyph_buf_clear: the buffer filled with the background'),
+    T('gfxtext_font_glyph_ptr', GFX, 0x14D3, 'near', g_text_glyph_ptr, regs=_TREGS, stack=True,
+      what='_font_glyph_ptr: DS:SI = the glyph'),
+    T('gfxtext_putc', GFX, 0x13BC, 'far', g_text_char, port='farmode1', regs=_TREGS, ports=True, stack=True, ignore=_SPRSEG,
+      what='_text_putc_far: a character built, clipped and blitted into page 0 or 1; the pen moved'),
+    T('gfxtext_print', GFX, 0x13EC, 'far', g_text_str, port='farmode1', regs=_TREGS, ports=True, stack=True, ignore=_SPRSEG,
+      what='_text_print_far: a string drawn character by character'),
+    T('gfxtext_reset', GFX, 0x137B, 'far', g_text_char, port='farmode1', regs=_TREGS, flags=(), stack=True,
+      what='_text_reset_far: the defaults through the far entries'),
 ]

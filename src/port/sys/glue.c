@@ -128,6 +128,32 @@ uint32_t gfxmode_palette_apply_vga(void);
 uint32_t gfxmode_page_flip_crtc(void);
 uint32_t gfxmode_retn(void);
 
+/* sys/gfxtext.c */
+uint32_t gfxtext_char_w_far(void);
+uint32_t gfxtext_widest_char_far(void);
+uint32_t gfxtext_colors_set_far(void);
+uint32_t gfxtext_font_set_far(void);
+uint32_t gfxtext_x_get_far(void);
+uint32_t gfxtext_y_get_far(void);
+uint32_t gfxtext_reset_far(void);
+uint32_t gfxtext_putc_far(void);
+uint32_t gfxtext_print_far(void);
+uint32_t gfxtext_page_set_far(void);
+uint32_t gfxtext_window_set_far(void);
+uint32_t gfxtext_goto_far(void);
+uint32_t gfxtext_line_h_set_far(void);
+uint32_t gfxtext_str_w_far(void);
+uint32_t gfxtext_glyph_blit(void);
+uint32_t gfxtext_font_glyph_ptr(void);
+uint32_t gfxtext_retn(void);
+uint32_t gfxtext_colors_planar(void);
+uint32_t gfxtext_color_to_planes(void);
+uint32_t gfxtext_clip_test(void);
+uint32_t gfxtext_glyph_buf_clear(void);
+uint32_t gfxtext_glyph_setup(void);
+uint32_t gfxtext_glyph_edge_mask(void);
+uint32_t gfxtext_char_planar(void);
+
 #define HUGEPTR_SEG 0x0CDA
 const struct asm_glue asm_glues[] = {
     { HUGEPTR_SEG, 0x0000, hugeptr_add,  "_farptr_add_far" },
@@ -252,6 +278,35 @@ const struct asm_glue asm_glues[] = {
     { 0x0000, 0x7B01, joykey_kbd_flush, "_kbd_flush" },
     { 0x0000, 0x7B1A, joykey_kb_hook_set, "_kb_hook_set" },
     { 0x0000, 0x7B36, joykey_set_hook_regs, "set_hook_regs" },
+    { 0x0AB9, 0x12B0, gfxtext_char_w_far, "_text_char_w_far" },
+    { 0x0AB9, 0x12D5, gfxtext_widest_char_far, "_text_widest_char_far" },
+    { 0x0AB9, 0x1311, gfxtext_colors_set_far, "_text_colors_set_far" },
+    { 0x0AB9, 0x132B, gfxtext_font_set_far, "_font_set_far" },
+    { 0x0AB9, 0x1355, gfxtext_x_get_far, "_text_x_get_far" },
+    { 0x0AB9, 0x1368, gfxtext_y_get_far, "_text_y_get_far" },
+    { 0x0AB9, 0x137B, gfxtext_reset_far, "_text_reset_far" },
+    { 0x0AB9, 0x13BC, gfxtext_putc_far, "_text_putc_far" },
+    { 0x0AB9, 0x13EC, gfxtext_print_far, "_text_print_far" },
+    { 0x0AB9, 0x1409, gfxtext_page_set_far, "_text_page_set_far" },
+    { 0x0AB9, 0x1422, gfxtext_window_set_far, "_text_window_set_far" },
+    { 0x0AB9, 0x1441, gfxtext_goto_far, "_text_goto_far" },
+    { 0x0AB9, 0x1458, gfxtext_line_h_set_far, "_text_line_h_set_far" },
+    { 0x0AB9, 0x146B, gfxtext_str_w_far, "_text_str_w_far" },
+    { 0x0AB9, 0x148E, gfxtext_glyph_blit, "_text_glyph_blit" },
+    { 0x0AB9, 0x14D3, gfxtext_font_glyph_ptr, "_font_glyph_ptr" },
+    { 0x0AB9, 0x14EE, gfxtext_retn, "text_color_cga" },
+    { 0x0AB9, 0x14EF, gfxtext_colors_planar, "_text_colors_planar" },
+    { 0x0AB9, 0x14FF, gfxtext_color_to_planes, "_text_color_to_planes" },
+    { 0x0AB9, 0x152E, gfxtext_retn, "text_color_mcga" },
+    { 0x0AB9, 0x152F, gfxtext_retn, "text_color_tandy" },
+    { 0x0AB9, 0x1530, gfxtext_clip_test, "_text_clip_test" },
+    { 0x0AB9, 0x155F, gfxtext_glyph_buf_clear, "_text_glyph_buf_clear" },
+    { 0x0AB9, 0x158E, gfxtext_glyph_setup, "_text_glyph_setup" },
+    { 0x0AB9, 0x15BD, gfxtext_glyph_edge_mask, "_text_glyph_edge_mask" },
+    { 0x0AB9, 0x1606, gfxtext_retn, "text_char_cga" },
+    { 0x0AB9, 0x1607, gfxtext_char_planar, "_text_char_planar" },
+    { 0x0AB9, 0x16E1, gfxtext_retn, "text_char_mcga" },
+    { 0x0AB9, 0x16E2, gfxtext_retn, "text_char_tandy" },
     { 0, 0, 0, 0 }
 };
 const int asm_nglues = (int)(sizeof asm_glues / sizeof asm_glues[0]) - 1;
