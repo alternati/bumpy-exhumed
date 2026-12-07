@@ -115,3 +115,7 @@ hooks = ["KEY_DOWN", "JOY_TEST", "MUSIC_PLAYING", "MUSIC_DETECT", "SND_READ", "C
 # needs them typed again (docs/PORT.md, M3).
 _menus = ["w:10000", "k:F3", "w:5000", "k:F5"]
 first = ["@_menus", "w:15000", "s:title", "k:Space", "w:10000", "s:k1", "k:Enter", "w:10000", "s:k2", "k:Space", "w:10000", "s:k3", "h:ArrowRight,1200", "w:1000", "h:ArrowLeft,1200", "w:3000", "s:end", "h:F12,2000", "w:2000"]
+
+[asm2c]
+# tools/asm2c.py (docs/PORT.md, M4): the spec and outputs live in src/port, never in Exhume
+spec = "src/port/asm2c_spec.py"
