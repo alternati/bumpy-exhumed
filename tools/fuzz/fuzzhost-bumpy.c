@@ -35,8 +35,13 @@ int fuzz_init(const char *exe)
 int fuzz_call(const char *kind, unsigned seg, unsigned off, uint32_t *c)
 {
     if (!strcmp(kind, "farmode1")) {
+        /* The C object keeps its value from one case (and target) to the next, DOS's memory
+           does not: put the old mode back, or a later target that reads it (blitstub_flip_table_init)
+           sees 1 in the port only */
+        uint8_t lo = asm_dg_read(0x541D), hi = asm_dg_read(0x541E);
         asm_dg_write(0x541D, 1); asm_dg_write(0x541E, 0);
         *c = asm_callf(ASM_JMP(seg, off), 0x0010, 0x0000);
+        asm_dg_write(0x541D, lo); asm_dg_write(0x541E, hi);
         return 1;
     }
     return 0;

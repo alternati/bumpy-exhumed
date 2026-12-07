@@ -427,3 +427,15 @@ TARGETS += [
     T('gfxstubs_rect_queue_clear', 0x0000, 0x7B86, 'near', g_gfxstub, regs=_VREGS, flags=(),
       what='_rect_queue_clear: BX from the stack, _rect_queue_clear_far', ignore=_DG),
 ]
+
+# ---- BLITSTUB (M7: hand-written C, src/port/sys/blitstub.c): the near stubs at 0000:93B8h.. --
+# Each stub calls a SPRITES far entry (translated) with the original's return address; compared: the
+# registers, the stack (the stub's frame and far return address) and DGROUP. Only the entries that do
+# not dispatch by _video_mode (a C object in the port) are fuzzed here; the rest by the sessions.
+_BREGS = ('eax', 'ebx', 'ecx', 'edx', 'esp', 'ds', 'es', 'esi', 'edi', 'ebp')
+TARGETS += [
+    T('blitstub_flip_table_init', 0x0000, 0x9424, 'near', lambda rng, k: _near_args(rng), regs=_BREGS, flags=(),
+      what='flip_table_init(): the far call and its table'),
+    T('blitstub_draw_page_set', 0x0000, 0x9410, 'near', lambda rng, k: _near_args(rng, _pick(rng, 0, 3) & 0xFFFF),
+      regs=_BREGS, flags=(), what='draw_page_set(n): the frame at [bp+4] and the page chosen'),
+]

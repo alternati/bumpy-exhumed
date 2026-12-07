@@ -50,11 +50,35 @@ uint32_t gfxs_rect_queue_add(void);
 uint32_t gfxs_key_test_retf(void);
 uint32_t gfxs_kbd_flush_retf(void);
 
+/* sys/blitstub.c */
+uint32_t blitstub_blit_page_to_mem(void);
+uint32_t blitstub_blit_page_to_page(void);
+uint32_t blitstub_sprite_bank_fixup(void);
+uint32_t blitstub_blit_desc_draw(void);
+uint32_t blitstub_rect_show(void);
+uint32_t blitstub_sprite_list_draw(void);
+uint32_t blitstub_clip_rect_set(void);
+uint32_t blitstub_draw_page_set(void);
+uint32_t blitstub_sprite_list_prep(void);
+uint32_t blitstub_flip_table_init(void);
+uint32_t blitstub_sprite_draw(void);
+
 #define HUGEPTR_SEG 0x0CDA
 const struct asm_glue asm_glues[] = {
     { HUGEPTR_SEG, 0x0000, hugeptr_add,  "_farptr_add_far" },
     { HUGEPTR_SEG, 0x0045, hugeptr_sub,  "_farptr_sub_far" },
     { HUGEPTR_SEG, 0x0089, hugeptr_norm, "_farptr_norm_far" },
+    { 0x0000, 0x93B8, blitstub_blit_page_to_mem, "_blit_page_to_mem" },
+    { 0x0000, 0x93C8, blitstub_blit_page_to_page, "_blit_page_to_page" },
+    { 0x0000, 0x93D8, blitstub_sprite_bank_fixup, "_sprite_bank_fixup" },
+    { 0x0000, 0x93E2, blitstub_blit_desc_draw, "_blit_desc_draw" },
+    { 0x0000, 0x93F2, blitstub_rect_show, "_rect_show" },
+    { 0x0000, 0x93FC, blitstub_sprite_list_draw, "_sprite_list_draw" },
+    { 0x0000, 0x9406, blitstub_clip_rect_set, "_clip_rect_set" },
+    { 0x0000, 0x9410, blitstub_draw_page_set, "_draw_page_set" },
+    { 0x0000, 0x941A, blitstub_sprite_list_prep, "_sprite_list_prep" },
+    { 0x0000, 0x9424, blitstub_flip_table_init, "_flip_table_init" },
+    { 0x0000, 0x942A, blitstub_sprite_draw, "_sprite_draw" },
     { 0x0000, 0x9434, speaker_io_delay, "_snd_io_delay" },
     { 0x0000, 0x9439, speaker_off_test, "_snd_off_test" },
     { 0x0000, 0x9440, speaker_spk_on, "_snd_spk_on" },
