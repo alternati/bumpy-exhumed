@@ -871,7 +871,7 @@ void tileanim_render(void)
                 sprite_draw(b_glyph);
             blt_save70->sx = x;
             blt_save70->sy = y;
-            blt_save70->dst = cur_glyph_imgs_id[i];
+            FAR_PUT(blt_save70->dst, cur_glyph_imgs_id[i]);
             blt_save70->mode = BLT_COPY;
             if (k & 1)
                 blt_save70->mode = blt_save70->mode | BLT_SXHALF;
@@ -908,18 +908,18 @@ void wallanim_render(void)
             blt_wall_mask->x = blt_wall_mask->y = 0;
             blt_wall_mask->mode = BLT_AND;
             if (k & 1) {
-                blt_wall_mask->img = the_cut_part;
+                FAR_PUT(blt_wall_mask->img, the_cut_part);
                 blit_mem_to_mem(blt_wall_mask);
-                blt_wall_mask->img = the_img_cut_at;
+                FAR_PUT(blt_wall_mask->img, the_img_cut_at);
             } else {
-                blt_wall_mask->img = the_img_cut_at;
+                FAR_PUT(blt_wall_mask->img, the_img_cut_at);
                 blit_mem_to_mem(blt_wall_mask);
-                blt_wall_mask->img = the_cut_part;
+                FAR_PUT(blt_wall_mask->img, the_cut_part);
             }
             blt_wall_mask->x = x;
             blt_wall_mask->y = y;
             blit_mem_to_page(blt_wall_mask);
-            blt_wall_mask->img = tmp_blk;
+            FAR_PUT(blt_wall_mask->img, tmp_blk);
             blt_wall_mask->w = 3;
             blt_wall_mask->mode = BLT_OR;
             blit_mem_to_page(blt_wall_mask);
@@ -933,7 +933,7 @@ void wallanim_render(void)
             }
             blt_save71->sx = x;
             blt_save71->sy = y;
-            blt_save71->dst = cur_glyph_imgs2_at[i];
+            FAR_PUT(blt_save71->dst, cur_glyph_imgs2_at[i]);
             blit_page_to_mem(blt_save71);
         }
         i++;
@@ -987,7 +987,7 @@ void tileanim_show(void)
         c = p[0];
         if (c != 0 && c != 0xFF) {
             k = p[1];
-            blt_rest70->img = cur_glyph_imgs_id[i];
+            FAR_PUT(blt_rest70->img, cur_glyph_imgs_id[i]);
             blt_rest70->x = tilexy[k].x;
             blt_rest70->y = tilexy[k].y;
             blt_rest70->mode = BLT_COPY;
@@ -1011,7 +1011,7 @@ void wallanim_show(void)
         c = p[0];
         if (c != 0 && c != 0xFF) {
             k = p[1];
-            blt_rest71->img = cur_glyph_imgs2_at[i];
+            FAR_PUT(blt_rest71->img, cur_glyph_imgs2_at[i]);
             blt_rest71->x = wallxy[k].x;
             blt_rest71->y = wallxy[k].y;
             blit_mem_to_page(blt_rest71);
@@ -1923,7 +1923,7 @@ void title_show(void)
             g_palette_of_pic->map[i] = ega_map_title[i];
     }
     screen_wipe();
-    blt_work->img = (unsigned char *)iobuf + PIC_HDR;
+    FAR_PUT(blt_work->img, (unsigned char *)iobuf + PIC_HDR);
     blt_work->sx = 0;
     blt_work->sy = 0;
     blt_work->w = 0x14;
@@ -2050,21 +2050,21 @@ void level_copy(void)
 void sprites_setup(void)
 {
     txt_sprite = (struct s_drawspr *)b_glyph;
-    txt_sprite->bank = game_sheet;
+    FAR_PUT(txt_sprite->bank, game_sheet);
     txt_sprite->shown = 1;
     txt_sprite->swap23 = 0;
     txt_sprite->flip = 0;
     txt_sprite->b4 = 0;
     txt_sprite->b3 = 0;
     the_mon_spr = (struct s_drawspr *)mon_spr;
-    the_mon_spr->bank = game_sheet;
+    FAR_PUT(the_mon_spr->bank, game_sheet);
     the_mon_spr->shown = 1;
     the_mon_spr->swap23 = 0;
     the_mon_spr->flip = 0;
     the_mon_spr->b4 = 0;
     the_mon_spr->b3 = 0;
     hud_icons = (struct s_drawspr *)my_blk_hud_sprs;
-    hud_icons->bank = game_sheet;
+    FAR_PUT(hud_icons->bank, game_sheet);
     hud_icons->shown = 1;
     hud_icons->swap23 = 0;
     hud_icons->flip = 0;
@@ -2144,10 +2144,10 @@ unsigned char menu_run(void)
     }
     /* Draw the picture on page 1 with the arrow sprites as the sprite bank; no keys pending, no slow-down. */
     draw_page_set(0);
-    txt_sprite->bank = far_arrow_spr_buf;
+    FAR_PUT(txt_sprite->bank, far_arrow_spr_buf);
     cmd = s_slow_bits = 0;
     screen_wipe();
-    blt_work->img = (unsigned char *)iobuf + PIC_HDR;
+    FAR_PUT(blt_work->img, (unsigned char *)iobuf + PIC_HDR);
     blt_work->sx = 0;
     blt_work->sy = 0;
     blt_work->w = 0x14;
@@ -2164,7 +2164,7 @@ unsigned char menu_run(void)
     /* Until a line is chosen: show the current speed word, flip, copy the clean page back and draw the
        arrow at the selected line (16 pixels apart from y = 70h). */
     while (res == 0xFF) {
-        blt_work->img = menu_speed_imgs[cur_speed_opt_no];
+        FAR_PUT(blt_work->img, menu_speed_imgs[cur_speed_opt_no]);
         blt_work->sx = 0;
         blt_work->sy = 0;
         blt_work->w = 6;
@@ -2210,7 +2210,7 @@ unsigned char menu_run(void)
     /* The speed option becomes a bit pattern (FFh, AAh, 0) that speed_wait reads; back to the game's
        sprite sheet and page. */
     s_slow_bits = tab[cur_speed_opt_no];
-    txt_sprite->bank = game_sheet;
+    FAR_PUT(txt_sprite->bank, game_sheet);
     draw_page_set(1);
     return res;
 }
@@ -2249,7 +2249,7 @@ void map_run(void)
     }
     /* Draw the picture on page 1, then the score, the lives and the marks of the levels already done. */
     screen_wipe();
-    blt_work->img = (unsigned char *)iobuf + PIC_HDR;
+    FAR_PUT(blt_work->img, (unsigned char *)iobuf + PIC_HDR);
     blt_work->sx = 0;
     blt_work->sy = 0;
     blt_work->w = 0x14;
@@ -2536,7 +2536,7 @@ void game_won_show(void)
             g_palette_of_pic->map[i] = ega_map_ending[i];
     }
     screen_wipe();
-    blt_work->img = (unsigned char *)iobuf + PIC_HDR;
+    FAR_PUT(blt_work->img, (unsigned char *)iobuf + PIC_HDR);
     blt_work->sx = 0;
     blt_work->sy = 0;
     blt_work->w = 0x14;

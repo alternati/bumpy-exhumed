@@ -61,7 +61,7 @@ void hiscore_show(void)
             g_palette_of_pic->map[i] = ega_map_score[i];
     }
     screen_wipe();
-    blt_work->img = the_io_ptr + PIC_HDR;
+    FAR_PUT(blt_work->img, the_io_ptr + PIC_HDR);
     blt_work->sx = 0;
     blt_work->sy = 0;
     blt_work->w = 0x14;

@@ -386,7 +386,7 @@ void board_draw_save(void)
     blt_work->spage = 1;
     blt_work->sx = 0;
     blt_work->sy = 0;
-    blt_work->dst = iobuf;
+    FAR_PUT(blt_work->dst, iobuf);
     blt_work->x = 0;
     blt_work->y = 0;
     blt_work->dstw = 0x14;
@@ -442,7 +442,7 @@ void game_pause(void)
     blt_work->spage = 0;
     blt_work->sx = 0;
     blt_work->sy = 0;
-    blt_work->dst = screen_save_pos;
+    FAR_PUT(blt_work->dst, screen_save_pos);
     blt_work->x = 0;
     blt_work->y = 0;
     blt_work->dstw = 0x14;
@@ -466,7 +466,7 @@ void game_pause(void)
     }
     while (KEY_DOWN(SCAN_P) || JOY_TEST(0))
         ;
-    blt_work->img = screen_save_pos;
+    FAR_PUT(blt_work->img, screen_save_pos);
     blt_work->sx = 0;
     blt_work->sy = 0;
     blt_work->w = 0x14;

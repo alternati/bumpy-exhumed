@@ -91,6 +91,7 @@ libs = "build/libs"                    # SDL3 built by Exhume's tools/setup-libs
 
 [port.layout]
 # tools/layoutcheck.py: the records BUMPY reads from its files (it writes none: docs/PORT.md, section 7)
+probe = 'TCC -mc -1 -f- -w- -IC:\\ -LC:\\ LPROBE.C > BUILD.TXT'   # BUMPY's model is compact (far data pointers); the default probes medium
 io_calls = ['file_read', 'read', '_read', 'unpack_chunks', 'memcpy']
 [port.layout.file_records]
 s_level = "D?.BUM: 15 (or 12) records of 0xC2 bytes after a 2-byte header, read whole"

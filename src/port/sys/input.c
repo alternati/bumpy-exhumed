@@ -34,23 +34,23 @@ static void arg(uint16_t v) { push16(v); }
 
 char key_down(unsigned char scan)
 {
-    arg(scan); asm_run_near(JOYKEY_SEG, 0x7AB4); SP = (uint16_t)(SP + 2);
+    arg(scan); bumpy_c_call(0x7AB4); SP = (uint16_t)(SP + 2);
     return (char)AL;
 }
 
-void joy_init(void) { asm_run_near(JOYKEY_SEG, 0x7532); }
+void joy_init(void) { bumpy_c_call(0x7532); }
 
 void joy_define(char n, char *def)
 {
     uint16_t s, o;
     bumpy_far(def, &s, &o);
     arg(s); arg(o); arg((uint16_t)(int16_t)n);
-    asm_run_near(JOYKEY_SEG, 0x7563); SP = (uint16_t)(SP + 6);
+    bumpy_c_call(0x7563); SP = (uint16_t)(SP + 6);
 }
 
 char joy_test(unsigned char n)
 {
-    arg(n); asm_run_near(JOYKEY_SEG, 0x75A2); SP = (uint16_t)(SP + 2);
+    arg(n); bumpy_c_call(0x75A2); SP = (uint16_t)(SP + 2);
     return (char)AL;
 }
 

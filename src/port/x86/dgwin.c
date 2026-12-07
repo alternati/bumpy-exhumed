@@ -97,6 +97,24 @@ void bumpy_far(const void *p, uint16_t *seg, uint16_t *off)
     *seg = (uint16_t)port_fp_seg(p); *off = (uint16_t)port_fp_off(p);
 }
 
+/* A near call from the game's C into translated code of segment 0, as Turbo C made it: DS is
+   DGROUP (the assembly relies on it: gfx_mode_set_far reads _video_mode before loading DS). */
+void bumpy_c_call(uint16_t off)
+{
+    SET_DS(DGROUP_SEG);
+    asm_run_near(0x0000, off);
+}
+
+/* FAR_PUT (bumpy.h): a host pointer stored in a record's far-pointer field, offset then segment */
+void bumpy_far_put(uint32_t *field, const void *p)
+{
+    uint16_t seg = 0, off = 0;
+    unsigned char *f = (unsigned char *)field;      /* the field may sit at any offset (packed) */
+    if (p) bumpy_far(p, &seg, &off);
+    f[0] = (unsigned char)off; f[1] = (unsigned char)(off >> 8);
+    f[2] = (unsigned char)seg; f[3] = (unsigned char)(seg >> 8);
+}
+
 /* no hand-written routine is reached from translated code yet */
 const struct asm_glue asm_glues[] = { { 0, 0, 0, 0 } };
 const int asm_nglues = 0;

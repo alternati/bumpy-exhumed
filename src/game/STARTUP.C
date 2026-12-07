@@ -407,7 +407,7 @@ void disk_swap_prompt(void)
     blt_work->spage = 0;
     blt_work->sx = 0;
     blt_work->sy = 20;
-    blt_work->dst = blitbuf0;
+    FAR_PUT(blt_work->dst, blitbuf0);
     blt_work->x = 0;
     blt_work->y = 0;
     blt_work->dstw = 20;
@@ -420,7 +420,7 @@ void disk_swap_prompt(void)
     cmd = 0;
     while (!cmd)
         input_poll();
-    blt_work->img = blitbuf0;
+    FAR_PUT(blt_work->img, blitbuf0);
     blt_work->sx = 0;
     blt_work->sy = 0;
     blt_work->w = 20;
@@ -532,7 +532,7 @@ void bgcell_draw(unsigned char tile, int x, int y, int page)
     unsigned char end, k;
     int row, col;
 
-    blt_work->img = (char *)ptr_tiles + PAV_HDR;
+    FAR_PUT(blt_work->img, (char *)ptr_tiles + PAV_HDR);
     blt_work->w = 20;
     blt_work->h = 24;
     blt_work->dpage = page;

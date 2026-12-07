@@ -18,6 +18,7 @@ uint8_t *bumpy_code_base(uint16_t seg);
 
 /* x86/dgwin.c */
 int bumpy_asm_init(const char *exe);    /* the code blocks and DGROUP's bytes from the EXE */
+void bumpy_c_call(uint16_t off);        /* a near call into segment 0 with DS = DGROUP */
 void bumpy_far(const void *p, uint16_t *seg, uint16_t *off);   /* a host pointer as seg:off */
 
 #endif

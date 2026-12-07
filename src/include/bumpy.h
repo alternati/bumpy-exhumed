@@ -16,7 +16,21 @@
    The high flags are cleared after use: 0x200 source x + 1 byte, 0x400 destination x + 1 byte,
    0x100 adds the word at +0x26 to source y (past the record; cleared by `and 0FEh`, an original bug?).
    c0-c3: four colour numbers of the pattern the rectangle fill uses (likely). */
-struct s_obj { int16 spage; void *img; int16 sx, sy, w, h, dpage; void *dst; int16 x, y, dstw, dsth, mode, cw, ch; unsigned char c0, c1, c2, c3; };
+/* FARFIELD and FAR_PUT (docs/PORT.md M4): a far pointer inside a record that the assembly
+   reads at its DOS offsets (s_obj: img, dst; s_drawspr: bank). Under Turbo C they are the original
+   tokens, `void *` and `field = pointer`, so the bytes are the same (the gate proves it). In the port
+   the field is the 4 bytes DOS had (a uint32: offset low, segment high; the port packs structs), and FAR_PUT stores the host pointer as the
+   segment:offset the translated assembly finds it at (src/port/x86/dgwin.c). The C only stores these
+   fields; it never reads one back. */
+#ifdef __TURBOC__
+#define FARFIELD void *
+#define FAR_PUT(field, p) field = p
+#else
+void bumpy_far_put(uint32 *field, const void *p);
+#define FARFIELD uint32
+#define FAR_PUT(field, p) bumpy_far_put(&(field), (p))
+#endif
+struct s_obj { int16 spage; FARFIELD img; int16 sx, sy, w, h, dpage; FARFIELD dst; int16 x, y, dstw, dsth, mode, cw, ch; unsigned char c0, c1, c2, c3; };
 
 /* Named constants, each proved by the assembly the C calls.
    video_mode: the order of the start-up menu's lines in GFXMODE.ASM (F1..F6 store 0..5) */
@@ -279,7 +293,7 @@ struct s_path { unsigned char n, flip; void *steps; };     /* a movement script:
    only a packed sprite (format byte bit 40h) as it unpacks it, its mirror path for plain images is
    dead code, and the game's one sheet, BUMSPJEU.BIN, holds no packed sprite (511 sprites, all
    format 00h on disk, 03h after sprite_bank_fixup). A packed copy made in memory is mirrored on screen. */
-struct s_drawspr { int16 x, y, spr; void *bank; uint16 snap8:1, b1:2, b3:1, b4:1, flip:1, swap23:1, shown:1; char pad[9]; int16 hx, hy; };
+struct s_drawspr { int16 x, y, spr; FARFIELD bank; uint16 snap8:1, b1:2, b3:1, b4:1, flip:1, swap23:1, shown:1; char pad[9]; int16 hx, hy; };
 struct s_hs { char *name; uint32 score; };                     /* a high-score entry */
 struct s_animslot { unsigned char state, cell; unsigned char *script; unsigned char frame, pad; int16 dy, spr; };  /* an animation slot: 0 free / 1 running / 0xFF end of table; the grid cell; the frame script and current frame; y offset and sprite of the frame (bit 0x200: not drawn) */
 /* Tables that every C source declares the same way (this block stood, word for word, in 13

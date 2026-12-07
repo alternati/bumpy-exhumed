@@ -7,7 +7,7 @@
 
 static void w(uint16_t v) { push16(v); }
 static void p(const void *q) { uint16_t s, o; bumpy_far(q, &s, &o); push16(s); push16(o); }
-static void call(uint16_t off, int words) { asm_run_near(0x0000, off); SP = (uint16_t)(SP + 2 * words); }
+static void call(uint16_t off, int words) { bumpy_c_call(off); SP = (uint16_t)(SP + 2 * words); }
 
 /* GFXSTUBS.ASM */
 void rect_fill(void *r) { p(r); call(0x7B4A, 2); }
