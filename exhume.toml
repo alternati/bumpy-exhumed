@@ -87,8 +87,17 @@ out = "port"                           # <build>/port, port-debug, port-cov
 exe = "bumpyport"
 name = "bumpy"
 backend = "sdl3"
-runtime_exclude = ["port/sound"]   # until its milestone: sound (M5); src/port/sys/m2links.c stands in
+runtime_exclude = ["port/sound/ail.c", "port/sound/xmidi.c", "port/sound/yamaha.c", "port/sound/dmasound.c", "port/sound/mt32.c"]   # The runtime's audio.c (the mixer, Nuked OPL3, the speaker) is built; its AIL drivers are not (BUMPY has its own: MUSIC, SPEAKER)
 libs = "build/libs"                    # SDL3 built by Exhume's tools/setup-libs.sh; git-ignored
+
+[[port.vendor]]
+# fetched by Exhume's tools/setup-sound.sh tools/nuked-opl3, never committed (LGPL-2.1)
+name = "Nuked OPL3"
+dir = "tools/nuked-opl3"
+sources = ["opl3.c"]
+define = "AUDIO_HAVE_OPL"
+for = "sound/audio.c"
+missing = "no OPL emulator (sh ~/Exhume/tools/setup-sound.sh tools/nuked-opl3): the AdLib is silent"
 
 [port.layout]
 # tools/layoutcheck.py: the records BUMPY reads from its files (it writes none: docs/PORT.md, section 7)
@@ -136,6 +145,14 @@ long = ["@_menus", "w:15000", "k:Space", "w:6000", "h:Enter,300", "w:8000", "s:m
 # moves (hops, items, a life lost: the speaker's sweeps on tick channel 2), for M5's timer and SPEAKER
 _menus_spk = ["w:10000", "k:F3", "w:5000", "k:F6"]
 speaker = ["@_menus_spk", "w:15000", "k:Space", "w:6000", "h:Enter,300", "w:8000", "s:map", "h:Space,300", "w:8000", "s:level", "h:ArrowRight,1500", "w:1500", "h:ArrowUp,1500", "w:1500", "h:ArrowRight,2500", "w:2000", "h:ArrowDown,1500", "w:1500", "h:ArrowLeft,2500", "w:2000", "h:ArrowUp,3000", "w:2000", "s:p1", "h:ArrowRight,4000", "w:3000", "h:ArrowDown,4000", "w:3000", "s:end", "h:F12,2000", "w:2000"]
+
+# Sessions 8 and 9, session 7's steps with the AdLib (F7) and with the MPU-401 (F8) at the sound
+# menu, for M5's exit test on those devices
+_menus_adlib = ["w:10000", "k:F3", "w:5000", "k:F7"]
+_menus_mpu = ["w:10000", "k:F3", "w:5000", "k:F8"]
+_sndplay = ["w:15000", "k:Space", "w:6000", "h:Enter,300", "w:8000", "s:map", "h:Space,300", "w:8000", "s:level", "h:ArrowRight,1500", "w:1500", "h:ArrowUp,1500", "w:1500", "h:ArrowRight,2500", "w:2000", "h:ArrowDown,1500", "w:1500", "h:ArrowLeft,2500", "w:2000", "h:ArrowUp,3000", "w:2000", "s:p1", "h:ArrowRight,4000", "w:3000", "h:ArrowDown,4000", "w:3000", "s:end", "h:F12,2000", "w:2000"]
+adlib = ["@_menus_adlib", "@_sndplay"]
+mpu = ["@_menus_mpu", "@_sndplay"]
 
 [asm2c]
 # tools/asm2c.py (docs/PORT.md, M4): the spec and outputs live in src/port, never in Exhume

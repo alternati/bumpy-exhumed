@@ -78,6 +78,8 @@ void port_key(uint8_t scancode);    /* sys/input.c */
 void pit_start(void);            /* the runtime's sys/pit.c: the BIOS clock an input script is timed by */
 
 void portlog_init(void);
+extern int timer_session;
+void sound_init(int device, const char *wav);   /* sys/sound.c (M5) */
 
 static int game_thread(void *arg)
 {
@@ -93,7 +95,8 @@ static int game_thread(void *arg)
 }
 
 /* Options: -v trace; --hidden no visible window; --exit-on-halt end at a stub (status 3);
-   --exit-after MS; --exe PATH the user's BUMPY.EXE; --input-script FILE; --shot PATH (with --shot-after MS, default 1000): the screen as a PNG. */
+   --exit-after MS; --exe PATH the user's BUMPY.EXE; --input-script FILE; --shot PATH (with --shot-after MS, default 1000): the screen as a PNG;
+   --no-audio: no audio device; --audio-wav FILE: everything rendered, as a WAV (works with --hidden). */
 #include "asmgame.h"
 #include "sys/inscript.h"
 #pragma pack(push, 1)
@@ -149,7 +152,8 @@ int main(int argc, char *argv[])
     const char *exe = getenv("BUMPY_EXE");
     char exebuf[1024];
     const char *script = NULL;
-    int rp_mode = 0;
+    int rp_mode = 0, no_audio = 0;
+    const char *wav = NULL;
 
     memset(&cfg, 0, sizeof cfg); memset(&hooks, 0, sizeof hooks);
     cfg.title = "Bumpy"; cfg.scale = 3; cfg.integer_scale = 1; cfg.aspect = 1;
@@ -160,6 +164,8 @@ int main(int argc, char *argv[])
         else if (!strcmp(argv[i], "--exit-after") && i + 1 < argc) cfg.exit_after_ms = atol(argv[++i]);
         else if (!strcmp(argv[i], "--shot") && i + 1 < argc) { cfg.screenshot_path = argv[++i]; if (!cfg.screenshot_after_ms) cfg.screenshot_after_ms = 1000; }
         else if (!strcmp(argv[i], "--exe") && i + 1 < argc) exe = argv[++i];
+        else if (!strcmp(argv[i], "--no-audio")) no_audio = 1;
+        else if (!strcmp(argv[i], "--audio-wav") && i + 1 < argc) wav = argv[++i];
         else if (!strcmp(argv[i], "--record")) rp_mode = 1;
         else if (!strcmp(argv[i], "--replay")) rp_mode = 2;
         else if (!strcmp(argv[i], "--input-script") && i + 1 < argc) script = argv[++i];
@@ -179,6 +185,7 @@ int main(int argc, char *argv[])
         /* The high-score names too: name entry writes their letters */
         for (k = 0; k < 7; k++) if (hiscores[k].name) hiscores[k].name = strdup(hiscores[k].name);
     }
+    sound_init(!cfg.hidden && !no_audio, wav);   /* the speaker, the OPL2 and the MPU-401; --no-audio; --audio-wav FILE */
     vga_window_init();          /* A000:0000 in the paragraph map: the emulated VGA (gfx/vga.c) */
     vga_set_mode(3);            /* as DOS starts a program: text mode */
     hooks.scanout = vga_scanout;
@@ -188,6 +195,7 @@ int main(int argc, char *argv[])
         hooks.tick = inscript_tick;
     }
     if (getenv("BUMPY_VGASTAT")) { if (script) setenv("BUMPY_SCRIPTED", "1", 1); hooks.tick = vga_stat_tick; }
+    timer_session = rp_mode != 0;       /* sys/timer.c: ticks by the frame under record and replay, by the clock in plain play */
     rp_request = rp_mode;               /* RP_OFF, or --record (1) or --replay (2): RECORD.OUT, REPLAY.IN and
                                            STATE.OUT in the current directory, as in DOS */
     if (rp_mode) plat_files_init(".", ".");   /* replay.c's files go through the runtime's file layer; the game's own

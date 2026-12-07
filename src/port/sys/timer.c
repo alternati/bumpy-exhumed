@@ -16,6 +16,7 @@
    original's install sets it. timer_remove stops the tick; the vector the original restores does
    not exist here. */
 #include <stdio.h>
+#include <time.h>
 #include <stdlib.h>
 #include "x86/asmrt.h"
 #include "port.h"
@@ -33,6 +34,8 @@ enum {
     TICK_COUNTERS_TICK = 0x7E80,/* _TEXT: channel 1's handler */
     TICK_BASE_HZ = 500, FRAME_HZ = 70, NCHAN = 6
 };
+
+void sound_frame(unsigned long ticks);
 
 static int installed;
 static unsigned frame_acc;     /* ticks owed, in 1/70ths */
@@ -87,6 +90,7 @@ static void timer_tick(void)
         asm_restore(&s);
     }
     ticks++;
+    sound_frame(ticks);         /* sys/sound.c: the devices' clock is the ticks; renders up to here */
     {   /* BUMPY_TICKS=1: every 10,000th tick, the tick and counter 0 (TIMER.ASM's channel 1 has run) */
         static int trace = -1;
         if (trace < 0) trace = getenv("BUMPY_TICKS") != NULL;
@@ -94,10 +98,41 @@ static void timer_tick(void)
     }
 }
 
-/* Called once a frame wait (gfxentry.c's vsync_wait): the ticks of one 70 Hz frame. */
+/* Called once a frame wait (gfxentry.c's vsync_wait). Under record or replay: the ticks of one
+   70 Hz frame, so the tick order is the recording's. In plain play: the ticks the host's
+   clock says are due (timer_poll), 500 a second whatever the frame rate, so the music and the effects keep
+   their tempo; still only on the game's thread. At most 250 at once (a stall is not caught up). */
+int timer_session;                      /* main.c: --record or --replay was given (rp_request itself is also
+                                           set in plain play, by the black box) */
+
+static uint64_t host_ms(void)
+{
+    struct timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    return (uint64_t)t.tv_sec * 1000u + (uint64_t)(t.tv_nsec / 1000000);
+}
+
+/* Plain play: the ticks due by the host's clock. Called from the frame wait and from the game's
+   polls (key_down, joy_test, music_playing: sys/input.c, sys/sndentry.c), since the title and the
+   map wait for a key without a frame wait and the original's interrupt ticks there too. Nothing
+   under record or replay. */
+void timer_poll(void)
+{
+    static uint64_t t0, done;
+    uint64_t due, n;
+    if (!installed || timer_session) return;
+    if (!t0) t0 = host_ms();
+    due = (host_ms() - t0) / 2;
+    n = due - done;
+    if (n > 250) { done = due - 250; n = 250; }
+    while (n-- > 0) { timer_tick(); done++; }
+}
+
 void timer_frame(void)
 {
     if (!installed) return;
-    frame_acc += TICK_BASE_HZ;
-    while (frame_acc >= FRAME_HZ) { frame_acc -= FRAME_HZ; timer_tick(); }
+    if (timer_session) {
+        frame_acc += TICK_BASE_HZ;
+        while (frame_acc >= FRAME_HZ) { frame_acc -= FRAME_HZ; timer_tick(); }
+    } else timer_poll();
 }

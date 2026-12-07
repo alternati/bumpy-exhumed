@@ -6,7 +6,6 @@
 
 void port_stub(const char *name);
 
-void audio_speaker(unsigned hz, uint64_t t_us) { (void)hz; (void)t_us; }   /* sound, M5: silent */
 uint64_t ail_now_us(void) { return 0; }
 
 void port_dos_int0(void) { port_stub("port_dos_int0 (M4)"); }

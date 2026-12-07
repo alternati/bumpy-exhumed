@@ -32,8 +32,11 @@ void kb_remove(void) { }
 #define JOYKEY_SEG 0x0000
 static void arg(uint16_t v) { push16(v); }
 
+void timer_poll(void);   /* sys/timer.c: plain play's ticks, by the clock */
+
 char key_down(unsigned char scan)
 {
+    timer_poll();
     arg(scan); bumpy_c_call(0x7AB4); SP = (uint16_t)(SP + 2);
     return (char)AL;
 }
@@ -50,6 +53,7 @@ void joy_define(char n, char *def)
 
 char joy_test(unsigned char n)
 {
+    timer_poll();
     arg(n); bumpy_c_call(0x75A2); SP = (uint16_t)(SP + 2);
     return (char)AL;
 }
