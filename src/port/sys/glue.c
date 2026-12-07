@@ -175,6 +175,8 @@ uint32_t sprtdy_spr_list_draw(void);
 uint32_t sprtdy_spr_clip(void);
 uint32_t sprtdy_spr_draw(void);
 uint32_t sprtdy_blit(void);
+/* sys/sprblit.c */
+uint32_t sprblit_ega_blit(void);
 
 #define HUGEPTR_SEG 0x0CDA
 /* sys/sprites.c */
@@ -395,6 +397,8 @@ const struct asm_glue asm_glues[] = {
     { 0x0CEC, 0x2975, sprtdy_spr_clip, "tdy_spr_clip" },
     { 0x0CEC, 0x2A59, sprtdy_spr_draw, "tdy_spr_draw" },
     { 0x0CEC, 0x2AF0, sprtdy_blit, "_tdy_blit" },
+    /* sys/sprblit.c */
+    { 0x0CEC, 0x10E1, sprblit_ega_blit, "_ega_blit" },
     { 0, 0, 0, 0 }
 };
 const int asm_nglues = (int)(sizeof asm_glues / sizeof asm_glues[0]) - 1;

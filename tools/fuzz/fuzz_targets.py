@@ -1831,3 +1831,64 @@ TARGETS += [T('sprtdy_far_%s' % n, SPR, off, 'far', _moded(g, 3), port='farmode3
               ports=True, what='%s, video mode 3 (Tandy)' % n) for n, off, g in _TDY_FAR] + \
            [T('sprtdy_%s' % n, SPR, off, 'near', g, regs=_SREGS, stack=True, ports=True, what=w)
             for n, off, g, w in _TDY_NEAR]
+
+
+# ---- SPRITES EGA blit ----
+# _ega_blit (0CECh:10E1h) called directly, near, DS:SI = a blit descriptor (BLITD) at SCRATCH:0080h: the
+# source in the scratch from 1000h (random bytes), the destination in the scratch too (a page at 8000h
+# and on, or near the segment's end: SI wraps to 0000h), spr_mode_byte random (bit 40h: the other plane
+# order). Blit mode 0 (four bytes a column, the 40 eblt_col_N) over every width 0..40 and every shift
+# 0-7 in turn; mode 1 (two bytes a column, the 27 eblt_m1_col_N) over every width 0..27. The "mix" cases
+# are widths that index past their table into the other one (mode 0, 41..68: eblt_m1_col_handlers;
+# mode 1, FFD7h..FFFFh: eblt_col_handlers), which the original runs too: one mode's row entry and step,
+# the other's column code. Row counts 0, 1, a few, many, negative (none drawn); clip bytes with bits 0
+# (no byte after the row) and 1 (the carry from the column before) in every combination; source and
+# destination strides equal to the width, larger, smaller (a negative row step). Compared: registers,
+# flags, the code block (blt_* cs: variables, eblt_mapmask_*, the patched jump at 25E2h), the scratch,
+# the port writes in order and the stack below SP (the column code's pushes).
+_EBLT_SHIFTS = 8
+
+
+def g_ega_blit(rng, k, bm, mix=False):
+    r = base_regs(rng)
+    if mix:
+        w = (41 + k % 28) if bm == 0 else (0x10000 - 41 + k % 41)
+    else:
+        n = 41 if bm == 0 else 28
+        w = k % n if k < n * _EBLT_SHIFTS else rng.choice((0, 1, 2, n - 1, rng.randrange(n)))
+    shift = (k // (41 if bm == 0 else 28)) % _EBLT_SHIFTS if k < 400 else rng.randrange(_EBLT_SHIFTS)
+    rows = rng.choice((0, 1, 2, rng.randrange(3, 12), rng.randrange(12, 60), -1, -5, 0x8001, 0xFFFF))
+    wl = w if w < 0x8000 else w - 0x10000
+    sstride = rng.choice((wl, wl + rng.randrange(1, 9), rng.randrange(0, 48), wl - rng.randrange(1, 4))) & 0xFFFF
+    dstride = rng.choice((40, 40, wl, wl + rng.randrange(1, 40), rng.randrange(0, 80), wl - rng.randrange(1, 4))) & 0xFFFF
+    src = 0x2000 + rng.randrange(0, 0x800)
+    dst = rng.choice((0x8000 + rng.randrange(0, 0x1000), 0x8000 + rng.randrange(0, 0x1000), 0x10000 - rng.randrange(1, 0x60)))
+    clip = rng.choice((0, 1, 2, 3, rng.getrandbits(8)))
+    desc = struct.pack('<10H4B', src, SCRATCH, rng.getrandbits(16), rng.getrandbits(16), dst & 0xFFFF, SCRATCH,
+                       sstride, dstride, w, rows & 0xFFFF, rng.getrandbits(8), bm, shift, clip)
+    r['ds'] = SCRATCH
+    r['esi'] = (r['esi'] & ~0xFFFF) | _SPR_DESC
+    mem = [(SCRATCH * 16 + _SPR_DESC, desc),
+           (SCRATCH * 16 + 0x0100, bytes(rng.getrandbits(8) for _ in range(0x7F00))),
+           (SCRATCH * 16 + 0x8000, bytes(rng.getrandbits(8) for _ in range(0x2000))),
+           (SCRATCH * 16 + 0xF000, bytes(rng.getrandbits(8) for _ in range(0x1000))),
+           _spr_cs(_CS_SPR_MODE_BYTE, bytes((rng.getrandbits(8),)))]
+    return r, mem
+
+
+def _eblt_gen(bm, mix=False):
+    def g(rng, k):
+        return g_ega_blit(rng, k, bm, mix)
+    return g
+
+
+TARGETS += [
+    T('sprites_ega_blit_m0', SPR, 0x10E1, 'near', _eblt_gen(0), regs=_SREGS, ports=True, stack=True,
+      what='_ega_blit, blit mode 0: widths 0..40, shifts 0-7, clip bits, plane orders, row counts and strides'),
+    T('sprites_ega_blit_m1', SPR, 0x10E1, 'near', _eblt_gen(1), regs=_SREGS, ports=True, stack=True,
+      what='_ega_blit, blit mode 1: widths 0..27, row counts and strides'),
+    T('sprites_ega_blit_mix', SPR, 0x10E1, 'near', _eblt_gen(0, True), regs=_SREGS, ports=True, stack=True,
+      what='_ega_blit, mode 0 widths 41..68: the handler from eblt_m1_col_handlers'),
+    T('sprites_ega_blit_mix1', SPR, 0x10E1, 'near', _eblt_gen(1, True), regs=_SREGS, ports=True, stack=True,
+      what='_ega_blit, mode 1 widths FFD7h..FFFFh: the handler from eblt_col_handlers'),
+]
