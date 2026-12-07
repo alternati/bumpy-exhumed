@@ -95,6 +95,9 @@ def main(a):
     # --obj STEM=PATH links another build of one object (a changed copy of a source, built
     # with EXHUME_BUILD elsewhere) in place of <build>/STEM/STEM.OBJ: skills/link-and-diff step 5
     override = dict(x.split('=', 1) for k, x in enumerate(a) if k and a[k - 1] == '--obj')
+    # --add STEM=PATH links one more resident module after the game's own (the replay DOS build's
+    # replay.c, tools/replay.py passes it); nothing is compared
+    added = dict(x.split('=', 1) for k, x in enumerate(a) if k and a[k - 1] == '--add')
     mods = module_order()
     mod = '--mod' in a
     base = os.path.join(cfg.build, 'LINK', 'base')
@@ -119,6 +122,9 @@ def main(a):
         if not os.path.exists(p): sys.exit(f'{m}: no object at {p} (run build.py --all)')
         files.append(p)
     linkdir = os.path.join(cfg.build, 'LINK'); os.makedirs(linkdir, exist_ok=True)
+    for m, p in added.items():
+        if not os.path.exists(p): sys.exit(f'--add {m}: no object at {p}')
+        files.append(p)
     batch = []
     # (an earlier pass's _BSS placeholder DS:75EE-7919 is gone: STARTUP defines it)
     # (the 00 at 0x711F is the alignment of ANIMSLOT's empty _TEXT, an assembly module)
@@ -127,7 +133,7 @@ def main(a):
         open(os.path.join(linkdir, g + '.ASM'), 'w', newline='').write(gap_module(cfg, lo, hi))
         files.append(os.path.join(linkdir, g + '.ASM')); batch.append(f'TASM /ml {g}')
         mods.insert(mods.index(after) + 1, g)
-    objs = ['C0C'] + mods
+    objs = ['C0C'] + mods + list(added)
     lines = [' '.join(objs[i:i + 8]) + (' +' if i + 8 < len(objs) else '') for i in range(0, len(objs), 8)]
     rsp = '/c /m /s /i ' + '\r\n'.join(lines) + '\r\nbumpy.exe\r\nbumpy.map\r\nCC.LIB\r\n'
     open(os.path.join(linkdir, 'LINK.RSP'), 'w', newline='').write(rsp)

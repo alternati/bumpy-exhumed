@@ -1,0 +1,65 @@
+/* rpgame.h: BUMPY's bindings for Exhume's runtime/replay/replay.c (docs/PORT.md, M3). Only
+   replay.c includes it: the replay DOS build (Turbo C with -DREPLAY) and the port. The gate
+   never compiles it.
+
+   BUMPY's C reads the outside world only by polling: key_down, joy_test, music_playing and
+   music_detect, all through SND_READ (hookgame.h). It reads no key events, no mouse, no
+   clock: the KEY, MOUSE, JOY and TIME bindings below are stand-ins that nothing calls, and
+   the clock of the dumps' headers is a constant 0 (a real one would differ between two
+   replays). A recording stops when F12 is held at a poll (RP_STOP_HELD). */
+#ifndef RPGAME_H
+#define RPGAME_H
+
+#include "bumpy.h"
+#include "sys.h"
+#include "input.h"
+#include "start.h"
+#include "blit.h"
+#include "game.h"
+
+void video_mode_set OLDSTYLE((unsigned char));   /* STARTUP.C */
+
+static uint32 rp_bumpy_clock;           /* never written: the C has no clock */
+static unsigned char rp_bumpy_keys[1];
+static int16 rp_bumpy_w[2];
+
+#define RP_MAGIC            "BUMR"
+#define RP_CLOCK            rp_bumpy_clock
+#define RP_KEY_READ()       0
+#define RP_KEYSTATE         rp_bumpy_keys
+#define RP_KEYSTATE_LEN     1
+#define RP_STOP_SCAN        0x58
+#define RP_STOP_HELD()      key_down(0x58)          /* F12 in JOYKEY.ASM's key table */
+#define RP_MOUSE_READ()     ((void)0)
+#define RP_MOUSE_DX         rp_bumpy_w[0]
+#define RP_MOUSE_DY         rp_bumpy_w[1]
+#define RP_BUTTONS_READ()   0
+#define RP_JOY_READ()       ((void)0)
+#define RP_JOY_X            rp_bumpy_w[0]
+#define RP_JOY_Y            rp_bumpy_w[1]
+#define RP_JOYB_READ()      ((void)0)
+#define RP_JOYB_0           rp_bumpy_w[0]
+#define RP_JOYB_1           rp_bumpy_w[1]
+/* the end of main (STARTUP.C) */
+#define RP_SHUTDOWN()       (buffers_free(), kb_remove(), timer_remove(), video_mode_set(3))
+#define RP_TICK_US          2000        /* TIMER.ASM: 500 Hz */
+#define RP_PIT_DIVISOR      0x0951
+#define RP_NULL_SUM_FROM    0
+#define RP_NULL_SUM         0x0E31      /* the bytes DS:0..30h of BUMPY.EXE's DGROUP, summed */
+
+/* The game's state in a dump: STAT, the small variables; BORD, the work copy of the level
+   (buf_board, DS:A0E4). Both exist from the start, so there is no "level loaded" test. */
+#define RP_LEVEL            1
+#define RP_DUMP(full, level, fb) { \
+    section("STAT", 16); \
+    dump_word(video_mode); dump_word(sound_dev); \
+    dump_word(world_id); dump_word(the_stage); dump_word(cur_life_ball); \
+    dump_word(the_bx_cur); dump_word(the_by_cur); \
+    dump_word(cell_ix | balldead << 8); \
+    section("SCOR", 6); dump_dword(s_game_score_cur); dump_word(gameend); \
+    section("BORD", 194); dump_bytes(buf_board, 194); \
+    dump_rand(); dump_null(); dump_counts(); \
+    if (full) dump_screen(); }
+#define RP_NSECTIONS(full, level, fb)   (6 + ((full) ? 3 : 0))
+
+#endif

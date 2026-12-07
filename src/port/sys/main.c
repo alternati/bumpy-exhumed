@@ -88,6 +88,8 @@ static int game_thread(void *arg)
 
 /* Options: -v trace; --hidden no visible window; --exit-on-halt end at a stub (status 3);
    --exit-after MS; --shot PATH (with --shot-after MS, default 1000): the screen as a PNG. */
+extern int16_t rp_request;              /* runtime/replay/replay.c */
+
 int main(int argc, char *argv[])
 {
     PlatConfig cfg;
@@ -109,5 +111,6 @@ int main(int argc, char *argv[])
     vga_set_mode(3);            /* as DOS starts a program: text mode */
     hooks.scanout = vga_scanout;
     hooks.key = port_key;
+    rp_request = 0;                     /* RP_OFF: neither --record nor --replay yet (M4, with the first screen) */
     return plat_run(&cfg, &hooks, game_thread, NULL);
 }

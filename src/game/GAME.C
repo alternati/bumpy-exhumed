@@ -421,6 +421,7 @@ void level_setup(void)
     board_draw();
     ball_reset();
     balldead = g_finished_board = 0;
+    CHECKPOINT(3);      /* a level is set up and drawn */
 }
 
 /* The game: the menu, then for each level the world map, the level's frame loop and its ending (out of
@@ -681,6 +682,7 @@ void gameover_show(void)
     unsigned char col, row, ch, j, i;
     register int fd;
 
+    CHECKPOINT(4);      /* game over */
     file_table_set(gamefiles);
     draw_page_set(0);
     the_io_ptr = iobuf;
@@ -1937,6 +1939,7 @@ void title_show(void)
     palette_apply(0);
     page_flip(1);
     vsync_wait();
+    CHECKPOINT(1);      /* the title is on the screen */
     title_music();
 }
 
@@ -2225,6 +2228,7 @@ void map_run(void)
     unsigned char *pal;
     register int fd;
 
+    CHECKPOINT(2);      /* the world map (portable.h; nothing in the DOS build) */
     /* No slow-down on the map (the bits are put back at the end), no keys pending. */
     done = 0;
     last_sel = s_slow_bits;

@@ -86,7 +86,7 @@ out = "port"                           # <build>/port, port-debug, port-cov
 exe = "bumpyport"
 name = "bumpy"
 backend = "sdl3"
-runtime_exclude = ["port/sound", "port/x86", "replay/replay.c"]   # until their milestones: sound (M5), the asm2c runtime (M4), replay.c needs rpgame.h (M3); src/port/sys/m2links.c stands in
+runtime_exclude = ["port/sound", "port/x86"]   # until their milestones: sound (M5), the asm2c runtime (M4); src/port/sys/m2links.c stands in
 libs = "build/libs"                    # SDL3 built by Exhume's tools/setup-libs.sh; git-ignored
 
 [port.layout]
@@ -96,3 +96,22 @@ io_calls = ['file_read', 'read', '_read', 'unpack_chunks', 'memcpy']
 s_level = "D?.BUM: 15 (or 12) records of 0xC2 bytes after a 2-byte header, read whole"
 s_decor = "D?.DEC: 15 records of 0x32C bytes after a 2-byte header, read whole"
 s_pal = "the 0x63-byte header of every .VEC picture, laid over the bytes read"
+
+[replay]
+# Record and replay against DOS (docs/PORT.md, M3; Exhume's docs/port.md, "Verifying a port"). The
+# replay DOS build is the modding build with the hook users compiled with -DREPLAY and Exhume's
+# runtime/replay/replay.c (bindings: src/include/rpgame.h) linked in by tools/link.py --add.
+# Recordings and dumps stay in build/replay (git-ignored).
+magic = "BUMR"
+exe_name = "BUMPY.EXE"
+data = "~/game/data"
+link = "{python} tools/link.py --mod --config {config}"
+shared_opts = "-mc -G -O"
+hooks = ["KEY_DOWN", "JOY_TEST", "MUSIC_PLAYING", "MUSIC_DETECT", "SND_READ", "CHECKPOINT"]
+
+[replay.steps]
+# session 1: the gate's boot keys (VGA with F3, the sound menu's F5), the title, on to the game, a
+# little play. _menus are the keys the two start-up menus read inside assembly: a DOS replay
+# needs them typed again (docs/PORT.md, M3).
+_menus = ["w:10000", "k:F3", "w:5000", "k:F5"]
+first = ["@_menus", "w:15000", "s:title", "k:Space", "w:10000", "s:k1", "k:Enter", "w:10000", "s:k2", "k:Space", "w:10000", "s:k3", "h:ArrowRight,1200", "w:1000", "h:ArrowLeft,1200", "w:3000", "s:end", "h:F12,2000", "w:2000"]

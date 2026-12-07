@@ -1,17 +1,10 @@
 /* m2links.c: milestone M2's stand-ins (docs/PORT.md) for the runtime names whose own files
-   M2 does not build yet: the record and replay code (runtime/replay/replay.c needs rpgame.h: M3),
-   the sound layer (runtime/port/sound: BUMPY has its own drivers, M5) and the x86 machine
+   M2 does not build yet: the sound layer (runtime/port/sound: BUMPY has its own drivers, M5) and the x86 machine
    (runtime/port/x86: asm2c, M4). Values say "not recording, not replaying"; a function that M2
    should never reach stops the port like a link stub. Each goes when its milestone lands. */
 #include <stdint.h>
 
 void port_stub(const char *name);
-
-int16_t rp_request;                 /* replay.c: 0, neither --record nor --replay */
-int16_t rp_blackbox;                /* replay.c: 0, no black box */
-const char *rp_blackbox_name;
-void rp_blackbox_close(int crashed) { (void)crashed; }
-void rp_cheat_put(uint32_t poll, const char *text) { (void)poll; (void)text; port_stub("rp_cheat_put (M3)"); }
 
 void audio_speaker(unsigned hz, uint64_t t_us) { (void)hz; (void)t_us; }   /* sound, M5: silent */
 uint64_t ail_now_us(void) { return 0; }
