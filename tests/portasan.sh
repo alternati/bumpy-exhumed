@@ -23,6 +23,7 @@ run() {  # run EXE DIR REC
         UBSAN_OPTIONS=print_stacktrace=1 timeout 550 $1 --hidden --replay --exit-on-halt --exit-after 500000 > run.log 2>&1)
 }
 n=0
+sh tools/unpack-sessions.sh || exit 1
 for REC in sessions/*/RECORD.OUT; do
     s=$(basename $(dirname $REC))
     run $R/build/port/bumpyport $T/$s/plain $REC & run $R/build/port-debug/bumpyport $T/$s/asan $REC; wait

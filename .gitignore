@@ -9,3 +9,6 @@
 !src/**/*.asm
 !src/**/*.ASM
 __pycache__/
+
+# Unpacked from sessions/s7/RECORD.OUT.xz by tools/unpack-sessions.sh
+/sessions/s7/RECORD.OUT
