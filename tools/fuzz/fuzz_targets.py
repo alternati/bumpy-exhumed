@@ -155,10 +155,11 @@ TARGETS += [
 
 # ---- SPEAKER (M5): the effects' entries, C arguments on the stack. They keep their state in
 # cs: words (_TEXT's code block, a fuzzhost region: compared) and start tick channel 2 through
-# _tick_chan_start (TIMER, compared in DGROUP). Port writes (61h, 42h, 43h) are not compared here:
-# the DOS side drops them (fuzzasm's OUT hook); that is the port-write log's job.
+# _tick_chan_start (TIMER, compared in DGROUP). Their port writes (61h, 42h, 43h) are compared
+# too, write for write (ports=True: fuzzasm logs the DOS side's OUTs, fuzzhost the port's; every IN
+# reads 0 on both sides).
 REGIONS += [(LOAD * 16, LOAD * 16 + 0x10000)]
-_SREGS = tuple(r for r in _TREGS if r != 'eax')   # snd_silence's AX is the speaker port's IN: the DOS side reads 0
+_SREGS = _TREGS     # Every IN reads 0 on both sides now (fuzzhost's asm_in_hook)
 
 
 def g_tone(rng, k):
@@ -174,10 +175,10 @@ def g_silence(rng, k):
 
 
 TARGETS += [
-    T('snd_tone_sweep', 0x0000, 0x9488, 'near', g_tone, regs=_TREGS, flags=(),
+    T('snd_tone_sweep', 0x0000, 0x9488, 'near', g_tone, regs=_TREGS, flags=(), ports=True,
       what='a tone sweep started: the tick channel it sets and AX'),
-    T('snd_noise_sweep', 0x0000, 0x9502, 'near', g_noise, regs=_TREGS, flags=(),
+    T('snd_noise_sweep', 0x0000, 0x9502, 'near', g_noise, regs=_TREGS, flags=(), ports=True,
       what='a noise sweep started: the tick channel it sets and AX'),
-    T('snd_silence', 0x0000, 0x946E, 'near', g_silence, regs=_SREGS, flags=(),
+    T('snd_silence', 0x0000, 0x946E, 'near', g_silence, regs=_SREGS, flags=(), ports=True,
       what='the speaker silenced: the priority and the channel'),
 ]
