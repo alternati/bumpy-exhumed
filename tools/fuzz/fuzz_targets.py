@@ -1534,3 +1534,300 @@ TARGETS += [
     T('sprcga_blit', SPR, 0x048E, 'near', _near(g_cga_blit_desc), regs=_SREGS, stack=True, ports=True,
       what='cga_blit: every row width, shift, clip flag, row count; the patched jumps'),
 ]
+# ---- SPRITES Tandy ----
+# The Tandy code (video mode 3, 0CECh:25E6h-2CE7h; hand-written C, src/port/sys/sprtdy.c). Not live in
+# this release, so these targets are its only proof. The far entries with _video_mode = 3 (farmode3) and
+# every routine of the part called near on its own. What the original does that shapes the inputs:
+# - tdy_spr_clip computes the destination as offset _draw_base_off (DGROUP:56E2h, the variable's
+#   address, a latent bug) + row * 160 + column, and the blit writes there in DGROUP: the clip window is
+#   kept to 24 rows by 160 bytes, so the draws stay in SPRITES's own DGROUP bytes (56E2h-65E1h; DGROUP's
+#   C objects start at 689Ch, and _clip_*/_blit_* at 680Dh must not be drawn over);
+# - tdy_draw_desc reads the object's image pointer through DS (no es: override, a latent bug): the
+#   objects lie at scratch 6600h.. and their image pointers are put at DGROUP:6600h + 0Ch.. too (in
+#   _spr_work_buf's tail and _flip_table, which the Tandy code does not read otherwise);
+# - tdy_spr_draw ignores tdy_spr_clip's verdict: a clip whose right edge is left of its left edge would
+#   give a negative width, and _tdy_blit's handler table (96 entries) read out of range: not generated;
+# - _tdy_blit's handler table holds widths 0-95 (0: no byte, the next row); a mode byte above 0 picks a
+#   step-mode entry inside the handler table (modes 1-32, rows 1 only: a second row would take the
+#   patched jump to whatever code bytes the table read gave);
+# - tdy_rect_show runs (y1 - y0 rounded down to 4) / 4 turns of four rows, 65536 if 0, and copies to
+#   B800h from DGROUP at 56E2h + x / 2 + 80 * y0 (rows 160 apart).
+_DG_SPR_COL, _DG_SPR_ROW, _DG_SPRITE_LIST = 0x6821, 0x6823, 0x6809
+_CS_BLT_X_SHIFT = 0x3216
+_TDY_OBJS = 0x6600                  # scratch offset of the objects, and of their image pointers in DGROUP
+
+
+def _tdy_ds(r):
+    r['ds'] = DGROUP
+    return r
+
+
+def _tdy_rect(rng):
+    """x0, x1, y0, y1 of a rectangle on the 320x200 Tandy screen (x1 >= x0 - 3 with a width of 0 or
+    more words); 1 in 16 with no turns at all (dx 0: 65536 empty turns, a width of 0 words)"""
+    if rng.randrange(16) == 0:
+        x0 = rng.randrange(4, 320); x1 = x0 - 2 if (x0 >> 1) & 1 == 0 else x0 - 3
+        while ((((x1 >> 1) + 1) & ~1) - ((x0 >> 1) & ~1)) != 0: x1 += 1
+        y0 = rng.randrange(0, 200); y1 = (y0 & ~3) + rng.randrange(0, 4)
+        return x0, x1, y0, y1
+    while True:
+        x0 = rng.choice((0, 1, 2, 3, 318, 319, rng.randrange(0, 320)))
+        x1 = rng.choice((x0, x0 + 1, 319, rng.randrange(max(0, x0 - 3), 320)))
+        if ((((x1 >> 1) + 1) & ~1) - ((x0 >> 1) & ~1)) >= 0: break
+    y0 = rng.choice((0, 3, 4, 195, 196, rng.randrange(0, 197)))
+    y1 = rng.randrange((y0 & ~3) + 4, max((y0 & ~3) + 5, 200))
+    return x0, x1, y0, y1
+
+
+def g_tdy_rect_show(rng, k, mode=3):
+    """rect_show(x0, x1, y0, y1): four rows a turn into the four banks of B800h"""
+    r = base_regs(rng); mem = []
+    _bp_args(r, mem, *_tdy_rect(rng))
+    return r, mem + [(0xB800 * 16, bytes(rng.getrandbits(8) for _ in range(0x8000)))]
+
+
+def _tdy_image(rng, mem, seg_lin, at):
+    """a Tandy bank image at linear seg_lin + at: big-endian header words 24h (rows), 22h (bytes: / 4 the
+    8-byte groups a row) and 16h (3: four planes to convert) bytes before it, then rows * groups * 8 bytes"""
+    rows = rng.choice((1, 1, 2, 3, rng.randrange(1, 7), 0, 0x8000 | rng.getrandbits(15)))
+    nbytes = rng.choice((0, 1, 3, 4, 8, rng.randrange(4, 48), rng.randrange(0, 0x80)))
+    fmt = rng.choice((3, 3, 3, 3, 0, 2, 0x0300, rng.getrandbits(16)))
+    hdr = bytearray(rng.getrandbits(8) for _ in range(0x24))
+    struct.pack_into('>H', hdr, 0, rows); struct.pack_into('>H', hdr, 2, nbytes); struct.pack_into('>H', hdr, 0x0E, fmt)
+    n = (rows if rows < 0x8000 else 0) * (nbytes >> 2) * 8
+    mem.append((seg_lin + at - 0x24, bytes(hdr) + bytes(rng.getrandbits(8) for _ in range(n + 16))))
+    return at + n + 16
+
+
+def g_tdy_bank(rng, k, mode=3):
+    """sprite_bank_fixup(bank) with the bank at SCRATCH+10h:0000h: 4-byte big-endian offsets from the
+    bank's segment (+ 800h: the image), a first word FFFFh skipped, a zero entry ending it; images in the
+    scratch, and one in the stack segment (an offset over 64 KB: the high word's ror)"""
+    r = base_regs(rng); mem = []
+    ents = []; at = 0x1000; in_stack = False
+    for _ in range(rng.randrange(0, 5)):
+        kind = rng.randrange(8)
+        if kind == 1 and in_stack: kind = 2       # one there: two would overlap (a header converted)
+        if kind == 0:
+            ents.append(struct.pack('<HH', 0xFFFF, rng.getrandbits(16)))
+        elif kind == 1:          # in the stack segment: bank E010h + 1000h + low / 16
+            in_stack = True
+            low = rng.randrange(0, 0x40) * 0x10 + rng.randrange(16)
+            _tdy_image(rng, mem, STACK * 16, 0x100 + 0x800 + low)
+            ents.append(struct.pack('>I', 0x10000 + low))
+        else:
+            at = (at + 0x30 + rng.randrange(16))
+            nxt = _tdy_image(rng, mem, SCRATCH * 16, at)
+            ents.append(struct.pack('>I', at - 0x100 - 0x800))
+            at = nxt
+    mem.append((SCRATCH * 16 + 0x0100, b''.join(ents) + struct.pack('<HH', 0, 0)))
+    _bp_args(r, mem, 0x0000, SCRATCH + 0x10)
+    return r, mem
+
+
+def g_tdy_image_fixup(rng, k):
+    """tdy_image_fixup: ES:DI = a bank entry (already a far pointer) to one image"""
+    r = base_regs(rng); mem = []
+    at = 0x1000 + rng.randrange(0, 0x100)
+    _tdy_image(rng, mem, SCRATCH * 16, at)
+    mem.append((SCRATCH * 16 + 0x0100, struct.pack('<HH', at, SCRATCH)))
+    r['es'] = SCRATCH; setw(r, 'di', 0x0100)
+    return r, mem
+
+
+def g_tdy_clip_set(rng, k, mode=3):
+    """clip_rect_set(left, top, right, bottom), read as left, right, top, bottom: on screen, or any words"""
+    r = base_regs(rng); mem = []
+    if rng.randrange(4):
+        _bp_args(r, mem, rng.randrange(0, 320), rng.randrange(0, 320), rng.randrange(0, 200), rng.randrange(0, 200))
+    else:
+        _bp_args(r, mem, *(rng.choice((0, 1, 0x7FFF, 0x8000, 0xFFFF, rng.getrandbits(16))) for _ in range(4)))
+    return r, mem
+
+
+def _tdy_clip(rng):
+    """the clip variables the Tandy code reads (_clip_left, _clip_top, _clip_w_or_x2, _clip_h_or_y2:
+    bytes and rows), in the 160-byte by 24-row window that keeps the draws in SPRITES's DGROUP bytes;
+    _clip_x2_or_w and _clip_y2_or_h (not read) random"""
+    left = rng.choice((0, 0, rng.randrange(0, 60)))
+    right = rng.choice((160, rng.randrange(left + 1, 161)))
+    top = rng.choice((0, 0, rng.randrange(0, 12)))
+    bottom = rng.choice((24, rng.randrange(top + 1, 25)))
+    return (DGROUP * 16 + _DG_CLIP, struct.pack('<6H', left, rng.getrandbits(16), top, rng.getrandbits(16), right, bottom))
+
+
+def _tdy_objects(rng, mem, n, shared=None):
+    """n resolved sprite objects at scratch 6600h.. (image, width up to 190: at most 95 bytes a row,
+    height, origins), across and around the clip window; each image pointer also at DGROUP:obj+0Ch (read
+    through DS), mostly the object's own image, else another"""
+    objs = []; img = 0x1000
+    for i in range(n):
+        w = rng.choice((0, 1, 2, 3, 4, 8, 16, 190, 191, rng.randrange(0, 192)))
+        h = rng.choice((0, 1, 8, 24, rng.randrange(1, 40)))
+        size = ((w >> 1) & 0xFF) * h + 0x40
+        at = img + 0x10; img = (at + size + 0x10) & ~0xF
+        if img > 0x6000: at = 0x1010; img = 0x1010
+        mem.append((SCRATCH * 16 + at - 0x10, bytes(rng.getrandbits(8) for _ in range(size + 0x10))))
+        o = _TDY_OBJS + SPROBJ_SIZE * i
+        x, y = rng.randrange(-60, 360), rng.randrange(-40, 50)
+        flags = rng.choice((0x80, 0x80, 0x80, 0xA0, 0x81, 0, rng.getrandbits(8)))
+        ox, oy = rng.randrange(-8, 40), rng.randrange(-8, 24)
+        mem.append((SCRATCH * 16 + o, struct.pack('<3HHHBBHHHHHHH', x & 0xFFFF, y & 0xFFFF, rng.getrandbits(16), 0, SCRATCH,
+                    flags, rng.getrandbits(8), at, SCRATCH, w, h, ox & 0xFFFF, oy & 0xFFFF, 0)
+                    + bytes(rng.getrandbits(8) for _ in range(18))))
+        objs.append((o, at))
+    for o, at in objs:
+        src = at if rng.randrange(4) or not objs else rng.choice(objs)[1] + rng.randrange(0, 8)
+        mem.append((DGROUP * 16 + o + 0x0C, struct.pack('<HH', src, SCRATCH)))
+    return [o for o, _ in objs]
+
+
+def _tdy_list(mem, objs):
+    mem.append((SCRATCH * 16 + _SPR_LIST, b''.join(struct.pack('<HH', o, SCRATCH) for o in objs) + b'\0\0\0\0'))
+
+
+def g_tdy_list_draw(rng, k, mode=3):
+    """sprite_list_draw(list): each object walked, culled against the clip, clipped, blitted into DGROUP;
+    1 in 16 a null list"""
+    r = base_regs(rng); mem = []
+    _tdy_list(mem, _tdy_objects(rng, mem, rng.randrange(0, 5)))
+    _bp_args(r, mem, *((0, rng.getrandbits(16)) if rng.randrange(16) == 0 else (_SPR_LIST, SCRATCH)))
+    return r, mem + _spr_pages(rng) + [_tdy_clip(rng)] + _spr_cs_vars(rng)
+
+
+def g_tdy_list_set(rng, k):
+    """tdy_spr_list_set: ES:BX = the list (stored in _sprite_list), null or not; 0 offset with a segment
+    (SCRATCH+10h:0000h, the same list) is drawn"""
+    r, mem = g_tdy_list_draw(rng, k)
+    c = rng.randrange(8)
+    r['es'], bx = ((0, 0) if c == 0 else (SCRATCH + 0x10, 0) if c == 1 else (SCRATCH, _SPR_LIST))
+    setw(r, 'bx', bx)
+    return _tdy_ds(r), mem
+
+
+def g_tdy_walk(rng, k):
+    """tdy_spr_list_draw: the list from _sprite_list"""
+    r, mem = g_tdy_list_draw(rng, k)
+    return _tdy_ds(r), mem + [(DGROUP * 16 + _DG_SPRITE_LIST, struct.pack('<HH', _SPR_LIST, SCRATCH))]
+
+
+def g_tdy_sprite_draw(rng, k, mode=3):
+    """sprite_draw(object): one object at scratch 6600h prepared (image from its table, packed or not) and
+    drawn by the Tandy walker; its image pointer at DGROUP:660Ch too"""
+    r = base_regs(rng); m = _SprMem(rng)
+    m.obj = _TDY_OBJS
+    obj = _spr_objects(rng, m, 1, True)[0]
+    _spr_work_ptr(rng, m)
+    m.mem.append(_spr_flip_table(rng))
+    m.mem.append((DGROUP * 16 + obj + 0x0C, struct.pack('<HH', rng.choice((_SPR_IMGS + 0x20 + 0x1E, 0x1100, 0x2000)), SCRATCH)))
+    _bp_args(r, m.mem, obj, SCRATCH)
+    return r, m.mem + _spr_pages(rng) + [_tdy_clip(rng)] + _spr_cs_vars(rng)
+
+
+def g_tdy_spr_clip(rng, k):
+    """tdy_spr_clip on its own: ES:DI = an object (width, height any), _spr_col/_spr_row and the clip
+    edges any words (edges and random): every cut and every reject, rows 100 or more included"""
+    r = base_regs(rng); mem = []
+    e = lambda: rng.choice((rng.choice(EDGE16), rng.randrange(-40, 200) & 0xFFFF, rng.randrange(0, 200), rng.getrandbits(16)))
+    o = _TDY_OBJS
+    if k % 3:
+        # on the edges: each edge of the clip at the sprite's edge, one off or random (the cut tests
+        # differ only there: a sprite that ends on the right edge is cut or not, with the same width)
+        d = lambda: rng.choice((-1, 0, 0, 1, 2, rng.randrange(-30, 30)))
+        w = rng.choice((0, 1, 2, 3, rng.randrange(0, 200), rng.getrandbits(16)))
+        h = rng.choice((0, 1, 98, 99, 100, 101, rng.randrange(0, 120), rng.getrandbits(16)))
+        col, row = rng.randrange(-60, 200), rng.randrange(-60, 200)
+        left, top = col + d(), row + d()
+        right, bottom = col + (w >> 1) + d(), row + h + d()
+        clip = [left, e(), top, e(), right, bottom]
+        if rng.randrange(4) == 0: clip[rng.choice((0, 2, 4, 5))] = e()
+        clip = [v & 0xFFFF for v in clip]; col &= 0xFFFF; row &= 0xFFFF; h &= 0xFFFF
+    else:
+        w, h = e(), e()
+        clip = [e(), e(), e(), e(), e(), e()]
+        col, row = e(), e()
+    mem.append((SCRATCH * 16 + o, bytes(rng.getrandbits(8) for _ in range(0x10)) + struct.pack('<HH', w, h)))
+    mem.append((DGROUP * 16 + _DG_CLIP, struct.pack('<6H', *clip)))
+    mem.append((DGROUP * 16 + _DG_SPR_COL, struct.pack('<HH', col, row)))
+    mem.append((DGROUP * 16 + 0x6819, bytes(rng.getrandbits(8) for _ in range(8))))
+    r['es'] = SCRATCH; setw(r, 'di', o)
+    return _tdy_ds(r), mem
+
+
+def g_tdy_spr_draw(rng, k):
+    """tdy_spr_draw on its own: ES:DI = an object, _spr_col/_spr_row inside the clip window (as the
+    walker's cull leaves them), cs:blt_x_shift any byte"""
+    r = base_regs(rng); mem = []
+    o = _tdy_objects(rng, mem, 1)[0]
+    clip = _tdy_clip(rng)
+    left, _, top, _, right, bottom = struct.unpack('<6H', clip[1])
+    w, h = struct.unpack('<HH', next(b for a, b in mem if a == SCRATCH * 16 + o)[0x10:0x14])
+    w = max(w, 2); h = max(h, 1)
+    mem.append((SCRATCH * 16 + o + 0x10, struct.pack('<HH', w, h)))
+    col = rng.randrange(left - (w >> 1) + 1, right)
+    row = rng.randrange(top - h + 1, bottom)
+    if rng.randrange(2):      # ending on the right or bottom edge, or one off it (cut or not)
+        col = min(max(right - (w >> 1) + rng.choice((-1, 0, 1)), left - (w >> 1) + 1), right - 1)
+        row = min(max(bottom - h + rng.choice((-1, 0, 1)), top - h + 1), bottom - 1)
+    mem += [clip, (DGROUP * 16 + _DG_SPR_COL, struct.pack('<HH', col & 0xFFFF, row & 0xFFFF)),
+            _spr_cs(_CS_BLT_X_SHIFT, bytes((rng.choice((0, 4, rng.getrandbits(8))),)))]
+    r['es'] = SCRATCH; setw(r, 'di', o)
+    return _tdy_ds(r), mem + _spr_cs_vars(rng)
+
+
+def _tdy_desc(rng):
+    """a blit descriptor (BLITD) at SCRATCH:0080h: source in the scratch, destination in the scratch page
+    or (1 in 4) B800h with a 160-byte row; widths 0-95; mode 0, or 1-32 for one row; any shift and flags"""
+    mode = 0 if rng.randrange(6) else rng.randrange(1, 33)
+    w = rng.choice((0, 1, 2, 95, rng.randrange(0, 96)))
+    rows = rng.choice((0, 1, 2, rng.randrange(-2, 30), 0x8001, 0xFFFF)) if mode == 0 else rng.choice((1, 1, 1, 0, -1))
+    vid = rng.randrange(4) == 0
+    dst = (rng.randrange(0, 0x1000), 0xB800) if vid else (_SPR_PAGE0 + rng.randrange(0, 0x1000), SCRATCH)
+    dstride = 160 if vid else rng.choice((160, 160, rng.randrange(0, 320), rng.getrandbits(16)))
+    sstride = rng.choice((w, w >> 1, rng.randrange(0, 200), rng.getrandbits(16)))
+    shift = rng.choice((0, 4, rng.randrange(8), rng.getrandbits(8)))
+    desc = struct.pack('<10H4B', _SPR_IMGS + rng.randrange(1, 0x400), SCRATCH, rng.getrandbits(16), rng.getrandbits(16),
+                       dst[0], dst[1], sstride, dstride, w, rows & 0xFFFF, rng.getrandbits(8), mode, shift, rng.getrandbits(8))
+    return [(SCRATCH * 16 + _SPR_DESC, desc), (SCRATCH * 16 + _SPR_IMGS, bytes(rng.getrandbits(8) for _ in range(0x4000))),
+            (SCRATCH * 16 + _SPR_PAGE0, bytes(rng.getrandbits(8) for _ in range(0x2000)))] \
+        + ([(0xB800 * 16, bytes(rng.getrandbits(8) for _ in range(0x2000)))] if vid else [])
+
+
+def g_tdy_blit_desc(rng, k, mode=3):
+    """blit_desc_draw: DX:AX = the descriptor; _video_mode read through DS = DX (put at the scratch's 541Dh)"""
+    r = base_regs(rng)
+    r['edx'] = SCRATCH; r['eax'] = _SPR_DESC
+    return r, _tdy_desc(rng) + _spr_cs_vars(rng) + [(SCRATCH * 16 + VIDEO_MODE, struct.pack('<H', mode))]
+
+
+def g_tdy_blit(rng, k):
+    """_tdy_blit on its own: DS:SI = the descriptor"""
+    r = base_regs(rng)
+    r['ds'] = SCRATCH; setw(r, 'si', _SPR_DESC)
+    return r, _tdy_desc(rng) + _spr_cs_vars(rng)
+
+
+_TDY_FAR = [  # name, offset of the far entry, generator
+    ('sprite_bank_fixup', 0x2CED, g_tdy_bank),
+    ('blit_desc_draw', 0x2D15, g_tdy_blit_desc),
+    ('rect_show', 0x2D43, g_tdy_rect_show),
+    ('sprite_list_draw', 0x2D6D, g_tdy_list_draw),
+    ('clip_rect_set', 0x2DA8, g_tdy_clip_set),
+    ('sprite_draw', 0x31B7, g_tdy_sprite_draw),
+]
+_TDY_NEAR = [  # name, offset, generator (DS = DGROUP unless the routine takes it), what
+    ('rect_show', 0x25E6, lambda rng, k: (lambda r, m: (_tdy_ds(r), m))(*g_tdy_rect_show(rng, k)), 'tdy_rect_show: B800h'),
+    ('image_fixup', 0x266A, g_tdy_image_fixup, 'tdy_image_fixup: the planes of one image converted'),
+    ('bank_fixup', 0x27F2, lambda rng, k: (lambda r, m: (_tdy_ds(r), m))(*g_tdy_bank(rng, k)), 'tdy_bank_fixup: a bank'),
+    ('clip_rect_set', 0x283D, lambda rng, k: (lambda r, m: (_tdy_ds(r), m))(*g_tdy_clip_set(rng, k)), 'tdy_clip_rect_set'),
+    ('list_draw', 0x286B, lambda rng, k: (lambda r, m: (_tdy_ds(r), m))(*g_tdy_list_draw(rng, k)), 'tdy_list_draw'),
+    ('spr_list_set', 0x2876, g_tdy_list_set, 'tdy_spr_list_set: ES:BX'),
+    ('spr_list_draw', 0x288A, g_tdy_walk, 'tdy_spr_list_draw: the walker'),
+    ('spr_clip', 0x2975, g_tdy_spr_clip, 'tdy_spr_clip: every cut and reject, AX and the flags'),
+    ('spr_draw', 0x2A59, g_tdy_spr_draw, 'tdy_spr_draw: one object clipped and blitted'),
+    ('blit', 0x2AF0, g_tdy_blit, '_tdy_blit: the descriptor, the patched handler jump'),
+]
+TARGETS += [T('sprtdy_far_%s' % n, SPR, off, 'far', _moded(g, 3), port='farmode3', regs=_SREGS, flags=(), stack=True,
+              ports=True, what='%s, video mode 3 (Tandy)' % n) for n, off, g in _TDY_FAR] + \
+           [T('sprtdy_%s' % n, SPR, off, 'near', g, regs=_SREGS, stack=True, ports=True, what=w)
+            for n, off, g, w in _TDY_NEAR]

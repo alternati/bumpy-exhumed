@@ -164,6 +164,17 @@ uint32_t sprcga_spr_list_draw(void);
 uint32_t sprcga_spr_clip(void);
 uint32_t sprcga_spr_draw(void);
 uint32_t sprcga_blit(void);
+/* sys/sprtdy.c */
+uint32_t sprtdy_rect_show(void);
+uint32_t sprtdy_image_fixup(void);
+uint32_t sprtdy_bank_fixup(void);
+uint32_t sprtdy_clip_rect_set(void);
+uint32_t sprtdy_list_draw(void);
+uint32_t sprtdy_spr_list_set(void);
+uint32_t sprtdy_spr_list_draw(void);
+uint32_t sprtdy_spr_clip(void);
+uint32_t sprtdy_spr_draw(void);
+uint32_t sprtdy_blit(void);
 
 #define HUGEPTR_SEG 0x0CDA
 /* sys/sprites.c */
@@ -373,6 +384,17 @@ const struct asm_glue asm_glues[] = {
     { 0x0CEC, 0x034C, sprcga_spr_clip, "_cga_spr_clip" },
     { 0x0CEC, 0x0426, sprcga_spr_draw, "_cga_spr_draw" },
     { 0x0CEC, 0x048E, sprcga_blit, "cga_blit" },
+    /* sys/sprtdy.c */
+    { 0x0CEC, 0x25E6, sprtdy_rect_show, "tdy_rect_show" },
+    { 0x0CEC, 0x266A, sprtdy_image_fixup, "tdy_image_fixup" },
+    { 0x0CEC, 0x27F2, sprtdy_bank_fixup, "tdy_bank_fixup" },
+    { 0x0CEC, 0x283D, sprtdy_clip_rect_set, "tdy_clip_rect_set" },
+    { 0x0CEC, 0x286B, sprtdy_list_draw, "tdy_list_draw" },
+    { 0x0CEC, 0x2876, sprtdy_spr_list_set, "tdy_spr_list_set" },
+    { 0x0CEC, 0x288A, sprtdy_spr_list_draw, "tdy_spr_list_draw" },
+    { 0x0CEC, 0x2975, sprtdy_spr_clip, "tdy_spr_clip" },
+    { 0x0CEC, 0x2A59, sprtdy_spr_draw, "tdy_spr_draw" },
+    { 0x0CEC, 0x2AF0, sprtdy_blit, "_tdy_blit" },
     { 0, 0, 0, 0 }
 };
 const int asm_nglues = (int)(sizeof asm_glues / sizeof asm_glues[0]) - 1;
