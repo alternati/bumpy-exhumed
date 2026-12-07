@@ -110,8 +110,58 @@ int disk_check(unsigned char drive, int mode)
     return fd;
 }
 
+/* --skip-protection (main.c sets port_skip_protection): what the copy-protection question
+   does to the random numbers, at the moment it would come, without asking it. world_load asks it
+   (GAME.C copy_protect, its only caller) when world_id > 1 and protect_state is 0, then reads the
+   world's files: levelfiles[0] first, which nothing else opens. copy_protect seeds the generator with
+   title_wait_seed and draws until a draw's low four bits are 2 or more (the platform it asks about);
+   a right answer leaves it there. Nothing between its return and that open uses the generator, so
+   doing it here leaves the same state. Once a run, as protect_state, which nothing clears.
+   BUMPY_RNDTRACE=1 logs the generator's state here, with or without the option (tests/gameopts.sh). */
+int port_skip_protection;
+extern struct fileent levelfiles[10];
+extern uint16_t rnd_value, rnd_mix_b, rnd_mix_c;        /* sys/random.c */
+extern unsigned char world_id;                           /* game.h */
+extern int16 title_wait_seed;                            /* game.h */
+void rnd_seed(int seed);
+int rnd_word(void);
+/* BUMPY_TEST_WORLD_DONE=1, a test: at the first random draw after world 1's files (the first frame
+   of a level: the game draws only in levels and in the question), all of world 1's levels are
+   marked done, so when that level ends (a life lost) world_all_done is true and the game takes the
+   finished-world path: world_id++, password_show, world_load, the question. */
+extern void (*rnd_draw_hook)(void);                      /* sys/random.c */
+static void test_world_done(void)
+{
+    extern unsigned char *s_map_table;
+    int i;
+    for (i = 1; s_map_table[i * 9] != 0xFF; i++)
+        s_map_table[i * 9] = 1;
+    rnd_draw_hook = 0;
+    fprintf(stderr, "bumpy: BUMPY_TEST_WORLD_DONE: world 1's %d levels marked done\n", i - 1);
+}
+
+static void world_files_open(void)
+{
+    static int skipped;
+    if (port_skip_protection && !skipped && world_id > 1) {
+        int k;
+        skipped = 1;
+        rnd_seed(title_wait_seed);
+        while ((k = rnd_word() & 0x0F) < 2)
+            ;
+        fprintf(stderr, "bumpy: --skip-protection: world %d entered without the question; its random draws made (seed %04X, platform %d)\n",
+                world_id, (unsigned)(uint16_t)title_wait_seed, k);
+    }
+    if (getenv("BUMPY_TEST_WORLD_DONE") && world_id == 1)   /* a test (tests/gameopts.sh): see below */
+        rnd_draw_hook = test_world_done;
+    if (getenv("BUMPY_RNDTRACE"))
+        fprintf(stderr, "bumpy: rnd at world %d's files: %04X %04X %04X\n", world_id, rnd_value, rnd_mix_b, rnd_mix_c);
+}
+
 int file_open(int idx, int mode)
 {
+    if (file_tab == levelfiles && idx == 0)
+        world_files_open();
     int tries = 0, r = 0;
 
     if (file_tab[idx].drive != 'z') {

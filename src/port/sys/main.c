@@ -292,11 +292,12 @@ int main(int argc, char *argv[])
     }
     if (skip_protection) {      /* As if the copy-protection question had been answered right.
                                    world_load asks it while protect_state is 0 and a right answer leaves it 1
-                                   (GAME.C copy_protect). Not the same in one thing: copy_protect seeds the
-                                   random numbers (rnd_seed(title_wait_seed)) and draws from them; skipped,
-                                   it does neither, so later random draws follow another sequence. */
+                                   (GAME.C copy_protect). The random draws the question makes are
+                                   made too, when it would come (diskio.c, world_files_open). */
         extern unsigned char protect_state;
+        extern int port_skip_protection;            /* diskio.c: the question's random draws */
         protect_state = 1;
+        port_skip_protection = 1;
         fprintf(stderr, PORT_NAME ": --skip-protection: the copy-protection question will not be asked\n");
     }
     {   /* host hazard: world_load writes the world's digit into the names of levelfiles,

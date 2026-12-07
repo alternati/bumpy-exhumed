@@ -60,3 +60,46 @@ else echo "FAIL  gameopts: without the option: world 2 or the question not seen 
 if w2 $T/p-skip/opens && [ "$(before $T/p-skip/opens)" != D1.DEC ] && grep -q 'will not be asked' $T/p-skip/log; then
     echo "ok    gameopts: with --skip-protection world 2 is entered (D2.PAV, D2.DEC, D2.BUM, MONDE2.VEC) with no question"
 else echo "FAIL  gameopts: with the option: $(tr '\n' ' ' < $T/p-skip/opens)"; exit 1; fi
+
+# --skip-protection makes the question's random draws (seed title_wait_seed, then draws until
+# the platform's number is 2 or more), when the question would come. Both ways it comes:
+#  1. a password to a later world (session 6, ACCESS): the generator's state when world 2's files open
+#     is the same with the question answered (no option) and with it skipped;
+#  2. a finished world (world_id++ then world_load): session 3 with BUMPY_TEST_WORLD_DONE (world 1's
+#     levels marked done at the level's first draw, so the first life lost ends the world). Without
+#     the option the question comes (seeded, D1.DEC read) and the replay never answers it: its draws
+#     up to the first platform number >= 2 are what a right answer leaves; with it, world 2's files
+#     open with the generator in exactly that state.
+rnd() {     # $1 dir, $2 session, $3 option, $4 env
+    mkdir -p $T/$1
+    (cd $T/$1 && env $4 BUMPY_RNDTRACE=1 BUMPY_DISKTRACE=1 BUMPY_DATA=$DATA timeout 300 $P --hidden --no-audio --no-recording $3 --replay $R/sessions/$2/RECORD.OUT > log 2>&1)
+}
+rnd r-pw-plain s6 "" "" & rnd r-pw-skip s6 --skip-protection "" &
+rnd r-wd-plain s3 "" BUMPY_TEST_WORLD_DONE=1 & rnd r-wd-skip s3 --skip-protection BUMPY_TEST_WORLD_DONE=1 &
+wait
+python3 - $T <<'PY' || exit 1
+import re, sys
+T = sys.argv[1]
+def log(d): return open(f'{T}/{d}/log', errors='replace').read()
+def at2(d):
+    m = re.search(r"rnd at world 2's files: (\S+ \S+ \S+)", log(d)); return m and m.group(1)
+ok = True
+a, b = at2('r-pw-plain'), at2('r-pw-skip')
+if a and a == b and 'D1.DEC' in log('r-pw-plain').split("world 2's files")[0].split('rnd seed')[-1]:
+    print(f'ok    gameopts: a password to world 2: the random state at its files is {a} with the question answered and with it skipped')
+else: print(f'FAIL  gameopts: password way: answered {a}, skipped {b}'); ok = False
+p, s = log('r-wd-plain'), log('r-wd-skip')
+seeds = re.findall(r'rnd seed (\w+)', p)
+after = None
+if seeds and 'world 1\'s 15 levels marked done' in p:
+    tail = p.split('rnd seed ' + seeds[-1], 1)[1]
+    if re.search(r'file_open 1 D1.DEC', tail.split('rnd draw')[0]):
+        for m in re.finditer(r'rnd draw (\w+) (\w+) (\w+)', tail):
+            if int(m.group(1), 16) & 0x0F >= 2: after = ' '.join(m.groups()); break
+b = at2('r-wd-skip')
+sk = re.search(r'random draws made \(seed (\w+)', s)
+if after and after == b and sk and seeds and sk.group(1) == seeds[-1]:
+    print(f'ok    gameopts: a finished world: the question comes (seed {seeds[-1]}) and leaves {after}; skipped, world 2 opens with {b}')
+else: print(f'FAIL  gameopts: finished-world way: question leaves {after} (seed {seeds[-1:]}), skipped {b}'); ok = False
+sys.exit(0 if ok else 1)
+PY
