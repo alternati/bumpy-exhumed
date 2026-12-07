@@ -699,7 +699,8 @@ L12F3:
     push16((uint16_t)(0x0AB9 + PORT_LOAD_SEG));
 L12F4:
     /* 12F4  call	near ptr _text_char_w_far */
-    if ((c = asm_call(ASM_JMP(0x0AB9, 0x12B0), 0x12F7)) != 0) return c;
+    SP = (uint16_t)(SP + 2);   /* the push cs before: a far call by hand */
+    if ((c = asm_callf(ASM_JMP(0x0AB9, 0x12B0), 0x0AB9 + PORT_LOAD_SEG, 0x12F7)) != 0) return c;
 L12F7:
     /* 12F7  cmp	al,dl */
     sub8(AL, DL, 0);
@@ -975,7 +976,8 @@ L138B:
     push16((uint16_t)(0x0AB9 + PORT_LOAD_SEG));
 L138C:
     /* 138C  call	near ptr _text_goto_far */
-    if ((c = asm_call(ASM_JMP(0x0AB9, 0x1441), 0x138F)) != 0) return c;
+    SP = (uint16_t)(SP + 2);   /* the push cs before: a far call by hand */
+    if ((c = asm_callf(ASM_JMP(0x0AB9, 0x1441), 0x0AB9 + PORT_LOAD_SEG, 0x138F)) != 0) return c;
 L138F:
     /* 138F  mov	ax,0 */
     AX = 0x0;
@@ -993,7 +995,8 @@ L139B:
     push16((uint16_t)(0x0AB9 + PORT_LOAD_SEG));
 L139C:
     /* 139C  call	near ptr _text_window_set_far */
-    if ((c = asm_call(ASM_JMP(0x0AB9, 0x1422), 0x139F)) != 0) return c;
+    SP = (uint16_t)(SP + 2);   /* the push cs before: a far call by hand */
+    if ((c = asm_callf(ASM_JMP(0x0AB9, 0x1422), 0x0AB9 + PORT_LOAD_SEG, 0x139F)) != 0) return c;
 L139F:
     /* 139F  mov	bx,0 */
     BX = 0x0;
@@ -1002,7 +1005,8 @@ L13A2:
     push16((uint16_t)(0x0AB9 + PORT_LOAD_SEG));
 L13A3:
     /* 13A3  call	near ptr _text_page_set_far */
-    if ((c = asm_call(ASM_JMP(0x0AB9, 0x1409), 0x13A6)) != 0) return c;
+    SP = (uint16_t)(SP + 2);   /* the push cs before: a far call by hand */
+    if ((c = asm_callf(ASM_JMP(0x0AB9, 0x1409), 0x0AB9 + PORT_LOAD_SEG, 0x13A6)) != 0) return c;
 L13A6:
     /* 13A6  mov	al,8 */
     AL = 0x8;
@@ -1011,7 +1015,8 @@ L13A8:
     push16((uint16_t)(0x0AB9 + PORT_LOAD_SEG));
 L13A9:
     /* 13A9  call	near ptr _text_line_h_set_far */
-    if ((c = asm_call(ASM_JMP(0x0AB9, 0x1458), 0x13AC)) != 0) return c;
+    SP = (uint16_t)(SP + 2);   /* the push cs before: a far call by hand */
+    if ((c = asm_callf(ASM_JMP(0x0AB9, 0x1458), 0x0AB9 + PORT_LOAD_SEG, 0x13AC)) != 0) return c;
 L13AC:
     /* 13AC  mov	ax,0Fh */
     AX = 0xF;
@@ -1023,7 +1028,8 @@ L13B2:
     push16((uint16_t)(0x0AB9 + PORT_LOAD_SEG));
 L13B3:
     /* 13B3  call	near ptr _text_colors_set_far */
-    if ((c = asm_call(ASM_JMP(0x0AB9, 0x1311), 0x13B6)) != 0) return c;
+    SP = (uint16_t)(SP + 2);   /* the push cs before: a far call by hand */
+    if ((c = asm_callf(ASM_JMP(0x0AB9, 0x1311), 0x0AB9 + PORT_LOAD_SEG, 0x13B6)) != 0) return c;
 L13B6:
     /* 13B6  pop	es */
     SET_ES(pop16());
@@ -1155,7 +1161,8 @@ L13FC:
     push16((uint16_t)(0x0AB9 + PORT_LOAD_SEG));
 L13FD:
     /* 13FD  call	near ptr _text_putc_far */
-    if ((c = asm_call(ASM_JMP(0x0AB9, 0x13BC), 0x1400)) != 0) return c;
+    SP = (uint16_t)(SP + 2);   /* the push cs before: a far call by hand */
+    if ((c = asm_callf(ASM_JMP(0x0AB9, 0x13BC), 0x0AB9 + PORT_LOAD_SEG, 0x1400)) != 0) return c;
 L1400:
     /* 1400  inc	si */
     SI = (uint16_t)(SI + 1);
@@ -1407,7 +1414,8 @@ L147D:
     push16((uint16_t)(0x0AB9 + PORT_LOAD_SEG));
 L147E:
     /* 147E  call	near ptr _text_char_w_far */
-    if ((c = asm_call(ASM_JMP(0x0AB9, 0x12B0), 0x1481)) != 0) return c;
+    SP = (uint16_t)(SP + 2);   /* the push cs before: a far call by hand */
+    if ((c = asm_callf(ASM_JMP(0x0AB9, 0x12B0), 0x0AB9 + PORT_LOAD_SEG, 0x1481)) != 0) return c;
 L1481:
     /* 1481  add	cx,ax */
     CX = (uint16_t)(CX + AX);

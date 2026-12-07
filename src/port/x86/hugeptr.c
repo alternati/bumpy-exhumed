@@ -157,7 +157,8 @@ L000C:
     push16((uint16_t)(0x0CDA + PORT_LOAD_SEG));
 L000D:
     /* 000D  call	near ptr _farptr_norm_far */
-    if ((c = asm_call(ASM_JMP(0x0CDA, 0x0089), 0x0010)) != 0) return c;
+    SP = (uint16_t)(SP + 2);   /* the push cs before: a far call by hand */
+    if ((c = asm_callf(ASM_JMP(0x0CDA, 0x0089), 0x0CDA + PORT_LOAD_SEG, 0x0010)) != 0) return c;
 L0010:
     /* 0010  mov	es,dx */
     SET_ES(DX);
@@ -282,7 +283,8 @@ L0051:
     push16((uint16_t)(0x0CDA + PORT_LOAD_SEG));
 L0052:
     /* 0052  call	near ptr _farptr_norm_far */
-    if ((c = asm_call(ASM_JMP(0x0CDA, 0x0089), 0x0055)) != 0) return c;
+    SP = (uint16_t)(SP + 2);   /* the push cs before: a far call by hand */
+    if ((c = asm_callf(ASM_JMP(0x0CDA, 0x0089), 0x0CDA + PORT_LOAD_SEG, 0x0055)) != 0) return c;
 L0055:
     /* 0055  mov	es,dx */
     SET_ES(DX);

@@ -2,6 +2,8 @@
 the port translates, in segment order. An earlier pass starts with the computation modules."""
 
 MODULES = [
+    ('src/sys/FARSTUBS.ASM', 'src/port/x86/farstubs.c', 'FARSTUBS'),
+    ('src/sound/SNDMENU.ASM', 'src/port/x86/sndmenu.c', 'SNDMENU'),
     ('src/sys/GFXSTUBS.ASM', 'src/port/x86/gfxstubs.c', 'GFXSTUBS'),
     ('src/input/JOYKEY.ASM', 'src/port/x86/joykey.c', 'JOYKEY'),
     ('src/gfx/GFXRECT.ASM', 'src/port/x86/gfxrect.c', 'GFXRECT'),
@@ -12,7 +14,7 @@ MODULES = [
 ]
 MODTAB = 'src/port/x86/modtab.c'
 # target prefix: (EXE paragraph of the segment, C name of its code block or None)
-CODESEGS = {'GFXSTUBS': (0x0000, 'CODE_TEXT'), 'JOYKEY': (0x0000, 'CODE_TEXT'), 'GFXRECT': (0x0AB9, 'CODE_GFX'), 'GFXMODE': (0x0AB9, 'CODE_GFX'), 'GFXTEXT': (0x0AB9, 'CODE_GFX'), 'UNPACK': (0x0C28, 'CODE_UNPACK'), 'HUGEPTR': (0x0CDA, None)}
+CODESEGS = {'FARSTUBS': (0x0000, 'CODE_TEXT'), 'SNDMENU': (0x102C, None), 'GFXSTUBS': (0x0000, 'CODE_TEXT'), 'JOYKEY': (0x0000, 'CODE_TEXT'), 'GFXRECT': (0x0AB9, 'CODE_GFX'), 'GFXMODE': (0x0AB9, 'CODE_GFX'), 'GFXTEXT': (0x0AB9, 'CODE_GFX'), 'UNPACK': (0x0C28, 'CODE_UNPACK'), 'HUGEPTR': (0x0CDA, None)}
 # DGROUP is a 64 KB window of the emulated machine in the port (src/port/x86/dgroup.c): the
 # assembly reaches it at its own offsets, and each offset that is a C object of the game goes to
 # that object (docs/PORT.md, M4). So DGROUP needs no override.

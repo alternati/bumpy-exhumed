@@ -1,19 +1,36 @@
-/* gfxentry.c: replaces GFXSTUBS.ASM's and FARSTUBS.ASM's near wrappers for the graphics modules
-   (docs/PORT.md, M4): each loads the registers as its wrapper did and runs the translated
-   far routine (src/port/x86, tools/asm2c.py) at its offset in segment 0AB9h or 0C28h. A pointer
-   argument goes over as the segment:offset the assembly takes (bumpy_far). */
+/* gfxentry.c: the game's C calls into GFXSTUBS.ASM's and FARSTUBS.ASM's near wrappers (docs/PORT.md,
+   M4). The wrappers are translated by asm2c (x86/gfxstubs.c, x86/farstubs.c) with the far
+   routines they call, so each call here does what the C's call did: the arguments on the emulated
+   stack, right to left (a far pointer as its segment, then its offset), a near call into segment
+   0, and the caller's pop. One implementation: the translation; this file only crosses over. */
 #include "x86/asmrt.h"
 
-#define GFX 0x0AB9
-#define UPK 0x0C28
+static void w(uint16_t v) { push16(v); }
+static void p(const void *q) { uint16_t s, o; bumpy_far(q, &s, &o); push16(s); push16(o); }
+static void call(uint16_t off, int words) { asm_run_near(0x0000, off); SP = (uint16_t)(SP + 2 * words); }
 
-static void far_args(const void *p, uint16_t *seg, uint16_t *off) { bumpy_far(p, seg, off); }
+/* GFXSTUBS.ASM */
+void rect_fill(void *r) { p(r); call(0x7B4A, 2); }
+void unpack_chunks(void *buf, int32_t n, int32_t cap)
+{
+    w((uint16_t)(cap >> 16)); w((uint16_t)cap); w((uint16_t)(n >> 16)); w((uint16_t)n); p(buf);
+    call(0x7B5A, 6);
+}
+void palette_store(void *q, int n) { w((uint16_t)n); p(q); call(0x7B93, 3); }
+void gfx_mode_set(void) { call(0x7BA7, 0); }
+void palette_table_set(char *t) { p(t); call(0x7BAD, 2); }
+void screen_pages_init(char n) { w((uint16_t)(int16_t)n); call(0x7BBD, 1); }
+void palette_apply(int n) { w((uint16_t)n); call(0x7BCA, 1); }
+void video_menu(void) { call(0x7BD7, 0); }
+void page_flip(int n) { w((uint16_t)n); call(0x7BDD, 1); }
 
-void rect_fill(void *r) { uint16_t s, o; far_args(r, &s, &o); DX = s; AX = o; asm_run_far(GFX, 0x0179); }
-void palette_store(void *p, int n) { uint16_t s, o; far_args(p, &s, &o); DX = s; AX = o; BX = (uint16_t)n; asm_run_far(GFX, 0x01E1); }
-void gfx_mode_set(void) { asm_run_far(GFX, 0x01FF); }
-void palette_table_set(char *t) { uint16_t s, o; far_args(t, &s, &o); DX = s; AX = o; asm_run_far(GFX, 0x021B); }
-void screen_pages_init(char n) { CL = (uint8_t)n; asm_run_far(GFX, 0x0232); }
-void palette_apply(int n) { BX = (uint16_t)n; asm_run_far(GFX, 0x02B1); }
-void page_flip(int n) { BX = (uint16_t)n; asm_run_far(GFX, 0x0351); }
-void video_menu(void) { asm_run_far(GFX, 0x02CE); }
+/* FARSTUBS.ASM */
+void sound_menu(void) { call(0x97A4, 0); }
+void text_colors_set(int a, int b) { w((uint16_t)b); w((uint16_t)a); call(0x97C5, 2); }
+void font_set(void *f) { p(f); call(0x97D5, 2); }
+void text_reset(void) { call(0x97F1, 0); }
+void text_print(char *s) { p(s); call(0x9804, 2); }
+void text_page_set(int n) { w((uint16_t)n); call(0x9814, 1); }
+void text_window_set(int a, int b, int c, int d) { w((uint16_t)d); w((uint16_t)c); w((uint16_t)b); w((uint16_t)a); call(0x9821, 4); }
+void text_goto(int x, int y) { w((uint16_t)y); w((uint16_t)x); call(0x9837, 2); }
+void vsync_wait(void) { call(0x9864, 0); }
