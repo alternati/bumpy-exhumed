@@ -200,3 +200,90 @@ TARGETS += [
     T('music_silence', 0x0000, 0x85B5, 'near', g_music_silence, regs=_SREGS, flags=(), ports=True,
       what='the current device silenced: its port writes, write for write'),
 ]
+
+
+# MUSIC, second part: the MIDI parser, the device writers, the channel events and the song
+# player. Data in the scratch segment (DS:SI); a track entry BX is song_track_tab + 4 * track (cs:81CCh).
+_TRACKS = 0x81CC
+_TEXT0 = LOAD * 16
+
+
+def _midi_bytes(rng, n):
+    """MIDI-ish bytes: data bytes (00-7F) mostly, some status bytes and FFh metas."""
+    return bytes(rng.choice((rng.randrange(0, 0x80), rng.randrange(0, 0x80), rng.randrange(0x80, 0x100),
+                             0xFF, 0x2F, 0x51, 0x00, 0x90, 0x80, 0xC0, 0xF0, 0xF7)) for _ in range(n))
+
+
+def g_varlen(rng, k):
+    r = base_regs(rng); r['ds'] = SCRATCH
+    si = rng.choice((0, 0x10, rng.randrange(0, 0xFFF0), 0xFFFC)); r['esi'] = (r['esi'] & ~0xFFFF) | si
+    n = rng.randrange(0, 6)    # n bytes with bit 7 set, then one without
+    d = bytes(rng.randrange(0x80, 0x100) for _ in range(n)) + bytes([rng.randrange(0, 0x80)]) + bytes(rng.getrandbits(8) for _ in range(4))
+    if si + len(d) > 0x10000: d = d[:0x10000 - si]
+    return r, [(SCRATCH * 16 + si, d)]
+
+
+def g_mpu_write(rng, k):
+    r, mem = _near_args(rng)
+    return r, mem
+
+
+def g_msg3(rng, k):
+    return _near_args(rng, rng.getrandbits(16), rng.getrandbits(16))
+
+
+def g_adlib_write(rng, k):
+    r, mem = _near_args(rng)
+    return r, mem
+
+
+def _ev(rng):
+    r, mem = _near_args(rng)
+    r['ds'] = SCRATCH; r['esi'] = (r['esi'] & ~0xFFFF) | 0x100
+    st = rng.choice((rng.randrange(0x80, 0xF0), rng.randrange(0x80, 0xF0), 0x90 | rng.randrange(16), 0x80 | rng.randrange(16), 0xC0 | rng.randrange(16)))
+    r['eax'] = (r['eax'] & ~0xFF) | st
+    t = rng.randrange(16); r['ebx'] = (r['ebx'] & ~0xFFFF) | (_TRACKS + 4 * t)
+    return r, mem + [(SCRATCH * 16 + 0x100, _midi_bytes(rng, 8)),
+                     (_TEXT0 + _TRACKS + 0x80 + 4 * t, bytes([rng.choice((0, 0, rng.randrange(16)))]))]
+
+
+def g_ev(rng, k):
+    return _ev(rng)
+
+
+def g_song_tick(rng, k):
+    """Not a target yet (song_tick on these songs ran past fuzzasm's 60 s in DOS or the port;
+    not found why). A song of 1-4 tracks, each a far pointer into the scratch segment, a small delta time and
+    MIDI-ish events; the rest of the 16 tracks ended. song_tracks_live, the device chosen at random."""
+    r = base_regs(rng); r['ds'] = DGROUP; r['esp'] = 0xFE00
+    n = rng.randrange(1, 5)
+    tab = bytearray(0xC0)
+    for t in range(16):
+        if t < n:
+            tab[4 * t:4 * t + 4] = struct.pack('<HH', 0x200 * (t + 1), SCRATCH)
+            tab[0x40 + 4 * t:0x44 + 4 * t] = struct.pack('<HH', rng.choice((0, 1, 2, rng.randrange(0, 40))), 0)
+        else:
+            tab[0x40 + 4 * t:0x44 + 4 * t] = b'\xff\xff\xff\xff'
+    mem = [(_TEXT0 + _TRACKS, bytes(tab))]
+    for t in range(n):
+        mem.append((SCRATCH * 16 + 0x200 * (t + 1), _midi_bytes(rng, 0x40)))
+    mem.append((_MUSIC_DEV, struct.pack('<H', rng.choice((0, 1, 4)))))
+    return r, mem
+
+
+TARGETS += [
+    T('midi_read_varlen', 0x0000, 0x8891, 'near', g_varlen, regs=_SREGS, flags=('zf',),
+      what='a MIDI variable-length number: DX:AX, SI past it, ZF'),
+    T('mpu_write', 0x0000, 0x89E2, 'near', g_mpu_write, regs=_SREGS, flags=(), ports=True,
+      what='a byte to the MPU-401: its port writes, write for write'),
+    T('midi_send_msg3', 0x0000, 0x8A0D, 'near', g_msg3, regs=_SREGS, flags=(), ports=True,
+      what='a three-byte MIDI message to the MPU-401'),
+    T('adlib_write', 0x0000, 0x9007, 'near', g_adlib_write, regs=_SREGS, ports=True,
+      what='an OPL2 register write: the shadow copy and the port writes; all registers and flags kept'),
+    T('adlib_ev_channel', 0x0000, 0x8E58, 'near', g_ev, regs=_SREGS, flags=(), ports=True,
+      what='a channel event on the AdLib (program, note on, note off, skipped)'),
+    T('spk_ev_channel', 0x0000, 0x91DF, 'near', g_ev, regs=_SREGS, flags=(), ports=True,
+      what='a channel event on the speaker (the note table)'),
+    T('mpu_ev_channel', 0x0000, 0x8B0D, 'near', g_ev, regs=_SREGS, flags=(), ports=True,
+      what='a channel event on the MPU-401 (sent as it is)'),
+]
