@@ -76,7 +76,7 @@ def main(out):
             if P.byte(s, P.QFLAG) != 1: break
         if P.byte(s, P.QFLAG) == 0xFF: raise RuntimeError('the answer was refused')
         s.steps('w:6000', 's:map2')
-        log('world_id', P.byte(s, WORLD))
+        log('world_id', P.byte(s, WORLD))  # a log label
         s.steps('h:Space:300', 'w:8000', 's:level2', 'h:ArrowRight:1500', 'w:1500', 'h:ArrowUp:1500', 'w:2000',
                 'h:ArrowLeft:2000', 'w:3000', 's:play2', 'h:F12:2000', 'w:8000')
         for f in ('RECORD.OUT', 'STATE.OUT'): log(s.step('f:' + f))
