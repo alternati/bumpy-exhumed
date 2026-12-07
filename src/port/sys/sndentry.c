@@ -4,6 +4,8 @@
    pointer as its segment, then its offset), a near call into segment 0 with DS = DGROUP, and the
    caller's pop; the result is AX. The channels they start run from the port's timer (sys/timer.c).
    One implementation: the translation; this file only crosses over. */
+#include <stdio.h>
+#include <stdlib.h>
 #include "x86/asmrt.h"
 #include "asmgame.h"
 
@@ -24,7 +26,8 @@ void snd_noise_sweep(int a, int b, int c, int d, int e, int f)
 
 /* MUSIC.ASM */
 int music_detect(void) { return call(0x88E5, 0); }
-void music_set_device(int dev) { w(dev); call(0x891E, 1); }
+/* BUMPY_SNDTRACE=1 logs the device the game passes (the sound menu's choice): controls/sndmenu.sh */
+void music_set_device(int dev) { if (getenv("BUMPY_SNDTRACE")) fprintf(stderr, "bumpy: music_set_device %04X\n", (unsigned)(uint16_t)dev); w(dev); call(0x891E, 1); }
 void music_play(void *song, void *bank, int n) { w(n); p(bank); p(song); call(0x8977, 5); }
 void timer_music_poll(void);   /* sys/timer.c: plain play's ticks, by the clock; a session's, by the polls */
 int music_playing(void) { timer_music_poll(); return call(0x8999, 0); }
