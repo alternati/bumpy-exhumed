@@ -27,6 +27,13 @@ uint32_t gfxrect_fill_plane_store(void);
 uint32_t gfxrect_fill_plane_and(void);
 uint32_t gfxrect_fill_far(void);
 
+/* sys/vsync.c */
+uint32_t vsync_wait_far(void);
+uint32_t vsync_wait_crt(void);
+uint32_t vsync_none_tandy(void);
+uint32_t vsync_none_mcga(void);
+uint32_t vsync_wait_mono(void);
+
 #define HUGEPTR_SEG 0x0CDA
 const struct asm_glue asm_glues[] = {
     { HUGEPTR_SEG, 0x0000, hugeptr_add,  "_farptr_add_far" },
@@ -48,6 +55,11 @@ const struct asm_glue asm_glues[] = {
     { 0x0AB9, 0x0047, gfxrect_fill_plane_store, "_fill_plane_store" },
     { 0x0AB9, 0x00E4, gfxrect_fill_plane_and, "_fill_plane_and" },
     { 0x0AB9, 0x0179, gfxrect_fill_far, "_rect_fill_far" },
+    { 0x1036, 0x0000, vsync_wait_far, "_vsync_wait_far" },
+    { 0x1036, 0x0015, vsync_wait_crt, "_vsync_wait_crt" },
+    { 0x1036, 0x0023, vsync_none_tandy, "_vsync_none_tandy" },
+    { 0x1036, 0x0024, vsync_none_mcga, "_vsync_none_mcga" },
+    { 0x1036, 0x0025, vsync_wait_mono, "_vsync_wait_mono" },
     { 0, 0, 0, 0 }
 };
 const int asm_nglues = (int)(sizeof asm_glues / sizeof asm_glues[0]) - 1;

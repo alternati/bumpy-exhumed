@@ -381,3 +381,32 @@ TARGETS += [
       what='a rectangle fill into a screen page, ops 0-6: the page bytes, the registers and the map mask writes',
       ignore=_DG + _GFXSEG),
 ]
+
+# ---- VSYNC (M7: hand-written C, src/port/sys/vsync.c): _vsync_wait_far (1036:0000) ---------
+# DS = DGROUP. The far entry calls _vsync_wait_jt[_video_mode] (DGROUP:6976h, DGROUP's own bytes). The
+# port's _video_mode is a C object (farmode1 sets it to 1); the colour wait it names would loop for ever
+# with every IN reading 0, so the case points the table's entry 1 at the Tandy or MCGA return (the
+# same bytes on both sides). Compared: the registers kept and changed, the stack, DGROUP. The retrace
+# loops themselves (in reading 3DAh/3BAh) are proved by the sessions only.
+VSYNC = 0x1036
+_VSYNC_JT = 0x6976
+
+
+def g_vsync_far(rng, k):
+    r = base_regs(rng)
+    r['ds'] = DGROUP
+    r['es'] = rng.choice((SCRATCH, DGROUP, rng.getrandbits(16)))
+    tgt = (0x0023, 0x0024)[k & 1]
+    return r, [(DGROUP * 16 + _VSYNC_JT + 2, struct.pack('<H', tgt)),
+               (DGROUP * 16 + VIDEO_MODE, b'\x01\x00')]
+
+
+_VREGS = ('eax', 'ebx', 'ecx', 'edx', 'esp', 'ds', 'es', 'esi', 'edi', 'ebp')
+TARGETS += [
+    T('vsync_wait_far', VSYNC, 0x0000, 'far', g_vsync_far, port='farmode1', regs=_VREGS, flags=(), ports=True,
+      what='the far frame wait through the table (Tandy, MCGA entries): registers kept, BX, the stack'),
+    T('vsync_none_tandy', VSYNC, 0x0023, 'near', lambda rng, k: (base_regs(rng), []), regs=_VREGS,
+      what='Tandy: nothing to wait for, a near return'),
+    T('vsync_none_mcga', VSYNC, 0x0024, 'near', lambda rng, k: (base_regs(rng), []), regs=_VREGS,
+      what='MCGA: nothing to wait for, a near return'),
+]

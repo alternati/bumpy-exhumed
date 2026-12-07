@@ -2,7 +2,6 @@
    them): the code segment, the range of offsets and the function of each. */
 #include "x86/asmrt.h"
 
-uint32_t asm_mod_VSYNC(uint16_t entry);
 uint32_t asm_mod_BLITSTUB(uint16_t entry);
 uint32_t asm_mod_GFXBLTMM(uint16_t entry);
 uint32_t asm_mod_GFXBLTMP(uint16_t entry);
@@ -20,7 +19,6 @@ uint32_t asm_mod_TIMER(uint16_t entry);
 uint32_t asm_mod_MUSIC(uint16_t entry);
 
 const struct asm_module asm_modules[] = {
-    { 0x1036, 0x0000, 0x0033, asm_mod_VSYNC, "VSYNC.ASM" },
     { 0x0000, 0x93B8, 0x9434, asm_mod_BLITSTUB, "BLITSTUB.ASM" },
     { 0x0AB9, 0x07F0, 0x0A9C, asm_mod_GFXBLTMM, "GFXBLTMM.ASM" },
     { 0x0AB9, 0x0AA0, 0x0DA8, asm_mod_GFXBLTMP, "GFXBLTMP.ASM" },
@@ -37,7 +35,7 @@ const struct asm_module asm_modules[] = {
     { 0x0000, 0x7C02, 0x808D, asm_mod_TIMER, "TIMER.ASM" },
     { 0x0000, 0x80AC, 0x9272, asm_mod_MUSIC, "MUSIC.ASM" },
 };
-const int asm_nmodules = 16;
+const int asm_nmodules = 15;
 
 /* the ranges of the modules that are hand-written C (asm2c.py's HANDWRITTEN) */
 const struct asm_hand asm_hand_ranges[] = {
