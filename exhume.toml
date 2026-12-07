@@ -119,3 +119,9 @@ first = ["@_menus", "w:15000", "s:title", "k:Space", "w:10000", "s:k1", "k:Enter
 [asm2c]
 # tools/asm2c.py (docs/PORT.md, M4): the spec and outputs live in src/port, never in Exhume
 spec = "src/port/asm2c_spec.py"
+
+[fuzz]
+# Exhume tools/fuzzasm.py (docs/PORT.md, M4): translated routines against the original bytes
+targets = "tools/fuzz/fuzz_targets.py"
+host_glue = "tools/fuzz/fuzzhost-bumpy.c"
+main = "sys/main.c"
