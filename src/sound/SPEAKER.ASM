@@ -1,7 +1,7 @@
 ; /* target: SPEAKER */
 ; /* opts: /ml */
 ; Boundary: start CHOSEN by us (split from BLITSTUB); end PROVED (the zeros before 97A4h).
-; Neighbours: uses TIMER (2); used by SFX (2), GAME (1).
+; Neighbours: uses TIMER (2); used by RPSOUND (3), SFX (2), GAME (1).
 ; Assembly in the original too (no compiler emits this code); this text is rebuilt from the bytes, the original text is lost.
 ; SPEAKER.ASM: the PC-speaker sound driver. Linked into the C code's _TEXT.
 ; Does: speaker on/off through port 61h, the PIT channel 2 divisor through ports 42h/43h, and three

@@ -34,6 +34,7 @@ void rnd_seed(int);
 int rnd_word(void);
 
 /* TIMER.ASM */
+extern int tick_channels[24];
 void timer_chan_stop(int);
 void timer_install(void);
 void timer_remove(void);

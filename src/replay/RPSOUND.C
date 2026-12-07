@@ -15,23 +15,28 @@
      after each frame's ticks and each sound call, as "DEVICE PORT VALUE" (the port's format,
      src/port/sys/portlog.c; tools/portlog.py compares the two).
    Without RPSOUND every rp_ function only calls the game's. */
+/* Boundary: none: not in the original; the replay DOS build's own file. */
+/* Neighbours: uses MUSIC (5), SPEAKER (3), TIMER (3), FARSTUBS (1); used by nothing. */
 #ifdef __TURBOC__
 #include <dos.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include "bumpy.h"
+#include "music.h"
+#include "sys.h"
 
-void vsync_wait(void);
-void timer_install(void);
-void timer_remove(void);
-void snd_tone_sweep(int, int, int, int, int, int, int, int);
-void snd_noise_sweep(int, int, int, int, int, int);
-void snd_silence(void);
-int music_detect(void);
-void music_set_device(int);
-void music_play(void *, void *, int);
-void music_stop(void);
-void midi_drum_on(int, int);
-extern int tick_channels[24];
+/* hookgame.h's renames are for the game's calls: here the names are the game's own routines */
+#undef vsync_wait
+#undef timer_install
+#undef timer_remove
+#undef snd_tone_sweep
+#undef snd_noise_sweep
+#undef snd_silence
+#undef music_detect
+#undef music_set_device
+#undef music_play
+#undef music_stop
+#undef midi_drum_on
 
 static int on = -1, installed;
 static unsigned acc;
