@@ -5,6 +5,7 @@
 #include "asmgame.h"
 
 static unsigned char scratch[0x10010], stack[0x10010];
+static unsigned char colour_video[0x8000];   /* B800h, where SPRITES's CGA and Tandy rect_show copy */
 struct fuzz_region fuzz_regions[] = {
     /* SPRITES's code block (0CECh), which holds its cs: variables and the jumps its blitters
        patch: reset before each case and compared, so a patch or a cs: variable written wrong differs.
@@ -13,6 +14,7 @@ struct fuzz_region fuzz_regions[] = {
     { "CODE_SPRITES", CODE_SPRITES, (0x0CECu + PORT_LOAD_SEG) * 16u, (0x103Bu - 0x0CECu) * 16u, 0 },   /* DGROUP at 103Bh */
     { "scratch E000", scratch, 0xE000u * 16u, 0x10000, 0 },
     { "stack F000", stack, 0xF000u * 16u, 0x10000, 0 },
+    { "B800 colour video", colour_video, 0xB800u * 16u, 0x8000, 0 },
     /* DGROUP's own bytes (x86/dgwin.c's port_dgroup_image, what no C object of the port
        holds), so a routine's writes to the assembly's variables there are compared (TIMER's tables) */
     { "DGROUP", port_dgroup_image, (PORT_DGROUP_PARA + PORT_LOAD_SEG) * 16u, 0x10000, 0 },
@@ -32,6 +34,7 @@ int fuzz_init(const char *exe)
     if (bumpy_asm_init(exe)) return 1;
     pm_add("fuzz scratch", scratch, 0x10000, 0xE000);
     pm_add("fuzz stack", stack, 0x10000, 0xF000);
+    pm_add("fuzz B800", colour_video, 0x8000, 0xB800);
     return 0;
 }
 

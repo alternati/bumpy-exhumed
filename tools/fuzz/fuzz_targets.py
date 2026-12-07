@@ -147,6 +147,7 @@ def g_timeout_cancel(rng, k): return _near_args(rng, _pick(rng, 0, 4) & 0xFFFF)
 # reset before each case and compared, with the jumps its blitters patch)
 _SPRSEG = [((0x0CEC + LOAD) * 16, (0x103B + LOAD) * 16)]       # up to DGROUP
 REGIONS += _SPRSEG
+REGIONS += [(0xB800 * 16, 0xB800 * 16 + 0x8000)]     # B800h, the CGA and Tandy rect_show's screen
 _TREGS = ('eax', 'ebx', 'ecx', 'edx', 'esp', 'ds', 'es', 'esi', 'edi', 'ebp')
 TARGETS += [
     T('tick_chan_start', 0x0000, 0x7DF9, 'near', g_chan_start, regs=_TREGS, flags=(), what='a tick channel set (BX, AX, DX:CX): the table and AX'),
