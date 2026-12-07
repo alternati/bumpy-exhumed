@@ -93,6 +93,10 @@ static int game_thread(void *arg)
    --exit-after MS; --exe PATH the user's BUMPY.EXE; --input-script FILE; --shot PATH (with --shot-after MS, default 1000): the screen as a PNG. */
 #include "asmgame.h"
 #include "sys/inscript.h"
+#pragma pack(push, 1)
+struct fileent { char *name; unsigned char drive; char pad; int32_t size; };   /* bumpy.h's, packed as the game's */
+#pragma pack(pop)
+extern struct fileent levelfiles[10], gamefiles[19];
 extern int16_t rp_request;              /* runtime/replay/replay.c */
 
 /* BUMPY_VGASTAT=MS: once, MS milliseconds of ticks in, how much of the emulated VGA is not zero */
@@ -138,6 +142,7 @@ int main(int argc, char *argv[])
     const char *exe = getenv("BUMPY_EXE");
     char exebuf[1024];
     const char *script = NULL;
+    int rp_mode = 0;
 
     memset(&cfg, 0, sizeof cfg); memset(&hooks, 0, sizeof hooks);
     cfg.title = "Bumpy"; cfg.scale = 3; cfg.integer_scale = 1; cfg.aspect = 1;
@@ -148,6 +153,8 @@ int main(int argc, char *argv[])
         else if (!strcmp(argv[i], "--exit-after") && i + 1 < argc) cfg.exit_after_ms = atol(argv[++i]);
         else if (!strcmp(argv[i], "--shot") && i + 1 < argc) { cfg.screenshot_path = argv[++i]; if (!cfg.screenshot_after_ms) cfg.screenshot_after_ms = 1000; }
         else if (!strcmp(argv[i], "--exe") && i + 1 < argc) exe = argv[++i];
+        else if (!strcmp(argv[i], "--record")) rp_mode = 1;
+        else if (!strcmp(argv[i], "--replay")) rp_mode = 2;
         else if (!strcmp(argv[i], "--input-script") && i + 1 < argc) script = argv[++i];
         else if (!strcmp(argv[i], "--shot-after") && i + 1 < argc) cfg.screenshot_after_ms = atol(argv[++i]);
         else { fprintf(stderr, PORT_NAME ": unknown option %s\n", argv[i]); return 2; }
@@ -156,6 +163,13 @@ int main(int argc, char *argv[])
        --exe, $BUMPY_EXE, else beside the game's folder ($BUMPY_DATA/../BUMPY.EXE) */
     if (!exe && getenv(PORT_DATA_ENV)) { snprintf(exebuf, sizeof exebuf, "%s/../BUMPY.EXE", getenv(PORT_DATA_ENV)); exe = exebuf; }
     if (!exe || bumpy_asm_init(exe) != 0) { fprintf(stderr, PORT_NAME ": cannot read BUMPY.EXE (%s): give --exe PATH\n", exe ? exe : "none"); return 2; }
+    {   /* host hazard: world_load writes the world's digit into the names of levelfiles,
+           which are string literals: writable in DOS, read-only here. The port gives both file
+           tables names of their own. */
+        int k;
+        for (k = 0; k < 10; k++) if (levelfiles[k].name) levelfiles[k].name = strdup(levelfiles[k].name);
+        for (k = 0; k < 19; k++) if (gamefiles[k].name) gamefiles[k].name = strdup(gamefiles[k].name);
+    }
     vga_window_init();          /* A000:0000 in the paragraph map: the emulated VGA (gfx/vga.c) */
     vga_set_mode(3);            /* as DOS starts a program: text mode */
     hooks.scanout = vga_scanout;
@@ -165,6 +179,9 @@ int main(int argc, char *argv[])
         hooks.tick = inscript_tick;
     }
     if (getenv("BUMPY_VGASTAT")) { if (script) setenv("BUMPY_SCRIPTED", "1", 1); hooks.tick = vga_stat_tick; }
-    rp_request = 0;                     /* RP_OFF: neither --record nor --replay yet (M4, with the first screen) */
+    rp_request = rp_mode;               /* RP_OFF, or --record (1) or --replay (2): RECORD.OUT, REPLAY.IN and
+                                           STATE.OUT in the current directory, as in DOS */
+    if (rp_mode) plat_files_init(".", ".");   /* replay.c's files go through the runtime's file layer; the game's own
+                                           files do not (diskio.c, $BUMPY_DATA) */
     return plat_run(&cfg, &hooks, game_thread, NULL);
 }

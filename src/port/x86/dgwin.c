@@ -35,8 +35,14 @@ uint8_t asm_dg_read(uint16_t off)
     return owner[off] ? *owner[off] : port_dgroup_image[off];
 }
 
+/* BUMPY_DGWATCH=hex offset: say each write the assembly makes to that DGROUP byte (with
+   BUMPY_ASMTRACE, the line before it is the routine) */
+static long dg_watch = -2;
+
 void asm_dg_write(uint16_t off, uint8_t v)
 {
+    if (dg_watch == -2) { const char *e = getenv("BUMPY_DGWATCH"); dg_watch = e ? strtol(e, 0, 16) : -1; }
+    if (off == dg_watch) fprintf(stderr, "bumpy: DGROUP:%04X = %02X (was %02X)\n", off, v, asm_dg_read(off));
     if (owner[off]) *owner[off] = v; else port_dgroup_image[off] = v;
 }
 
