@@ -27,7 +27,7 @@ TARGETS = [
 
 
 # ---- UNPACK: unpack_chunks_far on the user's own packed files -------------------------
-# DI:SI the buffer (the scratch segment, offset 4, as dosmem_alloc's blocks start), BX:AX the bytes
+# DI:SI the buffer (the scratch segment, offset 0, as a DOS block starts), BX:AX the bytes
 # read, DX:CX the buffer's capacity; DS = DGROUP, as the C calls it. The files are the user's
 # ($BUMPY_DATA or ~/game/data: every .VEC picture); none is in the repository. Even cases take a file
 # as it is, odd ones with a few random bytes changed (a bad header must fail the same way, and bad
@@ -52,10 +52,10 @@ def g_unpack(rng, k):
             d[rng.randrange(len(d) if rng.random() < 0.5 else 12)] = rng.getrandbits(8)
     cap = 0x7D63
     r['ds'] = DGROUP
-    r['edi'] = SCRATCH; r['esi'] = 4
+    r['edi'] = SCRATCH; r['esi'] = 0
     r['ebx'] = 0; r['eax'] = len(d)
     r['edx'] = 0; r['ecx'] = cap
-    return r, [(SCRATCH * 16 + 4, bytes(d))]
+    return r, [(SCRATCH * 16, bytes(d))]
 
 
 TARGETS += [
