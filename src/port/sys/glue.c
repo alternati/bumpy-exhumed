@@ -105,6 +105,29 @@ uint32_t joykey_kbd_flush(void);
 uint32_t joykey_kb_hook_set(void);
 uint32_t joykey_set_hook_regs(void);
 
+/* sys/gfxmode.c */
+uint32_t gfxmode_gfx_nop_far(void);
+uint32_t gfxmode_rect_queue_clear_far(void);
+uint32_t gfxmode_palette_store_far(void);
+uint32_t gfxmode_gfx_mode_set_far(void);
+uint32_t gfxmode_palette_table_set_far(void);
+uint32_t gfxmode_screen_pages_init_far(void);
+uint32_t gfxmode_palette_apply_far(void);
+uint32_t gfxmode_video_menu_far(void);
+uint32_t gfxmode_page_flip_far(void);
+uint32_t gfxmode_rect_queue_add_far(void);
+uint32_t gfxmode_blt_setup(void);
+uint32_t gfxmode_blt_set_ptrs(void);
+uint32_t gfxmode_palette_entry_ofs(void);
+uint32_t gfxmode_fill_plane_pattern(void);
+uint32_t gfxmode_palette_store_ega(void);
+uint32_t gfxmode_palette_store_vga(void);
+uint32_t gfxmode_vga_regs_load(void);
+uint32_t gfxmode_palette_apply_ega(void);
+uint32_t gfxmode_palette_apply_vga(void);
+uint32_t gfxmode_page_flip_crtc(void);
+uint32_t gfxmode_retn(void);
+
 #define HUGEPTR_SEG 0x0CDA
 const struct asm_glue asm_glues[] = {
     { HUGEPTR_SEG, 0x0000, hugeptr_add,  "_farptr_add_far" },
@@ -137,6 +160,43 @@ const struct asm_glue asm_glues[] = {
     { 0x0AB9, 0x0047, gfxrect_fill_plane_store, "_fill_plane_store" },
     { 0x0AB9, 0x00E4, gfxrect_fill_plane_and, "_fill_plane_and" },
     { 0x0AB9, 0x0179, gfxrect_fill_far, "_rect_fill_far" },
+    { 0x0AB9, 0x01C0, gfxmode_gfx_nop_far, "_gfx_nop_far" },
+    { 0x0AB9, 0x01C1, gfxmode_rect_queue_clear_far, "_rect_queue_clear_far" },
+    { 0x0AB9, 0x01E1, gfxmode_palette_store_far, "_palette_store_far" },
+    { 0x0AB9, 0x01FF, gfxmode_gfx_mode_set_far, "_gfx_mode_set_far" },
+    { 0x0AB9, 0x021B, gfxmode_palette_table_set_far, "_palette_table_set_far" },
+    { 0x0AB9, 0x0232, gfxmode_screen_pages_init_far, "_screen_pages_init_far" },
+    { 0x0AB9, 0x02B1, gfxmode_palette_apply_far, "_palette_apply_far" },
+    { 0x0AB9, 0x02CE, gfxmode_video_menu_far, "_video_menu_far" },
+    { 0x0AB9, 0x0351, gfxmode_page_flip_far, "_page_flip_far" },
+    { 0x0AB9, 0x0384, gfxmode_rect_queue_add_far, "_rect_queue_add_far" },
+    { 0x0AB9, 0x0427, gfxmode_blt_setup, "_blt_setup" },
+    { 0x0AB9, 0x052D, gfxmode_blt_set_ptrs, "_blt_set_ptrs" },
+    { 0x0AB9, 0x05B6, gfxmode_palette_entry_ofs, "_palette_entry_ofs" },
+    { 0x0AB9, 0x05CD, gfxmode_retn, "retn" },
+    { 0x0AB9, 0x05CE, gfxmode_retn, "palofs_mode5_nop" },
+    { 0x0AB9, 0x05CF, gfxmode_fill_plane_pattern, "_fill_plane_pattern" },
+    { 0x0AB9, 0x0604, gfxmode_retn, "retn" },
+    { 0x0AB9, 0x0605, gfxmode_retn, "pal_store_cga" },
+    { 0x0AB9, 0x0606, gfxmode_palette_store_ega, "_palette_store_ega" },
+    { 0x0AB9, 0x0620, gfxmode_palette_store_vga, "_palette_store_vga" },
+    { 0x0AB9, 0x064B, gfxmode_retn, "pal_store_tandy" },
+    { 0x0AB9, 0x064C, gfxmode_retn, "pal_store_mcga" },
+    { 0x0AB9, 0x064D, gfxmode_vga_regs_load, "_vga_regs_load" },
+    { 0x0AB9, 0x065E, gfxmode_retn, "retn" },
+    { 0x0AB9, 0x065F, gfxmode_retn, "_text_char_end_nop" },
+    { 0x0AB9, 0x0660, gfxmode_retn, "retn" },
+    { 0x0AB9, 0x0661, gfxmode_retn, "pal_show_cga" },
+    { 0x0AB9, 0x0662, gfxmode_palette_apply_ega, "_palette_apply_ega" },
+    { 0x0AB9, 0x0677, gfxmode_palette_apply_vga, "_palette_apply_vga" },
+    { 0x0AB9, 0x06BD, gfxmode_retn, "pal_show_tandy" },
+    { 0x0AB9, 0x06BE, gfxmode_retn, "pal_show_mcga" },
+    { 0x0AB9, 0x06BF, gfxmode_retn, "pal_show_vga256" },
+    { 0x0AB9, 0x06C0, gfxmode_retn, "retn" },
+    { 0x0AB9, 0x06C1, gfxmode_page_flip_crtc, "_page_flip_crtc" },
+    { 0x0AB9, 0x06DE, gfxmode_retn, "retn" },
+    { 0x0AB9, 0x06DF, gfxmode_retn, "retn" },
+    { 0x0AB9, 0x06E0, gfxmode_retn, "retn" },
     { 0x1036, 0x0000, vsync_wait_far, "_vsync_wait_far" },
     { 0x1036, 0x0015, vsync_wait_crt, "_vsync_wait_crt" },
     { 0x1036, 0x0023, vsync_none_tandy, "_vsync_none_tandy" },

@@ -633,3 +633,136 @@ TARGETS += [
     T('joykey_set_hook_regs', 0x0000, 0x7B36, 'near', lambda rng, k: (base_regs(rng), []), regs=_JREGS, stack=True,
       what='set_hook_regs: kb_hook = DX:AX'),
 ]
+
+# ---- GFXMODE (M7: hand-written C, src/port/sys/gfxmode.c): the near helpers and the far entries ----
+# The near helpers in registers, as the fill and blit modules call them: _blt_setup (ES:DI = a request
+# of random words, CX = the x scale, the kinds in DGROUP), _blt_set_ptrs (the _blt_* variables and
+# pages 0 and 1 of _screen_pages random, the request's far pointers random: both normalised by
+# HUGEPTR), _palette_entry_ofs, _fill_plane_pattern, _vga_regs_load and _palette_apply_vga (their
+# OUTs), _page_flip_crtc (the CRTC read answers 0) and _palette_store_ega (the palette table pointed
+# at the scratch segment). The far entries that read _video_mode run as farmode1 (EGA): the page
+# flip, the page set-up, the queue add and _palette_store_far; the queue clear and the table set
+# need no mode. Not fuzzed: the int 10h/21h ones (_gfx_mode_set_far, _palette_apply_far's EGA path,
+# _video_menu_far: the sessions and tests/textmenu.sh) and _palette_store_vga (reads _video_mode
+# near). Compared: the registers, the flags, the stack below SP, DGROUP's own bytes, the scratch.
+from fuzzasm import setw
+_GM = ('eax', 'ebx', 'ecx', 'edx', 'esp', 'ds', 'es', 'esi', 'edi', 'ebp')
+_BLT_VARS = 0x541F          # _blt_src_kind .. _blt_h: 22 bytes
+_PAL_TABLE = 0x5311
+_RQ_CNT = 0x5310
+
+
+def _rw(rng):
+    return rng.choice((0, 1, 2, rng.randrange(0, 64), rng.getrandbits(16), 0xFFFF))
+
+
+def g_blt_setup(rng, k):
+    r = base_regs(rng)
+    r['ds'] = DGROUP; r['es'] = SCRATCH
+    r['edi'] = (r['edi'] & ~0xFFFF) | 0x0100
+    setw(r, 'cx', rng.choice((1, 2, 4, 8, 0, rng.getrandbits(16))))
+    req = bytearray(rng.getrandbits(8) for _ in range(0x28))
+    for off in (6, 8, 0x0A, 0x0C, 0x14, 0x16, 0x18, 0x1A, 0x1E, 0x20, 0x26):
+        req[off:off + 2] = struct.pack('<H', _rw(rng))
+    req[0x1C:0x1E] = struct.pack('<H', rng.choice((0, 0x100, 0x200, 0x400, 0x700)) | rng.randrange(0, 7)
+                                 if rng.random() < 0.8 else rng.getrandbits(16))
+    kinds = bytes((rng.randrange(0, 3), rng.randrange(0, 3)))
+    return r, [(SCRATCH * 16 + 0x0100, bytes(req)), (DGROUP * 16 + _BLT_VARS, kinds)]
+
+
+def g_blt_set_ptrs(rng, k, kinds=None):
+    r = base_regs(rng)
+    r['ds'] = DGROUP; r['es'] = SCRATCH
+    r['edi'] = (r['edi'] & ~0xFFFF) | 0x0100
+    req = bytearray(rng.getrandbits(8) for _ in range(0x28))
+    req[0:2] = struct.pack('<H', rng.randrange(0, 2)); req[0x0E:0x10] = struct.pack('<H', rng.randrange(0, 2))
+    pages = bytes(rng.getrandbits(8) for _ in range(8))
+    v = bytearray(rng.getrandbits(8) for _ in range(0x16))
+    v[0], v[1] = kinds or (rng.randrange(0, 3), rng.randrange(0, 3))
+    return r, [(SCRATCH * 16 + 0x0100, bytes(req)), (DGROUP * 16 + _SCREEN_PAGES, pages),
+               (DGROUP * 16 + _BLT_VARS, bytes(v))]
+
+
+def g_regs_word(name, gen):
+    def g(rng, k):
+        r = base_regs(rng)
+        setw(r, name, gen(rng))
+        return r, [(SCRATCH * 16, bytes(rng.getrandbits(8) for _ in range(0x100)))]
+    return g
+
+
+def g_fill_pattern(rng, k):
+    r = base_regs(rng)
+    setw(r, 'si', rng.choice((0, 0x40, rng.randrange(0, 0xFF00))))
+    setw(r, 'bh', rng.choice((1, 2, 4, 8, rng.getrandbits(8))))
+    return r, [(SCRATCH * 16, bytes(rng.getrandbits(8) for _ in range(0x10000)))]
+
+
+def g_pal_near(rng, k):
+    """DS = DGROUP, _palette_table = SCRATCH:0000 (or a random offset), BX = record 0-7, DX:AX = a
+    source record in the scratch segment"""
+    r = base_regs(rng)
+    r['ds'] = DGROUP
+    setw(r, 'bx', rng.choice((0, 1, 2, 3, rng.randrange(0, 8), rng.randrange(0, 600))))
+    setw(r, 'dx', SCRATCH); setw(r, 'ax', rng.randrange(0, 0x8000))
+    tbl = rng.choice((0, rng.randrange(0, 0x100)))
+    return r, [(DGROUP * 16 + _PAL_TABLE, struct.pack('<HH', tbl, SCRATCH)),
+               (SCRATCH * 16, bytes(rng.getrandbits(8) for _ in range(0x10000)))]
+
+
+def g_page_flip_crtc(rng, k):
+    r = base_regs(rng)
+    setw(r, 'bx', rng.choice((0, 1, 2, rng.getrandbits(16))))
+    setw(r, 'si', rng.randrange(0, 0x8000))
+    return r, [(SCRATCH * 16, bytes(rng.getrandbits(8) for _ in range(0x10000)))]
+
+
+def g_gm_far(rng, k):
+    """the far entries: BX = page (0, 1, 2 or a random positive word: a negative page passes the
+    signed test and writes below the queue, into DGROUP's C objects, which the window keeps apart), CL = pages, DX:AX = SCRATCH:0100 holding
+    five words (page, x, y, w, h); the queue count and the pages random"""
+    r = base_regs(rng)
+    r['ds'] = DGROUP
+    setw(r, 'bx', rng.choice((0, 1, 1, 2, rng.randrange(2, 0x8000))))
+    setw(r, 'cl', rng.choice((0, 1, 2, 3, 0x80, rng.getrandbits(8))))
+    setw(r, 'dx', SCRATCH); setw(r, 'ax', 0x0100)
+    rec = struct.pack('<5H', rng.choice((0, 1, 1, 2, rng.randrange(2, 0x8000))), *(_rw(rng) for _ in range(4)))
+    return r, [(SCRATCH * 16 + 0x0100, rec), (SCRATCH * 16 + 0x0200, bytes(rng.getrandbits(8) for _ in range(0x200))),
+               (DGROUP * 16 + _RQ_CNT, bytes((rng.randrange(0, 32),))),
+               (DGROUP * 16 + _SCREEN_PAGES, bytes(rng.getrandbits(8) for _ in range(8))),
+               (DGROUP * 16 + _PAL_TABLE, struct.pack('<HH', 0x0200, SCRATCH)),
+               (DGROUP * 16 + VIDEO_MODE, b'\x01\x00')]
+
+
+TARGETS += [
+    T('gfxmode_blt_setup', GFX, 0x0427, 'near', g_blt_setup, regs=_GM, stack=True,
+      what='_blt_setup: the _blt_* variables, the op flags cleared in the request, CX kept, the flags'),
+    T('gfxmode_blt_set_ptrs_page', GFX, 0x052D, 'near', lambda rng, k: g_blt_set_ptrs(rng, k, (2, 1)), regs=_GM,
+      stack=True, what='_blt_set_ptrs, a fill into a page (no HUGEPTR call): ES:DI, the flags, the stack'),
+    T('gfxmode_blt_set_ptrs', GFX, 0x052D, 'near', g_blt_set_ptrs, regs=_GM, flags=(),
+      what='_blt_set_ptrs (neither the stack nor the flags compared: HUGEPTR\'s C, the callee, leaves its own pushes out and its flags differ): DS:SI and ES:DI for each kind, pages and memory (normalised), AX-DX and BP kept'),
+    T('gfxmode_palette_entry_ofs', GFX, 0x05B6, 'near', g_regs_word('bx', lambda rng: rng.getrandbits(16)),
+      regs=_GM, stack=True, what='_palette_entry_ofs: AX = BX * 99, DX, the flags of the sub'),
+    T('gfxmode_fill_plane_pattern', GFX, 0x05CF, 'near', g_fill_pattern, regs=_GM, stack=True,
+      what='_fill_plane_pattern: AX the plane word, DL, the flags'),
+    T('gfxmode_vga_regs_load', GFX, 0x064D, 'near', g_regs_word('si', lambda rng: rng.randrange(0, 0xF0)),
+      regs=_GM, ports=True, stack=True, what='_vga_regs_load: the eight OUTs, word for word, SI, CX, DX'),
+    T('gfxmode_page_flip_crtc', GFX, 0x06C1, 'near', g_page_flip_crtc, regs=_GM, ports=True, stack=True,
+      what='_page_flip_crtc: the CRTC writes, the segments swapped, BX'),
+    T('gfxmode_palette_apply_vga', GFX, 0x0677, 'near', g_pal_near, regs=_GM, ports=True, stack=True,
+      what='_palette_apply_vga: the 50 DAC writes in order, SI, ES'),
+    T('gfxmode_palette_store_ega', GFX, 0x0606, 'near', g_pal_near, regs=_GM, stack=True,
+      what='_palette_store_ega: the 16 bytes copied into record BX, DS, ES, SI, DI'),
+    T('gfxmode_rect_queue_clear_far', GFX, 0x01C1, 'far', g_gm_far, regs=_GM, stack=True,
+      what='_rect_queue_clear_far: the count for page 1 only'),
+    T('gfxmode_palette_table_set_far', GFX, 0x021B, 'far', g_gm_far, regs=_GM, stack=True,
+      what='_palette_table_set_far: DX:AX stored'),
+    T('gfxmode_page_flip_far', GFX, 0x0351, 'far', g_gm_far, port='farmode1', regs=_GM, ports=True, stack=True,
+      what='_page_flip_far (EGA): the count taken, the CRTC toggle, the pages swapped'),
+    T('gfxmode_screen_pages_init_far', GFX, 0x0232, 'far', g_gm_far, port='farmode1', regs=_GM, stack=True,
+      what='_screen_pages_init_far (EGA): the count cleared, pages A000h and A200h'),
+    T('gfxmode_rect_queue_add_far', GFX, 0x0384, 'far', g_gm_far, port='farmode1', regs=_GM, stack=True,
+      what='_rect_queue_add_far (EGA): the entry scaled and stored, the count'),
+    T('gfxmode_palette_store_far', GFX, 0x01E1, 'far', g_gm_far, port='farmode1', regs=_GM, stack=True,
+      what='_palette_store_far (EGA): the table call, _palette_store_ega\'s copy'),
+]
