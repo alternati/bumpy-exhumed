@@ -1301,3 +1301,236 @@ TARGETS += [
     T('sprites_n_image_fixup_m0', SPR, 0x0C77, 'near', _moded(g_spr_n_fixup, 0), port='nearmode0', regs=_SREGS, stack=True,
       what='_ega_spr_image_fixup in mode 0: the CGA reordering (unreachable in the game)'),
 ]
+
+# ---- SPRITES CGA ----
+# The CGA code (video mode 0, 0CECh:0000h-0C23h; src/port/sys/sprcga.c). Not live in this release, so
+# these targets are its only proof. Layout: DS = DGROUP for everything but the blit descriptor's own
+# cases. The CGA draw page is DGROUP itself (cga_list_draw's walker passes si = offset _draw_base_off,
+# the address, not the page: an original bug), so the blits write DGROUP from 56E2h on; every case keeps
+# them below 6200h (the clip's bottom at most 30: rows of 80 bytes, from 56E2h + at most 100h), in bytes no C object of the port holds
+# (567Ch-689Bh are SPRITES's own). _cga_spr_draw reads the object's image pointer through DS (no es:
+# override, an original bug), and then the word at the image's offset + 8 through DS too: each object
+# at scratch offset o (from 6200h) has its image pointer at DGROUP:o+0Ch, and its image (scratch,
+# offset i in 6300h-65FFh) the word at DGROUP:i+8, both in _spr_work_buf above the blits (which stay
+# below 6200h), and the CGA code never writes them. The mask's segment is the image's - DGROUP:[i+8]
+# + _cga_mask_seg_add: a case picks one word for every image and _cga_mask_seg_add so it is the
+# scratch + 0, 100h or 180h paragraphs. Images and masks: random bytes, scratch 5000h-8FFFh. Row widths stay 0..55 bytes: cblt_and_by_words and cblt_or_by_words have 28
+# entries (0..27 words); a wider row reads past the AND table into the OR table (the AND pass would
+# jump into the OR pass's chain) and past the OR table into cblt_edge_masks, which the C does not
+# model (port_halt). Rows: blt_rows_left = rows - 1, tested after each row with dec/js, so 0 and any
+# count from 8002h on draw one row, 8000h and 8001h 32768 or more (not used).
+# Not fuzzed: _sprite_list_draw_far and _sprite_draw_far in mode 0: cga_list_draw ends in retf though
+# it is called near (an original bug: execution leaves for DGROUP:2D96h); cga_list_draw is fuzzed as
+# a far call instead, which its retf returns from.
+_CGA_DST = 0x56E2                 # offset _draw_base_off: the walker's si
+_CGA_OBJS = 0x6200                # objects in the scratch, their DGROUP shadows at the same offsets
+_DG_SPRITE_LIST, _DG_CGA_MASK_SEG_ADD = 0x6809, 0x56EC
+_DG_SPR_COL, _DG_BLIT_SHIFT = 0x6821, 0x683B
+
+
+def _cga_mem(rng):
+    """images and masks (random bytes, scratch 5000h-8FFFh)"""
+    return [(SCRATCH * 16 + 0x5000, bytes(rng.getrandbits(8) for _ in range(0x4000)))]
+
+
+def _cga_clip(rng, top0=True):
+    """the clip window in CGA units (bytes, rows), as cga_clip_rect_set leaves it or any small one:
+    _clip_left, _clip_x2_or_w (width), _clip_top, _clip_y2_or_h (height), _clip_w_or_x2 (right),
+    _clip_h_or_y2 (bottom); the bottom at most 30. Row 0 of the page (DGROUP 56E2h-5731h) holds
+    _spr_dst_off, _cga_mask_seg_add and _spr_work_ptr: a list of several objects keeps the top at 1 or
+    more, or a blit's bytes there would send the next object's mask anywhere in memory"""
+    t0 = 0 if top0 else 1
+    if rng.randrange(3) == 0:
+        l, t, r, b = 0, t0, 80, 30
+    else:
+        l = rng.randrange(0, 24) & (0xFFFE if rng.randrange(4) else 0xFFFF)
+        r = min(80, l + rng.randrange(1, 60))
+        t = rng.randrange(t0, 12)
+        b = rng.randrange(t + 1, 31)
+    return (l, t, r, b), (DGROUP * 16 + _DG_CLIP, struct.pack('<6H', l, r - l, t, b - t, r, b))
+
+
+def _cga_object(rng, mem, at, clip, k, draw=None):
+    """one resolved object at scratch `at`, across or around the clip window; its DGROUP shadow"""
+    l, t, r, b = clip
+    w = rng.choice((1, 2, 3, 4, 8, 16, 55, rng.randrange(1, 56)))
+    h = rng.choice((1, 2, 8, rng.randrange(1, 21)))
+    col = rng.choice((l - w, l - w + 1, l - 1, l, r - w, r - w + 1, r - 1, r, rng.randrange(l - w - 2, r + 3)))
+    row = rng.choice((t - h, t - h + 1, t - 1, t, b - h, b - h + 1, b - 1, b, rng.randrange(t - h - 2, b + 3)))
+    ox, oy = rng.randrange(-8, 40), rng.randrange(-8, 24)
+    x, y = 4 * col + rng.randrange(4) + ox, row + oy
+    flags = rng.choice((0x80, 0x80, 0x80, 0xA0, 0x81, 0, rng.getrandbits(8))) if draw is None else draw
+    img = rng.randrange(0x6300, 0x6600)
+    mem.append((SCRATCH * 16 + at, struct.pack('<3HHHBBHHHHHHH', x & 0xFFFF, y & 0xFFFF, rng.getrandbits(16),
+                rng.getrandbits(16), rng.getrandbits(16), flags, rng.getrandbits(8), rng.getrandbits(16),
+                rng.getrandbits(16), w, h, ox & 0xFFFF, oy & 0xFFFF, 0) + bytes(rng.getrandbits(8) for _ in range(18))))
+    mem.append((DGROUP * 16 + at + 0x0C, struct.pack('<HH', img, SCRATCH)))
+    mem.append((DGROUP * 16 + img + 8, struct.pack('<H', k)))
+    return col, row, x, ox
+
+
+def _cga_list(rng, n):
+    """a clip window, n objects and the list (scratch 0100h), _cga_mask_seg_add"""
+    clip, cm = _cga_clip(rng, n <= 1)
+    mem = _cga_mem(rng) + [cm]
+    k = _cga_mask(rng, mem)
+    objs = []
+    for i in range(n):
+        at = _CGA_OBJS + i * SPROBJ_SIZE
+        _cga_object(rng, mem, at, clip, k)
+        objs.append(at)
+    mem.append((SCRATCH * 16 + _SPR_LIST, b''.join(struct.pack('<HH', o, SCRATCH) for o in objs) + b'\0\0\0\0'))
+    return mem
+
+
+def _cga_mask(rng, mem):
+    """the word at each image + 8 (DGROUP) and _cga_mask_seg_add: the masks 0, 100h or 180h
+    paragraphs above the images"""
+    k = rng.getrandbits(16)
+    mem.append((DGROUP * 16 + _DG_CGA_MASK_SEG_ADD, struct.pack('<H', (k + rng.choice((0, 0x100, 0x180))) & 0xFFFF)))
+    return k
+
+
+def g_cga_rect_show(rng, k, mode=None, near=False):
+    """_cga_rect_show(x0, x1, y0, y1): the page (DGROUP at 56E2h + ..., the original's bug) to B800h in
+    row pairs; widths 0 words (x1 just left of x0) to 41, 1 to 27 row pairs, odd and even edges"""
+    r = base_regs(rng); mem = []
+    if near: r['ds'] = DGROUP
+    x0 = rng.randrange(0, 320)
+    x1 = rng.choice((x0, rng.randrange(x0, 320), 319, (x0 & ~7) + rng.randrange(0, 3) if (x0 & 7) >= 4 else x0))
+    y0 = rng.randrange(0, 40)
+    y1 = rng.randrange((y0 & ~1) + 2, 55)
+    _bp_args(r, mem, x0, x1, y0, y1)
+    mem.append((DGROUP * 16 + 0x5700, bytes(rng.getrandbits(8) for _ in range(0x1100))))
+    return r, mem
+
+
+def g_cga_bank_fixup(rng, k, mode=None, near=False):
+    """cga_bank_fixup: a bank of big-endian 32-bit offsets (any high word too) ended by a zero entry,
+    each turned into a far pointer from the bank's segment (offset low nibble + 800h)"""
+    r = base_regs(rng); mem = []
+    ents = [rng.choice((rng.getrandbits(16), rng.getrandbits(20), rng.getrandbits(32), 1, 0x10000, 0xFFFFFFFF))
+            for _ in range(rng.randrange(0, 6))]
+    ents = [e for e in ents if e]
+    seg = rng.choice((SCRATCH + 0x10, SCRATCH, SCRATCH + 0x123))
+    mem.append((seg * 16 + 0x0000, b''.join(struct.pack('>I', e) for e in ents) + bytes(4)))
+    if near:
+        r['es'] = seg; r['edi'] = (r['edi'] & ~0xFFFF)
+    else:
+        _bp_args(r, mem, 0x0000, seg)
+    return r, mem
+
+
+def g_cga_clip_set(rng, k, mode=None, near=False):
+    """cga_clip_rect_set(left, top, right, bottom): read as left, right, top, bottom; on the screen or
+    any words"""
+    r, mem = g_spr_clip_set(rng, k, mode)
+    if near: r['ds'] = DGROUP
+    return r, mem
+
+
+def _cga_desc(rng):
+    """a blit descriptor (BLITD) at SCRATCH:0080h: source and mask in 5000h-8FFFh, destination in the
+    page at 9000h; widths 0..55 (odd, even, every word count), shifts 0, 2, 4, 6 or any byte (the
+    edge mask then read from the code at cblt_edge_masks + shift), any clip flags, rows 0..30, or
+    counts from 8002h (one row each pass)"""
+    w = rng.choice((0, 1, 2, 3, 54, 55, rng.randrange(0, 56)))
+    rows = rng.choice((0, 1, 2, rng.randrange(1, 31), rng.randrange(0x8002, 0x10000)))
+    shift = rng.choice((0, 2, 4, 6, rng.getrandbits(8)))
+    return struct.pack('<10H4B', rng.randrange(0x5001, 0x7000), SCRATCH, rng.randrange(0x5001, 0x7000), SCRATCH,
+                       0x9000 + rng.randrange(0, 0x1000), SCRATCH, rng.randrange(max(w, 1), 90),
+                       rng.choice((80, 80, rng.randrange(max(w, 1), 100))), w, rows & 0xFFFF,
+                       rng.getrandbits(8), rng.getrandbits(8), shift, rng.getrandbits(8))
+
+
+def g_cga_blit_desc(rng, k, mode=None, near=False):
+    """cga_blit: DS:SI (near) or DX:AX (_blit_desc_draw_far) = a descriptor; the AND pass (mask) then
+    the OR pass (image) into the page"""
+    r = base_regs(rng)
+    mem = [(SCRATCH * 16 + _SPR_DESC, _cga_desc(rng)), (SCRATCH * 16 + 0x9000, bytes(rng.getrandbits(8) for _ in range(0x1C00)))] \
+        + _cga_mem(rng) + _spr_cs_vars(rng)
+    if near:
+        r['ds'] = SCRATCH; r['esi'] = _SPR_DESC
+    else:
+        r['edx'] = SCRATCH; r['eax'] = _SPR_DESC
+        mem.append((SCRATCH * 16 + VIDEO_MODE, struct.pack('<H', 0)))
+    return r, mem
+
+
+def g_cga_list_draw(rng, k):
+    """cga_list_draw (called far: its retf), _cga_spr_list_set: the list (or a null pointer) walked"""
+    r = base_regs(rng); r['ds'] = DGROUP
+    mem = _cga_list(rng, rng.choice((0, 1, 2, 3, 4)))
+    lst = (0, rng.choice((0, SCRATCH))) if rng.randrange(10) == 0 else (_SPR_LIST, SCRATCH)
+    _bp_args(r, mem, *lst)
+    r['es'] = lst[1]; r['ebx'] = (r['ebx'] & ~0xFFFF) | lst[0]
+    return r, mem + _spr_cs_vars(rng)
+
+
+def g_cga_walk(rng, k):
+    """_cga_spr_list_draw: the list at _sprite_list walked: skipped, culled on each side, drawn"""
+    r = base_regs(rng); r['ds'] = DGROUP
+    mem = _cga_list(rng, rng.choice((0, 1, 2, 3, 4)))
+    mem.append((DGROUP * 16 + _DG_SPRITE_LIST, struct.pack('<HH', _SPR_LIST, SCRATCH)))
+    return r, mem + _spr_cs_vars(rng)
+
+
+def _cga_one(rng, wide):
+    """one object at es:di, the clip, _spr_col/_spr_row/_blit_shift as the walker leaves them"""
+    r = base_regs(rng); r['ds'] = DGROUP; r['es'] = SCRATCH
+    clip, cm = _cga_clip(rng)
+    mem = _cga_mem(rng) + [cm]
+    col, row, x, ox = _cga_object(rng, mem, _CGA_OBJS, clip, _cga_mask(rng, mem), draw=0x80)
+    if wide:            # the clip alone: any words
+        col, row = rng.choice((col, rng.getrandbits(16))), rng.choice((row, rng.getrandbits(16)))
+        if rng.randrange(3) == 0:
+            mem.append((DGROUP * 16 + _DG_CLIP, bytes(rng.getrandbits(8) for _ in range(12))))
+        if rng.randrange(3) == 0:
+            mem.append((SCRATCH * 16 + _CGA_OBJS + 0x10, bytes(rng.getrandbits(8) for _ in range(4))))
+        r['esi'] = rng.getrandbits(16)
+    else:               # the draw: a width 0..55 (col at most the right edge), dst below 6200h
+        l, t, rt, b = clip
+        col = max(min(col, rt), l - (struct.unpack('<H', dict(mem)[SCRATCH * 16 + _CGA_OBJS][0x10:0x12])[0]))
+        r['esi'] = _CGA_DST + rng.choice((0, 0, rng.randrange(0, 0x100)))
+    r['edi'] = _CGA_OBJS
+    mem.append((DGROUP * 16 + _DG_SPR_COL, struct.pack('<hh', col, row) if -0x8000 <= col < 0x8000 and -0x8000 <= row < 0x8000
+                else struct.pack('<HH', col & 0xFFFF, row & 0xFFFF)))
+    mem.append((DGROUP * 16 + _DG_BLIT_SHIFT, bytes((2 * ((x - ox) & 3),))))
+    return r, mem + _spr_cs_vars(rng)
+
+
+def g_cga_clip(rng, k): return _cga_one(rng, True)
+def g_cga_draw(rng, k): return _cga_one(rng, False)
+
+
+def _near(gen):
+    def g(rng, k): return gen(rng, k, near=True)
+    g.__doc__ = gen.__doc__
+    return g
+
+
+TARGETS += [
+    T('sprcga_%s_m0' % n, SPR, off, 'far', _moded(g, 0), port='farmode0', regs=_SREGS, flags=(), stack=True, ports=True,
+      what='%s, video mode 0 (CGA)' % n)
+    for n, off, g in (('rect_show', 0x2D43, g_cga_rect_show), ('sprite_bank_fixup', 0x2CED, g_cga_bank_fixup),
+                      ('clip_rect_set', 0x2DA8, g_cga_clip_set), ('blit_desc_draw', 0x2D15, g_cga_blit_desc))
+] + [
+    T('sprcga_rect_show', SPR, 0x0000, 'near', _near(g_cga_rect_show), regs=_SREGS, stack=True, ports=True,
+      what='_cga_rect_show: the page to B800h, even and odd rows interleaved'),
+    T('sprcga_bank_fixup', SPR, 0x006A, 'near', _near(g_cga_bank_fixup), regs=_SREGS, stack=True,
+      what='cga_bank_fixup: big-endian offsets to far pointers, to the zero entry'),
+    T('sprcga_clip_rect_set', SPR, 0x0228, 'near', _near(g_cga_clip_set), regs=_SREGS, stack=True,
+      what='cga_clip_rect_set: the clip in bytes and rows'),
+    T('sprcga_list_draw', SPR, 0x0262, 'far', g_cga_list_draw, regs=_SREGS, stack=True, ports=True,
+      what='cga_list_draw (its retf: called far here), _cga_spr_list_set and the walk'),
+    T('sprcga_list_set', SPR, 0x026D, 'near', g_cga_list_draw, regs=_SREGS, stack=True, ports=True,
+      what='_cga_spr_list_set: ES:BX the list, or null'),
+    T('sprcga_list_walk', SPR, 0x0281, 'near', g_cga_walk, regs=_SREGS, stack=True, ports=True,
+      what='_cga_spr_list_draw: skip, cull on each side, draw'),
+    T('sprcga_clip', SPR, 0x034C, 'near', g_cga_clip, regs=_SREGS, stack=True,
+      what='_cga_spr_clip: the window on every side, any words, reject or not'),
+    T('sprcga_draw', SPR, 0x0426, 'near', g_cga_draw, regs=_SREGS, stack=True, ports=True,
+      what='_cga_spr_draw: the clip, the descriptor, the blit'),
+    T('sprcga_blit', SPR, 0x048E, 'near', _near(g_cga_blit_desc), regs=_SREGS, stack=True, ports=True,
+      what='cga_blit: every row width, shift, clip flag, row count; the patched jumps'),
+]

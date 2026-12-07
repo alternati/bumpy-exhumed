@@ -154,6 +154,17 @@ uint32_t gfxtext_glyph_setup(void);
 uint32_t gfxtext_glyph_edge_mask(void);
 uint32_t gfxtext_char_planar(void);
 
+/* sys/sprcga.c */
+uint32_t sprcga_rect_show(void);
+uint32_t sprcga_bank_fixup(void);
+uint32_t sprcga_clip_rect_set(void);
+uint32_t sprcga_list_draw(void);
+uint32_t sprcga_spr_list_set(void);
+uint32_t sprcga_spr_list_draw(void);
+uint32_t sprcga_spr_clip(void);
+uint32_t sprcga_spr_draw(void);
+uint32_t sprcga_blit(void);
+
 #define HUGEPTR_SEG 0x0CDA
 /* sys/sprites.c */
 uint32_t sprites_spr_mode_abort(void);
@@ -352,6 +363,16 @@ const struct asm_glue asm_glues[] = {
     { 0x0CEC, 0x2DED, sprites_sprite_list_prep_far, "_sprite_list_prep_far" },
     { 0x0CEC, 0x3137, sprites_flip_table_init_far, "_flip_table_init_far" },
     { 0x0CEC, 0x31B7, sprites_sprite_draw_far, "_sprite_draw_far" },
+    /* sys/sprcga.c */
+    { 0x0CEC, 0x0000, sprcga_rect_show, "_cga_rect_show" },
+    { 0x0CEC, 0x006A, sprcga_bank_fixup, "cga_bank_fixup" },
+    { 0x0CEC, 0x0228, sprcga_clip_rect_set, "cga_clip_rect_set" },
+    { 0x0CEC, 0x0262, sprcga_list_draw, "cga_list_draw" },
+    { 0x0CEC, 0x026D, sprcga_spr_list_set, "_cga_spr_list_set" },
+    { 0x0CEC, 0x0281, sprcga_spr_list_draw, "_cga_spr_list_draw" },
+    { 0x0CEC, 0x034C, sprcga_spr_clip, "_cga_spr_clip" },
+    { 0x0CEC, 0x0426, sprcga_spr_draw, "_cga_spr_draw" },
+    { 0x0CEC, 0x048E, sprcga_blit, "cga_blit" },
     { 0, 0, 0, 0 }
 };
 const int asm_nglues = (int)(sizeof asm_glues / sizeof asm_glues[0]) - 1;
