@@ -14,6 +14,9 @@ struct fuzz_region fuzz_regions[] = {
     /* _TEXT's code block, which SPEAKER's routines write their state into (cs: words): reset
        before each case as the DOS side's memory is, and compared */
     { "_TEXT", CODE_TEXT, PORT_LOAD_SEG * 16u, 0x10000, 0 },
+    /* SPRITES's code block (0CECh), which holds its cs: variables and the jumps its blitters
+       patch: reset before each case and compared, so a patch or a cs: variable written wrong differs */
+    { "CODE_SPRITES", CODE_SPRITES, (0x0CECu + PORT_LOAD_SEG) * 16u, 0x10000, 0 },
 };
 int fuzz_nregions = (int)(sizeof fuzz_regions / sizeof fuzz_regions[0]);
 
@@ -30,17 +33,20 @@ int fuzz_init(const char *exe)
     return 0;
 }
 
-/* "farmode1": a far call with _video_mode = 1 (EGA), which the blitters read in DGROUP: the DOS
-   side has it as memory at DGROUP:541Dh, the port as the C object behind the window */
+/* "farmodeN" / "nearmodeN" (N a digit): a far or near call with _video_mode = N, which the
+   blitters read in DGROUP: the DOS side has it as memory at DGROUP:541Dh, the port as the C object
+   behind the window (any mode and near calls, for SPRITES's per-mode handlers) */
 int fuzz_call(const char *kind, unsigned seg, unsigned off, uint32_t *c)
 {
-    if (!strcmp(kind, "farmode1")) {
+    int far = !strncmp(kind, "farmode", 7), near = !strncmp(kind, "nearmode", 8);
+    const char *n = far ? kind + 7 : kind + 8;
+    if ((far || near) && n[0] >= '0' && n[0] <= '9' && !n[1]) {
         /* The C object keeps its value from one case (and target) to the next, DOS's memory
            does not: put the old mode back, or a later target that reads it (blitstub_flip_table_init)
-           sees 1 in the port only */
+           sees the mode in the port only */
         uint8_t lo = asm_dg_read(0x541D), hi = asm_dg_read(0x541E);
-        asm_dg_write(0x541D, 1); asm_dg_write(0x541E, 0);
-        *c = asm_callf(ASM_JMP(seg, off), 0x0010, 0x0000);
+        asm_dg_write(0x541D, (uint8_t)(n[0] - '0')); asm_dg_write(0x541E, 0);
+        *c = far ? asm_callf(ASM_JMP(seg, off), 0x0010, 0x0000) : asm_call(ASM_JMP(seg, off), 0xFFF0);   /* fuzzasm's RET_NEAR */
         asm_dg_write(0x541D, lo); asm_dg_write(0x541E, hi);
         return 1;
     }
