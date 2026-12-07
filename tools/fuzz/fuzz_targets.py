@@ -1892,3 +1892,12 @@ TARGETS += [
     T('sprites_ega_blit_mix1', SPR, 0x10E1, 'near', _eblt_gen(1, True), regs=_SREGS, ports=True, stack=True,
       what='_ega_blit, mode 1 widths FFD7h..FFFFh: the handler from eblt_col_handlers'),
 ]
+
+
+# ---- one targets file per part: tools/fuzz/parts/*.py, in name order, each run in this
+# file's namespace (T, the helpers and constants above; it adds to TARGETS and REGIONS). An agent
+# writes its own part's file, so merging no longer edits this one (an earlier pass's merges each lost a
+# bracket or put a block inside a function here).
+for _part in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'parts', '*.py'))):
+    with open(_part) as _f:
+        exec(compile(_f.read(), _part, 'exec'))
