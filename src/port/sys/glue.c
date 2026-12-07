@@ -21,6 +21,12 @@ uint32_t speaker_noise_isr(void);
 uint32_t speaker_sweep_isr(void);
 uint32_t speaker_nsweep_isr(void);
 
+/* sys/gfxrect.c */
+uint32_t gfxrect_fill_planar(void);
+uint32_t gfxrect_fill_plane_store(void);
+uint32_t gfxrect_fill_plane_and(void);
+uint32_t gfxrect_fill_far(void);
+
 #define HUGEPTR_SEG 0x0CDA
 const struct asm_glue asm_glues[] = {
     { HUGEPTR_SEG, 0x0000, hugeptr_add,  "_farptr_add_far" },
@@ -38,6 +44,10 @@ const struct asm_glue asm_glues[] = {
     { 0x0000, 0x95B5, speaker_noise_isr, "noise_isr" },
     { 0x0000, 0x9631, speaker_sweep_isr, "sweep_isr" },
     { 0x0000, 0x96C4, speaker_nsweep_isr, "nsweep_isr" },
+    { 0x0AB9, 0x0000, gfxrect_fill_planar, "_rect_fill_planar" },
+    { 0x0AB9, 0x0047, gfxrect_fill_plane_store, "_fill_plane_store" },
+    { 0x0AB9, 0x00E4, gfxrect_fill_plane_and, "_fill_plane_and" },
+    { 0x0AB9, 0x0179, gfxrect_fill_far, "_rect_fill_far" },
     { 0, 0, 0, 0 }
 };
 const int asm_nglues = (int)(sizeof asm_glues / sizeof asm_glues[0]) - 1;

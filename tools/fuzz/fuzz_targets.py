@@ -326,3 +326,38 @@ TARGETS += [
     T('song_tick', 0x0000, 0x864C, 'far', g_song_tick, regs=_SREGS, flags=(), ports=True,
       what='one tick of the song player on a random song: the tracks, the events played, the port writes'),
 ]
+
+
+# ---- GFXRECT (M7: hand-written C, src/port/sys/gfxrect.c): _rect_fill_far (0AB9:0179) ------
+# DX:AX = the request block (BLTREQ.INC) in the scratch segment. The fill always draws into a screen
+# page (_blt_dst_kind 1), whose far pointer comes from _screen_pages (DGROUP:5415h, DGROUP's own bytes,
+# not a C object): pages 0 and 1 are pointed at SCRATCH:2000h and SCRATCH:6000h, random bytes, so both
+# sides fill plain memory (the four planes' writes land on the same bytes, in order). _video_mode = 1
+# (farmode1). Ops 0-6 and a few out of the table; small and edge rectangles (a width under 2 bytes
+# runs the loops' 65536 words). The op entries patch the code segment: not compared, nor DGROUP.
+_SCREEN_PAGES = 0x5415
+
+
+def g_rect_fill(rng, k):
+    r = base_regs(rng)
+    op = rng.choice((0, 1, 2, 3, 4, 5, 6, k % 7))
+    w = rng.choice((1, 1, 2, rng.randrange(1, 21), rng.randrange(1, 21), 0))
+    h = rng.choice((1, rng.randrange(1, 9), rng.randrange(1, 26), 0))
+    x = rng.randrange(0, 21 - min(w, 20)); y = rng.randrange(0, 26 - min(h, 25))
+    page = rng.randrange(0, 2)
+    req = struct.pack('<HHHHHHHHHHHHHHHHH4BH', 0, 0, 0, 0, 0, 0, 0,
+                      page, 0, 0, x, y, 0, 0, op, w, h,
+                      *(rng.getrandbits(8) for _ in range(4)), 0)
+    r['edx'] = SCRATCH; r['eax'] = 0x0100
+    return r, [(SCRATCH * 16 + 0x0100, req),
+               (SCRATCH * 16 + 0x2000, bytes(rng.getrandbits(8) for _ in range(0x8000))),
+               (DGROUP * 16 + _SCREEN_PAGES, struct.pack('<HHHH', 0x2000, SCRATCH, 0x6000, SCRATCH)),
+               (DGROUP * 16 + VIDEO_MODE, b'\x01\x00')]
+
+
+TARGETS += [
+    T('rect_fill_far', GFX, 0x0179, 'far', g_rect_fill, port='farmode1',
+      regs=('eax', 'ebx', 'ecx', 'edx', 'esp', 'ds', 'es', 'esi', 'edi', 'ebp'), flags=(), ports=True,
+      what='a rectangle fill into a screen page, ops 0-6: the page bytes, the registers and the map mask writes',
+      ignore=_DG + _GFXSEG),
+]
