@@ -86,6 +86,7 @@ shared = ["src/replay"]              # C both the port (empty there) and the rep
 out = "port"                           # <build>/port, port-debug, port-cov
 exe = "bumpyport"
 name = "bumpy"
+icon = "tools/dist/icon/bumpy.ico"      # The Windows program's icon, an original drawing (tools/makeicon.py)
 backend = "sdl3"
 runtime_exclude = ["port/sound/ail.c", "port/sound/xmidi.c", "port/sound/yamaha.c", "port/sound/dmasound.c", "port/sound/mt32.c"]   # The runtime's audio.c (the mixer, Nuked OPL3, the speaker) is built; its AIL drivers are not (BUMPY has its own: MUSIC, SPEAKER)
 libs = "build/libs"                    # SDL3 built by Exhume's tools/setup-libs.sh; git-ignored
@@ -177,6 +178,8 @@ fast = [
     ["sessions against the goldens", "sh tests/portverify.sh", "port build"],
     ["host hazard audits", "sh tests/hostaudit.sh"],
     ["the black box", "sh tests/blackbox.sh", "port build"],
+    ["the Windows build: the sessions under Wine", "sh tests/winverify.sh"],
+    ["the start-up menus in the window", "sh tests/textmenu.sh"],
 ]
 full = [
     ["the gate", "make check"],
