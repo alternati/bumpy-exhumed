@@ -457,14 +457,14 @@ void game_pause(void)
     lives_draw();
     draw_page_set(1);
     text_page_set(1);
-    while (key_down(SCAN_P))
+    while (KEY_DOWN(SCAN_P))
         ;
-    while (!key_down(SCAN_P) && !joy_test(0)) {
-        if (key_down(SCAN_CTRL) && key_down(SCAN_F))
+    while (!KEY_DOWN(SCAN_P) && !JOY_TEST(0)) {
+        if (KEY_DOWN(SCAN_CTRL) && KEY_DOWN(SCAN_F))
             for (i = 1; s_map_table[i * 9] != 0xFF; i++)
                 s_map_table[i * 9] = 1;
     }
-    while (key_down(SCAN_P) || joy_test(0))
+    while (KEY_DOWN(SCAN_P) || JOY_TEST(0))
         ;
     blt_work->img = screen_save_pos;
     blt_work->sx = 0;

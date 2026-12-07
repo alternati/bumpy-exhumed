@@ -45,7 +45,7 @@ void sound_dev_setup(void)
     register int m;
 
     if (sound_dev != SND_NONE) {
-        m = music_detect();
+        m = MUSIC_DETECT();
         sound_dev = sound_dev & m;
         music_set_device(sound_dev);
     }

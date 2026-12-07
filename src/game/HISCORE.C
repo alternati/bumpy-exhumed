@@ -148,7 +148,7 @@ void hiscore_name_enter(unsigned char row)
        left and right store it and move over the eight places; with no key the letter blinks. Unlike
        password_input, blink is never set before it is counted: the first phase of the blink depends on
        what the stack held. */
-    while (((key = joy_test(0)) & JOY_FIRE) != JOY_FIRE) {
+    while (((key = JOY_TEST(0)) & JOY_FIRE) != JOY_FIRE) {
         if ((key & JOY_UP) && ch > 0x1AC) {
             ch--;
             if (ch == 0x1D0)

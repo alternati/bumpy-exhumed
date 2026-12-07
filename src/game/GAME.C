@@ -518,7 +518,7 @@ restart:    /* goto kept: the original jumps back here from inside the loop belo
             mon_think();
             mon_check_catch();
             exit_blink_tick();
-            if (key_down(SCAN_P))
+            if (KEY_DOWN(SCAN_P))
                 game_pause();
         }
         /* The level is over. Out of lives: game over, then the high scores (the outer loop ends, and the
@@ -590,7 +590,7 @@ void password_show(void)
         sprite_draw(b_glyph);
         col++;
     }
-    while (!(joy_test(0) & JOY_FIRE))
+    while (!(JOY_TEST(0) & JOY_FIRE))
         ;
     draw_page_set(1);
     file_table_set(levelfiles);
@@ -1085,19 +1085,19 @@ void mon_draw(void)
    has no step left. */
 void game_keys(void)
 {
-    if (key_down(SCAN_F1))
+    if (KEY_DOWN(SCAN_F1))
         s_slow_bits = 0;
-    else if (key_down(SCAN_F2))
+    else if (KEY_DOWN(SCAN_F2))
         s_slow_bits = 0x88;
-    else if (key_down(SCAN_F3))
+    else if (KEY_DOWN(SCAN_F3))
         s_slow_bits = 0xAA;
-    else if (key_down(SCAN_F4))
+    else if (KEY_DOWN(SCAN_F4))
         s_slow_bits = 0xEE;
-    else if (key_down(SCAN_F5))
+    else if (KEY_DOWN(SCAN_F5))
         s_slow_bits = 0xFF;
-    else if (key_down(SCAN_ESC))
+    else if (KEY_DOWN(SCAN_ESC))
         life_lose();
-    else if (key_down(SCAN_F10)) {
+    else if (KEY_DOWN(SCAN_F10)) {
         gameend = 1;
         balldead = g_finished_board = 0;
     }
@@ -1118,7 +1118,7 @@ void input_poll(void)
 {
     char c;
 
-    if ((c = joy_test(0)) != 0)
+    if ((c = JOY_TEST(0)) != 0)
         cmd = c;
 }
 
@@ -1958,9 +1958,9 @@ void title_music(void)
     if (sound_dev != SND_NONE) {
         while (!done) {
             music_play(game_sheet, iobuf, 1);
-            while (music_playing() && !done) {
+            while (MUSIC_PLAYING() && !done) {
                 title_wait_seed = title_wait_seed + 7;
-                if (joy_test(0) & JOY_FIRE)
+                if (JOY_TEST(0) & JOY_FIRE)
                     done = 1;
             }
         }
@@ -2201,7 +2201,7 @@ unsigned char menu_run(void)
         }
         cmd = 0;
         /* Wait until the stick or key is released, so that one press is one step. */
-        while (joy_test(0))
+        while (JOY_TEST(0))
             ;
     }
     /* The speed option becomes a bit pattern (FFh, AAh, 0) that speed_wait reads; back to the game's
@@ -2291,7 +2291,7 @@ void map_run(void)
             map_go_right();
         else if (cmd & JOY_FIRE)
             done = map_enter_level();
-        else if (key_down(SCAN_ESC))
+        else if (KEY_DOWN(SCAN_ESC))
             done = gameend = 0xFF;
         cmd = 0;
     }

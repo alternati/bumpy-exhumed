@@ -1024,7 +1024,7 @@ unsigned char password_input(unsigned char row, unsigned char col)
     /* Until fire. Up and down step the letter through sprites 1ACh to 1D0h; sprite 1D0h (the place of [)
        stands for a full stop, which is what is stored. Left and right store the letter and move the cursor
        over the six places. With no key the letter blinks, 8 frames off and 8 on. */
-    while (((key = joy_test(0)) & JOY_FIRE) != JOY_FIRE) {
+    while (((key = JOY_TEST(0)) & JOY_FIRE) != JOY_FIRE) {
         if ((key & JOY_UP) && ch > 0x1AC) {
             ch--;
             if (ch == 0x1D0)
