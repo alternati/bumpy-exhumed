@@ -27,7 +27,10 @@ the sound (F7, AdLib, is the one to choose; F8, MT-32, is silent without MT-32 R
 
 Elsewhere: start it from a command prompt with the game's folder named:
     bumpy.exe --data C:\Games\Bumpy
-Options: --no-audio, --no-recording.
+Options: --no-audio, --no-recording. Two more, off unless asked for:
+    --check-files       first look for every file the game reads in its folder, and name the
+                        missing ones (and where it looked) instead of starting
+    --skip-protection   no copy-protection question on entering world 2 (as if answered right)
 
 Recordings: each session's inputs go to recordings\YYYYMMDD-HHMMSS\RECORD.OUT beside the program
 (the newest five are kept), so that a crash can be replayed exactly. They hold your key presses
