@@ -320,4 +320,12 @@ extern unsigned char wasel_02[32];
 extern unsigned char wasel_08[32];
 extern unsigned char wasel_09[32];
 
+/* Three step lists that are the ends of longer ones: path 0's steps (bsteps_00) run on into
+   ball_reset_path, paths 1 and 2's into unstick_l_path and unstick_r_path. Each pair was two arrays
+   that only DOS's layout joined; now one array (STEPS.C, declared in anim.h), and the name is the
+   address inside it. Here, not in anim.h: tools/headermove.py writes that header. */
+#define ball_reset_path ((int16 *)(bsteps_00 + 24))   /* the last 10 steps of bsteps_00 */
+#define unstick_l_path  ((int16 *)(bsteps_01 + 54))   /* the last 4 steps of bsteps_01 */
+#define unstick_r_path  ((int16 *)(bsteps_02 + 54))   /* the last 4 steps of bsteps_02 */
+
 #endif
