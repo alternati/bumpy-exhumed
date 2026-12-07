@@ -252,9 +252,15 @@ def g_ev(rng, k):
 
 
 def g_song_tick(rng, k):
-    """Not a target yet (song_tick on these songs ran past fuzzasm's 60 s in DOS or the port;
-    not found why). A song of 1-4 tracks, each a far pointer into the scratch segment, a small delta time and
-    MIDI-ish events; the rest of the 16 tracks ended. song_tracks_live, the device chosen at random."""
+    """A song of 1-4 tracks, each a far pointer into the scratch segment, a small delta time and
+    MIDI-ish events; the rest of the 16 tracks ended. song_tracks_live (cs:85A1h) is the number of
+    live tracks and song_plays_left (cs:8483h) is not 0, as song_parse leaves them: song_tick's
+    loop counts live tracks down and skips ended ones without counting, with no bound at the table's
+    end, so a count above the live tracks walks the code segment for ever (an earlier pass's hang: the
+    generator left the count at the image's 0, which also sends the tick into song_parse on no
+    song). Behind each track's random events the scratch segment holds end-of-track events (00 FF
+    2F 00), as every MIDI track ends: a track that never ends is read on through all of memory by
+    song_track_step (the second cause). The device chosen at random."""
     r = base_regs(rng); r['ds'] = DGROUP; r['esp'] = 0xFE00
     n = rng.randrange(1, 5)
     tab = bytearray(0xC0)
@@ -264,10 +270,12 @@ def g_song_tick(rng, k):
             tab[0x40 + 4 * t:0x44 + 4 * t] = struct.pack('<HH', rng.choice((0, 1, 2, rng.randrange(0, 40))), 0)
         else:
             tab[0x40 + 4 * t:0x44 + 4 * t] = b'\xff\xff\xff\xff'
-    mem = [(_TEXT0 + _TRACKS, bytes(tab))]
+    mem = [(_TEXT0 + _TRACKS, bytes(tab)), (SCRATCH * 16, b'\x00\xff\x2f\x00' * 0x4000)]
     for t in range(n):
         mem.append((SCRATCH * 16 + 0x200 * (t + 1), _midi_bytes(rng, 0x40)))
     mem.append((_MUSIC_DEV, struct.pack('<H', rng.choice((0, 1, 4)))))
+    mem.append((_TEXT0 + 0x85A1, struct.pack('<H', n)))
+    mem.append((_TEXT0 + 0x8483, struct.pack('<H', rng.randrange(1, 4))))
     return r, mem
 
 
@@ -286,4 +294,6 @@ TARGETS += [
       what='a channel event on the speaker (the note table)'),
     T('mpu_ev_channel', 0x0000, 0x8B0D, 'near', g_ev, regs=_SREGS, flags=(), ports=True,
       what='a channel event on the MPU-401 (sent as it is)'),
+    T('song_tick', 0x0000, 0x864C, 'far', g_song_tick, regs=_SREGS, flags=(), ports=True,
+      what='one tick of the song player on a random song: the tracks, the events played, the port writes'),
 ]
