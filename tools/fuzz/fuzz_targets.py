@@ -24,3 +24,42 @@ TARGETS = [
     T('farptr_sub', HUGEPTR, 0x0045, 'far', g_ptr, regs=OUT, flags=(), what='DX:AX = ES:DI - BX:AX, normalised'),
     T('farptr_norm', HUGEPTR, 0x0089, 'far', g_ptr, regs=OUT, flags=(), what='DX:AX = ES:DI normalised'),
 ]
+
+
+# ---- UNPACK: unpack_chunks_far on the user's own packed files -------------------------
+# DI:SI the buffer (the scratch segment, offset 4, as dosmem_alloc's blocks start), BX:AX the bytes
+# read, DX:CX the buffer's capacity; DS = DGROUP, as the C calls it. The files are the user's
+# ($BUMPY_DATA or ~/game/data: every .VEC picture); none is in the repository. Even cases take a file
+# as it is, odd ones with a few random bytes changed (a bad header must fail the same way, and bad
+# packed data must go wrong the same way). DGROUP holds UNPACK's own work variables, which the
+# port keeps outside fuzzhost's regions: not compared.
+import glob, os
+from fuzzasm import LOAD, SCRATCH, STACK
+UNPACK = 0x0C28
+DGROUP = 0x103B + LOAD
+_DATA = os.path.expanduser(os.environ.get('BUMPY_DATA', '~/game/data'))
+_PACKED = sorted(glob.glob(os.path.join(_DATA, '*.VEC')))
+REGIONS = [(SCRATCH * 16, SCRATCH * 16 + 0x10000), (STACK * 16, STACK * 16 + 0x10000),
+           (DGROUP * 16, DGROUP * 16 + 0x10000)]
+_DG = [(DGROUP * 16, DGROUP * 16 + 0x10000)]
+
+
+def g_unpack(rng, k):
+    r = base_regs(rng)
+    d = bytearray(open(_PACKED[(k // 2) % len(_PACKED)], 'rb').read()) if _PACKED else bytearray(64)
+    if k & 1:
+        for _ in range(rng.randrange(1, 4)):
+            d[rng.randrange(len(d) if rng.random() < 0.5 else 12)] = rng.getrandbits(8)
+    cap = 0x7D63
+    r['ds'] = DGROUP
+    r['edi'] = SCRATCH; r['esi'] = 4
+    r['ebx'] = 0; r['eax'] = len(d)
+    r['edx'] = 0; r['ecx'] = cap
+    return r, [(SCRATCH * 16 + 4, bytes(d))]
+
+
+TARGETS += [
+    T('unpack_chunks', UNPACK, 0x0000, 'far', g_unpack, regs=('esp', 'ds', 'es', 'esi', 'edi', 'ebp'), flags=(),
+      what='the packed pictures, as they are and with bytes changed: the unpacked buffer, byte for byte',
+      ignore=_DG, heavy=True),
+]

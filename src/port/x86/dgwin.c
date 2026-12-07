@@ -24,7 +24,9 @@ uint8_t *bumpy_code_base(uint16_t seg)
     if (seg == (uint16_t)(0x0AB9 + PORT_LOAD_SEG)) return CODE_GFX;
     if (seg == (uint16_t)(0x0C28 + PORT_LOAD_SEG)) return CODE_UNPACK;
     if (seg == (uint16_t)(0x0CEC + PORT_LOAD_SEG)) return CODE_SPRITES;
-    if (seg == DGROUP_SEG) return asm_dg_base;
+    /* DGROUP, and any paragraph inside it: UNPACK normalises pointers to its work buffer in
+       DGROUP (183B:4E97 becomes 1D24:0007), and the bytes must be the window's */
+    if ((uint16_t)(seg - DGROUP_SEG) < 0x1000) return asm_dg_base + (uint32_t)(uint16_t)(seg - DGROUP_SEG) * 16;
     return 0;
 }
 
@@ -66,7 +68,7 @@ int bumpy_asm_init(const char *exe)
         image_copy(d + hdr, n - hdr, PORT_DGROUP_PARA, port_dgroup_image, 0x10000);
     }
     free(d);
-    asm_dg_base = calloc(1, 0x10000);
+    asm_dg_base = calloc(1, 0x20010);   /* 64 KB of window and 64 KB a normalised pointer's offset can reach */
     {   /* the translated code's stack: 8 KB of the far heap, as a DOS program's SS:SP */
         unsigned char *stk = farmalloc(0x2000);
         if (!stk) return -1;
