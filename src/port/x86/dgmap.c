@@ -1600,3 +1600,25 @@ const struct dg_entry dg_map[] = {
     { 0xA1BA, 4, 0, disk_id_buf },
 };
 const int dg_nmap = 796;
+
+/* where each assembly module's own DGROUP data starts (its unnamed variables are at fixed
+   distances from it, as its .ASM file lays them out) */
+const uint16_t dg_mod_C0 = 0x0000;
+const uint16_t dg_mod_ANIMSLOT = 0x4C40;
+const uint16_t dg_mod_JOYKEY = 0x4CF2;
+const uint16_t dg_mod_GFXRECT = 0x4DCC;
+const uint16_t dg_mod_UNPACK = 0x4DF6;
+const uint16_t dg_mod_GFXMODE = 0x529C;
+const uint16_t dg_mod_TIMER = 0x5492;
+const uint16_t dg_mod_GFXBLTMM = 0x5536;
+const uint16_t dg_mod_GFXBLTMP = 0x5550;
+const uint16_t dg_mod_MUSIC = 0x557A;
+const uint16_t dg_mod_MOUSE = 0x5674;
+const uint16_t dg_mod_RANDOM = 0x5676;
+const uint16_t dg_mod_GFXBLTPM = 0x567C;
+const uint16_t dg_mod_GFXBLTPP = 0x56B4;
+const uint16_t dg_mod_SPRITES = 0x56DE;
+const uint16_t dg_mod_SPEAKER = 0x683E;
+const uint16_t dg_mod_SNDMENU = 0x6840;
+const uint16_t dg_mod_GFXTEXT = 0x68A2;
+const uint16_t dg_mod_VSYNC = 0x6976;

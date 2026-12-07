@@ -75,11 +75,14 @@ void port_game_nulls(unsigned char *ds0, unsigned char *ivt)
 int PORT_GAME_MAIN(int argc, char *argv[]);
 void port_key(uint8_t scancode);    /* sys/input.c */
 
+void pit_start(void);            /* the runtime's sys/pit.c: the BIOS clock an input script is timed by */
+
 static int game_thread(void *arg)
 {
     char *args[2] = { "BUMPY.EXE", NULL };
 
     (void)arg;
+    pit_start();
     fprintf(stderr, PORT_NAME ": running the game's main\n");
     PORT_GAME_MAIN(1, args);   /* void in the original: its return value is not used (portable.h, GAME_MAIN) */
     fprintf(stderr, PORT_NAME ": the game's main returned\n");
@@ -87,8 +90,9 @@ static int game_thread(void *arg)
 }
 
 /* Options: -v trace; --hidden no visible window; --exit-on-halt end at a stub (status 3);
-   --exit-after MS; --shot PATH (with --shot-after MS, default 1000): the screen as a PNG. */
+   --exit-after MS; --exe PATH the user's BUMPY.EXE; --input-script FILE; --shot PATH (with --shot-after MS, default 1000): the screen as a PNG. */
 #include "asmgame.h"
+#include "sys/inscript.h"
 extern int16_t rp_request;              /* runtime/replay/replay.c */
 
 int main(int argc, char *argv[])
@@ -98,6 +102,7 @@ int main(int argc, char *argv[])
     int i;
     const char *exe = getenv("BUMPY_EXE");
     char exebuf[1024];
+    const char *script = NULL;
 
     memset(&cfg, 0, sizeof cfg); memset(&hooks, 0, sizeof hooks);
     cfg.title = "Bumpy"; cfg.scale = 3; cfg.integer_scale = 1; cfg.aspect = 1;
@@ -108,6 +113,7 @@ int main(int argc, char *argv[])
         else if (!strcmp(argv[i], "--exit-after") && i + 1 < argc) cfg.exit_after_ms = atol(argv[++i]);
         else if (!strcmp(argv[i], "--shot") && i + 1 < argc) { cfg.screenshot_path = argv[++i]; if (!cfg.screenshot_after_ms) cfg.screenshot_after_ms = 1000; }
         else if (!strcmp(argv[i], "--exe") && i + 1 < argc) exe = argv[++i];
+        else if (!strcmp(argv[i], "--input-script") && i + 1 < argc) script = argv[++i];
         else if (!strcmp(argv[i], "--shot-after") && i + 1 < argc) cfg.screenshot_after_ms = atol(argv[++i]);
         else { fprintf(stderr, PORT_NAME ": unknown option %s\n", argv[i]); return 2; }
     }
@@ -119,6 +125,10 @@ int main(int argc, char *argv[])
     vga_set_mode(3);            /* as DOS starts a program: text mode */
     hooks.scanout = vga_scanout;
     hooks.key = port_key;
+    if (script) {               /* keys at set times, for tests (the runtime's sys/inscript.c) */
+        if (inscript_load(script, port_key, NULL) != 0) return 2;
+        hooks.tick = inscript_tick;
+    }
     rp_request = 0;                     /* RP_OFF: neither --record nor --replay yet (M4, with the first screen) */
     return plat_run(&cfg, &hooks, game_thread, NULL);
 }

@@ -7,6 +7,7 @@
 #define ASMGAME_H
 #include <stdint.h>
 
+extern uint8_t CODE_TEXT[0x10000];      /* segment 0: the C's _TEXT, with JOYKEY's code-segment data */
 extern uint8_t CODE_GFX[0x10000];       /* segment 0AB9h: GFXRECT, GFXMODE, the blitters, GFXTEXT */
 extern uint8_t CODE_UNPACK[0x10000];    /* segment 0C28h: UNPACK */
 uint8_t *bumpy_code_base(uint16_t seg);

@@ -5,4 +5,3 @@
 #include "stub.h"
 
 void unpack_chunks(void) { port_stub("unpack_chunks"); }  /* void (void *, int32, int32) */
-void video_menu(void) { port_stub("video_menu"); }  /* void (void) */

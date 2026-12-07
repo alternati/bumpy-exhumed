@@ -16,3 +16,4 @@ void palette_table_set(char *t) { uint16_t s, o; far_args(t, &s, &o); DX = s; AX
 void screen_pages_init(char n) { CL = (uint8_t)n; asm_run_far(GFX, 0x0232); }
 void palette_apply(int n) { BX = (uint16_t)n; asm_run_far(GFX, 0x02B1); }
 void page_flip(int n) { BX = (uint16_t)n; asm_run_far(GFX, 0x0351); }
+void video_menu(void) { asm_run_far(GFX, 0x02CE); }

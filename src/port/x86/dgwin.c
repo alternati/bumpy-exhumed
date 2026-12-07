@@ -14,12 +14,13 @@ void *farmalloc(unsigned long n);   /* mem/parmap.c */
 
 #define DGROUP_SEG ((uint16_t)(PORT_DGROUP_PARA + PORT_LOAD_SEG))
 
-uint8_t CODE_GFX[0x10000], CODE_UNPACK[0x10000];
+uint8_t CODE_TEXT[0x10000], CODE_GFX[0x10000], CODE_UNPACK[0x10000];
 uint8_t *asm_dg_base;
 static unsigned char *owner[0x10000];  /* the host byte of each DGROUP offset that is a C object */
 
 uint8_t *bumpy_code_base(uint16_t seg)
 {
+    if (seg == (uint16_t)(0x0000 + PORT_LOAD_SEG)) return CODE_TEXT;
     if (seg == (uint16_t)(0x0AB9 + PORT_LOAD_SEG)) return CODE_GFX;
     if (seg == (uint16_t)(0x0C28 + PORT_LOAD_SEG)) return CODE_UNPACK;
     if (seg == DGROUP_SEG) return asm_dg_base;
@@ -57,6 +58,7 @@ int bumpy_asm_init(const char *exe)
     fclose(f);
     {
         long hdr = (long)(d[8] | d[9] << 8) * 16;
+        image_copy(d + hdr, n - hdr, 0x0000, CODE_TEXT, 0x10000);
         image_copy(d + hdr, n - hdr, 0x0AB9, CODE_GFX, 0x10000);
         image_copy(d + hdr, n - hdr, 0x0C28, CODE_UNPACK, 0x10000);
         image_copy(d + hdr, n - hdr, PORT_DGROUP_PARA, port_dgroup_image, 0x10000);
@@ -120,6 +122,13 @@ uint32_t asm_int(uint8_t n)
         }
         (void)vga_inb(0x3DA);
         vga_outb(0x3C0, 0x20);
+        return 0;
+    }
+    if (n == 0x21 && AH == 0x09) {         /* a '$' string at DS:DX: the start-up menus' text, to the log */
+        char line[128]; int i;
+        for (i = 0; i < 127 && rb(pDS, (uint16_t)(DX + i)) != '$'; i++) line[i] = (char)rb(pDS, (uint16_t)(DX + i));
+        line[i] = 0;
+        fprintf(stderr, PORT_NAME ": text %u,%u: %s\n", cur_row, cur_col, line);
         return 0;
     }
     if (!said[n]++) port_log("asm: int %02Xh AX=%04X not modelled; skipped\n", n, AX);

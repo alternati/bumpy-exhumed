@@ -2,7 +2,7 @@
 variables that the port has as C objects, for the DGROUP window (src/port/x86/dgwin.c). The
 offsets, and which module owns each variable, come from the exact link's map
 (build/LINK/out/BUMPY.MAP); which names the port defines, and their sizes, from the linked port
-(nm -S build/port/bumpyport). A variable an assembly module owns is filled from the EXE's
+(nm -S over build/port's objects, so a port that does not link yet still gives them). A variable an assembly module owns is filled from the EXE's
 DGROUP bytes at start-up (its C object is a stub or hand-written C); the C's own keep their
 initialisers.
 
@@ -11,7 +11,6 @@ initialisers.
 import os, re, sys, subprocess
 here = os.path.dirname(os.path.abspath(__file__)); root = os.path.dirname(here)
 MAP = os.path.join(root, 'build', 'LINK', 'out', 'BUMPY.MAP')
-EXE = os.path.join(root, 'build', 'port', 'bumpyport')
 OUT = os.path.join(root, 'src', 'port', 'x86', 'dgmap.c')
 
 
@@ -26,7 +25,10 @@ def main(a):
     for x in re.finditer(r'^ 103B:([0-9A-F]{4})\s+(?:idle\s+|Abs\s+)?(_\w+)\s*$', part, re.M):
         pubs.setdefault(int(x.group(1), 16), x.group(2)[1:])
     offs = sorted(pubs)
-    nm = subprocess.run(['nm', '-S', '--defined-only', EXE], capture_output=True, text=True, check=True).stdout
+    import glob
+    objs = sorted(glob.glob(os.path.join(root, 'build', 'port', '**', '*.o'), recursive=True))
+    if not objs: sys.exit('dgmap.py: no objects in build/port: run tools/portbuild.py first')
+    nm = subprocess.run(['nm', '-S', '--defined-only'] + objs, capture_output=True, text=True, check=True).stdout
     have = {}
     for l in nm.splitlines():
         p = l.split()
@@ -50,6 +52,10 @@ def main(a):
     t += ['', 'const struct dg_entry dg_map[] = {']
     t += [f'    {{ 0x{o:04X}, {s}, {int(asm)}, {n} }},' for o, s, n, asm in rows]
     t += ['};', f'const int dg_nmap = {len(rows)};', '']
+    t += ['/* where each assembly module\'s own DGROUP data starts (its unnamed variables are at fixed', '   distances from it, as its .ASM file lays them out) */']
+    for lo, hi, mod in segs:
+        if mod.upper().endswith('.ASM'): t.append(f'const uint16_t dg_mod_{mod[:-4].upper()} = 0x{lo:04X};')
+    t.append('')
     text = '\n'.join(t)
     if '--check' in a:
         ok = os.path.exists(OUT) and open(OUT).read() == text
