@@ -328,4 +328,15 @@ extern unsigned char wasel_09[32];
 #define unstick_l_path  ((int16 *)(bsteps_01 + 54))   /* the last 4 steps of bsteps_01 */
 #define unstick_r_path  ((int16 *)(bsteps_02 + 54))   /* the last 4 steps of bsteps_02 */
 
+/* ball_path_handler calls pathsteps[g_path][step]
+   with step up to 17 in a table of 17 handlers a path: the step runs on into the next path's row
+   (session 3: step 17, the first handler of path g_path + 1). DOS lays the rows end to end, and so
+   does the host, so the same handler runs; on the host the index is written as the flat one it is,
+   so that it is defined C. Under Turbo C the original tokens (the gate proves the bytes). */
+#ifdef __TURBOC__
+#define PATHSTEP(path, step) pathsteps[path][step]
+#else
+#define PATHSTEP(path, step) ((&pathsteps[0][0])[(path) * 17 + (step)])
+#endif
+
 #endif

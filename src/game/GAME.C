@@ -1424,10 +1424,10 @@ void ball_read_tile(void)
     g_tileu = level_now->tile[cell_ix];
 }
 
-/* Runs pathsteps[g_path][cur_path_step_ch]. */
+/* Runs pathsteps[g_path][cur_path_step_ch] (a step past 16 is the next path's: PATHSTEP, bumpy.h). */
 void ball_path_handler(void)
 {
-    (*pathsteps[g_path][cur_path_step_ch])();
+    (*PATHSTEP(g_path, cur_path_step_ch))();
 }
 
 /* PATH_RISE and PATH_RISE_B end: left or right hops; else under a TILE_CLIMB goes up; else down bounces

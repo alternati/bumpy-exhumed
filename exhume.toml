@@ -117,6 +117,13 @@ hooks = ["KEY_DOWN", "JOY_TEST", "MUSIC_PLAYING", "MUSIC_DETECT", "SND_READ", "C
 # in DOS or in the port, needs no keys.
 _menus = ["w:10000", "k:F3", "w:5000", "k:F5"]
 first = ["@_menus", "w:15000", "s:title", "k:Space", "w:10000", "s:k1", "k:Enter", "w:10000", "s:k2", "k:Space", "w:10000", "s:k3", "h:ArrowRight,1200", "w:1000", "h:ArrowLeft,1200", "w:3000", "s:end", "h:F12,2000", "w:2000"]
+# Session 2, the screens that need no play: the main menu's high scores, the password screen
+# with a wrong password (AAAAAA: PASSWORD ERROR), the world map, Esc on it (the game given up: game over)
+# and the menu again
+screens = ["@_menus", "w:15000", "s:title", "k:Space", "w:6000", "s:menu", "k:ArrowDown", "w:1500", "k:Enter", "w:6000", "s:hiscores", "k:Space", "w:6000", "s:menu2", "k:ArrowDown", "w:800", "k:ArrowDown", "w:800", "k:ArrowDown", "w:800", "k:Enter", "w:6000", "s:password", "k:Enter", "w:6000", "s:pwerror", "w:4000", "s:menu3", "k:ArrowUp", "w:800", "k:ArrowUp", "w:800", "k:ArrowUp", "w:800", "k:Enter", "w:10000", "s:map", "k:Escape", "w:8000", "s:gameover", "w:8000", "s:end", "h:F12,2000", "w:2000"]
+# Session 3, play: world 1's first level for about a minute of moves in every direction (lives
+# lost on the way), then F10 (the game ended in the level: game over), the menu again
+play = ["@_menus", "w:15000", "k:Space", "w:8000", "k:Enter", "w:8000", "s:map", "k:Space", "w:8000", "s:level", "h:ArrowRight,1500", "w:1500", "h:ArrowUp,1500", "w:1500", "h:ArrowRight,2500", "w:2000", "h:ArrowDown,1500", "w:1500", "s:p1", "h:ArrowLeft,2500", "w:2000", "h:ArrowUp,3000", "w:2000", "h:Space,500", "w:3000", "s:p2", "h:ArrowRight,4000", "w:3000", "h:ArrowDown,4000", "w:3000", "s:p3", "h:ArrowLeft,4000", "w:3000", "h:ArrowUp,4000", "w:3000", "s:p4", "h:ArrowRight,3000", "h:ArrowDown,3000", "w:4000", "s:p5", "h:F10,500", "w:10000", "s:gameover", "w:10000", "s:end", "h:F12,2000", "w:2000"]
 
 [asm2c]
 # tools/asm2c.py (docs/PORT.md, M4): the spec and outputs live in src/port, never in Exhume
