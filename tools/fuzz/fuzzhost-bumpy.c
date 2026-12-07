@@ -8,6 +8,12 @@ static unsigned char scratch[0x10010], stack[0x10010];
 struct fuzz_region fuzz_regions[] = {
     { "scratch E000", scratch, 0xE000u * 16u, 0x10000, 0 },
     { "stack F000", stack, 0xF000u * 16u, 0x10000, 0 },
+    /* DGROUP's own bytes (x86/dgwin.c's port_dgroup_image, what no C object of the port
+       holds), so a routine's writes to the assembly's variables there are compared (TIMER's tables) */
+    { "DGROUP", port_dgroup_image, (PORT_DGROUP_PARA + PORT_LOAD_SEG) * 16u, 0x10000, 0 },
+    /* _TEXT's code block, which SPEAKER's routines write their state into (cs: words): reset
+       before each case as the DOS side's memory is, and compared */
+    { "_TEXT", CODE_TEXT, PORT_LOAD_SEG * 16u, 0x10000, 0 },
 };
 int fuzz_nregions = (int)(sizeof fuzz_regions / sizeof fuzz_regions[0]);
 

@@ -105,3 +105,79 @@ TARGETS += [
       what='the memory-to-memory blit, ops 0, 3, 4, 5, 6: the destination image, byte for byte',
       ignore=_DG + _GFXSEG),
 ]
+
+
+# ---- TIMER (M5): the tick channels, counters and timeout slots the C and the sound code set --
+# Near routines of _TEXT. tick_chan_start: BX = channel, AX = rate, DX:CX = handler, in registers;
+# the others take C arguments on the stack. Their tables (_tick_channels, _tick_counters,
+# _timeout_slots) are the assembly's own DGROUP bytes, which fuzzhost-bumpy.c gives the port as a
+# region: compared byte for byte.
+def _near_args(rng, *words):
+    r = base_regs(rng)
+    r['ds'] = DGROUP
+    sp = 0xFE00
+    r['esp'] = sp
+    return r, [(STACK * 16 + sp, struct.pack('<%dH' % len(words), *words))]
+
+
+def _pick(rng, lo, hi):
+    return rng.choice((lo - 1, lo, hi - 1, hi, rng.randrange(lo, hi), rng.randrange(0, 0x10000)))
+
+
+def g_chan_start(rng, k):
+    r = base_regs(rng); r['ds'] = DGROUP
+    r['ebx'] = _pick(rng, 0, 4) & 0xFFFF; r['eax'] = _pick(rng, 0, 500) & 0xFFFF
+    r['ecx'] = rng.getrandbits(16); r['edx'] = rng.getrandbits(16)
+    return r, []
+
+
+def g_chan_stop(rng, k):
+    r = base_regs(rng); r['ds'] = DGROUP
+    r['ebx'] = _pick(rng, 0, 4) & 0xFFFF
+    return r, []
+
+
+def g_counter_set(rng, k): return _near_args(rng, _pick(rng, 0, 14) & 0xFFFF, rng.getrandbits(16))
+def g_counter_get(rng, k): return _near_args(rng, _pick(rng, 0, 14) & 0xFFFF)
+def g_timeout_set(rng, k): return _near_args(rng, _pick(rng, 0, 4) & 0xFFFF, rng.getrandbits(16), rng.getrandbits(16), rng.getrandbits(16))
+def g_timeout_cancel(rng, k): return _near_args(rng, _pick(rng, 0, 4) & 0xFFFF)
+
+
+_TREGS = ('eax', 'ebx', 'ecx', 'edx', 'esp', 'ds', 'es', 'esi', 'edi', 'ebp')
+TARGETS += [
+    T('tick_chan_start', 0x0000, 0x7DF9, 'near', g_chan_start, regs=_TREGS, flags=(), what='a tick channel set (BX, AX, DX:CX): the table and AX'),
+    T('tick_chan_stop', 0x0000, 0x7E1F, 'near', g_chan_stop, regs=_TREGS, flags=(), what='a tick channel cleared'),
+    T('tick_counter_set', 0x0000, 0x7EB5, 'near', g_counter_set, regs=_TREGS, flags=(), what='a tick counter stored'),
+    T('tick_counter_get', 0x0000, 0x7EDE, 'near', g_counter_get, regs=_TREGS, flags=(), what='a tick counter read'),
+    T('timeout_set', 0x0000, 0x7F2B, 'near', g_timeout_set, regs=_TREGS, flags=(), what='a timeout slot armed'),
+    T('timeout_cancel', 0x0000, 0x7F65, 'near', g_timeout_cancel, regs=_TREGS, flags=(), what='a timeout slot disarmed'),
+]
+
+# ---- SPEAKER (M5): the effects' entries, C arguments on the stack. They keep their state in
+# cs: words (_TEXT's code block, a fuzzhost region: compared) and start tick channel 2 through
+# _tick_chan_start (TIMER, compared in DGROUP). Port writes (61h, 42h, 43h) are not compared here:
+# the DOS side drops them (fuzzasm's OUT hook); that is the port-write log's job.
+REGIONS += [(LOAD * 16, LOAD * 16 + 0x10000)]
+_SREGS = tuple(r for r in _TREGS if r != 'eax')   # snd_silence's AX is the speaker port's IN: the DOS side reads 0
+
+
+def g_tone(rng, k):
+    return _near_args(rng, _pick(rng, 0, 8) & 0xFFFF, *(rng.getrandbits(16) for _ in range(7)))
+
+
+def g_noise(rng, k):
+    return _near_args(rng, _pick(rng, 0, 8) & 0xFFFF, *(rng.getrandbits(16) for _ in range(5)))
+
+
+def g_silence(rng, k):
+    return _near_args(rng)
+
+
+TARGETS += [
+    T('snd_tone_sweep', 0x0000, 0x9488, 'near', g_tone, regs=_TREGS, flags=(),
+      what='a tone sweep started: the tick channel it sets and AX'),
+    T('snd_noise_sweep', 0x0000, 0x9502, 'near', g_noise, regs=_TREGS, flags=(),
+      what='a noise sweep started: the tick channel it sets and AX'),
+    T('snd_silence', 0x0000, 0x946E, 'near', g_silence, regs=_SREGS, flags=(),
+      what='the speaker silenced: the priority and the channel'),
+]
