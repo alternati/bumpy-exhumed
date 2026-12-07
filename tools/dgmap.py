@@ -1,0 +1,63 @@
+"""Writes src/port/x86/dgmap.c (docs/PORT.md, M4): the DGROUP offsets of the game's
+variables that the port has as C objects, for the DGROUP window (src/port/x86/dgwin.c). The
+offsets, and which module owns each variable, come from the exact link's map
+(build/LINK/out/BUMPY.MAP); which names the port defines, and their sizes, from the linked port
+(nm -S build/port/bumpyport). A variable an assembly module owns is filled from the EXE's
+DGROUP bytes at start-up (its C object is a stub or hand-written C); the C's own keep their
+initialisers.
+
+    python3 tools/dgmap.py [--check]
+"""
+import os, re, sys, subprocess
+here = os.path.dirname(os.path.abspath(__file__)); root = os.path.dirname(here)
+MAP = os.path.join(root, 'build', 'LINK', 'out', 'BUMPY.MAP')
+EXE = os.path.join(root, 'build', 'port', 'bumpyport')
+OUT = os.path.join(root, 'src', 'port', 'x86', 'dgmap.c')
+
+
+def main(a):
+    m = open(MAP, encoding='latin1').read().replace('\r', '')
+    segs = []                   # (lo, hi, module) of each module's part of DGROUP
+    for x in re.finditer(r'^ 103B:([0-9A-F]{4}) ([0-9A-F]{4}) C=\w+\s+S=\S+\s+G=DGROUP\s+M=(\S+)', m, re.M):
+        lo, n = int(x.group(1), 16), int(x.group(2), 16)
+        if n: segs.append((lo, lo + n, x.group(3)))
+    pubs = {}
+    part = m[m.index('Publics by Value'):]
+    for x in re.finditer(r'^ 103B:([0-9A-F]{4})\s+(?:idle\s+|Abs\s+)?(_\w+)\s*$', part, re.M):
+        pubs.setdefault(int(x.group(1), 16), x.group(2)[1:])
+    offs = sorted(pubs)
+    nm = subprocess.run(['nm', '-S', '--defined-only', EXE], capture_output=True, text=True, check=True).stdout
+    have = {}
+    for l in nm.splitlines():
+        p = l.split()
+        if len(p) == 4 and p[2] in 'bBdDrR': have[p[3]] = int(p[1], 16)
+    rows, short = [], []
+    for i, o in enumerate(offs):
+        n = pubs[o]
+        if n not in have: continue
+        own = next((s for s in segs if s[0] <= o < s[1]), None)
+        if not own: continue
+        end = min(offs[i + 1] if i + 1 < len(offs) else 0x10000, own[1])
+        span = end - o
+        size = min(span, have[n])
+        if have[n] < span: short.append(f'{n} ({have[n]} of {span})')
+        rows.append((o, size, n, own[2].upper().endswith('.ASM')))
+    t = ['/* dgmap.c: replaces nothing. DGROUP\'s variables that the port has as C objects, by offset',
+         '   (src/port/x86/dgwin.c). Written by tools/dgmap.py from the exact link\'s map and the linked',
+         '   port; do not edit by hand. asm: an assembly module owns it, so it starts with the EXE\'s',
+         '   bytes. */', '#include "dgwin.h"', '']
+    t += [f'extern unsigned char {n}[];' for _, _, n, _ in rows]
+    t += ['', 'const struct dg_entry dg_map[] = {']
+    t += [f'    {{ 0x{o:04X}, {s}, {int(asm)}, {n} }},' for o, s, n, asm in rows]
+    t += ['};', f'const int dg_nmap = {len(rows)};', '']
+    text = '\n'.join(t)
+    if '--check' in a:
+        ok = os.path.exists(OUT) and open(OUT).read() == text
+        print('dgmap.c ' + ('up to date' if ok else 'out of date')); return 0 if ok else 1
+    open(OUT, 'w').write(text)
+    print(f'dgmap.c: {len(rows)} variables ({sum(r[3] for r in rows)} owned by assembly)')
+    if short: print('smaller in the port than in DGROUP (the rest reads from the EXE\'s bytes):', ', '.join(short))
+    return 0
+
+
+if __name__ == '__main__': sys.exit(main(sys.argv[1:]))

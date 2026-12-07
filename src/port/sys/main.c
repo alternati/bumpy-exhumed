@@ -88,6 +88,7 @@ static int game_thread(void *arg)
 
 /* Options: -v trace; --hidden no visible window; --exit-on-halt end at a stub (status 3);
    --exit-after MS; --shot PATH (with --shot-after MS, default 1000): the screen as a PNG. */
+#include "asmgame.h"
 extern int16_t rp_request;              /* runtime/replay/replay.c */
 
 int main(int argc, char *argv[])
@@ -95,6 +96,8 @@ int main(int argc, char *argv[])
     PlatConfig cfg;
     PlatHooks hooks;
     int i;
+    const char *exe = getenv("BUMPY_EXE");
+    char exebuf[1024];
 
     memset(&cfg, 0, sizeof cfg); memset(&hooks, 0, sizeof hooks);
     cfg.title = "Bumpy"; cfg.scale = 3; cfg.integer_scale = 1; cfg.aspect = 1;
@@ -104,9 +107,14 @@ int main(int argc, char *argv[])
         else if (!strcmp(argv[i], "--exit-on-halt")) exit_on_halt = 1;
         else if (!strcmp(argv[i], "--exit-after") && i + 1 < argc) cfg.exit_after_ms = atol(argv[++i]);
         else if (!strcmp(argv[i], "--shot") && i + 1 < argc) { cfg.screenshot_path = argv[++i]; if (!cfg.screenshot_after_ms) cfg.screenshot_after_ms = 1000; }
+        else if (!strcmp(argv[i], "--exe") && i + 1 < argc) exe = argv[++i];
         else if (!strcmp(argv[i], "--shot-after") && i + 1 < argc) cfg.screenshot_after_ms = atol(argv[++i]);
         else { fprintf(stderr, PORT_NAME ": unknown option %s\n", argv[i]); return 2; }
     }
+    /* the user's BUMPY.EXE: the translated assembly's code blocks and DGROUP's bytes (x86/dgwin.c);
+       --exe, $BUMPY_EXE, else beside the game's folder ($BUMPY_DATA/../BUMPY.EXE) */
+    if (!exe && getenv(PORT_DATA_ENV)) { snprintf(exebuf, sizeof exebuf, "%s/../BUMPY.EXE", getenv(PORT_DATA_ENV)); exe = exebuf; }
+    if (!exe || bumpy_asm_init(exe) != 0) { fprintf(stderr, PORT_NAME ": cannot read BUMPY.EXE (%s): give --exe PATH\n", exe ? exe : "none"); return 2; }
     vga_window_init();          /* A000:0000 in the paragraph map: the emulated VGA (gfx/vga.c) */
     vga_set_mode(3);            /* as DOS starts a program: text mode */
     hooks.scanout = vga_scanout;

@@ -1,0 +1,127 @@
+/* dgwin.c: replaces DOS's loading of BUMPY.EXE for the translated assembly (docs/PORT.md,
+   M4): the code blocks (the bytes of segments 0AB9h and 0C28h from the user's EXE, which the
+   translated modules read as data and patch) and DGROUP as a window (asmrt.h's
+   ASM_DGROUP_WINDOW). DGROUP's paragraph maps to asm_dg_base, a 64 KB block that holds nothing;
+   each byte the assembly reads or writes there goes to the game's C object at that offset
+   (x86/dgmap.c) or, for the rest, to DGROUP's own bytes (port_dgroup_image, from the EXE). The
+   glue table (no hand-written routines yet) and the divide fault are here too. */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "x86/asmrt.h"
+#include "dgwin.h"
+void *farmalloc(unsigned long n);   /* mem/parmap.c */
+
+#define DGROUP_SEG ((uint16_t)(PORT_DGROUP_PARA + PORT_LOAD_SEG))
+
+uint8_t CODE_GFX[0x10000], CODE_UNPACK[0x10000];
+uint8_t *asm_dg_base;
+static unsigned char *owner[0x10000];  /* the host byte of each DGROUP offset that is a C object */
+
+uint8_t *bumpy_code_base(uint16_t seg)
+{
+    if (seg == (uint16_t)(0x0AB9 + PORT_LOAD_SEG)) return CODE_GFX;
+    if (seg == (uint16_t)(0x0C28 + PORT_LOAD_SEG)) return CODE_UNPACK;
+    if (seg == DGROUP_SEG) return asm_dg_base;
+    return 0;
+}
+
+uint8_t asm_dg_read(uint16_t off)
+{
+    return owner[off] ? *owner[off] : port_dgroup_image[off];
+}
+
+void asm_dg_write(uint16_t off, uint8_t v)
+{
+    if (owner[off]) *owner[off] = v; else port_dgroup_image[off] = v;
+}
+
+/* a segment's bytes from the EXE's load image (the file after its header), unrelocated */
+static void image_copy(const unsigned char *img, long n, unsigned para, uint8_t *dst, long len)
+{
+    long at = (long)para * 16, k = n - at < len ? n - at : len;
+    memset(dst, 0, (size_t)len);
+    if (k > 0) memcpy(dst, img + at, (size_t)k);
+}
+
+int bumpy_asm_init(const char *exe)
+{
+    FILE *f = fopen(exe, "rb");
+    unsigned char *d;
+    long n;
+    int i, k;
+    if (!f) return -1;
+    fseek(f, 0, SEEK_END); n = ftell(f); fseek(f, 0, SEEK_SET);
+    d = malloc((size_t)n);
+    if (!d || fread(d, 1, (size_t)n, f) != (size_t)n) { fclose(f); free(d); return -1; }
+    fclose(f);
+    {
+        long hdr = (long)(d[8] | d[9] << 8) * 16;
+        image_copy(d + hdr, n - hdr, 0x0AB9, CODE_GFX, 0x10000);
+        image_copy(d + hdr, n - hdr, 0x0C28, CODE_UNPACK, 0x10000);
+        image_copy(d + hdr, n - hdr, PORT_DGROUP_PARA, port_dgroup_image, 0x10000);
+    }
+    free(d);
+    asm_dg_base = calloc(1, 0x10000);
+    {   /* the translated code's stack: 8 KB of the far heap, as a DOS program's SS:SP */
+        unsigned char *stk = farmalloc(0x2000);
+        if (!stk) return -1;
+        SET_SS(port_fp_seg(stk));
+        SP = (uint16_t)((port_fp_off(stk) + 0x2000 - 16) & ~1u);
+    }
+    for (i = 0; i < dg_nmap; i++) {
+        const struct dg_entry *e = &dg_map[i];
+        if (e->asm_owned) memcpy(e->p, port_dgroup_image + e->off, e->size);
+        for (k = 0; k < e->size && e->off + k < 0x10000; k++) owner[e->off + k] = e->p + k;
+    }
+    return 0;
+}
+
+/* a host pointer as the segment:offset the assembly takes: DGROUP's for a C object in it,
+   else the paragraph map's (the far heap, windows) */
+void bumpy_far(const void *p, uint16_t *seg, uint16_t *off)
+{
+    const unsigned char *q = p;
+    int i;
+    for (i = 0; i < dg_nmap; i++)
+        if (q >= dg_map[i].p && q < dg_map[i].p + dg_map[i].size) {
+            *seg = DGROUP_SEG; *off = (uint16_t)(dg_map[i].off + (q - dg_map[i].p)); return;
+        }
+    if (q >= port_dgroup_image && q < port_dgroup_image + 0x10000) {
+        *seg = DGROUP_SEG; *off = (uint16_t)(q - port_dgroup_image); return;
+    }
+    *seg = (uint16_t)port_fp_seg(p); *off = (uint16_t)port_fp_off(p);
+}
+
+/* no hand-written routine is reached from translated code yet */
+const struct asm_glue asm_glues[] = { { 0, 0, 0, 0 } };
+const int asm_nglues = 0;
+
+uint32_t asm_divfault(uint16_t seg, uint16_t ip, unsigned len)
+{
+    (void)len;
+    asm_halt_at(seg, ip, "divide fault (BUMPY installs no handler the port models)");
+}
+
+/* The BIOS and DOS calls the translated modules make (int 10h: GFXMODE; int 21h: the start-up
+   menus' text). What the game does not reach yet is logged once and skipped. */
+static uint8_t cur_row, cur_col;
+uint32_t asm_int(uint8_t n)
+{
+    static int said[256];
+    if (n == 0x10 && AH == 0x00) { vga_set_mode(AL & 0x7F); return 0; }
+    if (n == 0x10 && AH == 0x02) { cur_row = DH; cur_col = DL; return 0; }
+    if (n == 0x10 && AX == 0x1002) {       /* the 16 palette registers and the overscan from ES:DX */
+        int i;
+        for (i = 0; i < 17; i++) {
+            (void)vga_inb(0x3DA);
+            vga_outb(0x3C0, (uint8_t)(i < 16 ? i : 0x11));
+            vga_outb(0x3C0, rb(pES, (uint16_t)(DX + i)));
+        }
+        (void)vga_inb(0x3DA);
+        vga_outb(0x3C0, 0x20);
+        return 0;
+    }
+    if (!said[n]++) port_log("asm: int %02Xh AX=%04X not modelled; skipped\n", n, AX);
+    return 0;
+}

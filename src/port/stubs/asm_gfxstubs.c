@@ -4,12 +4,5 @@
    declared size. A real replacement takes these names out of this file. */
 #include "stub.h"
 
-void gfx_mode_set(void) { port_stub("gfx_mode_set"); }  /* void (void) */
-void page_flip(void) { port_stub("page_flip"); }  /* void (int) */
-void palette_apply(void) { port_stub("palette_apply"); }  /* void (int) */
-void palette_store(void) { port_stub("palette_store"); }  /* void (void *, int) */
-void palette_table_set(void) { port_stub("palette_table_set"); }  /* void (char *) */
-void rect_fill(void) { port_stub("rect_fill"); }  /* void (struct s_obj *) */
-void screen_pages_init(void) { port_stub("screen_pages_init"); }  /* void (char) */
 void unpack_chunks(void) { port_stub("unpack_chunks"); }  /* void (void *, int32, int32) */
 void video_menu(void) { port_stub("video_menu"); }  /* void (void) */

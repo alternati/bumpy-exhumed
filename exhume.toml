@@ -86,7 +86,7 @@ out = "port"                           # <build>/port, port-debug, port-cov
 exe = "bumpyport"
 name = "bumpy"
 backend = "sdl3"
-runtime_exclude = ["port/sound", "port/x86"]   # until their milestones: sound (M5), the asm2c runtime (M4); src/port/sys/m2links.c stands in
+runtime_exclude = ["port/sound"]   # until its milestone: sound (M5); src/port/sys/m2links.c stands in
 libs = "build/libs"                    # SDL3 built by Exhume's tools/setup-libs.sh; git-ignored
 
 [port.layout]
