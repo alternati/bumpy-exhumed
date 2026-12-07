@@ -503,3 +503,133 @@ TARGETS += [
     T('farstubs_vsync_wait', 0x0000, 0x9864, 'near', g_gfxstub, regs=_VREGS, flags=(), ports=True, stack=True,
       what='_vsync_wait: the stub (arguments from the stack, the far call and its return address) and what it calls'),
 ]
+
+# ---- JOYKEY (M7: hand-written C, src/port/sys/joykey.c): CODE_TEXT 7532h-7B49h ----------
+# The key-down table (DGROUP:4D44h, through keytab_ptr), the logical joystick table (4CF2h), the
+# sticks' modes (4DCAh, 4DCBh), limits and buttons, random. Every IN reads 0 on both sides, so a
+# stick in mode 1 would wait for the PIT forever: the modes are never 1 here (0 probes: the stick is
+# marked present and the read fails; any other mode fails); a stick in mode 0 is read at most once
+# per case (the probe leaves it in mode 1). _joy_init and _joy_calibrate set mode 1 and read: not
+# fuzzed (the sessions run them, every IN 201h reading FFh in the port). The DOS calls (_dos_getch,
+# kbhit_dos, _key_wait_down) neither. Compared: the registers, the flags, DGROUP, _TEXT (kb_hook),
+# the stack below SP, the port reads and writes.
+from fuzzasm import setw
+_JK_KEYTAB, _JK_DEFS, _JK_MODES, _JK_LIM = 0x4D44, 0x4CF2, 0x4DCA, 0x4D34
+_JREGS = ('eax', 'ebx', 'ecx', 'edx', 'esp', 'ds', 'es', 'esi', 'edi', 'ebp')
+
+
+def _jk_state(rng, modes=None):
+    """The key table (mostly up, some down, some odd bytes), the modes, buttons and limits."""
+    keys = bytes(rng.choice((0, 0, 0, 1, rng.getrandbits(8))) for _ in range(128))
+    modes = modes or [rng.choice((0, 2, 0x80, 0xFF, rng.randrange(2, 0x100))) for _ in range(2)]
+    lim = bytes(rng.getrandbits(8) for _ in range(10))
+    return [(DGROUP * 16 + _JK_KEYTAB, keys), (DGROUP * 16 + _JK_MODES, bytes(modes)),
+            (DGROUP * 16 + _JK_LIM, lim)], modes
+
+
+def g_key_test(rng, k):
+    r = base_regs(rng)
+    mem, _ = _jk_state(rng)
+    return r, mem
+
+
+def g_key_down(rng, k):
+    r, mem = _near_args(rng, rng.getrandbits(16))
+    return r, mem + _jk_state(rng)[0]
+
+
+def g_def_set(rng, k):
+    r = base_regs(rng)
+    setw(r, 'ax', rng.randrange(16))   # AH 0, as _joy_define gives it (a high AH writes anywhere in DGROUP)
+    setw(r, 'si', rng.getrandbits(16)); r['es'] = rng.getrandbits(16)
+    return r, []
+
+
+def g_define(rng, k):
+    return _near_args(rng, rng.randrange(16) | rng.getrandbits(8) << 8, rng.getrandbits(16), rng.getrandbits(16))
+
+
+def g_status(rng, k):
+    r, mem = _near_args(rng, rng.getrandbits(16))
+    m = [rng.choice((0, 1, 0x7F, 0x80, 0xFF, rng.getrandbits(8))) for _ in range(2)]
+    return r, mem + [(DGROUP * 16 + _JK_MODES, bytes(m))]
+
+
+def g_port_read(rng, k):
+    r = base_regs(rng)
+    return r, _jk_state(rng)[0]
+
+
+def g_read_pos(rng, k):
+    r, mem = _near_args(rng, rng.getrandbits(16))
+    return r, mem + _jk_state(rng)[0]
+
+
+def _jk_def(rng, modes):
+    """A logical joystick: stick bytes (a stick in mode 0 once at most), then FFh, or FDh/FEh and
+    key groups (a result byte and scan codes, FDh between groups) closed by FEh."""
+    d, read = bytearray(), set()
+    for _ in range(rng.randrange(0, 4)):
+        b = rng.randrange(0, 0xFD)
+        if modes[b & 1] == 0 and (b & 1) in read: continue
+        read.add(b & 1); d.append(b)
+    if rng.random() < 0.25: return d + b'\xff'
+    d.append(rng.choice((0xFD, 0xFE)))
+    for g in range(rng.randrange(0, 4)):
+        if g: d.append(0xFD)
+        d.append(rng.choice((1, 2, 4, 8, 0x10, 0x20, rng.randrange(0, 0xFD))))
+        for _ in range(rng.randrange(0, 6)): d.append(rng.randrange(0, 0xFD))
+    return d + b'\xfe'
+
+
+def g_joy_test(rng, k):
+    n = rng.randrange(16)
+    r, mem = _near_args(rng, n | rng.getrandbits(8) << 8)
+    st, modes = _jk_state(rng)
+    off = rng.randrange(0x100, 0xF000)
+    defs = bytearray(rng.getrandbits(8) for _ in range(64))
+    defs[n * 4:n * 4 + 4] = struct.pack('<HH', off, SCRATCH)
+    return r, mem + st + [(DGROUP * 16 + _JK_DEFS, bytes(defs)), (SCRATCH * 16 + off, bytes(_jk_def(rng, modes)))]
+
+
+def g_stick_bits(rng, k):
+    r = base_regs(rng)
+    return r, _jk_state(rng)[0]
+
+
+def g_hook_set(rng, k):
+    return _near_args(rng, rng.getrandbits(16), rng.getrandbits(16))
+
+
+# _joy_port_read's pushf: the runtime's flags word (asm_flags: IF and bits 12-14 set, no AF/PF) is not
+# the CPU's, so the two bytes it leaves below SP are not compared (the flags themselves are, after popf)
+def _jk_pushf(sp):
+    return [(STACK * 16 + sp, STACK * 16 + sp + 2)]
+
+
+TARGETS += [
+    T('joykey_key_test', 0x0000, 0x7ABB, 'near', g_key_test, regs=_JREGS, stack=True,
+      what='_key_test: AX = keytab[AL & 7Fh], and ax,ax'),
+    T('joykey_key_down', 0x0000, 0x7AB4, 'near', g_key_down, regs=_JREGS, stack=True,
+      what='_key_down(scan): the frame, then _key_test'),
+    T('joykey_kbd_flush', 0x0000, 0x7B01, 'near', lambda rng, k: (base_regs(rng), []), regs=_JREGS, stack=True,
+      what='_kbd_flush: the registers kept (the BIOS data area is in neither side\'s compared memory)'),
+    T('joykey_joy_def_set', 0x0000, 0x757B, 'near', g_def_set, regs=_JREGS, stack=True,
+      what='_joy_def_set: joy_defs[AL] = ES:SI (AL below 16), flags of add bx,ax'),
+    T('joykey_joy_define', 0x0000, 0x7563, 'near', g_define, regs=_JREGS, stack=True,
+      what='_joy_define(n, far def): the frame and the call to _joy_def_set'),
+    T('joykey_joy_status', 0x0000, 0x7717, 'near', g_status, regs=_JREGS, stack=True,
+      what='_joy_status(n): the mode byte of stick n & 1'),
+    T('joykey_joy_port_read', 0x0000, 0x7861, 'near', g_port_read, regs=_JREGS, stack=True, ports=True, ignore=_jk_pushf(0xFEFC),
+      what='_joy_port_read: the probe (mode 0) and the failures (other modes), flags kept'),
+    T('joykey_joy_read_pos', 0x0000, 0x785A, 'near', g_read_pos, regs=_JREGS, stack=True, ports=True, ignore=_jk_pushf(0xFDFC),
+      what='_joy_read_pos(n): the frame, then _joy_port_read'),
+    T('joykey_joy_stick_bits', 0x0000, 0x773C, 'near', g_stick_bits, regs=_JREGS, stack=True, ports=True, ignore=_jk_pushf(0xFEF6),
+      what='_joy_stick_bits: a failed read, CH = 0'),
+    T('joykey_joy_test', 0x0000, 0x75A2, 'near', g_joy_test, regs=_JREGS, stack=True, ports=True, ignore=_jk_pushf(0xFDE8),
+      what='_joy_test(n): a random definition: sticks probed, key groups against the random key table'),
+    T('joykey_kb_hook_set', 0x0000, 0x7B1A, 'near', g_hook_set, regs=_JREGS, stack=True,
+      what='_kb_hook_set(far hook): kb_hook in _TEXT'),
+    T('joykey_set_hook_regs', 0x0000, 0x7B36, 'near', lambda rng, k: (base_regs(rng), []), regs=_JREGS, stack=True,
+      what='set_hook_regs: kb_hook = DX:AX'),
+]

@@ -2,8 +2,8 @@
    docs/PORT.md): the int 9 handler's key-down table, filled from the platform's scan codes
    (port_key, the backend's key hook: PC set-1 bytes, break = bit 7, as port 60h gave them), and
    and kb_install and kb_remove, which hook nothing. The table is JOYKEY's own, in DGROUP:
-   key_down and the logical joystick (joy_init, joy_define, joy_test) are JOYKEY's routines
-   translated by asm2c, called here as the C called them. The mouse is initialised and never
+   key_down and the logical joystick (joy_init, joy_define, joy_test) are JOYKEY's routines,
+   hand-written C in sys/joykey.c, called here as the C called them. The mouse is initialised and never
    read by the game (docs/PORT.md section 5): mouse_init does nothing. */
 #include <stdint.h>
 

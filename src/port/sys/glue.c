@@ -86,6 +86,25 @@ uint32_t fars_vsync_wait(void);
 /* sys/sndmenu.c */
 uint32_t sndmenu_sound_menu_far(void);
 
+/* sys/joykey.c */
+uint32_t joykey_joy_init(void);
+uint32_t joykey_joy_define(void);
+uint32_t joykey_joy_def_set(void);
+uint32_t joykey_joy_test(void);
+uint32_t joykey_joy_status(void);
+uint32_t joykey_joy_stick_bits(void);
+uint32_t joykey_joy_calibrate(void);
+uint32_t joykey_joy_read_pos(void);
+uint32_t joykey_joy_port_read(void);
+uint32_t joykey_key_down(void);
+uint32_t joykey_key_test(void);
+uint32_t joykey_key_wait_down(void);
+uint32_t joykey_kbhit_dos(void);
+uint32_t joykey_dos_getch(void);
+uint32_t joykey_kbd_flush(void);
+uint32_t joykey_kb_hook_set(void);
+uint32_t joykey_set_hook_regs(void);
+
 #define HUGEPTR_SEG 0x0CDA
 const struct asm_glue asm_glues[] = {
     { HUGEPTR_SEG, 0x0000, hugeptr_add,  "_farptr_add_far" },
@@ -156,6 +175,23 @@ const struct asm_glue asm_glues[] = {
     { 0x0000, 0x9854, fars_text_str_w, "_text_str_w" },
     { 0x0000, 0x9864, fars_vsync_wait, "_vsync_wait" },
     { 0x102C, 0x0000, sndmenu_sound_menu_far, "_sound_menu_far" },
+    { 0x0000, 0x7532, joykey_joy_init, "_joy_init" },
+    { 0x0000, 0x7563, joykey_joy_define, "_joy_define" },
+    { 0x0000, 0x757B, joykey_joy_def_set, "_joy_def_set" },
+    { 0x0000, 0x75A2, joykey_joy_test, "_joy_test" },
+    { 0x0000, 0x7717, joykey_joy_status, "_joy_status" },
+    { 0x0000, 0x773C, joykey_joy_stick_bits, "_joy_stick_bits" },
+    { 0x0000, 0x77D9, joykey_joy_calibrate, "_joy_calibrate" },
+    { 0x0000, 0x785A, joykey_joy_read_pos, "_joy_read_pos" },
+    { 0x0000, 0x7861, joykey_joy_port_read, "_joy_port_read" },
+    { 0x0000, 0x7AB4, joykey_key_down, "_key_down" },
+    { 0x0000, 0x7ABB, joykey_key_test, "_key_test" },
+    { 0x0000, 0x7AD5, joykey_key_wait_down, "_key_wait_down" },
+    { 0x0000, 0x7AE4, joykey_kbhit_dos, "kbhit_dos" },
+    { 0x0000, 0x7AF8, joykey_dos_getch, "_dos_getch" },
+    { 0x0000, 0x7B01, joykey_kbd_flush, "_kbd_flush" },
+    { 0x0000, 0x7B1A, joykey_kb_hook_set, "_kb_hook_set" },
+    { 0x0000, 0x7B36, joykey_set_hook_regs, "set_hook_regs" },
     { 0, 0, 0, 0 }
 };
 const int asm_nglues = (int)(sizeof asm_glues / sizeof asm_glues[0]) - 1;

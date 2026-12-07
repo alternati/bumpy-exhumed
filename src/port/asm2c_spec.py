@@ -9,7 +9,7 @@ MODULES = [
     ('src/gfx/GFXBLTPP.ASM', 'src/port/x86/gfxbltpp.c', 'GFXBLTPP'),
     ('src/gfx/SPRITES.ASM', 'src/port/x86/sprites.c', 'SPRITES'),
     # SNDMENU is hand-written C, src/port/sys/sndmenu.c (glue in sys/glue.c)
-    ('src/input/JOYKEY.ASM', 'src/port/x86/joykey.c', 'JOYKEY'),
+    # JOYKEY is hand-written C, src/port/sys/joykey.c (glue in sys/glue.c)
     # GFXRECT is hand-written C, src/port/sys/gfxrect.c (glue in sys/glue.c)
     ('src/gfx/GFXMODE.ASM', 'src/port/x86/gfxmode.c', 'GFXMODE'),
     ('src/gfx/GFXTEXT.ASM', 'src/port/x86/gfxtext.c', 'GFXTEXT'),
@@ -22,7 +22,7 @@ MODULES = [
 ]
 MODTAB = 'src/port/x86/modtab.c'
 # target prefix: (EXE paragraph of the segment, C name of its code block or None)
-CODESEGS = {'MUSIC': (0x0000, 'CODE_TEXT'), 'TIMER': (0x0000, 'CODE_TEXT'), 'GFXBLTMM': (0x0AB9, 'CODE_GFX'), 'GFXBLTMP': (0x0AB9, 'CODE_GFX'), 'GFXBLTPM': (0x0AB9, 'CODE_GFX'), 'GFXBLTPP': (0x0AB9, 'CODE_GFX'), 'SPRITES': (0x0CEC, 'CODE_SPRITES'), 'JOYKEY': (0x0000, 'CODE_TEXT'), 'GFXMODE': (0x0AB9, 'CODE_GFX'), 'GFXTEXT': (0x0AB9, 'CODE_GFX'), 'UNPACK': (0x0C28, 'CODE_UNPACK'), 'HUGEPTR': (0x0CDA, None)}
+CODESEGS = {'MUSIC': (0x0000, 'CODE_TEXT'), 'TIMER': (0x0000, 'CODE_TEXT'), 'GFXBLTMM': (0x0AB9, 'CODE_GFX'), 'GFXBLTMP': (0x0AB9, 'CODE_GFX'), 'GFXBLTPM': (0x0AB9, 'CODE_GFX'), 'GFXBLTPP': (0x0AB9, 'CODE_GFX'), 'SPRITES': (0x0CEC, 'CODE_SPRITES'), 'GFXMODE': (0x0AB9, 'CODE_GFX'), 'GFXTEXT': (0x0AB9, 'CODE_GFX'), 'UNPACK': (0x0C28, 'CODE_UNPACK'), 'HUGEPTR': (0x0CDA, None)}
 # DGROUP is a 64 KB window of the emulated machine in the port (src/port/x86/dgroup.c): the
 # assembly reaches it at its own offsets, and each offset that is a C object of the game goes to
 # that object (docs/PORT.md, M4). So DGROUP needs no override.
@@ -44,6 +44,6 @@ OVERRIDES[('GFXBLTMP', 0x0B81)] = ('if (rw(CODE_GFX, 0x0B81) == 0xD0F7) AX = (ui
 OVERRIDES[('GFXBLTMP', 0x0B82)] = (';', 'the second nop of mp_mask_patch (part of not ax when patched)')
 PATCH_OVERRIDDEN = {(0x0AB9, at) for _, at in _LOGIC} | {(0x0AB9, at + 1) for _, at in _LOGIC} | {(0x0AB9, 0x0B81), (0x0AB9, 0x0B82)}
 HANDWRITTEN = {
-    # the int 9 handler's install and remove: the platform's key events fill the table instead
-    'JOYKEY': [(0x798A, 0x7AB4, 'sys/input.c: kb_install, kb_remove (and the handler, port_key)')],
+    # JOYKEY's int 9 install and remove (798Ah-7AB4h) stay sys/input.c's kb_install,
+    # kb_remove and port_key; the rest of the module is sys/joykey.c
 }
