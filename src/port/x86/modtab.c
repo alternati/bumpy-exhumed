@@ -10,7 +10,6 @@ uint32_t asm_mod_GFXBLTPP(uint16_t entry);
 uint32_t asm_mod_SPRITES(uint16_t entry);
 uint32_t asm_mod_FARSTUBS(uint16_t entry);
 uint32_t asm_mod_SNDMENU(uint16_t entry);
-uint32_t asm_mod_GFXSTUBS(uint16_t entry);
 uint32_t asm_mod_JOYKEY(uint16_t entry);
 uint32_t asm_mod_GFXMODE(uint16_t entry);
 uint32_t asm_mod_GFXTEXT(uint16_t entry);
@@ -27,7 +26,6 @@ const struct asm_module asm_modules[] = {
     { 0x0CEC, 0x0000, 0x320E, asm_mod_SPRITES, "SPRITES.ASM" },
     { 0x0000, 0x97A4, 0x986A, asm_mod_FARSTUBS, "FARSTUBS.ASM" },
     { 0x102C, 0x0000, 0x0099, asm_mod_SNDMENU, "SNDMENU.ASM" },
-    { 0x0000, 0x7B4A, 0x7C02, asm_mod_GFXSTUBS, "GFXSTUBS.ASM" },
     { 0x0000, 0x7532, 0x7B49, asm_mod_JOYKEY, "JOYKEY.ASM" },
     { 0x0AB9, 0x01C0, 0x06E1, asm_mod_GFXMODE, "GFXMODE.ASM" },
     { 0x0AB9, 0x12B0, 0x16E3, asm_mod_GFXTEXT, "GFXTEXT.ASM" },
@@ -35,7 +33,7 @@ const struct asm_module asm_modules[] = {
     { 0x0000, 0x7C02, 0x808D, asm_mod_TIMER, "TIMER.ASM" },
     { 0x0000, 0x80AC, 0x9272, asm_mod_MUSIC, "MUSIC.ASM" },
 };
-const int asm_nmodules = 15;
+const int asm_nmodules = 14;
 
 /* the ranges of the modules that are hand-written C (asm2c.py's HANDWRITTEN) */
 const struct asm_hand asm_hand_ranges[] = {

@@ -34,6 +34,22 @@ uint32_t vsync_none_tandy(void);
 uint32_t vsync_none_mcga(void);
 uint32_t vsync_wait_mono(void);
 
+/* sys/gfxstubs.c */
+uint32_t gfxs_rect_fill(void);
+uint32_t gfxs_unpack_chunks(void);
+uint32_t gfxs_gfx_nop(void);
+uint32_t gfxs_rect_queue_clear(void);
+uint32_t gfxs_palette_store(void);
+uint32_t gfxs_gfx_mode_set(void);
+uint32_t gfxs_palette_table_set(void);
+uint32_t gfxs_screen_pages_init(void);
+uint32_t gfxs_palette_apply(void);
+uint32_t gfxs_video_menu(void);
+uint32_t gfxs_page_flip(void);
+uint32_t gfxs_rect_queue_add(void);
+uint32_t gfxs_key_test_retf(void);
+uint32_t gfxs_kbd_flush_retf(void);
+
 #define HUGEPTR_SEG 0x0CDA
 const struct asm_glue asm_glues[] = {
     { HUGEPTR_SEG, 0x0000, hugeptr_add,  "_farptr_add_far" },
@@ -60,6 +76,20 @@ const struct asm_glue asm_glues[] = {
     { 0x1036, 0x0023, vsync_none_tandy, "_vsync_none_tandy" },
     { 0x1036, 0x0024, vsync_none_mcga, "_vsync_none_mcga" },
     { 0x1036, 0x0025, vsync_wait_mono, "_vsync_wait_mono" },
+    { 0x0000, 0x7B4A, gfxs_rect_fill, "_rect_fill" },
+    { 0x0000, 0x7B5A, gfxs_unpack_chunks, "_unpack_chunks" },
+    { 0x0000, 0x7B76, gfxs_gfx_nop, "_gfx_nop" },
+    { 0x0000, 0x7B86, gfxs_rect_queue_clear, "_rect_queue_clear" },
+    { 0x0000, 0x7B93, gfxs_palette_store, "_palette_store" },
+    { 0x0000, 0x7BA7, gfxs_gfx_mode_set, "_gfx_mode_set" },
+    { 0x0000, 0x7BAD, gfxs_palette_table_set, "_palette_table_set" },
+    { 0x0000, 0x7BBD, gfxs_screen_pages_init, "_screen_pages_init" },
+    { 0x0000, 0x7BCA, gfxs_palette_apply, "_palette_apply" },
+    { 0x0000, 0x7BD7, gfxs_video_menu, "_video_menu" },
+    { 0x0000, 0x7BDD, gfxs_page_flip, "_page_flip" },
+    { 0x0000, 0x7BEA, gfxs_rect_queue_add, "_rect_queue_add" },
+    { 0x0000, 0x7BFA, gfxs_key_test_retf, "_key_test_retf" },
+    { 0x0000, 0x7BFE, gfxs_kbd_flush_retf, "_kbd_flush_retf" },
     { 0, 0, 0, 0 }
 };
 const int asm_nglues = (int)(sizeof asm_glues / sizeof asm_glues[0]) - 1;

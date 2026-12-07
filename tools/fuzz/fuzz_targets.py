@@ -410,3 +410,20 @@ TARGETS += [
     T('vsync_none_mcga', VSYNC, 0x0024, 'near', lambda rng, k: (base_regs(rng), []), regs=_VREGS,
       what='MCGA: nothing to wait for, a near return'),
 ]
+
+# ---- GFXSTUBS (M7: hand-written C, src/port/sys/gfxstubs.c): near stubs in CODE_TEXT ----
+# The C's arguments on the stack (random words at SS:SP+2.., after the return address), DS = DGROUP.
+# The stub loads them into registers and calls the far routine; compared: the registers, the stack
+# bytes (BP pushed and the far return address CS:7B85h/7B92h left below SP), DGROUP not.
+def g_gfxstub(rng, k):
+    r = base_regs(rng)
+    r['ds'] = DGROUP
+    return r, [(STACK * 16 + (r['esp'] & 0xFFFF), bytes(rng.getrandbits(8) for _ in range(16)))]
+
+
+TARGETS += [
+    T('gfxstubs_gfx_nop', 0x0000, 0x7B76, 'near', g_gfxstub, regs=_VREGS, flags=(),
+      what='_gfx_nop: DX:AX from the stack, a far call to the driver\'s no-op, the stack bytes', ignore=_DG),
+    T('gfxstubs_rect_queue_clear', 0x0000, 0x7B86, 'near', g_gfxstub, regs=_VREGS, flags=(),
+      what='_rect_queue_clear: BX from the stack, _rect_queue_clear_far', ignore=_DG),
+]
