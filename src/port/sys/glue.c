@@ -155,6 +155,27 @@ uint32_t gfxtext_glyph_edge_mask(void);
 uint32_t gfxtext_char_planar(void);
 
 #define HUGEPTR_SEG 0x0CDA
+/* sys/sprites.c */
+uint32_t sprites_spr_mode_abort(void);
+uint32_t sprites_retn(void);
+uint32_t sprites_ega_bank_fixup(void);
+uint32_t sprites_ega_spr_image_fixup(void);
+uint32_t sprites_ega_clip_rect_set(void);
+uint32_t sprites_ega_list_draw(void);
+uint32_t sprites_ega_spr_list_set(void);
+uint32_t sprites_ega_spr_list_draw(void);
+uint32_t sprites_ega_spr_clip(void);
+uint32_t sprites_ega_spr_draw(void);
+uint32_t sprites_sprite_bank_fixup_far(void);
+uint32_t sprites_blit_desc_draw_far(void);
+uint32_t sprites_rect_show_far(void);
+uint32_t sprites_sprite_list_draw_far(void);
+uint32_t sprites_clip_rect_set_far(void);
+uint32_t sprites_draw_page_set_far(void);
+uint32_t sprites_sprite_list_prep_far(void);
+uint32_t sprites_flip_table_init_far(void);
+uint32_t sprites_sprite_draw_far(void);
+
 const struct asm_glue asm_glues[] = {
     { HUGEPTR_SEG, 0x0000, hugeptr_add,  "_farptr_add_far" },
     { HUGEPTR_SEG, 0x0045, hugeptr_sub,  "_farptr_sub_far" },
@@ -307,6 +328,30 @@ const struct asm_glue asm_glues[] = {
     { 0x0AB9, 0x1607, gfxtext_char_planar, "_text_char_planar" },
     { 0x0AB9, 0x16E1, gfxtext_retn, "text_char_mcga" },
     { 0x0AB9, 0x16E2, gfxtext_retn, "text_char_tandy" },
+    { 0x0CEC, 0x0C24, sprites_spr_mode_abort, "spr_mode_abort" },
+    { 0x0CEC, 0x0C33, sprites_retn, "ega_rect_show_ret" },
+    { 0x0CEC, 0x0C34, sprites_ega_bank_fixup, "ega_bank_fixup" },
+    { 0x0CEC, 0x0C77, sprites_ega_spr_image_fixup, "_ega_spr_image_fixup" },
+    { 0x0CEC, 0x0DEF, sprites_ega_clip_rect_set, "ega_clip_rect_set" },
+    { 0x0CEC, 0x0E29, sprites_ega_list_draw, "ega_list_draw" },
+    { 0x0CEC, 0x0E34, sprites_ega_spr_list_set, "_ega_spr_list_set" },
+    { 0x0CEC, 0x0E48, sprites_ega_spr_list_draw, "_ega_spr_list_draw" },
+    { 0x0CEC, 0x0F50, sprites_ega_spr_clip, "_ega_spr_clip" },
+    { 0x0CEC, 0x103D, sprites_ega_spr_draw, "_ega_spr_draw" },
+    { 0x0CEC, 0x2CE8, sprites_retn, "bank_fixup_m5_ret" },
+    { 0x0CEC, 0x2CE9, sprites_retn, "blit_desc_m5_ret" },
+    { 0x0CEC, 0x2CEA, sprites_retn, "rect_show_m5_ret" },
+    { 0x0CEC, 0x2CEB, sprites_retn, "list_draw_m5_ret" },
+    { 0x0CEC, 0x2CEC, sprites_retn, "clip_set_m5_ret" },
+    { 0x0CEC, 0x2CED, sprites_sprite_bank_fixup_far, "_sprite_bank_fixup_far" },
+    { 0x0CEC, 0x2D15, sprites_blit_desc_draw_far, "_blit_desc_draw_far" },
+    { 0x0CEC, 0x2D43, sprites_rect_show_far, "_rect_show_far" },
+    { 0x0CEC, 0x2D6D, sprites_sprite_list_draw_far, "_sprite_list_draw_far" },
+    { 0x0CEC, 0x2DA8, sprites_clip_rect_set_far, "_clip_rect_set_far" },
+    { 0x0CEC, 0x2DD2, sprites_draw_page_set_far, "_draw_page_set_far" },
+    { 0x0CEC, 0x2DED, sprites_sprite_list_prep_far, "_sprite_list_prep_far" },
+    { 0x0CEC, 0x3137, sprites_flip_table_init_far, "_flip_table_init_far" },
+    { 0x0CEC, 0x31B7, sprites_sprite_draw_far, "_sprite_draw_far" },
     { 0, 0, 0, 0 }
 };
 const int asm_nglues = (int)(sizeof asm_glues / sizeof asm_glues[0]) - 1;

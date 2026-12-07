@@ -1211,3 +1211,93 @@ TARGETS += [
       what='%s, video mode 5: a bare retn' % n)
     for n, off in (('sprite_bank_fixup', 0x2CED), ('blit_desc_draw', 0x2D15), ('sprite_list_draw', 0x2D6D),
                    ('clip_rect_set', 0x2DA8))]
+
+
+# SPRITES: the EGA/VGA near handlers of sys/sprites.c called directly, the flags compared
+# (each routine's last flag-setting instruction), DS = DGROUP as the far entries leave it.
+def _spr_near(rng):
+    r = base_regs(rng); r['ds'] = DGROUP
+    return r
+
+
+def g_spr_n_clip_set(rng, k, mode):
+    """ega_clip_rect_set: left, top, right, bottom at [bp+4..]"""
+    r = _spr_near(rng); mem = []
+    _bp_args(r, mem, *(rng.choice((rng.randrange(0, 320), rng.getrandbits(16), 0, 0xFFFF)) for _ in range(4)))
+    return r, mem
+
+
+def _spr_obj_case(rng, n=1):
+    m = _SprMem(rng)
+    objs = _spr_objects(rng, m, n, False)
+    clip, _ = _spr_clip(rng)
+    return m, objs, m.mem + _spr_pages(rng) + [clip] + _spr_cs_vars(rng)
+
+
+def g_spr_n_clip(rng, k, mode):
+    """_ega_spr_clip: ES:DI = an object, _spr_col/_spr_row around and across the clip window"""
+    r = _spr_near(rng); m, objs, mem = _spr_obj_case(rng)
+    r['es'] = SCRATCH; setw(r, 'di', objs[0])
+    mem.append((DGROUP * 16 + 0x6821, struct.pack('<HH', rng.randrange(-30, 60) & 0xFFFF, rng.randrange(-120, 260) & 0xFFFF)))
+    mem.append((DGROUP * 16 + 0x56E2, struct.pack('<HH', rng.choice((_SPR_PAGE0, _SPR_PAGE1, rng.getrandbits(16))), SCRATCH)))
+    return r, mem
+
+
+def g_spr_n_draw(rng, k, mode):
+    """_ega_spr_draw: ES:DI = an object that the walk's cull lets through (else the width can be
+    negative and _ega_blit jumps through its handler table to garbage, in the original too),
+    blt_x_shift any; the clip, the descriptor, _ega_blit"""
+    r = _spr_near(rng); m = _SprMem(rng)
+    objs = _spr_objects(rng, m, 1, False)
+    clip, (l, t, rr, b) = _spr_clip(rng)
+    x0, x2 = (l >> 3) & 0xFFFE, ((rr + 1) >> 3) & 0xFFFE
+    w, h = struct.unpack('<HH', [d for a, d in m.mem if a == SCRATCH * 16 + objs[0]][0][0x10:0x14])
+    col = rng.randrange(max(x0 - w // 2, -(w // 2)), max(x2, max(x0 - w // 2, -(w // 2)) + 1))
+    row = rng.randrange(max(t - h, -h), max(b, max(t - h, -h) + 1))
+    r['es'] = SCRATCH; setw(r, 'di', objs[0])
+    mem = m.mem + _spr_pages(rng) + [clip] + _spr_cs_vars(rng)
+    mem.append((DGROUP * 16 + 0x6821, struct.pack('<HH', col & 0xFFFF, row & 0xFFFF)))
+    mem.append((DGROUP * 16 + 0x56E2, struct.pack('<HH', rng.choice((_SPR_PAGE0, _SPR_PAGE1)), SCRATCH)))
+    mem.append(_spr_cs(0x3216, bytes((rng.randrange(8),))))
+    return r, mem
+
+
+def g_spr_n_list(rng, k, mode):
+    """_ega_spr_list_draw: the list at _sprite_list (DGROUP), objects culled, clipped, drawn"""
+    r = _spr_near(rng); m, objs, mem = _spr_obj_case(rng, rng.randrange(0, 5))
+    m.list(objs)
+    return r, mem + m.mem[len(m.mem) - 1:] + [(DGROUP * 16 + 0x6809, struct.pack('<HH', _SPR_LIST, SCRATCH)),
+                                             (DGROUP * 16 + 0x56E2, struct.pack('<HH', rng.choice((_SPR_PAGE0, _SPR_PAGE1)), SCRATCH))]
+
+
+def g_spr_n_fixup(rng, k, mode):
+    """_ega_spr_image_fixup: ES:DI -> a far pointer to a big-endian image (any format, height
+    and width, some 0 or negative); in mode 0 the CGA reordering (unreachable in the game)"""
+    r = _spr_near(rng); m = _SprMem(rng)
+    w = rng.choice((0, 2, 4, 8, 16, 2 * rng.randrange(1, 12), 0xFFFC))
+    h = rng.choice((0, 1, rng.randrange(1, 12), 0x8000 | rng.randrange(1, 4)))
+    pre, body = _spr_image(rng, w & 0x3F if w < 0x100 else 4, h & 0xFF if h < 0x8000 else 1,
+                           flags=rng.choice((0, 0, 0x40, 0x80, rng.getrandbits(8))))
+    hdr = list(struct.unpack('<6H', pre[-12:])); hdr[4], hdr[5] = w, h
+    pre = pre[:-12] + struct.pack('>6H', *hdr)
+    at = m.img + len(pre)
+    m.mem.append((SCRATCH * 16 + m.img, pre + body + bytes(rng.getrandbits(8) for _ in range(64))))
+    m.mem.append((SCRATCH * 16 + 0x0100, struct.pack('<HH', at, SCRATCH)))
+    r['es'] = SCRATCH; setw(r, 'di', 0x0100)
+    return r, m.mem
+
+
+TARGETS += [
+    T('sprites_n_clip_rect_set', SPR, 0x0DEF, 'near', _moded(g_spr_n_clip_set, 1), regs=_SREGS, stack=True,
+      what='ega_clip_rect_set: the six clip words'),
+    T('sprites_n_spr_clip', SPR, 0x0F50, 'near', _moded(g_spr_n_clip, 1), regs=_SREGS, stack=True,
+      what='_ega_spr_clip: skips, width, rows, destination offset, clip flags, AX'),
+    T('sprites_n_spr_draw', SPR, 0x103D, 'near', _moded(g_spr_n_draw, 1), regs=_SREGS, stack=True, ports=True,
+      what='_ega_spr_draw: the descriptor and the blit'),
+    T('sprites_n_spr_list_draw', SPR, 0x0E48, 'near', _moded(g_spr_n_list, 1), regs=_SREGS, stack=True, ports=True,
+      what='_ega_spr_list_draw: the walk, the cull, the draws'),
+    T('sprites_n_image_fixup_m1', SPR, 0x0C77, 'near', _moded(g_spr_n_fixup, 1), port='nearmode1', regs=_SREGS, stack=True,
+      what='_ega_spr_image_fixup in EGA: the header swapped, the groups permuted'),
+    T('sprites_n_image_fixup_m0', SPR, 0x0C77, 'near', _moded(g_spr_n_fixup, 0), port='nearmode0', regs=_SREGS, stack=True,
+      what='_ega_spr_image_fixup in mode 0: the CGA reordering (unreachable in the game)'),
+]
