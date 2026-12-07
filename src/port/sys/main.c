@@ -3,6 +3,7 @@
    (STARTUP.C's, renamed game_main by compat.h) on a thread of its own; the scan-out hook is the
    runtime's emulated VGA, the key hook fills the key-down table (sys/input.c). No sound and no
    replay yet. The first link stub the game reaches stops it with its name (port_halt). */
+#include <ctype.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <unistd.h>
@@ -90,6 +91,26 @@ static int file_exists(const char *dir, const char *name)
     return 0;
 }
 
+/* --check-files: the files the game reads (sys/datafiles.c, made by tools/datafiles.py from
+   the game's file tables and file_open calls), each looked for as the port's diskio.c opens it (the
+   name, else in lower case). Returns how many are missing and lists them in out. */
+extern const char *const port_datafiles[];
+static int data_missing(const char *dir, char *out, size_t n)
+{
+    int k, miss = 0;
+    size_t used = 0;
+    out[0] = 0;
+    for (k = 0; port_datafiles[k]; k++) {
+        char low[64]; size_t i;
+        for (i = 0; port_datafiles[k][i] && i < sizeof low - 1; i++) low[i] = (char)tolower((unsigned char)port_datafiles[k][i]);
+        low[i] = 0;
+        if (file_exists(dir, port_datafiles[k]) || file_exists(dir, low)) continue;
+        miss++;
+        if (used + strlen(port_datafiles[k]) + 3 < n) used += (size_t)snprintf(out + used, n - used, "%s%s", miss > 1 ? ", " : "", port_datafiles[k]);
+    }
+    return miss;
+}
+
 #ifdef _WIN32   /* kernel32's, declared here: windows.h's mouse_event is also a name of the game's */
 __declspec(dllimport) unsigned long __stdcall GetModuleFileNameA(void *module, char *name, unsigned long size);
 #endif
@@ -138,7 +159,9 @@ static int game_thread(void *arg)
 
 /* Options: -v trace; --hidden no visible window; --exit-on-halt end at a stub (status 3);
    --exit-after MS; --exe PATH the user's BUMPY.EXE; --input-script FILE; --shot PATH (with --shot-after MS, default 1000): the screen as a PNG;
-   --no-recording: no black box; --no-audio: no audio device; --audio-wav FILE: everything rendered, as a WAV (works with --hidden). */
+   --no-recording: no black box; --no-audio: no audio device; --audio-wav FILE: everything rendered, as a WAV (works with --hidden).
+   Both off by default: --skip-protection, no copy-protection question (as if answered right);
+   --check-files, every file the game reads looked for in its folder first, the missing ones named (exit 4). */
 #include "asmgame.h"
 #include "sys/inscript.h"
 #pragma pack(push, 1)
@@ -194,7 +217,7 @@ int main(int argc, char *argv[])
     const char *exe = getenv("BUMPY_EXE");
     char exebuf[1024];
     const char *script = NULL;
-    int rp_mode = 0, no_audio = 0, no_recording = 0;
+    int rp_mode = 0, no_audio = 0, no_recording = 0, skip_protection = 0, check_files = 0;
     const char *wav = NULL, *rec = NULL, *home = NULL;
 
     memset(&cfg, 0, sizeof cfg); memset(&hooks, 0, sizeof hooks);
@@ -218,6 +241,8 @@ int main(int argc, char *argv[])
         else if (!strcmp(argv[i], "--home") && i + 1 < argc) home = argv[++i];                      /* where RECORD.OUT, REPLAY.IN and STATE.OUT go */
         else if (!strcmp(argv[i], "--input-script") && i + 1 < argc) script = argv[++i];
         else if (!strcmp(argv[i], "--shot-after") && i + 1 < argc) cfg.screenshot_after_ms = atol(argv[++i]);
+        else if (!strcmp(argv[i], "--skip-protection")) skip_protection = 1;
+        else if (!strcmp(argv[i], "--check-files")) check_files = 1;
         else { fprintf(stderr, PORT_NAME ": unknown option %s\n", argv[i]); return 2; }
     }
     if (home && chdir(home) != 0) { fprintf(stderr, PORT_NAME ": --home %s: no such directory\n", home); return 2; }
@@ -251,6 +276,28 @@ int main(int argc, char *argv[])
                  "folder) in a folder named \"game\" beside this program, or start it with --data FOLDER.", exe ? exe : "none");
         if (cfg.hidden) fprintf(stderr, PORT_NAME ": %s\n", msg); else plat_message(1, "Bumpy", msg);
         return 2;
+    }
+    if (check_files) {          /* Every file the game reads, in its folder, before it starts */
+        const char *dir = getenv(PORT_DATA_ENV) && *getenv(PORT_DATA_ENV) ? getenv(PORT_DATA_ENV) : ".";
+        char list[1600], msg[2000];
+        int miss = data_missing(dir, list, sizeof list);
+        if (miss) {
+            snprintf(msg, sizeof msg, "%d of the game's files %s missing from its folder:\n%s\n\nLooked in: %s\n\n"
+                     "Copy the game's files (all of its original folder) there, or start the program with --data FOLDER.",
+                     miss, miss == 1 ? "is" : "are", list, dir);
+            if (cfg.hidden) fprintf(stderr, PORT_NAME ": %s\n", msg); else plat_message(1, "Bumpy", msg);
+            return 4;
+        }
+        fprintf(stderr, PORT_NAME ": --check-files: all the game's files are in %s\n", dir);
+    }
+    if (skip_protection) {      /* As if the copy-protection question had been answered right.
+                                   world_load asks it while protect_state is 0 and a right answer leaves it 1
+                                   (GAME.C copy_protect). Not the same in one thing: copy_protect seeds the
+                                   random numbers (rnd_seed(title_wait_seed)) and draws from them; skipped,
+                                   it does neither, so later random draws follow another sequence. */
+        extern unsigned char protect_state;
+        protect_state = 1;
+        fprintf(stderr, PORT_NAME ": --skip-protection: the copy-protection question will not be asked\n");
     }
     {   /* host hazard: world_load writes the world's digit into the names of levelfiles,
            which are string literals: writable in DOS, read-only here. The port gives both file

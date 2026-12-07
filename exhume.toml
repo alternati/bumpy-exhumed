@@ -180,6 +180,7 @@ fast = [
     ["the black box", "sh tests/blackbox.sh", "port build"],
     ["the Windows build: the sessions under Wine", "sh tests/winverify.sh"],
     ["the start-up menus in the window", "sh tests/textmenu.sh"],
+    ["the player options (--check-files, --skip-protection)", "sh tests/gameopts.sh"],
 ]
 full = [
     ["the gate", "make check"],
