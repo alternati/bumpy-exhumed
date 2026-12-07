@@ -213,6 +213,26 @@ TARGETS += [
       what='one noise-sweep tick: the state and the port writes'),
 ]
 
+# SPEAKER's five helpers, each on its own (an earlier pass covered them only through the starters).
+# Their state: _snd_disabled (DGROUP 683Eh: 0 sound on, else off; compared) and the cs: priority
+# (946Ch: lower wins, 0FFh idle); AX the priority asked (priority_claim). Flags: off_test's ZF,
+# priority_claim's CF (refused).
+def g_spk_helper(rng, k):
+    r, mem = _near_args(rng)
+    r['eax'] = (r['eax'] & 0xFFFF0000) | rng.choice((0, 1, 2, 0xFF, 0xFE, 0x100, rng.getrandbits(16)))
+    mem += [(DGROUP * 16 + 0x683E, struct.pack('<H', rng.choice((0, 0, 1, rng.getrandbits(16))))),
+            (LOAD * 16 + 0x946C, struct.pack('<H', rng.choice((0, 1, 2, 0xFF, rng.getrandbits(16)))))]
+    return r, mem
+
+
+TARGETS += [
+    T('snd_io_delay', 0x0000, 0x9434, 'near', g_spk_helper, regs=_TREGS, flags=(), ports=True, what='the port delay: nothing changes'),
+    T('snd_off_test', 0x0000, 0x9439, 'near', g_spk_helper, regs=_TREGS, flags=('zf',), what='AX = _snd_disabled, ZF when sound is on'),
+    T('snd_spk_on', 0x0000, 0x9440, 'near', g_spk_helper, regs=_TREGS, flags=(), ports=True, what='the speaker on (or off when sound is off): port 61h'),
+    T('snd_spk_off', 0x0000, 0x9451, 'near', g_spk_helper, regs=_TREGS, flags=(), ports=True, what='the speaker off: port 61h'),
+    T('snd_priority_claim', 0x0000, 0x945B, 'near', g_spk_helper, regs=_TREGS, flags=('cf',), what='a priority claimed or refused (CF): the cs: priority'),
+]
+
 # MUSIC: music_silence dispatches on cs:music_dev_word (0 speaker, 4 MPU-401, 1 AdLib, else
 # nothing) to the device's notes-off routine. Every OUT is compared write for write; IN answers 0 on
 # both sides (the MPU-401 reads ready, the AdLib's delay reads return 0).
