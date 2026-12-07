@@ -25,8 +25,17 @@ def strip_asm(s):
 
 KEY = {'if', 'while', 'for', 'switch', 'return', 'sizeof', 'else', 'do'}
 
+def hook_macros():
+    """hookgame.h's macros: NAME -> the names its body uses. A source that polls through
+    KEY_DOWN uses key_down, though the name is no longer in its text."""
+    p = os.path.join('src', 'include', 'hookgame.h')
+    if not os.path.exists(p): return {}
+    return {m.group(1): set(re.findall(r'[A-Za-z_]\w*', m.group(2)))
+            for m in re.finditer(r'^#define\s+(\w+)\([^)]*\)\s+(.*)$', strip_c(open(p, encoding='latin-1').read()), re.M)}
+
 def scan(files):
     defs, toks = {}, {}
+    hooks = hook_macros()
     for f in files:
         u = os.path.basename(f).split('.')[0]
         raw = open(f, encoding='latin-1').read()
@@ -42,6 +51,7 @@ def scan(files):
                         for x in re.findall(r',\s*\*?(\w+)\s*(?=[\[,;=])', l.split('=')[0]):
                             d.add(x)
             t = set(re.findall(r'[A-Za-z_]\w*', re.sub(r'^extern\b[^;]*;', '', s, flags=re.M)))
+            for h in [h for h in hooks if h in t]: t |= hooks[h]
         else:
             s = strip_asm(raw); d = set()
             for m in re.finditer(r'^\s*public\s+(.*)$', s, re.M | re.I):

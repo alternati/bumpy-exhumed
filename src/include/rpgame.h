@@ -11,11 +11,25 @@
 #define RPGAME_H
 
 #include "bumpy.h"
-#include "sys.h"
-#include "input.h"
-#include "start.h"
-#include "blit.h"
-#include "game.h"
+
+/* What the bindings name, declared here as the subsystem headers declare it: tools/headermove.py
+   regenerates those headers and refuses a header that includes them. */
+extern uint16 sound_dev;                /* sys.h */
+void timer_remove(void);
+void kb_remove(void);                   /* input.h */
+char key_down(unsigned char);
+extern int16 the_stage;                 /* start.h */
+void buffers_free(void);
+extern int16 video_mode;                /* blit.h */
+extern unsigned char cur_life_ball;     /* game.h */
+extern unsigned char world_id;
+extern unsigned char balldead;
+extern unsigned char cell_ix;
+extern unsigned char gameend;
+extern int16 the_bx_cur;
+extern int16 the_by_cur;
+extern int32 s_game_score_cur;
+extern unsigned char buf_board[194];
 
 void video_mode_set OLDSTYLE((unsigned char));   /* STARTUP.C */
 
