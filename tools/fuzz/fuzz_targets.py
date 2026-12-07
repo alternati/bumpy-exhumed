@@ -33,7 +33,7 @@ TARGETS = [
 # as it is, odd ones with a few random bytes changed (a bad header must fail the same way, and bad
 # packed data must go wrong the same way). DGROUP holds UNPACK's own work variables, which the
 # port keeps outside fuzzhost's regions: not compared.
-import glob, os
+import glob, os, struct
 from fuzzasm import LOAD, SCRATCH, STACK
 UNPACK = 0x0C28
 DGROUP = 0x103B + LOAD
@@ -62,4 +62,46 @@ TARGETS += [
     T('unpack_chunks', UNPACK, 0x0000, 'far', g_unpack, regs=('esp', 'ds', 'es', 'esi', 'edi', 'ebp'), flags=(),
       what='the packed pictures, as they are and with bytes changed: the unpacked buffer, byte for byte',
       ignore=_DG, heavy=True),
+]
+
+
+# ---- the memory-to-memory blitter: _blit_mem_to_mem_far (GFXBLTMM, 0AB9:0A73) ----------
+# DX:AX = the request block (BLTREQ.INC) in the scratch segment; the source image at SCRATCH:1000h
+# and the destination at SCRATCH:8000h, four planes each, random bytes; _video_mode = 1 (EGA) on
+# both sides (the DOS side as memory at DGROUP:541Dh, the port through the call kind "farmode1" of
+# fuzzhost-bumpy.c). Ops 0 (copy), 3 (or), 4 (and), 5 (xor) and 6 (masked), with and without flag
+# 100h (the source skip word after the record). The blitter patches its own and/or/xor, so its
+# code segment is not compared, nor DGROUP (the _blt_* variables).
+GFX = 0x0AB9
+_GFXSEG = [((GFX + LOAD) * 16, (GFX + LOAD) * 16 + 0x10000)]
+REGIONS += _GFXSEG
+VIDEO_MODE = 0x541D
+
+
+def g_blit_mm(rng, k):
+    r = base_regs(rng)
+    op = rng.choice((0, 0, 3, 4, 5, 6))
+    skip = rng.randrange(0, 3) if rng.random() < 0.25 else None
+    sw, sh = 16 * rng.randrange(1, 5), rng.randrange(1, 17)
+    dw, dh = 16 * rng.randrange(1, 5), rng.randrange(1, 17)
+    w = 16 * rng.randrange(1, min(sw, dw) // 16 + 1)
+    h = rng.randrange(1, min(sh, dh) + 1)
+    sx = 16 * rng.randrange(0, (sw - w) // 16 + 1); sy = rng.randrange(0, sh - h + 1)
+    dx = 16 * rng.randrange(0, (dw - w) // 16 + 1); dy = rng.randrange(0, dh - h + 1)
+    if skip is not None: sy = 0; skip = min(skip, sh - h)
+    req = struct.pack('<HHHHHHHHHHHHHHHHH4BH', 0, 0x1000, SCRATCH, sx, sy, sw, sh,
+                      0, 0x8000, SCRATCH, dx, dy, dw, dh, op | (0x100 if skip is not None else 0), w, h,
+                      *(rng.getrandbits(8) for _ in range(4)), skip or 0)
+    r['edx'] = SCRATCH; r['eax'] = 0x0100
+    return r, [(SCRATCH * 16 + 0x0100, req),
+               (SCRATCH * 16 + 0x1000, bytes(rng.getrandbits(8) for _ in range(0x1000))),
+               (SCRATCH * 16 + 0x8000, bytes(rng.getrandbits(8) for _ in range(0x1000))),
+               (DGROUP * 16 + VIDEO_MODE, b'\x01\x00')]
+
+
+TARGETS += [
+    T('blit_mem_to_mem', GFX, 0x07F0 + 0x283, 'far', g_blit_mm, port='farmode1',
+      regs=('esp', 'ds', 'es', 'esi', 'edi', 'ebp'), flags=(),
+      what='the memory-to-memory blit, ops 0, 3, 4, 5, 6: the destination image, byte for byte',
+      ignore=_DG + _GFXSEG),
 ]

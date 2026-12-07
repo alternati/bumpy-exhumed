@@ -1,6 +1,7 @@
 /* fuzzhost-bumpy.c: BUMPY's side of Exhume's tools/fuzzhost.c ([fuzz] host_glue; docs/PORT.md,
    M4): the scratch and stack segments, the EXE's code blocks and DGROUP (x86/dgwin.c), and
    what the port's sys/main.c gives the rest of the port, which fuzzhost replaces. */
+#include <string.h>
 #include "asmgame.h"
 
 static unsigned char scratch[0x10010], stack[0x10010];
@@ -23,8 +24,14 @@ int fuzz_init(const char *exe)
     return 0;
 }
 
+/* "farmode1": a far call with _video_mode = 1 (EGA), which the blitters read in DGROUP: the DOS
+   side has it as memory at DGROUP:541Dh, the port as the C object behind the window */
 int fuzz_call(const char *kind, unsigned seg, unsigned off, uint32_t *c)
 {
-    (void)kind; (void)seg; (void)off; (void)c;
+    if (!strcmp(kind, "farmode1")) {
+        asm_dg_write(0x541D, 1); asm_dg_write(0x541E, 0);
+        *c = asm_callf(ASM_JMP(seg, off), 0x0010, 0x0000);
+        return 1;
+    }
     return 0;
 }
