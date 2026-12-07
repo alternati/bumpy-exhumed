@@ -8,6 +8,9 @@
 #include <unistd.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _WIN32                   /* MinGW's C library has _putenv_s, not setenv */
+#define setenv(name, value, overwrite) _putenv_s(name, value)
+#endif
 #include "portgame.h"
 #include "port.h"
 #include "plat.h"

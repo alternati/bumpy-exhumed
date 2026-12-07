@@ -19,3 +19,4 @@ __pycache__/
 
 # The goldens are digests (golden.json); the PNGs are the game's screens: not committed
 /tests/replay/golden/*/*.png
+/exhume-win.toml
