@@ -17,7 +17,7 @@ MODULES = [
     ('src/gfx/GFXMODE.ASM', 'src/port/x86/gfxmode.c', 'GFXMODE'),
     ('src/gfx/GFXTEXT.ASM', 'src/port/x86/gfxtext.c', 'GFXTEXT'),
     ('src/sys/UNPACK.ASM', 'src/port/x86/unpack.c', 'UNPACK'),
-    ('src/sys/HUGEPTR.ASM', 'src/port/x86/hugeptr.c', 'HUGEPTR'),
+    # HUGEPTR is hand-written C, src/port/sys/hugeptr.c (its glue table)
     # The timer driver and the speaker effects, both in _TEXT
     ('src/sys/TIMER.ASM', 'src/port/x86/timer.c', 'TIMER'),
     ('src/sound/SPEAKER.ASM', 'src/port/x86/speaker.c', 'SPEAKER'),

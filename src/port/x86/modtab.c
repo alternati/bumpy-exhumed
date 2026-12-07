@@ -17,7 +17,6 @@ uint32_t asm_mod_GFXRECT(uint16_t entry);
 uint32_t asm_mod_GFXMODE(uint16_t entry);
 uint32_t asm_mod_GFXTEXT(uint16_t entry);
 uint32_t asm_mod_UNPACK(uint16_t entry);
-uint32_t asm_mod_HUGEPTR(uint16_t entry);
 uint32_t asm_mod_TIMER(uint16_t entry);
 uint32_t asm_mod_SPEAKER(uint16_t entry);
 uint32_t asm_mod_MUSIC(uint16_t entry);
@@ -38,12 +37,11 @@ const struct asm_module asm_modules[] = {
     { 0x0AB9, 0x01C0, 0x06E1, asm_mod_GFXMODE, "GFXMODE.ASM" },
     { 0x0AB9, 0x12B0, 0x16E3, asm_mod_GFXTEXT, "GFXTEXT.ASM" },
     { 0x0C28, 0x0000, 0x0AD0, asm_mod_UNPACK, "UNPACK.ASM" },
-    { 0x0CDA, 0x0000, 0x00A9, asm_mod_HUGEPTR, "HUGEPTR.ASM" },
     { 0x0000, 0x7C02, 0x808D, asm_mod_TIMER, "TIMER.ASM" },
     { 0x0000, 0x9434, 0x9788, asm_mod_SPEAKER, "SPEAKER.ASM" },
     { 0x0000, 0x80AC, 0x9272, asm_mod_MUSIC, "MUSIC.ASM" },
 };
-const int asm_nmodules = 19;
+const int asm_nmodules = 18;
 
 /* the ranges of the modules that are hand-written C (asm2c.py's HANDWRITTEN) */
 const struct asm_hand asm_hand_ranges[] = {

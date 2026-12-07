@@ -1,5 +1,5 @@
 """BUMPY's targets for Exhume's tools/fuzzasm.py ([fuzz] targets; docs/PORT.md, M4): the
-translated HUGEPTR (src/port/x86/hugeptr.c) against the original's bytes in Unicorn. The three
+HUGEPTR (hand-written C, src/port/sys/hugeptr.c; before, the translation) against the original's bytes in Unicorn. The three
 routines take ES:DI and BX:AX and return a normalised DX:AX; DS is pointed at DGROUP and back."""
 from fuzzasm import T, base_regs, word, EDGE16, ALLFLAGS
 
