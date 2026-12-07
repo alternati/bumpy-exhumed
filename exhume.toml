@@ -82,6 +82,7 @@ param_macros = ["OLDSTYLE"]
 # runtime (portgame.h now; asmgame.h, the replacements for the assembly and the stubs later); the
 # runtime is compiled where it is. BUMPY has no Miles AIL: the runtime's AIL sound layer is not built.
 dir = "src/port"
+shared = ["src/replay"]              # C both the port (empty there) and the replay DOS build compile: RPSOUND.C
 out = "port"                           # <build>/port, port-debug, port-cov
 exe = "bumpyport"
 name = "bumpy"

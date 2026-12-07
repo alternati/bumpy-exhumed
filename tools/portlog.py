@@ -9,6 +9,10 @@ come in either order without a difference a listener could hear).
 Writes to 43h that command the PIT's channel 0 or 1 (TIMER.ASM's install sets channel 0 to 500 Hz;
 the port's timer is C and makes none) are left out: only channel 2 drives the speaker.
 
+Writes to 61h are compared on bits 0-3: on an AT bits 4-7 of port B are read-only status (the
+refresh toggle, timer 2's output), and a read-modify-write (in al,61h; and al,0FCh; out 61h,al)
+writes back whatever it read there, which a write cannot change.
+
 Prints one line a device (identical, or the first difference with its index) and exits 0 when
 every device is identical."""
 import sys
@@ -20,6 +24,7 @@ def load(p):
         f = line.split()
         if len(f) != 3: sys.exit(f'portlog.py: {p}:{n + 1}: not "DEVICE PORT VALUE"')
         if f[1] == '43' and int(f[2], 16) >> 6 != 2: continue   # a PIT command for channel 0 or 1: the timer, not the speaker
+        if f[1] == '61': f[2] = '%02X' % (int(f[2], 16) & 0x0F)   # port B: bits 4-7 are read-only on an AT; a read-modify-write carries what was read
         d.setdefault(f[0], []).append((f[1], f[2]))
     return d
 

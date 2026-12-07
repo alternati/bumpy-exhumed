@@ -39,4 +39,22 @@
                            sound_dev = SND_READ(RPSRC_MENU, sound_dev))
 #endif
 
+/* In the replay DOS build only, the frame wait, the timer's install and
+   removal and the sound entries go through src/replay/RPSOUND.C, which (with RPSOUND set in DOS)
+   ticks TIMER from the frame wait as the port does and logs the sound devices' port writes. Names
+   only: the exact build and the port see the original calls. */
+#if defined(__TURBOC__) && defined(REPLAY)
+#define vsync_wait        rp_vsync_wait
+#define timer_install     rp_timer_install
+#define timer_remove      rp_timer_remove
+#define snd_tone_sweep    rp_snd_tone_sweep
+#define snd_noise_sweep   rp_snd_noise_sweep
+#define snd_silence       rp_snd_silence
+#define music_detect      rp_music_detect
+#define music_set_device  rp_music_set_device
+#define music_play        rp_music_play
+#define music_stop        rp_music_stop
+#define midi_drum_on      rp_midi_drum_on
+#endif
+
 #endif
