@@ -16,10 +16,27 @@
 #define RPSRC_KEY    0      /* key_down */
 #define RPSRC_JOY    1      /* joy_test */
 #define RPSRC_MUSIC  2      /* music_playing, music_detect */
+#define RPSRC_MENU   3      /* video_menu, sound_menu: the choice */
 
 #define KEY_DOWN(k)       SND_READ(RPSRC_KEY, key_down(k))
 #define JOY_TEST(n)       SND_READ(RPSRC_JOY, joy_test(n))
 #define MUSIC_PLAYING()   SND_READ(RPSRC_MUSIC, music_playing())
 #define MUSIC_DETECT()    SND_READ(RPSRC_MUSIC, music_detect())
+
+/* The two start-up menus wait for a function key inside assembly (GFXMODE's video menu, F2
+   or F3; SNDMENU's sound menu, F5 to F8), where no hook reaches; all they leave behind is the
+   choice, video_mode or sound_dev (and the never-read g_530E). So the menu is the read: under
+   REPLAY and in the port the choice is recorded after the menu ran, and a replay does not run the
+   menu (no text screen, no keys needed) and takes the choice from the recording. Under Turbo C
+   the original call. */
+#if defined(__TURBOC__) && !defined(REPLAY)
+#define VIDEO_MENU()      video_menu()
+#define SOUND_MENU()      sound_menu()
+#else
+#define VIDEO_MENU()      (rp_replaying() ? (void)0 : video_menu(), \
+                           video_mode = SND_READ(RPSRC_MENU, video_mode))
+#define SOUND_MENU()      (rp_replaying() ? (void)0 : sound_menu(), \
+                           sound_dev = SND_READ(RPSRC_MENU, sound_dev))
+#endif
 
 #endif

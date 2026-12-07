@@ -108,12 +108,13 @@ exe_name = "BUMPY.EXE"
 data = "~/game/data"
 link = "{python} tools/link.py --mod --config {config}"
 shared_opts = "-mc -G -O"
-hooks = ["KEY_DOWN", "JOY_TEST", "MUSIC_PLAYING", "MUSIC_DETECT", "SND_READ", "CHECKPOINT"]
+hooks = ["KEY_DOWN", "JOY_TEST", "MUSIC_PLAYING", "MUSIC_DETECT", "SND_READ", "CHECKPOINT", "VIDEO_MENU", "SOUND_MENU"]
 
 [replay.steps]
 # session 1: the gate's boot keys (VGA with F3, the sound menu's F5), the title, on to the game, a
-# little play. _menus are the keys the two start-up menus read inside assembly: a DOS replay
-# needs them typed again (docs/PORT.md, M3).
+# little play. _menus are the keys the two start-up menus read inside assembly: typed when recording;
+# since an earlier pass the menus' choices are recorded (hookgame.h's VIDEO_MENU, SOUND_MENU), so a replay,
+# in DOS or in the port, needs no keys.
 _menus = ["w:10000", "k:F3", "w:5000", "k:F5"]
 first = ["@_menus", "w:15000", "s:title", "k:Space", "w:10000", "s:k1", "k:Enter", "w:10000", "s:k2", "k:Space", "w:10000", "s:k3", "h:ArrowRight,1200", "w:1000", "h:ArrowLeft,1200", "w:3000", "s:end", "h:F12,2000", "w:2000"]
 

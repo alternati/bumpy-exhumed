@@ -275,8 +275,8 @@ void game_startup(void)
     joy_init();
     mouse_init();
     joy_define(0, joy0_def);
-    video_menu();
-    sound_menu();
+    VIDEO_MENU();
+    SOUND_MENU();
     screen_pages_init(2);
     text_reset();
     text_window_set(0, 0, 319, 199);
