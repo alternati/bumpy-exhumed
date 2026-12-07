@@ -459,3 +459,13 @@ TARGETS += [
     T('farstubs_text_page_set', 0x0000, 0x9814, 'near', g_gfxstub, regs=_FREGS, flags=(),
       what='_text_page_set(n): BX from [bp+4]', stack=True),
 ]
+
+# VSYNC's retrace waits. fuzzasm's DOS side and fuzzhost answer 3DAh/3BAh with a retrace
+# pattern (three reads out, three in) and log every IN with the port writes (ports=True), so the two
+# loops (wait while in retrace, then until in retrace) end and their reads are compared read for read.
+TARGETS += [
+    T('vsync_wait_crt', VSYNC, 0x0015, 'near', lambda rng, k: (base_regs(rng), []), regs=_VREGS, flags=(), ports=True, stack=True,
+      what='the colour retrace wait (3DAh): its reads, read for read, and the registers'),
+    T('vsync_wait_mono', VSYNC, 0x0025, 'near', lambda rng, k: (base_regs(rng), []), regs=_VREGS, flags=(), ports=True, stack=True,
+      what='the mono retrace wait (3BAh): its reads, read for read, and the registers'),
+]
