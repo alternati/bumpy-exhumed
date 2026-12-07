@@ -47,3 +47,17 @@ void draw_page_set(int n) { w((uint16_t)n); call(0x9410, 1); }
 void sprite_list_prep(void *l) { p(l); call(0x941A, 2); }
 void flip_table_init(void) { call(0x9424, 0); }
 void sprite_draw(void *s) { p(s); call(0x942A, 2); }
+
+/* The two blit wrappers at the head of MUSIC.ASM (0000:80AC, 80BC), a module not translated until
+   M5: done here as the wrappers do it, DX:AX = the request, a far call of the blitter's entry
+   (GFXBLTMM +283h, GFXBLTMP +2D7h of segment 0AB9h). */
+static void far_req(const void *req, uint16_t off)
+{
+    uint16_t s, o;
+    bumpy_far(req, &s, &o);
+    SET_DS((uint16_t)(PORT_DGROUP_PARA + PORT_LOAD_SEG));
+    DX = s; AX = o;
+    asm_run_far(0x0AB9, off);
+}
+void blit_mem_to_mem(void *req) { far_req(req, 0x07F0 + 0x283); }
+void blit_mem_to_page(void *req) { far_req(req, 0x0AA0 + 0x2D7); }

@@ -95,6 +95,41 @@ static int game_thread(void *arg)
 #include "sys/inscript.h"
 extern int16_t rp_request;              /* runtime/replay/replay.c */
 
+/* BUMPY_VGASTAT=MS: once, MS milliseconds of ticks in, how much of the emulated VGA is not zero */
+static void vga_stat_tick(void)
+{
+    static int passes, done;
+    static void (*next)(void);
+    extern void inscript_tick(void);
+    const char *e = getenv("BUMPY_VGASTAT");
+    (void)next;
+    if (getenv("BUMPY_SCRIPTED")) inscript_tick();
+    if (!e || done || ++passes < atoi(e)) return;
+    done = 1;
+    {
+        uint8_t dac[768]; int p, i, n;
+        vga_get_dac(dac);
+        for (n = 0, i = 0; i < 768; i++) n += dac[i] != 0;
+        fprintf(stderr, PORT_NAME ": vga: DAC nonzero %d, CRTC start %02X%02X", n, vga_reg_crtc(0x0C), vga_reg_crtc(0x0D));
+        for (p = 0; p < 4; p++) {
+            const uint8_t *pl = vga_plane(p);
+            for (n = 0, i = 0; i < 0x10000; i++) n += pl[i] != 0;
+            fprintf(stderr, ", plane %d nonzero %d", p, n);
+        }
+        fputc('\n', stderr);
+        {
+            const uint8_t *pl = vga_plane(0);
+            for (p = 0; p < 8; p++) {
+                for (n = 0, i = 0; i < 0x2000; i++) n += pl[p * 0x2000 + i] != 0;
+                fprintf(stderr, " p0[%04X]=%d", p * 0x2000, n);
+            }
+            fprintf(stderr, "\n dac:");
+            for (i = 0; i < 48; i++) fprintf(stderr, " %02X", dac[i]);
+            fputc('\n', stderr);
+        }
+    }
+}
+
 int main(int argc, char *argv[])
 {
     PlatConfig cfg;
@@ -129,6 +164,7 @@ int main(int argc, char *argv[])
         if (inscript_load(script, port_key, NULL) != 0) return 2;
         hooks.tick = inscript_tick;
     }
+    if (getenv("BUMPY_VGASTAT")) { if (script) setenv("BUMPY_SCRIPTED", "1", 1); hooks.tick = vga_stat_tick; }
     rp_request = 0;                     /* RP_OFF: neither --record nor --replay yet (M4, with the first screen) */
     return plat_run(&cfg, &hooks, game_thread, NULL);
 }

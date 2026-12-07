@@ -4,8 +4,6 @@
    declared size. A real replacement takes these names out of this file. */
 #include "stub.h"
 
-void blit_mem_to_mem(void) { port_stub("blit_mem_to_mem"); }  /* void (void *) */
-void blit_mem_to_page(void) { port_stub("blit_mem_to_page"); }  /* void (void *) */
 void midi_drum_on(void) { port_stub("midi_drum_on"); }  /* void (int, int) */
 void music_detect(void) { port_stub("music_detect"); }  /* int (void) */
 void music_play(void) { port_stub("music_play"); }  /* void (void *, void *, int) */

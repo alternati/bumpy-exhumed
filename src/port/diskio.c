@@ -31,6 +31,10 @@ struct fileent *file_tab;
 void (*disk_swap_cb)();
 unsigned char disk_id_buf[4];
 
+/* the host's O_RDONLY: compat.h redefines the name as Borland's value, 1, which is the host's O_WRONLY
+   (every read returned nothing and the game asked for the other disk) */
+#define HOST_RDONLY 0
+
 static int open_name(const char *name)
 {
     char clean[64], path[1024];
@@ -43,12 +47,12 @@ static int open_name(const char *name)
             clean[n++] = name[i];
     clean[n] = 0;
     snprintf(path, sizeof path, "%s/%s", dir && *dir ? dir : ".", clean);
-    if ((fd = open(path, O_RDONLY)) >= 0)
+    if ((fd = open(path, HOST_RDONLY)) >= 0)
         return fd;
     for (i = 0; clean[i]; i++)
         clean[i] = (char)tolower((unsigned char)clean[i]);
     snprintf(path, sizeof path, "%s/%s", dir && *dir ? dir : ".", clean);
-    return open(path, O_RDONLY);
+    return open(path, HOST_RDONLY);
 }
 
 void disk_err_install(int (*handler)(), void (*cb)())
@@ -85,10 +89,12 @@ int disk_check(unsigned char drive, int mode)
 
     (void)mode;
     fd = open_name("QUELDISK");
+    if (getenv("BUMPY_DISKTRACE")) fprintf(stderr, "bumpy: disk_check drive %02X fd %d\n", drive, fd);
     if (fd > 0) {
         memset(disk_id_buf, 0, sizeof disk_id_buf);
         file_read(fd, disk_id_buf, 4L, 0);
         file_close(fd);
+        if (getenv("BUMPY_DISKTRACE")) fprintf(stderr, "bumpy: QUELDISK %02X\n", disk_id_buf[0]);
         fd = disk_id_buf[0] - drive;
         if (disk_id_buf[0] == 'z' || drive == 'z')
             fd = 0;
@@ -108,6 +114,7 @@ int file_open(int idx, int mode)
     }
     if (r)
         return -1;
+    if (getenv("BUMPY_DISKTRACE")) fprintf(stderr, "bumpy: file_open %d %s\n", idx, file_tab[idx].name);
     cur_disk_letter = (char)file_tab[idx].drive;
     if ((r = open_name(file_tab[idx].name)) < 0) {
         fprintf(stderr, "bumpy: cannot open %s (set BUMPY_DATA to the game's folder)\n", file_tab[idx].name);
