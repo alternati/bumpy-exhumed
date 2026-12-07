@@ -140,27 +140,5 @@
     ""
    ]
   ]
- ],
- [
-  "game/STEPS.C",
-  "publics",
-  [
-   [
-    "ball_reset_path",
-    "anim.h"
-   ],
-   [
-    "bpath_0Dp",
-    ""
-   ],
-   [
-    "bpath_1Dp",
-    ""
-   ],
-   [
-    "bpath_3Dp",
-    ""
-   ]
-  ]
  ]
 ]

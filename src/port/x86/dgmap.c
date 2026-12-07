@@ -76,201 +76,128 @@ extern unsigned char passwords[];
 extern unsigned char bsteps_00[];
 extern unsigned char ball_reset_path[];
 extern unsigned char bpath_00[];
-extern unsigned char bpath_00p[];
 extern unsigned char bsteps_01[];
 extern unsigned char unstick_l_path[];
 extern unsigned char bpath_01[];
-extern unsigned char bpath_01p[];
 extern unsigned char bsteps_02[];
 extern unsigned char unstick_r_path[];
 extern unsigned char bpath_02[];
-extern unsigned char bpath_02p[];
 extern unsigned char bsteps_03[];
 extern unsigned char bpath_03[];
-extern unsigned char bpath_03p[];
 extern unsigned char bsteps_04[];
 extern unsigned char bpath_04[];
-extern unsigned char bpath_04p[];
 extern unsigned char rest_sprites[];
 extern unsigned char bsteps_06[];
 extern unsigned char bpath_06[];
-extern unsigned char bpath_06p[];
 extern unsigned char bsteps_07[];
 extern unsigned char bpath_07[];
-extern unsigned char bpath_07p[];
 extern unsigned char bsteps_08[];
 extern unsigned char bpath_08[];
-extern unsigned char bpath_08p[];
 extern unsigned char bpath_09[];
-extern unsigned char bpath_09p[];
 extern unsigned char bsteps_0A[];
 extern unsigned char bpath_0A[];
-extern unsigned char bpath_0Ap[];
 extern unsigned char hang_sprites[];
 extern unsigned char bsteps_0C[];
 extern unsigned char bpath_0C[];
-extern unsigned char bpath_0Cp[];
 extern unsigned char bsteps_0D[];
 extern unsigned char bpath_0D[];
-extern unsigned char bpath_0Dp[];
 extern unsigned char bsteps_0E[];
 extern unsigned char bpath_0E[];
-extern unsigned char bpath_0Ep[];
 extern unsigned char bsteps_0F[];
 extern unsigned char bpath_0F[];
-extern unsigned char bpath_0Fp[];
 extern unsigned char bsteps_10[];
 extern unsigned char bpath_10[];
-extern unsigned char bpath_10p[];
 extern unsigned char bsteps_11[];
 extern unsigned char bpath_11[];
-extern unsigned char bpath_11p[];
 extern unsigned char bsteps_12[];
 extern unsigned char bpath_12[];
-extern unsigned char bpath_12p[];
 extern unsigned char bsteps_13[];
 extern unsigned char bpath_13[];
-extern unsigned char bpath_13p[];
 extern unsigned char bsteps_14[];
 extern unsigned char bpath_14[];
-extern unsigned char bpath_14p[];
 extern unsigned char bsteps_15[];
 extern unsigned char bpath_15[];
-extern unsigned char bpath_15p[];
 extern unsigned char bsteps_16[];
 extern unsigned char bpath_16[];
-extern unsigned char bpath_16p[];
 extern unsigned char bsteps_17[];
 extern unsigned char bpath_17[];
-extern unsigned char bpath_17p[];
 extern unsigned char bsteps_18[];
 extern unsigned char bpath_18[];
-extern unsigned char bpath_18p[];
 extern unsigned char bsteps_19[];
 extern unsigned char bpath_19[];
-extern unsigned char bpath_19p[];
 extern unsigned char bsteps_1A[];
 extern unsigned char bpath_1A[];
-extern unsigned char bpath_1Ap[];
 extern unsigned char bpath_1B[];
-extern unsigned char bpath_1Bp[];
 extern unsigned char lift_idle_sprites[];
 extern unsigned char bsteps_1D[];
 extern unsigned char bpath_1D[];
-extern unsigned char bpath_1Dp[];
 extern unsigned char bsteps_1E[];
 extern unsigned char bpath_1E[];
-extern unsigned char bpath_1Ep[];
 extern unsigned char bsteps_1F[];
 extern unsigned char bpath_1F[];
-extern unsigned char bpath_1Fp[];
 extern unsigned char bpath_20[];
-extern unsigned char bpath_20p[];
 extern unsigned char bsteps_21[];
 extern unsigned char bpath_21[];
-extern unsigned char bpath_21p[];
 extern unsigned char bpath_22[];
-extern unsigned char bpath_22p[];
 extern unsigned char stuck_r_sprites[];
 extern unsigned char stuck_l_sprites[];
 extern unsigned char bsteps_25[];
 extern unsigned char bpath_25[];
-extern unsigned char bpath_25p[];
 extern unsigned char bpath_26[];
-extern unsigned char bpath_26p[];
 extern unsigned char bsteps_27[];
 extern unsigned char bpath_27[];
-extern unsigned char bpath_27p[];
 extern unsigned char bpath_28[];
-extern unsigned char bpath_28p[];
 extern unsigned char bsteps_29[];
 extern unsigned char bpath_29[];
-extern unsigned char bpath_29p[];
 extern unsigned char bpath_2A[];
-extern unsigned char bpath_2Ap[];
 extern unsigned char bsteps_2B[];
 extern unsigned char bpath_2B[];
-extern unsigned char bpath_2Bp[];
 extern unsigned char bsteps_2C[];
 extern unsigned char bpath_2C[];
-extern unsigned char bpath_2Cp[];
 extern unsigned char bsteps_2E[];
 extern unsigned char bpath_2E[];
-extern unsigned char bpath_2Ep[];
 extern unsigned char bsteps_2F[];
 extern unsigned char bpath_2F[];
-extern unsigned char bpath_2Fp[];
 extern unsigned char bsteps_32[];
 extern unsigned char bpath_32[];
-extern unsigned char bpath_32p[];
 extern unsigned char bpath_33[];
-extern unsigned char bpath_33p[];
 extern unsigned char bsteps_34[];
 extern unsigned char bpath_34[];
-extern unsigned char bpath_34p[];
 extern unsigned char bpath_35[];
-extern unsigned char bpath_35p[];
 extern unsigned char bsteps_36[];
 extern unsigned char bpath_36[];
-extern unsigned char bpath_36p[];
 extern unsigned char bpath_37[];
-extern unsigned char bpath_37p[];
 extern unsigned char bsteps_38[];
 extern unsigned char bpath_38[];
-extern unsigned char bpath_38p[];
 extern unsigned char bpath_39[];
-extern unsigned char bpath_39p[];
 extern unsigned char bsteps_3A[];
 extern unsigned char bpath_3A[];
-extern unsigned char bpath_3Ap[];
 extern unsigned char bpath_3B[];
-extern unsigned char bpath_3Bp[];
 extern unsigned char bsteps_3C[];
 extern unsigned char bpath_3C[];
-extern unsigned char bpath_3Cp[];
 extern unsigned char bsteps_3D[];
 extern unsigned char bpath_3D[];
-extern unsigned char bpath_3Dp[];
 extern unsigned char bsteps_3E[];
 extern unsigned char bpath_3E[];
-extern unsigned char bpath_3Ep[];
 extern unsigned char bsteps_3F[];
 extern unsigned char bpath_3F[];
-extern unsigned char bpath_3Fp[];
 extern unsigned char ballpaths[];
-extern unsigned char ballpaths_05[];
-extern unsigned char ballpaths_06[];
-extern unsigned char ballpaths_0B[];
-extern unsigned char ballpaths_0C[];
-extern unsigned char ballpaths_1C[];
-extern unsigned char ballpaths_1D[];
-extern unsigned char ballpaths_23[];
-extern unsigned char ballpaths_25[];
 extern unsigned char msteps_01[];
 extern unsigned char mpath_01[];
-extern unsigned char mpath_01p[];
 extern unsigned char msteps_02[];
 extern unsigned char mpath_02[];
-extern unsigned char mpath_02p[];
 extern unsigned char msteps_03[];
 extern unsigned char mpath_03[];
-extern unsigned char mpath_03p[];
 extern unsigned char mpath_04[];
-extern unsigned char mpath_04p[];
 extern unsigned char msteps_05[];
 extern unsigned char mpath_05[];
-extern unsigned char mpath_05p[];
 extern unsigned char msteps_06[];
 extern unsigned char mpath_06[];
-extern unsigned char mpath_06p[];
 extern unsigned char msteps_07[];
 extern unsigned char mpath_07[];
-extern unsigned char mpath_07p[];
 extern unsigned char mpath_08[];
-extern unsigned char mpath_08p[];
 extern unsigned char msteps_09[];
 extern unsigned char mpath_09[];
-extern unsigned char mpath_09p[];
 extern unsigned char monpaths[];
 extern unsigned char monsprbase[];
 extern unsigned char bouncesnd_midi[];
@@ -873,202 +800,129 @@ const struct dg_entry dg_map[] = {
     { 0x135C, 32, 0, passwords },
     { 0x137C, 24, 0, bsteps_00 },
     { 0x1394, 60, 0, ball_reset_path },
-    { 0x13D0, 2, 0, bpath_00 },
-    { 0x13D2, 4, 0, bpath_00p },
+    { 0x13D0, 6, 0, bpath_00 },
     { 0x13D6, 54, 0, bsteps_01 },
     { 0x140C, 24, 0, unstick_l_path },
-    { 0x1424, 2, 0, bpath_01 },
-    { 0x1426, 4, 0, bpath_01p },
+    { 0x1424, 6, 0, bpath_01 },
     { 0x142A, 54, 0, bsteps_02 },
     { 0x1460, 24, 0, unstick_r_path },
-    { 0x1478, 2, 0, bpath_02 },
-    { 0x147A, 4, 0, bpath_02p },
+    { 0x1478, 6, 0, bpath_02 },
     { 0x147E, 48, 0, bsteps_03 },
-    { 0x14AE, 2, 0, bpath_03 },
-    { 0x14B0, 4, 0, bpath_03p },
+    { 0x14AE, 6, 0, bpath_03 },
     { 0x14B4, 48, 0, bsteps_04 },
-    { 0x14E4, 2, 0, bpath_04 },
-    { 0x14E6, 4, 0, bpath_04p },
+    { 0x14E4, 6, 0, bpath_04 },
     { 0x14EA, 66, 0, rest_sprites },
     { 0x152C, 60, 0, bsteps_06 },
-    { 0x1568, 2, 0, bpath_06 },
-    { 0x156A, 4, 0, bpath_06p },
+    { 0x1568, 6, 0, bpath_06 },
     { 0x156E, 66, 0, bsteps_07 },
-    { 0x15B0, 2, 0, bpath_07 },
-    { 0x15B2, 4, 0, bpath_07p },
+    { 0x15B0, 6, 0, bpath_07 },
     { 0x15B6, 66, 0, bsteps_08 },
-    { 0x15F8, 2, 0, bpath_08 },
-    { 0x15FA, 4, 0, bpath_08p },
-    { 0x15FE, 2, 0, bpath_09 },
-    { 0x1600, 4, 0, bpath_09p },
+    { 0x15F8, 6, 0, bpath_08 },
+    { 0x15FE, 6, 0, bpath_09 },
     { 0x1604, 90, 0, bsteps_0A },
-    { 0x165E, 2, 0, bpath_0A },
-    { 0x1660, 4, 0, bpath_0Ap },
+    { 0x165E, 6, 0, bpath_0A },
     { 0x1664, 74, 0, hang_sprites },
     { 0x16AE, 24, 0, bsteps_0C },
-    { 0x16C6, 2, 0, bpath_0C },
-    { 0x16C8, 4, 0, bpath_0Cp },
+    { 0x16C6, 6, 0, bpath_0C },
     { 0x16CC, 12, 0, bsteps_0D },
-    { 0x16D8, 2, 0, bpath_0D },
-    { 0x16DA, 4, 0, bpath_0Dp },
+    { 0x16D8, 6, 0, bpath_0D },
     { 0x16DE, 120, 0, bsteps_0E },
-    { 0x1756, 2, 0, bpath_0E },
-    { 0x1758, 4, 0, bpath_0Ep },
+    { 0x1756, 6, 0, bpath_0E },
     { 0x175C, 54, 0, bsteps_0F },
-    { 0x1792, 2, 0, bpath_0F },
-    { 0x1794, 4, 0, bpath_0Fp },
+    { 0x1792, 6, 0, bpath_0F },
     { 0x1798, 102, 0, bsteps_10 },
-    { 0x17FE, 2, 0, bpath_10 },
-    { 0x1800, 4, 0, bpath_10p },
+    { 0x17FE, 6, 0, bpath_10 },
     { 0x1804, 72, 0, bsteps_11 },
-    { 0x184C, 2, 0, bpath_11 },
-    { 0x184E, 4, 0, bpath_11p },
+    { 0x184C, 6, 0, bpath_11 },
     { 0x1852, 66, 0, bsteps_12 },
-    { 0x1894, 2, 0, bpath_12 },
-    { 0x1896, 4, 0, bpath_12p },
+    { 0x1894, 6, 0, bpath_12 },
     { 0x189A, 66, 0, bsteps_13 },
-    { 0x18DC, 2, 0, bpath_13 },
-    { 0x18DE, 4, 0, bpath_13p },
+    { 0x18DC, 6, 0, bpath_13 },
     { 0x18E2, 72, 0, bsteps_14 },
-    { 0x192A, 2, 0, bpath_14 },
-    { 0x192C, 4, 0, bpath_14p },
+    { 0x192A, 6, 0, bpath_14 },
     { 0x1930, 72, 0, bsteps_15 },
-    { 0x1978, 2, 0, bpath_15 },
-    { 0x197A, 4, 0, bpath_15p },
+    { 0x1978, 6, 0, bpath_15 },
     { 0x197E, 96, 0, bsteps_16 },
-    { 0x19DE, 2, 0, bpath_16 },
-    { 0x19E0, 4, 0, bpath_16p },
+    { 0x19DE, 6, 0, bpath_16 },
     { 0x19E4, 96, 0, bsteps_17 },
-    { 0x1A44, 2, 0, bpath_17 },
-    { 0x1A46, 4, 0, bpath_17p },
+    { 0x1A44, 6, 0, bpath_17 },
     { 0x1A4A, 96, 0, bsteps_18 },
-    { 0x1AAA, 2, 0, bpath_18 },
-    { 0x1AAC, 4, 0, bpath_18p },
+    { 0x1AAA, 6, 0, bpath_18 },
     { 0x1AB0, 96, 0, bsteps_19 },
-    { 0x1B10, 2, 0, bpath_19 },
-    { 0x1B12, 4, 0, bpath_19p },
+    { 0x1B10, 6, 0, bpath_19 },
     { 0x1B16, 78, 0, bsteps_1A },
-    { 0x1B64, 2, 0, bpath_1A },
-    { 0x1B66, 4, 0, bpath_1Ap },
-    { 0x1B6A, 2, 0, bpath_1B },
-    { 0x1B6C, 4, 0, bpath_1Bp },
+    { 0x1B64, 6, 0, bpath_1A },
+    { 0x1B6A, 6, 0, bpath_1B },
     { 0x1B70, 44, 0, lift_idle_sprites },
     { 0x1B9C, 48, 0, bsteps_1D },
-    { 0x1BCC, 2, 0, bpath_1D },
-    { 0x1BCE, 4, 0, bpath_1Dp },
+    { 0x1BCC, 6, 0, bpath_1D },
     { 0x1BD2, 48, 0, bsteps_1E },
-    { 0x1C02, 2, 0, bpath_1E },
-    { 0x1C04, 4, 0, bpath_1Ep },
+    { 0x1C02, 6, 0, bpath_1E },
     { 0x1C08, 60, 0, bsteps_1F },
-    { 0x1C44, 2, 0, bpath_1F },
-    { 0x1C46, 4, 0, bpath_1Fp },
-    { 0x1C4A, 2, 0, bpath_20 },
-    { 0x1C4C, 4, 0, bpath_20p },
+    { 0x1C44, 6, 0, bpath_1F },
+    { 0x1C4A, 6, 0, bpath_20 },
     { 0x1C50, 72, 0, bsteps_21 },
-    { 0x1C98, 2, 0, bpath_21 },
-    { 0x1C9A, 4, 0, bpath_21p },
-    { 0x1C9E, 2, 0, bpath_22 },
-    { 0x1CA0, 4, 0, bpath_22p },
+    { 0x1C98, 6, 0, bpath_21 },
+    { 0x1C9E, 6, 0, bpath_22 },
     { 0x1CA4, 22, 0, stuck_r_sprites },
     { 0x1CBA, 22, 0, stuck_l_sprites },
     { 0x1CD0, 30, 0, bsteps_25 },
-    { 0x1CEE, 2, 0, bpath_25 },
-    { 0x1CF0, 4, 0, bpath_25p },
-    { 0x1CF4, 2, 0, bpath_26 },
-    { 0x1CF6, 4, 0, bpath_26p },
+    { 0x1CEE, 6, 0, bpath_25 },
+    { 0x1CF4, 6, 0, bpath_26 },
     { 0x1CFA, 60, 0, bsteps_27 },
-    { 0x1D36, 2, 0, bpath_27 },
-    { 0x1D38, 4, 0, bpath_27p },
-    { 0x1D3C, 2, 0, bpath_28 },
-    { 0x1D3E, 4, 0, bpath_28p },
+    { 0x1D36, 6, 0, bpath_27 },
+    { 0x1D3C, 6, 0, bpath_28 },
     { 0x1D42, 78, 0, bsteps_29 },
-    { 0x1D90, 2, 0, bpath_29 },
-    { 0x1D92, 4, 0, bpath_29p },
-    { 0x1D96, 2, 0, bpath_2A },
-    { 0x1D98, 4, 0, bpath_2Ap },
+    { 0x1D90, 6, 0, bpath_29 },
+    { 0x1D96, 6, 0, bpath_2A },
     { 0x1D9C, 60, 0, bsteps_2B },
-    { 0x1DD8, 2, 0, bpath_2B },
-    { 0x1DDA, 4, 0, bpath_2Bp },
+    { 0x1DD8, 6, 0, bpath_2B },
     { 0x1DDE, 114, 0, bsteps_2C },
-    { 0x1E50, 2, 0, bpath_2C },
-    { 0x1E52, 4, 0, bpath_2Cp },
+    { 0x1E50, 6, 0, bpath_2C },
     { 0x1E56, 156, 0, bsteps_2E },
-    { 0x1EF2, 2, 0, bpath_2E },
-    { 0x1EF4, 4, 0, bpath_2Ep },
+    { 0x1EF2, 6, 0, bpath_2E },
     { 0x1EF8, 36, 0, bsteps_2F },
-    { 0x1F1C, 2, 0, bpath_2F },
-    { 0x1F1E, 4, 0, bpath_2Fp },
+    { 0x1F1C, 6, 0, bpath_2F },
     { 0x1F22, 60, 0, bsteps_32 },
-    { 0x1F5E, 2, 0, bpath_32 },
-    { 0x1F60, 4, 0, bpath_32p },
-    { 0x1F64, 2, 0, bpath_33 },
-    { 0x1F66, 4, 0, bpath_33p },
+    { 0x1F5E, 6, 0, bpath_32 },
+    { 0x1F64, 6, 0, bpath_33 },
     { 0x1F6A, 90, 0, bsteps_34 },
-    { 0x1FC4, 2, 0, bpath_34 },
-    { 0x1FC6, 4, 0, bpath_34p },
-    { 0x1FCA, 2, 0, bpath_35 },
-    { 0x1FCC, 4, 0, bpath_35p },
+    { 0x1FC4, 6, 0, bpath_34 },
+    { 0x1FCA, 6, 0, bpath_35 },
     { 0x1FD0, 102, 0, bsteps_36 },
-    { 0x2036, 2, 0, bpath_36 },
-    { 0x2038, 4, 0, bpath_36p },
-    { 0x203C, 2, 0, bpath_37 },
-    { 0x203E, 4, 0, bpath_37p },
+    { 0x2036, 6, 0, bpath_36 },
+    { 0x203C, 6, 0, bpath_37 },
     { 0x2042, 66, 0, bsteps_38 },
-    { 0x2084, 2, 0, bpath_38 },
-    { 0x2086, 4, 0, bpath_38p },
-    { 0x208A, 2, 0, bpath_39 },
-    { 0x208C, 4, 0, bpath_39p },
+    { 0x2084, 6, 0, bpath_38 },
+    { 0x208A, 6, 0, bpath_39 },
     { 0x2090, 78, 0, bsteps_3A },
-    { 0x20DE, 2, 0, bpath_3A },
-    { 0x20E0, 4, 0, bpath_3Ap },
-    { 0x20E4, 2, 0, bpath_3B },
-    { 0x20E6, 4, 0, bpath_3Bp },
+    { 0x20DE, 6, 0, bpath_3A },
+    { 0x20E4, 6, 0, bpath_3B },
     { 0x20EA, 84, 0, bsteps_3C },
-    { 0x213E, 2, 0, bpath_3C },
-    { 0x2140, 4, 0, bpath_3Cp },
+    { 0x213E, 6, 0, bpath_3C },
     { 0x2144, 84, 0, bsteps_3D },
-    { 0x2198, 2, 0, bpath_3D },
-    { 0x219A, 4, 0, bpath_3Dp },
+    { 0x2198, 6, 0, bpath_3D },
     { 0x219E, 84, 0, bsteps_3E },
-    { 0x21F2, 2, 0, bpath_3E },
-    { 0x21F4, 4, 0, bpath_3Ep },
+    { 0x21F2, 6, 0, bpath_3E },
     { 0x21F8, 84, 0, bsteps_3F },
-    { 0x224C, 2, 0, bpath_3F },
-    { 0x224E, 4, 0, bpath_3Fp },
-    { 0x2252, 20, 0, ballpaths },
-    { 0x2266, 4, 0, ballpaths_05 },
-    { 0x226A, 20, 0, ballpaths_06 },
-    { 0x227E, 4, 0, ballpaths_0B },
-    { 0x2282, 64, 0, ballpaths_0C },
-    { 0x22C2, 4, 0, ballpaths_1C },
-    { 0x22C6, 24, 0, ballpaths_1D },
-    { 0x22DE, 8, 0, ballpaths_23 },
-    { 0x22E6, 108, 0, ballpaths_25 },
+    { 0x224C, 6, 0, bpath_3F },
+    { 0x2252, 256, 0, ballpaths },
     { 0x2352, 48, 0, msteps_01 },
-    { 0x2382, 2, 0, mpath_01 },
-    { 0x2384, 4, 0, mpath_01p },
+    { 0x2382, 6, 0, mpath_01 },
     { 0x2388, 48, 0, msteps_02 },
-    { 0x23B8, 2, 0, mpath_02 },
-    { 0x23BA, 4, 0, mpath_02p },
+    { 0x23B8, 6, 0, mpath_02 },
     { 0x23BE, 60, 0, msteps_03 },
-    { 0x23FA, 2, 0, mpath_03 },
-    { 0x23FC, 4, 0, mpath_03p },
-    { 0x2400, 2, 0, mpath_04 },
-    { 0x2402, 4, 0, mpath_04p },
+    { 0x23FA, 6, 0, mpath_03 },
+    { 0x2400, 6, 0, mpath_04 },
     { 0x2406, 54, 0, msteps_05 },
-    { 0x243C, 2, 0, mpath_05 },
-    { 0x243E, 4, 0, mpath_05p },
+    { 0x243C, 6, 0, mpath_05 },
     { 0x2442, 54, 0, msteps_06 },
-    { 0x2478, 2, 0, mpath_06 },
-    { 0x247A, 4, 0, mpath_06p },
+    { 0x2478, 6, 0, mpath_06 },
     { 0x247E, 60, 0, msteps_07 },
-    { 0x24BA, 2, 0, mpath_07 },
-    { 0x24BC, 4, 0, mpath_07p },
-    { 0x24C0, 2, 0, mpath_08 },
-    { 0x24C2, 4, 0, mpath_08p },
+    { 0x24BA, 6, 0, mpath_07 },
+    { 0x24C0, 6, 0, mpath_08 },
     { 0x24C6, 84, 0, msteps_09 },
-    { 0x251A, 2, 0, mpath_09 },
-    { 0x251C, 4, 0, mpath_09p },
+    { 0x251A, 6, 0, mpath_09 },
     { 0x2520, 40, 0, monpaths },
     { 0x2548, 34, 0, monsprbase },
     { 0x25AE, 48, 0, bouncesnd_midi },
@@ -1599,7 +1453,7 @@ const struct dg_entry dg_map[] = {
     { 0xA1B8, 2, 0, disk_swap_cb },
     { 0xA1BA, 4, 0, disk_id_buf },
 };
-const int dg_nmap = 796;
+const int dg_nmap = 723;
 
 /* where each assembly module's own DGROUP data starts (its unnamed variables are at fixed
    distances from it, as its .ASM file lays them out) */

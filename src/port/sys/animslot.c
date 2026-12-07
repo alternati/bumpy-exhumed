@@ -3,11 +3,15 @@
    their pointer tables, and logical joystick 0's definition. anim.h declares the slots as
    unsigned char (the game's C only clears their first byte), so this file does not include it.
    In DOS the slots are adjacent; here each is its own array, reached through the tables. */
-unsigned char tanim_slot0[12], tanim_slot1[12], tanim_slot2[12];
-unsigned char tanim_slot_end[12] = { 0xFF };
+/* A slot is struct s_animslot, 12 bytes in DOS and 16 here (its script pointer is a host
+   pointer; only the C reads the slots), so each array is 16 bytes: with 12, tileanim_step's stores
+   ran into the next slot and over the list's end mark. */
+#define SLOT 16
+unsigned char tanim_slot0[SLOT], tanim_slot1[SLOT], tanim_slot2[SLOT];
+unsigned char tanim_slot_end[SLOT] = { 0xFF };
 void *tanim_slots[4] = { tanim_slot0, tanim_slot1, tanim_slot2, tanim_slot_end };
-unsigned char wanim_slot0[12], wanim_slot1[12], wanim_slot2[12], wanim_slot3[12];
-unsigned char wanim_slot_end[12] = { 0xFF };
+unsigned char wanim_slot0[SLOT], wanim_slot1[SLOT], wanim_slot2[SLOT], wanim_slot3[SLOT];
+unsigned char wanim_slot_end[SLOT] = { 0xFF };
 void *wanim_slots[5] = { wanim_slot0, wanim_slot1, wanim_slot2, wanim_slot3, wanim_slot_end };
 /* stick 0, then keys: 1 up (48h), 2 down (50h), 4 left (4Bh), 8 right (4Dh), 10h fire (1Ch Enter,
    74h, 39h Space) */

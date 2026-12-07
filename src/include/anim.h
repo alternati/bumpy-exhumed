@@ -18,7 +18,7 @@ void lives_draw(void);
 extern int16 ball_reset_path[30];
 extern int16 unstick_l_path[12];
 extern int16 lift_idle_sprites[22];
-extern struct s_path * ballpaths[5];
+extern struct s_path *ballpaths[64];
 void wall_match_check(void);
 extern int16 unstick_r_path[12];
 extern int16 rest_sprites[33];
