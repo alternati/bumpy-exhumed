@@ -5,6 +5,7 @@
    replay yet. The first link stub the game reaches stops it with its name (port_halt). */
 #include <stdarg.h>
 #include <stdio.h>
+#include <unistd.h>
 #include <stdlib.h>
 #include <string.h>
 #include "portgame.h"
@@ -153,7 +154,7 @@ int main(int argc, char *argv[])
     char exebuf[1024];
     const char *script = NULL;
     int rp_mode = 0, no_audio = 0;
-    const char *wav = NULL;
+    const char *wav = NULL, *rec = NULL, *home = NULL;
 
     memset(&cfg, 0, sizeof cfg); memset(&hooks, 0, sizeof hooks);
     cfg.title = "Bumpy"; cfg.scale = 3; cfg.integer_scale = 1; cfg.aspect = 1;
@@ -167,10 +168,23 @@ int main(int argc, char *argv[])
         else if (!strcmp(argv[i], "--no-audio")) no_audio = 1;
         else if (!strcmp(argv[i], "--audio-wav") && i + 1 < argc) wav = argv[++i];
         else if (!strcmp(argv[i], "--record")) rp_mode = 1;
-        else if (!strcmp(argv[i], "--replay")) rp_mode = 2;
+        else if (!strcmp(argv[i], "--replay")) {    /* --replay: REPLAY.IN in the current directory; --replay FILE (Exhume's replay.py): that file */
+            rp_mode = 2;
+            if (i + 1 < argc && argv[i + 1][0] != '-') rec = argv[++i];
+        }
+        else if (!strcmp(argv[i], "--data") && i + 1 < argc) setenv(PORT_DATA_ENV, argv[++i], 1);   /* the game's folder, as $BUMPY_DATA */
+        else if (!strcmp(argv[i], "--home") && i + 1 < argc) home = argv[++i];                      /* where RECORD.OUT, REPLAY.IN and STATE.OUT go */
         else if (!strcmp(argv[i], "--input-script") && i + 1 < argc) script = argv[++i];
         else if (!strcmp(argv[i], "--shot-after") && i + 1 < argc) cfg.screenshot_after_ms = atol(argv[++i]);
         else { fprintf(stderr, PORT_NAME ": unknown option %s\n", argv[i]); return 2; }
+    }
+    if (home && chdir(home) != 0) { fprintf(stderr, PORT_NAME ": --home %s: no such directory\n", home); return 2; }
+    if (rec) {                  /* a copy as REPLAY.IN, where the replay looks for it */
+        FILE *a = fopen(rec, "rb"), *b = a ? fopen("REPLAY.IN", "wb") : NULL;
+        char buf[65536]; size_t n;
+        if (!b) { fprintf(stderr, PORT_NAME ": --replay %s: cannot copy it to REPLAY.IN\n", rec); return 2; }
+        while ((n = fread(buf, 1, sizeof buf, a)) > 0) fwrite(buf, 1, n, b);
+        fclose(a); fclose(b);
     }
     /* the user's BUMPY.EXE: the translated assembly's code blocks and DGROUP's bytes (x86/dgwin.c);
        --exe, $BUMPY_EXE, else beside the game's folder ($BUMPY_DATA/../BUMPY.EXE) */

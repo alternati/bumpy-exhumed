@@ -1,0 +1,27 @@
+{
+ "format": 1,
+ "session": "speaker",
+ "recording": {
+  "path": "tests/replay/speaker.rec",
+  "sha256": "f042d4928989bfeab1f937546faccddcf6c69cdcead2e5d0629aef6fc10420ab"
+ },
+ "cfg": null,
+ "stage": null,
+ "replay_build": {
+  "exe_sha256": "087302bcbd805f08ec2dfc9437efe74a6bab6b89448cdd127c25b5e17329cdf5"
+ },
+ "dos": {
+  "backend": "dosbox-x",
+  "runs": 2,
+  "identical": true
+ },
+ "digest": "BLAKE2b-64 of each section as DOS and the port are compared (tools/golden.py, canon)",
+ "saves": {},
+ "checkpoints": [
+  {"i":0,"ck":[1,1,4,0],"secs":{"STAT":"13542405640d1dea","SCOR":"3346a0d3f9b3a626","BORD":"5b1ed539599147bb","RAND":"4e842f2f50cc089e","CNTS":"968c1d3141bf86fd","PAL":"7ff2c52f384eeffe","CRTC":"bc4f5e49efaf1796","VGA":"d981f2b25e767de5"},"png":"ck0000.png"},
+  {"i":1,"ck":[1,2,772509,0],"secs":{"STAT":"517ca50dba16ff74","SCOR":"3346a0d3f9b3a626","BORD":"5b1ed539599147bb","RAND":"4e842f2f50cc089e","CNTS":"06948d0d8293bf44","PAL":"cb38ffbd8557abca","CRTC":"bc4f5e49efaf1796","VGA":"615dbfa8da4b5c8e"},"png":"ck0001.png"},
+  {"i":2,"ck":[1,3,1746409,0],"secs":{"STAT":"0a4a0d41de71a626","SCOR":"3346a0d3f9b3a626","BORD":"f0140d84e0b3ace9","RAND":"4e842f2f50cc089e","CNTS":"a17895e205583751","PAL":"191c8d00106a5f65","CRTC":"368e35238e9d4c9b","VGA":"4eec46a29347d525"},"png":"ck0002.png"},
+  {"i":3,"ck":[1,2,2487284,0],"secs":{"STAT":"ad8804460d8dbaa8","SCOR":"3346a0d3f9b3a626","BORD":"f0140d84e0b3ace9","RAND":"c9961c303b9c25a3","CNTS":"48afd5b7cfcd9b06","PAL":"ae540c764bc9ad2c","CRTC":"368e35238e9d4c9b","VGA":"a1cb7551c47c6d87"},"png":"ck0003.png"},
+  {"i":4,"ck":[4,0,5512862,0],"secs":{"STAT":"170383e29403ce6b","SCOR":"3346a0d3f9b3a626","BORD":"f0140d84e0b3ace9","RAND":"c9961c303b9c25a3","CNTS":"cbbcc6457af3bcd5","PAL":"e2abee90a9af998b","CRTC":"bc4f5e49efaf1796","VGA":"0ce7aad18113af08"},"png":"ck0004.png"}
+ ]
+}

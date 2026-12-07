@@ -15,3 +15,6 @@ __pycache__/
 
 # Nuked OPL3, fetched by Exhume tools/setup-sound.sh (LGPL-2.1; never committed)
 /tools/nuked-opl3/
+
+# The goldens are digests (golden.json); the PNGs are the game's screens: not committed
+/tests/replay/golden/*/*.png
