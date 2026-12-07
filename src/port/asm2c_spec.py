@@ -7,7 +7,7 @@ MODULES = [
     ('src/gfx/GFXBLTMP.ASM', 'src/port/x86/gfxbltmp.c', 'GFXBLTMP'),
     ('src/gfx/GFXBLTPM.ASM', 'src/port/x86/gfxbltpm.c', 'GFXBLTPM'),
     ('src/gfx/GFXBLTPP.ASM', 'src/port/x86/gfxbltpp.c', 'GFXBLTPP'),
-    ('src/gfx/SPRITES.ASM', 'src/port/x86/sprites.c', 'SPRITES'),
+    # SPRITES is hand-written C, src/port/sys/sprites.c, sprcga.c, sprblit.c, sprtdy.c (glue in sys/glue.c)
     # SNDMENU is hand-written C, src/port/sys/sndmenu.c (glue in sys/glue.c)
     # JOYKEY is hand-written C, src/port/sys/joykey.c (glue in sys/glue.c)
     # GFXRECT is hand-written C, src/port/sys/gfxrect.c (glue in sys/glue.c)
@@ -22,7 +22,7 @@ MODULES = [
 ]
 MODTAB = 'src/port/x86/modtab.c'
 # target prefix: (EXE paragraph of the segment, C name of its code block or None)
-CODESEGS = {'MUSIC': (0x0000, 'CODE_TEXT'), 'TIMER': (0x0000, 'CODE_TEXT'), 'GFXBLTMM': (0x0AB9, 'CODE_GFX'), 'GFXBLTMP': (0x0AB9, 'CODE_GFX'), 'GFXBLTPM': (0x0AB9, 'CODE_GFX'), 'GFXBLTPP': (0x0AB9, 'CODE_GFX'), 'SPRITES': (0x0CEC, 'CODE_SPRITES'), 'UNPACK': (0x0C28, 'CODE_UNPACK'), 'HUGEPTR': (0x0CDA, None)}
+CODESEGS = {'MUSIC': (0x0000, 'CODE_TEXT'), 'TIMER': (0x0000, 'CODE_TEXT'), 'GFXBLTMM': (0x0AB9, 'CODE_GFX'), 'GFXBLTMP': (0x0AB9, 'CODE_GFX'), 'GFXBLTPM': (0x0AB9, 'CODE_GFX'), 'GFXBLTPP': (0x0AB9, 'CODE_GFX'), 'UNPACK': (0x0C28, 'CODE_UNPACK'), 'HUGEPTR': (0x0CDA, None)}
 # DGROUP is a 64 KB window of the emulated machine in the port (src/port/x86/dgroup.c): the
 # assembly reaches it at its own offsets, and each offset that is a C object of the game goes to
 # that object (docs/PORT.md, M4). So DGROUP needs no override.
