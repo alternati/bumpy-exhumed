@@ -158,6 +158,11 @@ mpu = ["@_menus_mpu", "@_sndplay"]
 # Session 10, the AdLib (F7) and 45 s on the title screen, for its music; then the menu
 titlemusic = ["@_menus_adlib", "w:15000", "s:title", "w:45000", "s:title2", "k:Space", "w:6000", "s:menu", "h:F12,2000", "w:2000"]
 
+# Session 11, EGA (F2 at the video menu; no sound, F5): session 8's steps (title, menu, map,
+# world 1 level 1 with moves, a life lost), for the EGA path no other session takes
+_menus_ega = ["w:10000", "k:F2", "w:5000", "k:F5"]
+ega = ["@_menus_ega", "@_sndplay"]
+
 [asm2c]
 # tools/asm2c.py (docs/PORT.md, M4): the spec and outputs live in src/port, never in Exhume
 spec = "src/port/asm2c_spec.py"
