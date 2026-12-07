@@ -704,7 +704,7 @@ L0163:
     CX = (uint16_t)(CX >> 1);
 L0165: /* fill_logic_patch */
     /* 0165  and	es:[di],ax */
-    /* by hand: and/or/xor es:[di],ax: rect_fill_logic writes the opcode byte (21h, 09h, 31h) at +1 */
+    /* by hand: and/or/xor es:[di],ax: the blit entries write the opcode byte (21h, 09h, 31h) at +1 */
     { uint8_t op_ = CODE_GFX[0x0166]; uint16_t v_ = rw(pES, DI);
       v_ = op_ == 0x21 ? logic16((uint16_t)(v_ & AX)) : op_ == 0x09 ? logic16((uint16_t)(v_ | AX)) : logic16((uint16_t)(v_ ^ AX));
       ww(pES, DI, v_); }

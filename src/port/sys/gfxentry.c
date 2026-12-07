@@ -34,3 +34,16 @@ void text_page_set(int n) { w((uint16_t)n); call(0x9814, 1); }
 void text_window_set(int a, int b, int c, int d) { w((uint16_t)d); w((uint16_t)c); w((uint16_t)b); w((uint16_t)a); call(0x9821, 4); }
 void text_goto(int x, int y) { w((uint16_t)y); w((uint16_t)x); call(0x9837, 2); }
 void vsync_wait(void) { call(0x9864, 0); }
+
+/* BLITSTUB.ASM (0000:93B8): the page blits and SPRITES's entries */
+void blit_page_to_mem(void *d) { p(d); call(0x93B8, 2); }
+void blit_page_to_page(void *d) { p(d); call(0x93C8, 2); }
+void sprite_bank_fixup(void *b) { p(b); call(0x93D8, 2); }
+void blit_desc_draw(void *d) { p(d); call(0x93E2, 2); }
+void rect_show(int a, int b, int c, int d) { w((uint16_t)d); w((uint16_t)c); w((uint16_t)b); w((uint16_t)a); call(0x93F2, 4); }
+void sprite_list_draw(void *l) { p(l); call(0x93FC, 2); }
+void clip_rect_set(int a, int b, int c, int d) { w((uint16_t)d); w((uint16_t)c); w((uint16_t)b); w((uint16_t)a); call(0x9406, 4); }
+void draw_page_set(int n) { w((uint16_t)n); call(0x9410, 1); }
+void sprite_list_prep(void *l) { p(l); call(0x941A, 2); }
+void flip_table_init(void) { call(0x9424, 0); }
+void sprite_draw(void *s) { p(s); call(0x942A, 2); }

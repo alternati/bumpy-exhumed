@@ -1,5 +1,5 @@
 /* dgwin.c: replaces DOS's loading of BUMPY.EXE for the translated assembly (docs/PORT.md,
-   M4): the code blocks (the bytes of segments 0AB9h and 0C28h from the user's EXE, which the
+   M4): the code blocks (the bytes of segments 0, 0AB9h, 0C28h and 0CECh from the user's EXE, which the
    translated modules read as data and patch) and DGROUP as a window (asmrt.h's
    ASM_DGROUP_WINDOW). DGROUP's paragraph maps to asm_dg_base, a 64 KB block that holds nothing;
    each byte the assembly reads or writes there goes to the game's C object at that offset
@@ -14,7 +14,7 @@ void *farmalloc(unsigned long n);   /* mem/parmap.c */
 
 #define DGROUP_SEG ((uint16_t)(PORT_DGROUP_PARA + PORT_LOAD_SEG))
 
-uint8_t CODE_TEXT[0x10000], CODE_GFX[0x10000], CODE_UNPACK[0x10000];
+uint8_t CODE_TEXT[0x10000], CODE_GFX[0x10000], CODE_UNPACK[0x10000], CODE_SPRITES[0x10000];
 uint8_t *asm_dg_base;
 static unsigned char *owner[0x10000];  /* the host byte of each DGROUP offset that is a C object */
 
@@ -23,6 +23,7 @@ uint8_t *bumpy_code_base(uint16_t seg)
     if (seg == (uint16_t)(0x0000 + PORT_LOAD_SEG)) return CODE_TEXT;
     if (seg == (uint16_t)(0x0AB9 + PORT_LOAD_SEG)) return CODE_GFX;
     if (seg == (uint16_t)(0x0C28 + PORT_LOAD_SEG)) return CODE_UNPACK;
+    if (seg == (uint16_t)(0x0CEC + PORT_LOAD_SEG)) return CODE_SPRITES;
     if (seg == DGROUP_SEG) return asm_dg_base;
     return 0;
 }
@@ -61,6 +62,7 @@ int bumpy_asm_init(const char *exe)
         image_copy(d + hdr, n - hdr, 0x0000, CODE_TEXT, 0x10000);
         image_copy(d + hdr, n - hdr, 0x0AB9, CODE_GFX, 0x10000);
         image_copy(d + hdr, n - hdr, 0x0C28, CODE_UNPACK, 0x10000);
+        image_copy(d + hdr, n - hdr, 0x0CEC, CODE_SPRITES, 0x10000);
         image_copy(d + hdr, n - hdr, PORT_DGROUP_PARA, port_dgroup_image, 0x10000);
     }
     free(d);
