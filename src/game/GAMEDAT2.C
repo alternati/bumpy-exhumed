@@ -4,7 +4,7 @@
    bounce, enter, jump) and the frame tables of the tile and wall animations, with the far-pointer tables into them.
    Offers: its tables (anim.h). Needs: nothing. No code (provisional as a file: see map/units.tsv). */
 /* Boundary: NOT PROVED (provisional): the data is in link order, but that it was a file of its own, and where it begins, is our choice. */
-/* Neighbours: uses PATHSTEP (35), SFX (1); used by GAME (15), PATHSTEP (4), BOARDFX (1). */
+/* Neighbours: uses PATHSTEP (35), SFX (1); used by GAME (14), PATHSTEP (4), BOARDFX (1). */
 #include "bumpy.h"
 #include "anim.h"
 #include "blit.h"
