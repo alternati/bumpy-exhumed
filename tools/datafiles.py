@@ -14,6 +14,8 @@ current table, and expands those two cases.
   datafiles.py --log F..  fail if a port log (BUMPY_DISKTRACE=1) opened a file not in the list
 """
 import re, sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import names
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'src/port/sys/datafiles.c')
@@ -30,8 +32,8 @@ def table(src, name):
 
 
 def files():
-    tabs = {'levelfiles': table(read('src/game/STARTUP.C'), 'levelfiles'),
-            'gamefiles': table(read('src/game/GAME.C'), 'gamefiles')}
+    tabs = {names.LEVEL_FILES: table(read('src/game/STARTUP.C'), names.LEVEL_FILES),
+            names.GAME_FILES: table(read('src/game/GAME.C'), names.GAME_FILES)}
     game = read('src/game/GAME.C')
     worlds = int(re.search(r'map_nodes_tab\[(\d+)\]', game).group(1))
     digit = {int(i) for i in re.findall(r'levelfiles\[(\d+)\]\.name\[1\] = world_id', game)}
@@ -54,7 +56,7 @@ def files():
                 sys.exit('datafiles: %s: file_open(%s): not understood' % (p, e))
             for i in idx:
                 n = tabs[cur][i]
-                if cur == 'levelfiles' and i in digit:
+                if cur == names.LEVEL_FILES and i in digit:
                     out |= {n[0] + str(w) + n[2:] for w in range(1, worlds + 1)}
                 else:
                     out.add(n)

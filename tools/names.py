@@ -51,3 +51,5 @@ WALL_FRAME0 = 'wallframe0'             # wall number -> its first animation fram
 TILE_FRAMES = 'frames'                 # the {dy, sprite} pairs of the tile animations
 TILE_FRAME_PTRS = 'animframes'         # frame number -> a pair of TILE_FRAMES
 WALL_FRAME_PTRS = 'wallframes'         # frame number -> a pair of the wall table
+LEVEL_FILES = 'levelfiles'             # The level file table (STARTUP.C; tools/datafiles.py)
+GAME_FILES = 'gamefiles'               # The game file table (GAME.C; tools/datafiles.py)
