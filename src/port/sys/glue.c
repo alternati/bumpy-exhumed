@@ -83,6 +83,9 @@ uint32_t fars_text_line_h_set(void);
 uint32_t fars_text_str_w(void);
 uint32_t fars_vsync_wait(void);
 
+/* sys/sndmenu.c */
+uint32_t sndmenu_sound_menu_far(void);
+
 #define HUGEPTR_SEG 0x0CDA
 const struct asm_glue asm_glues[] = {
     { HUGEPTR_SEG, 0x0000, hugeptr_add,  "_farptr_add_far" },
@@ -152,6 +155,7 @@ const struct asm_glue asm_glues[] = {
     { 0x0000, 0x9847, fars_text_line_h_set, "_text_line_h_set" },
     { 0x0000, 0x9854, fars_text_str_w, "_text_str_w" },
     { 0x0000, 0x9864, fars_vsync_wait, "_vsync_wait" },
+    { 0x102C, 0x0000, sndmenu_sound_menu_far, "_sound_menu_far" },
     { 0, 0, 0, 0 }
 };
 const int asm_nglues = (int)(sizeof asm_glues / sizeof asm_glues[0]) - 1;
