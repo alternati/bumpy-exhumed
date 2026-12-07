@@ -74,13 +74,3 @@ uint32_t hugeptr_sub(void)
     DX = (uint16_t)(seg - paras); AX = off; BX = DX; CX = lo;
     return far_return();
 }
-
-/* The glue table (asmrt.c's asm_glues): where translated code calls hand-written C. */
-#define HUGEPTR_SEG 0x0CDA
-const struct asm_glue asm_glues[] = {
-    { HUGEPTR_SEG, 0x0000, hugeptr_add,  "_farptr_add_far" },
-    { HUGEPTR_SEG, 0x0045, hugeptr_sub,  "_farptr_sub_far" },
-    { HUGEPTR_SEG, 0x0089, hugeptr_norm, "_farptr_norm_far" },
-    { 0, 0, 0, 0 }
-};
-const int asm_nglues = 3;

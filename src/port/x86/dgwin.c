@@ -149,7 +149,7 @@ void bumpy_far_put(uint32_t *field, const void *p)
     f[2] = (unsigned char)seg; f[3] = (unsigned char)(seg >> 8);
 }
 
-/* the glue table (hand-written routines translated code reaches): sys/hugeptr.c */
+/* the glue table (hand-written routines translated code reaches): sys/glue.c */
 
 uint32_t asm_divfault(uint16_t seg, uint16_t ip, unsigned len)
 {
