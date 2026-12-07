@@ -15,12 +15,15 @@ unsigned char password_input(unsigned char row, unsigned char col);
 void wall_open_step(void);
 void num_sprite_draw(uint32 n, unsigned char digits, int x, int y);
 void lives_draw(void);
-extern int16 ball_reset_path[30];
-extern int16 unstick_l_path[12];
+extern unsigned char bsteps_00[84];
+#define ball_reset_path ((int16 *)(bsteps_00 + 24))   /* the last 10 steps of bsteps_00 (one array, as the path reads it) */
+extern unsigned char bsteps_01[78];
+#define unstick_l_path ((int16 *)(bsteps_01 + 54))   /* the last 4 steps of bsteps_01 (one array, as the path reads it) */
 extern int16 lift_idle_sprites[22];
 extern struct s_path *ballpaths[64];
 void wall_match_check(void);
-extern int16 unstick_r_path[12];
+extern unsigned char bsteps_02[78];
+#define unstick_r_path ((int16 *)(bsteps_02 + 54))   /* the last 4 steps of bsteps_02 (one array, as the path reads it) */
 extern int16 rest_sprites[33];
 extern int16 hang_sprites[37];
 extern int16 stuck_r_sprites[11];

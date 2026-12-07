@@ -102,7 +102,6 @@ _ball_path_step	0000:13DF	provisional
 _ball_place	0000:4906	provisional
 _ball_read_tile	0000:236F	provisional
 _ball_reset	0000:31DE	provisional
-_ball_reset_path	DS:1394	provisional
 _ball_rest_wait	0000:2423	provisional
 _ball_restore_bg	0000:19E4	provisional
 _ball_right_26	0000:2261	provisional
@@ -1254,8 +1253,6 @@ _tmp_blk	DS:8888	provisional
 _txt_sprite	DS:8884	provisional
 _unpack_chunks	0000:7B5A	provisional
 _unpack_chunks_far	0C28:0000	provisional
-_unstick_l_path	DS:140C	provisional
-_unstick_r_path	DS:1460	provisional
 _unused00	DS:7318	provisional
 _unused1	DS:75E3	provisional
 _unused10	DS:7376	provisional

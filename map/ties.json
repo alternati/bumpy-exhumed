@@ -140,5 +140,63 @@
     ""
    ]
   ]
+ ],
+ [
+  "game/STEPS.C",
+  "publics",
+  [
+   [
+    "bsteps_00",
+    "anim.h"
+   ],
+   [
+    "bsteps_01",
+    "anim.h"
+   ],
+   [
+    "bsteps_02",
+    "anim.h"
+   ],
+   [
+    "bsteps_03",
+    ""
+   ],
+   [
+    "bsteps_04",
+    ""
+   ],
+   [
+    "bsteps_06",
+    ""
+   ],
+   [
+    "bsteps_07",
+    ""
+   ],
+   [
+    "bsteps_08",
+    ""
+   ],
+   [
+    "bsteps_0A",
+    ""
+   ],
+   [
+    "bsteps_0C",
+    ""
+   ],
+   [
+    "bsteps_0D",
+    ""
+   ],
+   [
+    "bsteps_0E",
+    ""
+   ],
+   [
+    "bsteps_0F",
+    ""
+   ]
+  ]
  ]
 ]

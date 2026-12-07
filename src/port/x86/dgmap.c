@@ -74,13 +74,10 @@ extern unsigned char protect_state_pad[];
 extern unsigned char title_wait_seed[];
 extern unsigned char passwords[];
 extern unsigned char bsteps_00[];
-extern unsigned char ball_reset_path[];
 extern unsigned char bpath_00[];
 extern unsigned char bsteps_01[];
-extern unsigned char unstick_l_path[];
 extern unsigned char bpath_01[];
 extern unsigned char bsteps_02[];
-extern unsigned char unstick_r_path[];
 extern unsigned char bpath_02[];
 extern unsigned char bsteps_03[];
 extern unsigned char bpath_03[];
@@ -798,14 +795,11 @@ const struct dg_entry dg_map[] = {
     { 0x119B, 1, 0, protect_state_pad },
     { 0x119C, 2, 0, title_wait_seed },
     { 0x135C, 32, 0, passwords },
-    { 0x137C, 24, 0, bsteps_00 },
-    { 0x1394, 60, 0, ball_reset_path },
+    { 0x137C, 84, 0, bsteps_00 },
     { 0x13D0, 6, 0, bpath_00 },
-    { 0x13D6, 54, 0, bsteps_01 },
-    { 0x140C, 24, 0, unstick_l_path },
+    { 0x13D6, 78, 0, bsteps_01 },
     { 0x1424, 6, 0, bpath_01 },
-    { 0x142A, 54, 0, bsteps_02 },
-    { 0x1460, 24, 0, unstick_r_path },
+    { 0x142A, 78, 0, bsteps_02 },
     { 0x1478, 6, 0, bpath_02 },
     { 0x147E, 48, 0, bsteps_03 },
     { 0x14AE, 6, 0, bpath_03 },
@@ -1453,7 +1447,7 @@ const struct dg_entry dg_map[] = {
     { 0xA1B8, 2, 0, disk_swap_cb },
     { 0xA1BA, 4, 0, disk_id_buf },
 };
-const int dg_nmap = 723;
+const int dg_nmap = 720;
 
 /* where each assembly module's own DGROUP data starts (its unnamed variables are at fixed
    distances from it, as its .ASM file lays them out) */
