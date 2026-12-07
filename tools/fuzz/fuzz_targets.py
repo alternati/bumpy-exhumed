@@ -145,7 +145,7 @@ def g_timeout_cancel(rng, k): return _near_args(rng, _pick(rng, 0, 4) & 0xFFFF)
 
 # SPRITES keeps its blit variables in its code segment (CODE_SPRITES; a region of the fuzz host,
 # reset before each case and compared, with the jumps its blitters patch)
-_SPRSEG = [((0x0CEC + LOAD) * 16, (0x0CEC + LOAD) * 16 + 0x10000)]
+_SPRSEG = [((0x0CEC + LOAD) * 16, (0x103B + LOAD) * 16)]       # up to DGROUP
 REGIONS += _SPRSEG
 _TREGS = ('eax', 'ebx', 'ecx', 'edx', 'esp', 'ds', 'es', 'esi', 'edi', 'ebp')
 TARGETS += [
@@ -914,10 +914,299 @@ TARGETS += [
       what='_text_glyph_buf_clear: the buffer filled with the background'),
     T('gfxtext_font_glyph_ptr', GFX, 0x14D3, 'near', g_text_glyph_ptr, regs=_TREGS, stack=True,
       what='_font_glyph_ptr: DS:SI = the glyph'),
-    T('gfxtext_putc', GFX, 0x13BC, 'far', g_text_char, port='farmode1', regs=_TREGS, ports=True, stack=True, ignore=_SPRSEG,
+    T('gfxtext_putc', GFX, 0x13BC, 'far', g_text_char, port='farmode1', regs=_TREGS, ports=True, stack=True,
       what='_text_putc_far: a character built, clipped and blitted into page 0 or 1; the pen moved'),
-    T('gfxtext_print', GFX, 0x13EC, 'far', g_text_str, port='farmode1', regs=_TREGS, ports=True, stack=True, ignore=_SPRSEG,
+    T('gfxtext_print', GFX, 0x13EC, 'far', g_text_str, port='farmode1', regs=_TREGS, ports=True, stack=True,
       what='_text_print_far: a string drawn character by character'),
     T('gfxtext_reset', GFX, 0x137B, 'far', g_text_char, port='farmode1', regs=_TREGS, flags=(), stack=True,
       what='_text_reset_far: the defaults through the far entries'),
 ]
+
+
+# ---- SPRITES: the sprite and blit drivers, 0CECh -----------------------------------------
+# Shared set-up for every SPRITES target. The scratch segment holds: a list of far pointers at 0100h, the
+# sprite objects (SPROBJ, 2Ch bytes) from 0200h, image-pointer tables from 0800h, images (each after its
+# 12-byte header, IMGH_*) from 1000h to 6FFFh, a blit descriptor (BLITD) at 0080h, and the two pages at
+# 8000h and A000h (_screen_pages[0] and [1]). SPRITES's own DGROUP variables (_clip_*, _spr_*, _blit_*,
+# _flip_table, _spr_work_buf) and its code block (cs: variables, patched jumps) are compared.
+# The handlers that a far entry calls through a per-mode table: modes 1 and 2 (EGA, VGA) here, modes
+# 0 (CGA) and 3 (Tandy) with their own parts; mode 4 (spr_mode_abort: int 10h, 21h, 20h) is not
+# fuzzed (the DOS side stops at an interrupt), mode 5 is a bare retn.
+SPR = 0x0CEC
+_SPR_LIST, _SPR_OBJS, _SPR_TABS, _SPR_IMGS, _SPR_DESC = 0x0100, 0x0200, 0x0800, 0x1000, 0x0080
+_SPR_PAGE0, _SPR_PAGE1 = 0x8000, 0xA000
+_DG_DRAW_PAGE_PTR, _DG_SPR_WORK_PTR, _DG_SPR_WORK_BUF, _DG_FLIP_TABLE = 0x56DE, 0x56EE, 0x56F0, 0x66F0
+_DG_CLIP = 0x680D          # _clip_left, _clip_x2_or_w, _clip_top, _clip_y2_or_h, _clip_w_or_x2, _clip_h_or_y2
+SPROBJ_SIZE = 0x2C
+_SREGS = ('eax', 'ebx', 'ecx', 'edx', 'esp', 'ds', 'es', 'esi', 'edi', 'ebp')
+
+
+def _spr_mode(n):
+    """_video_mode = n on the DOS side (the port's farmodeN / nearmodeN sets the C object)"""
+    return (DGROUP * 16 + VIDEO_MODE, struct.pack('<H', n))
+
+
+def _spr_pages(rng, page=None):
+    """_screen_pages = the two scratch pages (random bytes), _draw_page_ptr at entry page (0 or 1)"""
+    page = rng.randrange(2) if page is None else page
+    return [(DGROUP * 16 + _SCREEN_PAGES, struct.pack('<HHHH', _SPR_PAGE0, SCRATCH, _SPR_PAGE1, SCRATCH)),
+            (DGROUP * 16 + _DG_DRAW_PAGE_PTR, struct.pack('<HH', _SCREEN_PAGES + 4 * page, DGROUP)),
+            (SCRATCH * 16 + _SPR_PAGE0, bytes(rng.getrandbits(8) for _ in range(0x4000)))]
+
+
+def _spr_clip(rng):
+    """the clip window as ega_clip_rect_set leaves it (bytes and rows), mostly the whole screen"""
+    if rng.randrange(3):
+        l, t, r, b = 0, 0, 319, 199
+    else:
+        l, t = rng.randrange(0, 160), rng.randrange(0, 100)
+        r, b = rng.randrange(l, 320), rng.randrange(t, 200)
+    x0, x2 = (l >> 3) & 0xFFFE, ((r + 1) >> 3) & 0xFFFE
+    return (DGROUP * 16 + _DG_CLIP, struct.pack('<6H', x0, x2, t, b, x2 - x0, b - t)), (l, t, r, b)
+
+
+def _spr_flip_table(rng):
+    """_flip_table as _flip_table_init_far builds it for EGA (bits reversed), or random bytes"""
+    if rng.randrange(4):
+        t = bytes(int('{:08b}'.format(i)[::-1], 2) for i in range(256))
+    else:
+        t = bytes(rng.getrandbits(8) for _ in range(256))
+    return (DGROUP * 16 + _DG_FLIP_TABLE, t)
+
+
+def _spr_image(rng, w, h, packed=False, flags=None, recs=None):
+    """an image's 12-byte header (rec count, flags, origin y, origin x, width, height) and its bytes:
+    plain, 2 * w * h bytes (four plane bytes for each 8-pixel column; w counts half-columns), or packed
+    (a control byte per 8-byte group, (w / 4) * h of them in 8-bit arithmetic, then the bytes present)"""
+    recs = rng.choice((0, 1, 2, 3, 4, rng.getrandbits(16))) if recs is None else recs
+    if flags is None:
+        flags = 0x40 if packed else rng.choice((0, 0, 0, 0x80, rng.getrandbits(8) & 0x3F))
+    hdr = struct.pack('<6H', recs & 0xFFFF, flags, rng.randrange(-8, 24) & 0xFFFF, rng.randrange(-8, 40) & 0xFFFF, w, h)
+    if packed:
+        n = ((w & 0xFF) >> 2) * (h & 0xFF)       # the groups, as unpack_packed counts them (8-bit mul)
+        ctl = bytes(rng.choice((0, 0xFF, rng.getrandbits(8))) for _ in range(n))
+        body = ctl + bytes(rng.getrandbits(8) for _ in range(sum(bin(c).count('1') for c in ctl)))
+    else:
+        body = bytes(rng.getrandbits(8) for _ in range(2 * w * h))
+    pre = bytes(rng.getrandbits(8) for _ in range(18))     # the three-word records lie below the header
+    return pre + hdr, body
+
+
+class _SprMem:
+    """the scratch layout: images placed one after the other, objects and tables in their areas"""
+
+    def __init__(self, rng):
+        self.rng, self.mem, self.img, self.obj, self.tab = rng, [], _SPR_IMGS + 0x20, _SPR_OBJS, _SPR_TABS
+
+    def image(self, w, h, **kw):
+        pre, body = _spr_image(self.rng, w, h, **kw)
+        at = self.img + len(pre)
+        if at + len(body) > 0x7F00: return 0
+        self.mem.append((SCRATCH * 16 + self.img, pre + body))
+        self.img = (at + len(body) + 0x20) & ~0xF
+        return at
+
+    def table(self, ptrs):
+        at = self.tab
+        self.mem.append((SCRATCH * 16 + at, b''.join(struct.pack('<HH', o, s) for o, s in ptrs)))
+        self.tab += 4 * len(ptrs)
+        return at
+
+    def object(self, x, y, img_no, table, flags, image=(0, 0), w=0, h=0, ox=0, oy=0):
+        at = self.obj
+        self.mem.append((SCRATCH * 16 + at, struct.pack('<3HHHBBHHHHHHH', x & 0xFFFF, y & 0xFFFF, img_no, table, SCRATCH,
+                         flags, 0, image[0], image[1], w, h, ox & 0xFFFF, oy & 0xFFFF, 0)
+                         + bytes(self.rng.getrandbits(8) for _ in range(18))))
+        self.obj += SPROBJ_SIZE
+        return at
+
+    def list(self, objs):
+        self.mem.append((SCRATCH * 16 + _SPR_LIST, b''.join(struct.pack('<HH', o, SCRATCH) for o in objs) + b'\0\0\0\0'))
+        return _SPR_LIST
+
+
+def _bp_args(r, mem, *words):
+    """the far entries read their arguments at the caller's [bp+4..]: BP = SP - 100h, the words there"""
+    bp = 0xFE00
+    r['ebp'] = (r['ebp'] & ~0xFFFF) | bp
+    mem.append((STACK * 16 + bp + 4, struct.pack('<%dH' % len(words), *(w & 0xFFFF for w in words))))
+
+
+
+_CS_SPR_VIDEO_MODE_SAVE, _CS_SPR_MODE_BYTE = 0x0DED, 0x320E      # SPRITES's cs: variables
+
+
+def _spr_cs(at, data):
+    return ((SPR + LOAD) * 16 + at, data)
+
+
+def _spr_cs_vars(rng):
+    """the cs: variables a case does not set itself: spr_video_mode_save (the CGA byte order of the
+    flipped unpack if 0) and spr_mode_byte (bit 40h: the other plane order of _ega_blit)"""
+    return [_spr_cs(_CS_SPR_VIDEO_MODE_SAVE, struct.pack('<H', rng.choice((0, 1, 1, 2, 3)))),
+            _spr_cs(_CS_SPR_MODE_BYTE, bytes((rng.getrandbits(8),)))]
+
+
+def _moded(gen, mode):
+    """a generator for one video mode (the port's call kind farmodeN/nearmodeN sets the same)"""
+    def g(rng, k):
+        r, mem = gen(rng, k, mode)
+        return r, mem + [_spr_mode(mode)]
+    g.__doc__ = gen.__doc__
+    return g
+
+
+def g_spr_flip_init(rng, k, mode):
+    """_flip_table_init_far: _flip_table rebuilt (2-bit pairs reversed in mode 0, bits otherwise)"""
+    return base_regs(rng), [_spr_flip_table(rng)]
+
+
+def g_spr_page_set(rng, k):
+    """_draw_page_set_far(page): _draw_page_ptr = &_screen_pages[page], any page word"""
+    r = base_regs(rng); mem = []
+    _bp_args(r, mem, rng.choice((0, 1, 2, 3, rng.getrandbits(16))))
+    return r, mem
+
+
+def g_spr_clip_set(rng, k, mode):
+    """_clip_rect_set_far(left, top, right, bottom): on the screen, or any words"""
+    r = base_regs(rng); mem = []
+    if rng.randrange(4):
+        l, t = rng.randrange(0, 320), rng.randrange(0, 200)
+        _bp_args(r, mem, l, t, rng.randrange(l, 320), rng.randrange(t, 200))
+    else:
+        _bp_args(r, mem, *(rng.getrandbits(16) for _ in range(4)))
+    return r, mem
+
+
+def _spr_objects(rng, m, n, prep):
+    """n sprite objects: for prep, an image table and images to resolve (plain, packed, null; flipped or
+    not); else objects already resolved (image, size and origin set), placed around and across the clip"""
+    objs = []
+    for _ in range(n):
+        w = rng.choice((4, 8, 16, 24, 2 * rng.randrange(1, 25)))
+        h = rng.choice((1, 8, 16, rng.randrange(1, 40)))
+        flags = rng.choice((0x80, 0x80, 0xA0, 0x81, 0xA1, 0, rng.getrandbits(8)))
+        x, y = rng.randrange(-60, 360), rng.randrange(-50, 240)
+        if prep:
+            imgs = []
+            for _ in range(rng.randrange(1, 4)):
+                packed = rng.randrange(3) == 0
+                at = m.image(w if not packed else rng.choice((4, 8, 16)), h if not packed else rng.randrange(1, 12), packed=packed)
+                # no null image: _sprite_list_prep_far reads a null image's header all the same, at
+                # 0000:FFF4h, memory that DOS and the port do not share (the sessions cover it)
+                if at: imgs.append((at, SCRATCH))
+            imgs = imgs or [(_SPR_IMGS, SCRATCH)]
+            tab = m.table(imgs)
+            objs.append(m.object(x, y, rng.randrange(len(imgs)), tab, flags))
+        else:
+            at = m.image(w, h)
+            objs.append(m.object(x, y, rng.getrandbits(16), 0, flags, (at, SCRATCH), w, h,
+                                 rng.randrange(-8, 40), rng.randrange(-8, 24)))
+    return objs
+
+
+def _spr_work_ptr(rng, m):
+    # unpack_packed reads _spr_work_ptr through the object's segment (es:56EEh, the scratch here): an
+    # offset in DGROUP's _spr_work_buf, as the game's objects (in DGROUP) give it
+    m.mem.append((SCRATCH * 16 + _DG_SPR_WORK_PTR, struct.pack('<H', _DG_SPR_WORK_BUF + 2 * rng.randrange(0, 64))))
+
+
+def g_spr_list_prep(rng, k):
+    """_sprite_list_prep_far(list): each object's image resolved, its header copied, packed images
+    unpacked into _spr_work_buf (flipped through _flip_table or not)"""
+    r = base_regs(rng); m = _SprMem(rng)
+    m.list(_spr_objects(rng, m, rng.randrange(0, 4), True))
+    _spr_work_ptr(rng, m)
+    m.mem.append(_spr_flip_table(rng))
+    _bp_args(r, m.mem, _SPR_LIST, SCRATCH)
+    return r, m.mem + _spr_cs_vars(rng)
+
+
+def g_spr_list_draw(rng, k, mode):
+    """_sprite_list_draw_far(list): the page base loaded, each object walked, culled, clipped, blitted"""
+    r = base_regs(rng); m = _SprMem(rng)
+    m.list(_spr_objects(rng, m, rng.randrange(0, 4), False))
+    clip, _ = _spr_clip(rng)
+    _bp_args(r, m.mem, *((0, 0) if rng.randrange(16) == 0 else (_SPR_LIST, SCRATCH)))
+    return r, m.mem + _spr_pages(rng) + [clip] + _spr_cs_vars(rng)
+
+
+def g_spr_draw(rng, k, mode):
+    """_sprite_draw_far(object): one object prepared (its image resolved, unpacked) and drawn"""
+    r = base_regs(rng); m = _SprMem(rng)
+    obj = _spr_objects(rng, m, 1, True)[0]
+    _spr_work_ptr(rng, m)
+    m.mem.append(_spr_flip_table(rng))
+    clip, _ = _spr_clip(rng)
+    _bp_args(r, m.mem, obj, SCRATCH)
+    return r, m.mem + _spr_pages(rng) + [clip] + _spr_cs_vars(rng)
+
+
+def g_spr_bank_fixup(rng, k, mode):
+    """_sprite_bank_fixup_far(bank): a bank at SCRATCH+10h:0000h (in the list area, scratch 0100h) of
+    4-byte big-endian offsets from its segment, ended by 0; each becomes a far pointer (offset + 800h)
+    and its image (header big-endian, any format) is fixed up"""
+    r = base_regs(rng); m = _SprMem(rng)
+    ents = []
+    for _ in range(rng.randrange(0, 4)):
+        w, h = rng.choice((4, 8, 16, 2 * rng.randrange(1, 12))), rng.choice((0, rng.randrange(1, 12)))
+        pre, body = _spr_image(rng, w, h, flags=rng.choice((0, 0, 0x40, 0x80)))
+        pre = pre[:-12] + struct.pack('>6H', *struct.unpack('<6H', pre[-12:]))
+        at = m.img + len(pre)
+        m.mem.append((SCRATCH * 16 + m.img, pre + body))
+        m.img = (at + len(body) + 0x20) & ~0xF
+        ents.append(at - 0x0100 - 0x800)
+    m.mem.append((SCRATCH * 16 + 0x0100, b''.join(struct.pack('>I', e) for e in ents) + bytes(4)))
+    _bp_args(r, m.mem, 0x0000, SCRATCH + 0x10)
+    return r, m.mem
+
+
+def g_spr_blit_desc(rng, k, mode):
+    """_blit_desc_draw_far: DX:AX = a blit descriptor (BLITD) at SCRATCH:0080h; for EGA blit mode 0 (4
+    bytes a column, at most 40 columns: eblt_col_handlers) or 1 (2 bytes a column, at most 27)"""
+    r = base_regs(rng)
+    bm = rng.choice((0, 0, 0, 1))
+    w = rng.choice((0, 1, 2, rng.randrange(0, 41 if bm == 0 else 28)))
+    rows = rng.choice((0, 1, rng.randrange(-2, 30), 0x8001, 0xFFFF))   # (from 8001h, rows - 1 < 0: none; 8000h would be 7FFFh rows, past the port-write log)
+    desc = struct.pack('<10H4B', _SPR_IMGS, SCRATCH, rng.getrandbits(16), rng.getrandbits(16),
+                       _SPR_PAGE0 + rng.randrange(0, 0x1000), SCRATCH, rng.randrange(w, 48),
+                       rng.choice((40, 40, rng.randrange(w, 80))), w, rows & 0xFFFF,
+                       rng.getrandbits(8), bm, rng.randrange(8), rng.getrandbits(8))
+    r['edx'] = SCRATCH; r['eax'] = _SPR_DESC
+    # _blit_desc_draw_far reads _video_mode with DS = the descriptor's segment (DX), not DGROUP: the
+    # mode word is put at the scratch's 541Dh too (the game's descriptors are in DGROUP)
+    return r, [(SCRATCH * 16 + _SPR_DESC, desc), (SCRATCH * 16 + _SPR_IMGS, bytes(rng.getrandbits(8) for _ in range(0x2000)))] \
+        + _spr_pages(rng) + _spr_cs_vars(rng) + [(SCRATCH * 16 + VIDEO_MODE, struct.pack('<H', mode))]
+
+
+def g_spr_no_args(rng, k, mode):
+    """a far entry whose handler does nothing (video mode 5, or rect_show in EGA/VGA): DX = DGROUP, as
+    _blit_desc_draw_far reads _video_mode through DX"""
+    r = base_regs(rng); mem = []
+    r['edx'] = DGROUP
+    _bp_args(r, mem, _SPR_LIST, SCRATCH, 0, 0)
+    return r, mem
+
+
+_SPR_FAR = [  # name, offset, generator, its modes
+    ('flip_table_init', 0x3137, g_spr_flip_init, (0, 1, 2)),
+    ('clip_rect_set', 0x2DA8, g_spr_clip_set, (1, 2)),
+    ('sprite_list_draw', 0x2D6D, g_spr_list_draw, (1, 2)),
+    ('sprite_draw', 0x31B7, g_spr_draw, (1, 2)),
+    ('sprite_bank_fixup', 0x2CED, g_spr_bank_fixup, (1, 2)),
+    ('blit_desc_draw', 0x2D15, g_spr_blit_desc, (1, 2)),
+    ('rect_show', 0x2D43, g_spr_no_args, (1, 2, 5)),
+]
+TARGETS += [
+    T('sprites_draw_page_set', SPR, 0x2DD2, 'far', g_spr_page_set, regs=_SREGS, flags=(), stack=True,
+      what='_draw_page_set_far: _draw_page_ptr'),
+    T('sprites_sprite_list_prep', SPR, 0x2DED, 'far', g_spr_list_prep, regs=_SREGS, flags=(), stack=True,
+      what='_sprite_list_prep_far: the objects resolved, the packed images unpacked'),
+] + [T('sprites_%s_m%d' % (n, md), SPR, off, 'far', _moded(g, md), port='farmode%d' % md, regs=_SREGS,
+       flags=(), stack=True, ports=True, what='%s, video mode %d' % (n, md))
+     for n, off, g, modes in _SPR_FAR for md in modes] + [
+    T('sprites_%s_m5' % n, SPR, off, 'far', _moded(g_spr_no_args, 5), port='farmode5', regs=_SREGS, flags=(), stack=True,
+      what='%s, video mode 5: a bare retn' % n)
+    for n, off in (('sprite_bank_fixup', 0x2CED), ('blit_desc_draw', 0x2D15), ('sprite_list_draw', 0x2D6D),
+                   ('clip_rect_set', 0x2DA8))]

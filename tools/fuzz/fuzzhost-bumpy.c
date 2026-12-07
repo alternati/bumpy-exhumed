@@ -6,6 +6,11 @@
 
 static unsigned char scratch[0x10010], stack[0x10010];
 struct fuzz_region fuzz_regions[] = {
+    /* SPRITES's code block (0CECh), which holds its cs: variables and the jumps its blitters
+       patch: reset before each case and compared, so a patch or a cs: variable written wrong differs.
+       Its 34F0h bytes up to DGROUP only, and before _TEXT, whose 64 KB run over it: a case's memory
+       goes to the first region that holds its address */
+    { "CODE_SPRITES", CODE_SPRITES, (0x0CECu + PORT_LOAD_SEG) * 16u, (0x103Bu - 0x0CECu) * 16u, 0 },   /* DGROUP at 103Bh */
     { "scratch E000", scratch, 0xE000u * 16u, 0x10000, 0 },
     { "stack F000", stack, 0xF000u * 16u, 0x10000, 0 },
     /* DGROUP's own bytes (x86/dgwin.c's port_dgroup_image, what no C object of the port
@@ -14,9 +19,6 @@ struct fuzz_region fuzz_regions[] = {
     /* _TEXT's code block, which SPEAKER's routines write their state into (cs: words): reset
        before each case as the DOS side's memory is, and compared */
     { "_TEXT", CODE_TEXT, PORT_LOAD_SEG * 16u, 0x10000, 0 },
-    /* SPRITES's code block (0CECh), which holds its cs: variables and the jumps its blitters
-       patch: reset before each case and compared, so a patch or a cs: variable written wrong differs */
-    { "CODE_SPRITES", CODE_SPRITES, (0x0CECu + PORT_LOAD_SEG) * 16u, 0x10000, 0 },
 };
 int fuzz_nregions = (int)(sizeof fuzz_regions / sizeof fuzz_regions[0]);
 
