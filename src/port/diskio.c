@@ -32,8 +32,16 @@ void (*disk_swap_cb)();
 unsigned char disk_id_buf[4];
 
 /* the host's O_RDONLY: compat.h redefines the name as Borland's value, 1, which is the host's O_WRONLY
-   (every read returned nothing and the game asked for the other disk) */
+   (every read returned nothing and the game asked for the other disk). On
+   Windows also the host's binary flag (_O_BINARY, 0x8000 in MSVCRT; compat.h takes the name O_BINARY
+   for Borland's): without it the C library reads in text mode, a read stops at the first 1Ah byte
+   and drops CRs, unpack_chunks got 2B1h bytes of a 4626h-byte file, and the wrong length sent
+   HUGEPTR's clear over DGROUP's jump tables (docs/PORT.md, M7). */
+#ifdef _WIN32
+#define HOST_RDONLY _O_BINARY
+#else
 #define HOST_RDONLY 0
+#endif
 
 static int open_name(const char *name)
 {

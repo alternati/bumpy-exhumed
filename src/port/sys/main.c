@@ -77,6 +77,41 @@ void port_game_nulls(unsigned char *ds0, unsigned char *ivt)
 }
 
 int PORT_GAME_MAIN(int argc, char *argv[]);
+
+/* Whether DIR holds NAME (any case: a folder copied from DOS is upper case), and the
+   folder the program is in */
+static int file_exists(const char *dir, const char *name)
+{
+    char p[1200];
+    FILE *f;
+    snprintf(p, sizeof p, "%s/%s", dir, name);
+    if ((f = fopen(p, "rb")) != NULL) { fclose(f); return 1; }
+    return 0;
+}
+
+#ifdef _WIN32   /* kernel32's, declared here: windows.h's mouse_event is also a name of the game's */
+__declspec(dllimport) unsigned long __stdcall GetModuleFileNameA(void *module, char *name, unsigned long size);
+#endif
+static int program_dir(const char *argv0, char *out, size_t n)
+{
+    char *s;
+#ifdef _WIN32
+    unsigned long k = GetModuleFileNameA(NULL, out, (unsigned long)n);
+    (void)argv0;
+    if (k == 0 || k >= n) return -1;
+#else
+    ssize_t k = readlink("/proc/self/exe", out, n - 1);
+    if (k > 0) out[k] = 0;
+    else { if (!argv0 || strlen(argv0) >= n) return -1; strcpy(out, argv0); }
+#endif
+    s = strrchr(out, '/');
+#ifdef _WIN32
+    { char *b = strrchr(out, '\\'); if (!s || (b && b > s)) s = b; }
+#endif
+    if (!s) return -1;
+    *s = 0;
+    return 0;
+}
 void port_key(uint8_t scancode);    /* sys/input.c */
 
 void pit_start(void);            /* the runtime's sys/pit.c: the BIOS clock an input script is timed by */
@@ -194,8 +229,28 @@ int main(int argc, char *argv[])
     }
     /* the user's BUMPY.EXE: the translated assembly's code blocks and DGROUP's bytes (x86/dgwin.c);
        --exe, $BUMPY_EXE, else beside the game's folder ($BUMPY_DATA/../BUMPY.EXE) */
-    if (!exe && getenv(PORT_DATA_ENV)) { snprintf(exebuf, sizeof exebuf, "%s/../BUMPY.EXE", getenv(PORT_DATA_ENV)); exe = exebuf; }
-    if (!exe || bumpy_asm_init(exe) != 0) { fprintf(stderr, PORT_NAME ": cannot read BUMPY.EXE (%s): give --exe PATH\n", exe ? exe : "none"); return 2; }
+    /* Started with no game named (a double-click on Windows): the folder "game" beside
+       the program, holding BUMPY.EXE and its files as they were in DOS */
+    if (!exe && !getenv(PORT_DATA_ENV)) {
+        char dir[1024], gdir[1100];
+        if (program_dir(argv[0], dir, sizeof dir) == 0) {
+            snprintf(gdir, sizeof gdir, "%s/game", dir);
+            if (file_exists(gdir, "BUMPY.EXE")) setenv(PORT_DATA_ENV, gdir, 1);
+        }
+    }
+    /* BUMPY.EXE in the game's folder (as in DOS), else beside it (a folder holding the data apart) */
+    if (!exe && getenv(PORT_DATA_ENV)) {
+        if (file_exists(getenv(PORT_DATA_ENV), "BUMPY.EXE")) snprintf(exebuf, sizeof exebuf, "%s/BUMPY.EXE", getenv(PORT_DATA_ENV));
+        else snprintf(exebuf, sizeof exebuf, "%s/../BUMPY.EXE", getenv(PORT_DATA_ENV));
+        exe = exebuf;
+    }
+    if (!exe || bumpy_asm_init(exe) != 0) {
+        char msg[1400];
+        snprintf(msg, sizeof msg, "Cannot find the game (BUMPY.EXE: %s).\n\nPut the game's files (BUMPY.EXE and the rest of its "
+                 "folder) in a folder named \"game\" beside this program, or start it with --data FOLDER.", exe ? exe : "none");
+        if (cfg.hidden) fprintf(stderr, PORT_NAME ": %s\n", msg); else plat_message(1, "Bumpy", msg);
+        return 2;
+    }
     {   /* host hazard: world_load writes the world's digit into the names of levelfiles,
            which are string literals: writable in DOS, read-only here. The port gives both file
            tables names of their own. */
