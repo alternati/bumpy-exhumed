@@ -7,6 +7,3 @@
 void joy_define(void) { port_stub("joy_define"); }  /* void (char, char *) */
 void joy_init(void) { port_stub("joy_init"); }  /* void (void) */
 void joy_test(void) { port_stub("joy_test"); }  /* char (unsigned char) */
-void kb_install(void) { port_stub("kb_install"); }  /* void (void) */
-void kb_remove(void) { port_stub("kb_remove"); }  /* void (void) */
-void key_down(void) { port_stub("key_down"); }  /* char (unsigned char) */

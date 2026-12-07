@@ -1,13 +1,15 @@
-/* main.c: the port's main and the diagnostics the runtime calls (runtime/port/port.h). Milestone M2
-   of docs/PORT.md: no window, no input, no sound, no replay yet (M3): main runs the game's
-   main (STARTUP.C's, renamed game_main by compat.h) on this thread, and the first link stub the game
-   reaches stops the port with its name (port_halt). -v sets port_trace. */
+/* main.c: the port's main and the diagnostics the runtime calls (runtime/port/port.h). Milestone M3
+   of docs/PORT.md: the platform backend opens the window and runs the game's main
+   (STARTUP.C's, renamed game_main by compat.h) on a thread of its own; the scan-out hook is the
+   runtime's emulated VGA, the key hook fills the key-down table (sys/input.c). No sound and no
+   replay yet. The first link stub the game reaches stops it with its name (port_halt). */
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "portgame.h"
 #include "port.h"
+#include "plat.h"
 
 int port_trace;
 
@@ -33,12 +35,16 @@ void port_fatal(const char *fmt, ...)
     exit(2);
 }
 
-/* M2: the game's thread is this one, so a halt ends the program; exit status 3 says "halted". */
+/* A stub or an unported path: the message, then the game's thread parks and the window stays up
+   with the last screen; with --exit-on-halt (tests) the program ends with status 3 instead. */
+static int exit_on_halt;
+
 void port_halt(const char *why)
 {
     fprintf(stderr, PORT_NAME ": halt: %s\n", why);
     fflush(stderr);
-    exit(3);
+    if (exit_on_halt) plat_game_exit(3);
+    plat_game_park();
 }
 
 void port_on_flip(void)
@@ -67,16 +73,41 @@ void port_game_nulls(unsigned char *ds0, unsigned char *ivt)
 }
 
 int PORT_GAME_MAIN(int argc, char *argv[]);
+void port_key(uint8_t scancode);    /* sys/input.c */
 
-int main(int argc, char *argv[])
+static int game_thread(void *arg)
 {
     char *args[2] = { "BUMPY.EXE", NULL };
-    int i;
 
-    for (i = 1; i < argc; i++)
-        if (!strcmp(argv[i], "-v")) port_trace = 1;
-    fprintf(stderr, PORT_NAME ": M2 build: running the game's main\n");
+    (void)arg;
+    fprintf(stderr, PORT_NAME ": running the game's main\n");
     PORT_GAME_MAIN(1, args);   /* void in the original: its return value is not used (portable.h, GAME_MAIN) */
     fprintf(stderr, PORT_NAME ": the game's main returned\n");
     return 0;
+}
+
+/* Options: -v trace; --hidden no visible window; --exit-on-halt end at a stub (status 3);
+   --exit-after MS; --shot PATH (with --shot-after MS, default 1000): the screen as a PNG. */
+int main(int argc, char *argv[])
+{
+    PlatConfig cfg;
+    PlatHooks hooks;
+    int i;
+
+    memset(&cfg, 0, sizeof cfg); memset(&hooks, 0, sizeof hooks);
+    cfg.title = "Bumpy"; cfg.scale = 3; cfg.integer_scale = 1; cfg.aspect = 1;
+    for (i = 1; i < argc; i++) {
+        if (!strcmp(argv[i], "-v")) port_trace = 1;
+        else if (!strcmp(argv[i], "--hidden")) cfg.hidden = 1;
+        else if (!strcmp(argv[i], "--exit-on-halt")) exit_on_halt = 1;
+        else if (!strcmp(argv[i], "--exit-after") && i + 1 < argc) cfg.exit_after_ms = atol(argv[++i]);
+        else if (!strcmp(argv[i], "--shot") && i + 1 < argc) { cfg.screenshot_path = argv[++i]; if (!cfg.screenshot_after_ms) cfg.screenshot_after_ms = 1000; }
+        else if (!strcmp(argv[i], "--shot-after") && i + 1 < argc) cfg.screenshot_after_ms = atol(argv[++i]);
+        else { fprintf(stderr, PORT_NAME ": unknown option %s\n", argv[i]); return 2; }
+    }
+    vga_window_init();          /* A000:0000 in the paragraph map: the emulated VGA (gfx/vga.c) */
+    vga_set_mode(3);            /* as DOS starts a program: text mode */
+    hooks.scanout = vga_scanout;
+    hooks.key = port_key;
+    return plat_run(&cfg, &hooks, game_thread, NULL);
 }
