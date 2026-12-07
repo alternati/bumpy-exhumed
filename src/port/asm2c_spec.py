@@ -21,10 +21,11 @@ MODULES = [
     # The timer driver and the speaker effects, both in _TEXT
     ('src/sys/TIMER.ASM', 'src/port/x86/timer.c', 'TIMER'),
     ('src/sound/SPEAKER.ASM', 'src/port/x86/speaker.c', 'SPEAKER'),
+    ('src/sound/MUSIC.ASM', 'src/port/x86/music.c', 'MUSIC'),
 ]
 MODTAB = 'src/port/x86/modtab.c'
 # target prefix: (EXE paragraph of the segment, C name of its code block or None)
-CODESEGS = {'TIMER': (0x0000, 'CODE_TEXT'), 'SPEAKER': (0x0000, 'CODE_TEXT'), 'VSYNC': (0x1036, None), 'BLITSTUB': (0x0000, 'CODE_TEXT'), 'GFXBLTMM': (0x0AB9, 'CODE_GFX'), 'GFXBLTMP': (0x0AB9, 'CODE_GFX'), 'GFXBLTPM': (0x0AB9, 'CODE_GFX'), 'GFXBLTPP': (0x0AB9, 'CODE_GFX'), 'SPRITES': (0x0CEC, 'CODE_SPRITES'), 'FARSTUBS': (0x0000, 'CODE_TEXT'), 'SNDMENU': (0x102C, None), 'GFXSTUBS': (0x0000, 'CODE_TEXT'), 'JOYKEY': (0x0000, 'CODE_TEXT'), 'GFXRECT': (0x0AB9, 'CODE_GFX'), 'GFXMODE': (0x0AB9, 'CODE_GFX'), 'GFXTEXT': (0x0AB9, 'CODE_GFX'), 'UNPACK': (0x0C28, 'CODE_UNPACK'), 'HUGEPTR': (0x0CDA, None)}
+CODESEGS = {'MUSIC': (0x0000, 'CODE_TEXT'), 'TIMER': (0x0000, 'CODE_TEXT'), 'SPEAKER': (0x0000, 'CODE_TEXT'), 'VSYNC': (0x1036, None), 'BLITSTUB': (0x0000, 'CODE_TEXT'), 'GFXBLTMM': (0x0AB9, 'CODE_GFX'), 'GFXBLTMP': (0x0AB9, 'CODE_GFX'), 'GFXBLTPM': (0x0AB9, 'CODE_GFX'), 'GFXBLTPP': (0x0AB9, 'CODE_GFX'), 'SPRITES': (0x0CEC, 'CODE_SPRITES'), 'FARSTUBS': (0x0000, 'CODE_TEXT'), 'SNDMENU': (0x102C, None), 'GFXSTUBS': (0x0000, 'CODE_TEXT'), 'JOYKEY': (0x0000, 'CODE_TEXT'), 'GFXRECT': (0x0AB9, 'CODE_GFX'), 'GFXMODE': (0x0AB9, 'CODE_GFX'), 'GFXTEXT': (0x0AB9, 'CODE_GFX'), 'UNPACK': (0x0C28, 'CODE_UNPACK'), 'HUGEPTR': (0x0CDA, None)}
 # DGROUP is a 64 KB window of the emulated machine in the port (src/port/x86/dgroup.c): the
 # assembly reaches it at its own offsets, and each offset that is a C object of the game goes to
 # that object (docs/PORT.md, M4). So DGROUP needs no override.

@@ -182,3 +182,21 @@ TARGETS += [
     T('snd_silence', 0x0000, 0x946E, 'near', g_silence, regs=_SREGS, flags=(), ports=True,
       what='the speaker silenced: the priority and the channel'),
 ]
+
+
+# MUSIC: music_silence dispatches on cs:music_dev_word (0 speaker, 4 MPU-401, 1 AdLib, else
+# nothing) to the device's notes-off routine. Every OUT is compared write for write; IN answers 0 on
+# both sides (the MPU-401 reads ready, the AdLib's delay reads return 0).
+_MUSIC_DEV = LOAD * 16 + 0x85B3
+
+
+def g_music_silence(rng, k):
+    r, mem = _near_args(rng)
+    dev = rng.choice((0, 1, 4, rng.randrange(0, 0x10000)))
+    return r, mem + [(_MUSIC_DEV, struct.pack('<H', dev))]
+
+
+TARGETS += [
+    T('music_silence', 0x0000, 0x85B5, 'near', g_music_silence, regs=_SREGS, flags=(), ports=True,
+      what='the current device silenced: its port writes, write for write'),
+]
