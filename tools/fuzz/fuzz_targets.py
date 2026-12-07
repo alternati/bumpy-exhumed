@@ -469,3 +469,37 @@ TARGETS += [
     T('vsync_wait_mono', VSYNC, 0x0025, 'near', lambda rng, k: (base_regs(rng), []), regs=_VREGS, flags=(), ports=True, stack=True,
       what='the mono retrace wait (3BAh): its reads, read for read, and the registers'),
 ]
+
+
+# Stubs that had no target (BLITSTUB, GFXSTUBS, FARSTUBS), on random stack arguments (g_gfxstub),
+# DS = DGROUP; compared: registers, memory, the stack below SP (the return addresses pushed: a wrong one
+# differs) and the port I/O, read for read. Left without a target, as random arguments make the routine
+# they call crash the fuzz host, wait forever or differ on garbage (they need set-up generators):
+# _blit_page_to_mem, _blit_page_to_page, _sprite_bank_fixup, _blit_desc_draw, _rect_show, _sprite_list_draw,
+# _sprite_list_prep, _sprite_draw, _rect_fill, _unpack_chunks, _gfx_mode_set, _page_flip, _rect_queue_add,
+# _key_test_retf, _kbd_flush_retf, _key_test_far, _kbd_flush_far, _font_set, _text_print, _text_str_w;
+# _sound_menu and _video_menu make BIOS calls, which stop fuzzasm's DOS side.
+TARGETS += [
+    T('blitstub_clip_rect_set', 0x0000, 0x9406, 'near', g_gfxstub, regs=_VREGS, flags=(), ports=True, stack=True,
+      what='_clip_rect_set: the stub (arguments from the stack, the far call and its return address) and what it calls'),
+    T('gfxstubs_palette_store', 0x0000, 0x7B93, 'near', g_gfxstub, regs=_VREGS, flags=(), ports=True, stack=True,
+      what='_palette_store: the stub (arguments from the stack, the far call and its return address) and what it calls'),
+    T('gfxstubs_palette_table_set', 0x0000, 0x7BAD, 'near', g_gfxstub, regs=_VREGS, flags=(), ports=True, stack=True,
+      what='_palette_table_set: the stub (arguments from the stack, the far call and its return address) and what it calls'),
+    T('gfxstubs_screen_pages_init', 0x0000, 0x7BBD, 'near', g_gfxstub, regs=_VREGS, flags=(), ports=True, stack=True,
+      what='_screen_pages_init: the stub (arguments from the stack, the far call and its return address) and what it calls'),
+    T('gfxstubs_palette_apply', 0x0000, 0x7BCA, 'near', g_gfxstub, regs=_VREGS, flags=(), ports=True, stack=True,
+      what='_palette_apply: the stub (arguments from the stack, the far call and its return address) and what it calls'),
+    T('farstubs_text_char_w', 0x0000, 0x97B2, 'near', g_gfxstub, regs=_VREGS, flags=(), ports=True, stack=True,
+      what='_text_char_w: the stub (arguments from the stack, the far call and its return address) and what it calls'),
+    T('farstubs_text_widest_char', 0x0000, 0x97BF, 'near', g_gfxstub, regs=_VREGS, flags=(), ports=True, stack=True,
+      what='_text_widest_char: the stub (arguments from the stack, the far call and its return address) and what it calls'),
+    T('farstubs_text_y_get', 0x0000, 0x97EB, 'near', g_gfxstub, regs=_VREGS, flags=(), ports=True, stack=True,
+      what='_text_y_get: the stub (arguments from the stack, the far call and its return address) and what it calls'),
+    T('farstubs_text_reset', 0x0000, 0x97F1, 'near', g_gfxstub, regs=_VREGS, flags=(), ports=True, stack=True,
+      what='_text_reset: the stub (arguments from the stack, the far call and its return address) and what it calls'),
+    T('farstubs_text_putc', 0x0000, 0x97F7, 'near', g_gfxstub, regs=_VREGS, flags=(), ports=True, stack=True,
+      what='_text_putc: the stub (arguments from the stack, the far call and its return address) and what it calls'),
+    T('farstubs_vsync_wait', 0x0000, 0x9864, 'near', g_gfxstub, regs=_VREGS, flags=(), ports=True, stack=True,
+      what='_vsync_wait: the stub (arguments from the stack, the far call and its return address) and what it calls'),
+]
