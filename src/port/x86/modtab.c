@@ -8,7 +8,6 @@ uint32_t asm_mod_GFXBLTPM(uint16_t entry);
 uint32_t asm_mod_GFXBLTPP(uint16_t entry);
 uint32_t asm_mod_UNPACK(uint16_t entry);
 uint32_t asm_mod_TIMER(uint16_t entry);
-uint32_t asm_mod_MUSIC(uint16_t entry);
 
 const struct asm_module asm_modules[] = {
     { 0x0AB9, 0x07F0, 0x0A9C, asm_mod_GFXBLTMM, "GFXBLTMM.ASM" },
@@ -17,9 +16,8 @@ const struct asm_module asm_modules[] = {
     { 0x0AB9, 0x1060, 0x12A7, asm_mod_GFXBLTPP, "GFXBLTPP.ASM" },
     { 0x0C28, 0x0000, 0x0AD0, asm_mod_UNPACK, "UNPACK.ASM" },
     { 0x0000, 0x7C02, 0x808D, asm_mod_TIMER, "TIMER.ASM" },
-    { 0x0000, 0x80AC, 0x9272, asm_mod_MUSIC, "MUSIC.ASM" },
 };
-const int asm_nmodules = 7;
+const int asm_nmodules = 6;
 
 /* the ranges of the modules that are hand-written C (asm2c.py's HANDWRITTEN) */
 const struct asm_hand asm_hand_ranges[] = {

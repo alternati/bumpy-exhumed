@@ -1,9 +1,10 @@
 /* sndentry.c: the game's C calls into SPEAKER.ASM and MUSIC.ASM (docs/PORT.md, M5; the
-   generated stubs before). The routines are translated by asm2c (x86/speaker.c, x86/music.c): each
+   generated stubs before). The routines are hand-written C reached through glue (sys/speaker.c,
+   sys/music.c, musmpu.c, musadlib.c; asm2c's translation before): each
    call here does what the C's call did, the arguments on the emulated stack right to left (a far
    pointer as its segment, then its offset), a near call into segment 0 with DS = DGROUP, and the
    caller's pop; the result is AX. The channels they start run from the port's timer (sys/timer.c).
-   One implementation: the translation; this file only crosses over. */
+   One implementation: that C; this file only crosses over. */
 #include <stdio.h>
 #include <stdlib.h>
 #include "x86/asmrt.h"
