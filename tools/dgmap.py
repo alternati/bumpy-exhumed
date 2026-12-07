@@ -14,6 +14,12 @@ MAP = os.path.join(root, 'build', 'LINK', 'out', 'BUMPY.MAP')
 OUT = os.path.join(root, 'src', 'port', 'x86', 'dgmap.c')
 
 
+# Assembly modules the port replaces with hand-written C, which has its own initial values:
+# they must not start with the EXE's bytes (ANIMSLOT's two tables are far pointers there and host
+# pointers in sys/animslot.c: 16 DOS bytes over them made board_draw write through a wild pointer).
+PORT_C = {'ANIMSLOT.ASM', 'RANDOM.ASM'}
+
+
 def main(a):
     m = open(MAP, encoding='latin1').read().replace('\r', '')
     segs = []                   # (lo, hi, module) of each module's part of DGROUP
@@ -43,7 +49,7 @@ def main(a):
         span = end - o
         size = min(span, have[n])
         if have[n] < span: short.append(f'{n} ({have[n]} of {span})')
-        rows.append((o, size, n, own[2].upper().endswith('.ASM')))
+        rows.append((o, size, n, own[2].upper().endswith('.ASM') and own[2].upper() not in PORT_C))
     t = ['/* dgmap.c: replaces nothing. DGROUP\'s variables that the port has as C objects, by offset',
          '   (src/port/x86/dgwin.c). Written by tools/dgmap.py from the exact link\'s map and the linked',
          '   port; do not edit by hand. asm: an assembly module owns it, so it starts with the EXE\'s',

@@ -1,3 +1,5 @@
+#include <stdio.h>
+#include <stdlib.h>
 /* gfxentry.c: the game's C calls into GFXSTUBS.ASM's and FARSTUBS.ASM's near wrappers (docs/PORT.md,
    M4). The wrappers are translated by asm2c (x86/gfxstubs.c, x86/farstubs.c) with the far
    routines they call, so each call here does what the C's call did: the arguments on the emulated
@@ -46,7 +48,14 @@ void clip_rect_set(int a, int b, int c, int d) { w((uint16_t)d); w((uint16_t)c);
 void draw_page_set(int n) { w((uint16_t)n); call(0x9410, 1); }
 void sprite_list_prep(void *l) { p(l); call(0x941A, 2); }
 void flip_table_init(void) { call(0x9424, 0); }
-void sprite_draw(void *s) { p(s); call(0x942A, 2); }
+void sprite_draw(void *s)
+{
+    static int dbg = -1;
+    if (dbg < 0) dbg = getenv("BUMPY_SPRDBG") != NULL;
+    if (dbg) { int i; fprintf(stderr, "bumpy: sprite_draw"); for (i = 0; i < 44; i++) fprintf(stderr, " %02X", ((unsigned char *)s)[i]); fprintf(stderr, "\n"); }
+    p(s); call(0x942A, 2);
+    if (dbg) { int i; fprintf(stderr, "bumpy:        after"); for (i = 0; i < 44; i++) fprintf(stderr, " %02X", ((unsigned char *)s)[i]); fprintf(stderr, "\n"); }
+}
 
 /* The two blit wrappers at the head of MUSIC.ASM (0000:80AC, 80BC), a module not translated until
    M5: done here as the wrappers do it, DX:AX = the request, a far call of the blitter's entry

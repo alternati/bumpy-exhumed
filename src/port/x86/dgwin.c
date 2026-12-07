@@ -11,6 +11,7 @@
 #include "x86/asmrt.h"
 #include "dgwin.h"
 void *farmalloc(unsigned long n);   /* mem/parmap.c */
+int dosmem_far(const void *p, uint16_t *seg, uint16_t *off);   /* sys/dosmem.c */
 
 #define DGROUP_SEG ((uint16_t)(PORT_DGROUP_PARA + PORT_LOAD_SEG))
 
@@ -42,11 +43,31 @@ static long dg_watch = -2;
 void asm_dg_write(uint16_t off, uint8_t v)
 {
     if (dg_watch == -2) { const char *e = getenv("BUMPY_DGWATCH"); dg_watch = e ? strtol(e, 0, 16) : -1; }
-    if (off == dg_watch) fprintf(stderr, "bumpy: DGROUP:%04X = %02X (was %02X)\n", off, v, asm_dg_read(off));
+    if (off == dg_watch) fprintf(stderr, "bumpy: DGROUP:%04X = %02X (was %02X) ax=%04X bx=%04X cx=%04X dx=%04X si=%04X di=%04X bp=%04X ds=%04X es=%04X\n", off, v, asm_dg_read(off), AX, BX, CX, DX, SI, DI, BP, asm_ds, asm_es);
     if (owner[off]) *owner[off] = v; else port_dgroup_image[off] = v;
 }
 
-/* a segment's bytes from the EXE's load image (the file after its header), unrelocated */
+/* a segment's bytes from the EXE's load image (the file after its header); bumpy_asm_init then
+   applies the EXE's relocations to them */
+/* The EXE's relocations that fall in a 64 KB block copied from paragraph para: each names a word
+   holding a segment, and DOS adds the load segment to it (`_draw_page_ptr dd
+   _screen_pages` in DGROUP's data had the unrelocated DGROUP). Returns how many. */
+static int image_relocate(const unsigned char *d, unsigned para, uint8_t *dst)
+{
+    unsigned n = d[6] | d[7] << 8, at = d[0x18] | d[0x19] << 8, i;
+    int done = 0;
+    for (i = 0; i < n; i++) {
+        const unsigned char *e = d + at + i * 4;
+        long lin = (long)(e[2] | e[3] << 8) * 16 + (e[0] | e[1] << 8) - (long)para * 16;
+        if (lin >= 0 && lin + 1 < 0x10000) {
+            unsigned v = (dst[lin] | dst[lin + 1] << 8) + PORT_LOAD_SEG;
+            dst[lin] = (uint8_t)v; dst[lin + 1] = (uint8_t)(v >> 8);
+            done++;
+        }
+    }
+    return done;
+}
+
 static void image_copy(const unsigned char *img, long n, unsigned para, uint8_t *dst, long len)
 {
     long at = (long)para * 16, k = n - at < len ? n - at : len;
@@ -72,6 +93,10 @@ int bumpy_asm_init(const char *exe)
         image_copy(d + hdr, n - hdr, 0x0C28, CODE_UNPACK, 0x10000);
         image_copy(d + hdr, n - hdr, 0x0CEC, CODE_SPRITES, 0x10000);
         image_copy(d + hdr, n - hdr, PORT_DGROUP_PARA, port_dgroup_image, 0x10000);
+        k = image_relocate(d, 0x0000, CODE_TEXT) + image_relocate(d, 0x0AB9, CODE_GFX)
+            + image_relocate(d, 0x0C28, CODE_UNPACK) + image_relocate(d, 0x0CEC, CODE_SPRITES);
+        i = image_relocate(d, PORT_DGROUP_PARA, port_dgroup_image);
+        if (getenv("BUMPY_ASMTRACE")) fprintf(stderr, "bumpy: relocations applied: %d in the code blocks, %d in DGROUP\n", k, i);
     }
     free(d);
     asm_dg_base = calloc(1, 0x20010);   /* 64 KB of window and 64 KB a normalised pointer's offset can reach */
@@ -102,6 +127,7 @@ void bumpy_far(const void *p, uint16_t *seg, uint16_t *off)
     if (q >= port_dgroup_image && q < port_dgroup_image + 0x10000) {
         *seg = DGROUP_SEG; *off = (uint16_t)(q - port_dgroup_image); return;
     }
+    if (dosmem_far(p, seg, off)) return;        /* a DOS block: its paragraph, offset from 0 (sys/dosmem.c) */
     *seg = (uint16_t)port_fp_seg(p); *off = (uint16_t)port_fp_off(p);
 }
 
