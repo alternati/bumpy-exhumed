@@ -1,0 +1,1 @@
+/* sys/bltpp.c: GFXBLTPP: GLUE(segment, offset, function, "name"), one line per entry point (sys/glue.c reads it) */

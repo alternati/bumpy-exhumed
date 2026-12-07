@@ -178,13 +178,20 @@ uint32_t sprtdy_blit(void);
 /* sys/sprblit.c */
 uint32_t sprblit_ega_blit(void);
 
-/* one rows file per part (MUSIC's: sys/music.glue, sys/musmpu.glue, sys/musadlib.glue),
+/* one rows file per part (MUSIC's: sys/music.glue, sys/musmpu.glue, sys/musadlib.glue;
+   unpack, timerdrv (TIMER), bltmm, bltpm, bltmp, bltpp (the GFXBLT* modules)),
    each a list of GLUE(segment, offset, function, "name") lines, read twice: the declarations here,
    the rows in the table. A part's author edits only its own file, not this one. */
 #define GLUE(seg, off, fn, name) uint32_t fn(void);
 #include "music.glue"
 #include "musmpu.glue"
 #include "musadlib.glue"
+#include "unpack.glue"
+#include "timerdrv.glue"
+#include "bltmm.glue"
+#include "bltpm.glue"
+#include "bltmp.glue"
+#include "bltpp.glue"
 #undef GLUE
 
 #define HUGEPTR_SEG 0x0CDA
@@ -412,6 +419,12 @@ const struct asm_glue asm_glues[] = {
 #include "music.glue"
 #include "musmpu.glue"
 #include "musadlib.glue"
+#include "unpack.glue"
+#include "timerdrv.glue"
+#include "bltmm.glue"
+#include "bltpm.glue"
+#include "bltmp.glue"
+#include "bltpp.glue"
 #undef GLUE
     { 0, 0, 0, 0 }
 };
