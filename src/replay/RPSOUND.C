@@ -16,7 +16,7 @@
      src/port/sys/portlog.c; tools/portlog.py compares the two).
    Without RPSOUND every rp_ function only calls the game's. */
 /* Boundary: none: not in the original; the replay DOS build's own file. */
-/* Neighbours: uses MUSIC (5), SPEAKER (3), TIMER (3), FARSTUBS (1); used by nothing. */
+/* Neighbours: uses MUSIC (6), SPEAKER (3), TIMER (3), FARSTUBS (1); used by nothing. */
 #ifdef __TURBOC__
 #include <dos.h>
 #include <stdio.h>
