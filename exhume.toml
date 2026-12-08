@@ -62,6 +62,11 @@ bss_layout = "map/bss.tsv"
 ties = "map/ties.json"
 # Generated port files that read the exact link's map and EXE, each by its own --check
 generated = [["port: asmdata.c", "{python} tools/asmdata.py --check"]]
+# After the link, the tree at the header pass's fixed point (Exhume headermove --all --check:
+# the pass tools/rename.py runs after a rename changes nothing, so a rename and its reverse give the
+# tree back) and the port compiling and linking (incremental: a few seconds when nothing changed)
+after = [["header pass: fixed point", "{python} {exhume}/tools/headermove.py --config {config} --all --check"],
+         ["port: compiles and links", "{python} {exhume}/tools/portbuild.py --config {config}"]]
 boot = ["w:10000", "s:menu", "k:F3", "w:5000", "k:F5", "w:15000", "s:title", "k:Space", "w:10000", "s:k1",
         "k:Enter", "w:10000", "s:k2", "k:Space", "w:10000", "s:k3"]
 
