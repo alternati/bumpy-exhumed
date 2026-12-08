@@ -224,6 +224,8 @@ fast = [
     # The four blitters on DOSBox-X's VGA (the recorded reference) and on the port's card;
     # the int 8 targets are in "fuzzing, quick" with every other target
     ["the blitters on the VGA, against DOS", "sh tests/bltvga.sh", "port build"],
+    # Make check from a fresh clone of HEAD, no build/ (an earlier pass's failure)
+    ["make check from a fresh clone", "sh tests/freshclone.sh"],
 ]
 full = [
     ["the gate", "make check"],
