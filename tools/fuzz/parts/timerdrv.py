@@ -328,6 +328,66 @@ def g_timerdrv_chain_old_int8(rng, k):
     return r, mem + [_timerdrv_old_int8(_TD_INT0F)]
 
 
+
+# ---- the int 8 handler with the game's own channel handlers --------------------------------
+# In play the channels hold MUSIC's song_tick (channel 0 of the callers, the song's rate) and spk_tick
+# (100 Hz, the speaker as music device), and SPEAKER's effects' noise_isr, sweep_isr and nsweep_isr
+# (channel 2). Their states come from their own targets' generators (song_tick's song and tracks,
+# spk_tick's channels and note tables, the effects' cs: state), each dropped of its stack words (the
+# handlers take no arguments; the interrupt frame and the trampolines use the stack here).
+_TD_GAME_HANDLERS = (0x864C, 0x9136, 0x95B5, 0x9631, 0x96C4)   # song_tick, spk_tick, noise, sweep, nsweep isr
+
+
+def _timerdrv_handler_state(rng, h, r, mem):
+    gen = {0x864C: g_song_tick, 0x9136: g_spk_tick}.get(h, g_spk_isr)
+    hr, hm = gen(rng, 0)
+    mem += [(a, b) for a, b in hm if not (STACK * 16 <= a < STACK * 16 + 0x10000)]
+    for pt, seq in hr.get('ins', {}).items(): r.setdefault('ins', {}).setdefault(pt, seq)
+
+
+def g_timerdrv_int8_game(rng, k):
+    """the int 8 handler as an interrupt, 1-4 of the six channels due with the game's handlers (each at
+    most once) and the rest with TIMER's or none: each run through the trampoline, the handler, its
+    port writes, and tick_handler_back"""
+    r = base_regs(rng)
+    r['ds'] = rng.choice((DGROUP, SCRATCH)); r['es'] = rng.choice((DGROUP, SCRATCH))
+    r['esp'] = 0xFE00
+    r['flags'] = _timerdrv_flags(rng)
+    mem = _td_tables(rng) + _td_vars(rng)
+    game = rng.sample(_TD_GAME_HANDLERS, rng.randrange(1, 5))
+    chans, due = [], set(rng.sample(range(6), len(game)))
+    gi = iter(game)
+    for i in range(6):
+        if i in due:
+            h = next(gi)
+            rate = rng.choice((500, rng.randrange(1, 500)))
+            acc = rng.randrange(max(0, 500 - rate), 500)
+        else:
+            h = rng.choice((_TD_COUNTERS_TICK, _TD_CHAIN_OLD_INT8))
+            rate = rng.choice((0, rng.randrange(0, 500)))
+            acc = rng.randrange(0, max(1, 500 - rate))
+            if rng.random() < 0.3:      # TIMER's own handlers due too
+                acc = max(0, 500 - rate) if rate else 0
+                rate = rate or 500
+        chans.append(struct.pack('<4H', rate & 0xFFFF, acc & 0xFFFF, _TD_TEXT, h))
+    for h in game: _timerdrv_handler_state(rng, h, r, mem)
+    mem.append(_td_dg(_TD_CHANNELS, b''.join(chans)))
+    mem.append(_td_dg(0x54CC, struct.pack('<HH', _TD_CHANNELS, DGROUP)))
+    mem.append(_timerdrv_old_int8(_TD_INT0F))
+    mem.append(_td_dg(_TD_DEPTH, b'\x00'))
+    slots = b''.join(struct.pack('<4H', 0xFFFF, _td_w(rng), _TD_COUNTERS_TICK, _TD_TEXT) for _ in range(4))
+    mem.append(_td_dg(_TD_TIMEOUTS, slots))
+    return r, mem
+
+
+TARGETS += [
+    # stack=False: song_tick and adlib_write push the flags after a dec or a cmp, PF set in DOS's word and
+    # not in the port's (asm_flags has no PF; no module tests it): 4 of 200 cases differed in that byte
+    # only. The trampolines' stack words are compared by timerdrv_int8.
+    T('timerdrv_int8_game', 0x0000, _TD_INT8, 'int', g_timerdrv_int8_game, regs=_SREGS, ports=True,
+      what='the int 8 handler as an interrupt with the game\'s handlers due: song_tick, spk_tick, SPEAKER\'s isrs'),
+]
+
 TARGETS += [
     T('timerdrv_install', 0x0000, 0x7CDE, 'near', g_timerdrv_install, regs=_SREGS, ports=True, stack=True,
       what='timer_install, not installed: the int 21h get and set vector, the vector table, the PIT'),
