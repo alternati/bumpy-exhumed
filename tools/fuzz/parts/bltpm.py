@@ -12,9 +12,10 @@
 # fuzz host's log of 1,048,576 writes (one row of 65536 words, not two).
 #
 # Memory: the whole scratch segment random bytes (the page, the image, the request at SCRATCH:0100h).
-# Every address a case can reach stays inside E000:0000-FFFFh (_bltpm_walk_ok runs the walk: the page
-# rows 40 bytes apart, the image's planes BP apart, normalised between planes by op 0 only); a walk
-# that wraps its 64 KB segment is fuzzed with the segment E000h only, and no word at offset FFFFh.
+# Every address a case can reach stays in E000:0000 to F000:EFFFh (_bltpm_walk_ok runs the walk: the
+# page rows 40 bytes apart, the image's planes BP apart, normalised between planes by op 0 only), the
+# stack segment's part random too; a walk may wrap its 64 KB from any segment up to EF00h, with no word
+# at offset FFFFh (before, E000:0000-FFFFh and segment E000h only for a wrap).
 # _video_mode: farmodeN as in bltmm.py; modes 0, 3, 4, 5 go to a bare retn. A page number above 1
 # (signed: jg) does nothing; page -1 reads _screen_pages[-1] (DGROUP:5411h), set to a scratch page
 # too. The near targets get DS = DGROUP and the request (the planar routine) or the pointers, the plane
@@ -48,6 +49,17 @@ def _bltpm_scratch(rng):
     return (SCRATCH * 16, rng.randbytes(0x10000))
 
 
+# The fuzz host's scratch and stack segments are one block, as linear memory is, so a
+# walk may run on from the scratch segment into the stack segment, and wrap its 64 KB from any segment
+# in E000h-EF00h; it stays below F000:F000h (_BLTPM_TOP), clear of the case's own stack (SP F000:FE00h)
+_BLTPM_TOP = STACK * 16 + 0xF000
+
+
+def _bltpm_stackseg(rng):
+    """the stack segment's bytes below _BLTPM_TOP, random, which a walk past E000:FFFFh reads"""
+    return (STACK * 16, rng.randbytes(0xF000))
+
+
 def _bltpm_patch_byte(rng):
     """the patched opcode byte as an earlier blit left it (21h as linked)"""
     return ((GFX + LOAD) * 16 + _BLTPM_PATCH, bytes((rng.choice((0x21, 0x09, 0x31)),)))
@@ -62,7 +74,7 @@ def _bltpm_walk_ok(seg, off, plane, stride, w, h, norm, loop):
     `norm`; plane 0 for the page, read again for each plane), _blt_h & 0FFh rows, a first row of
     _blt_w / 2 words, the later ones of (_blt_w & 0FFh) / 2 (0 words: none for `rep movsw`, 65536
     for `loop`), each row's start moving by its bytes - (_blt_w & 0FFh) + stride. True if all lie
-    in E000:0000-FFFFh with no word at FFFFh."""
+    in E000:0000 to F000:EFFFh (_BLTPM_TOP) with no word at a segment's FFFFh."""
     rows = h & 0xFF
     if loop and w == 0:
         return True                                  # jcxz: nothing
@@ -78,10 +90,10 @@ def _bltpm_walk_ok(seg, off, plane, stride, w, h, norm, loop):
             n = (cx >> 1) * 2
             if n == 0 and loop: n = 0x20000
             if n:
-                if s + n > 0x10000:
-                    if seg != SCRATCH or s & 1:
+                if s + n > 0x10000:                  # wraps in its segment: all 64 KB of it in reach
+                    if s & 1 or not (SCRATCH <= seg and seg * 16 + 0x10000 <= _BLTPM_TOP):
                         return False
-                elif not (SCRATCH <= seg and seg * 16 + s + n <= (SCRATCH + 0x1000) * 16):
+                elif not (SCRATCH <= seg and seg * 16 + s + n <= _BLTPM_TOP):
                     return False
             s = (s + n - dh + stride) & 0xFFFF
             cx = dh
@@ -191,7 +203,7 @@ def _bltpm_far_gen(mode):
         req, pages = _bltpm_request(rng, k)
         if rng.random() < 0.08:                      # a page above 1: nothing
             req = struct.pack('<H', rng.choice((2, 3, 0x7FFF, rng.randrange(2, 0x8000)))) + req[2:]
-        return r, [_bltpm_scratch(rng), (SCRATCH * 16 + _BLTPM_REQ, req),
+        return r, [_bltpm_scratch(rng), _bltpm_stackseg(rng), (SCRATCH * 16 + _BLTPM_REQ, req),
                    (DGROUP * 16 + VIDEO_MODE, struct.pack('<H', mode)), _bltpm_patch_byte(rng)] + _bltpm_pages_mem(pages)
     return g
 
@@ -203,7 +215,7 @@ def g_bltpm_planar(rng, k):
     kinds = (1, 0) if rng.random() < 0.6 else (rng.randrange(0, 2), rng.randrange(0, 2))
     req, pages = _bltpm_request(rng, k, kinds)
     r['ds'] = DGROUP; r['es'] = SCRATCH; setw(r, 'di', _BLTPM_REQ)
-    return r, [_bltpm_scratch(rng), (SCRATCH * 16 + _BLTPM_REQ, req), (DGROUP * 16 + _BLTPM_VARS, bytes(kinds)),
+    return r, [_bltpm_scratch(rng), _bltpm_stackseg(rng), (SCRATCH * 16 + _BLTPM_REQ, req), (DGROUP * 16 + _BLTPM_VARS, bytes(kinds)),
                _bltpm_patch_byte(rng)] + _bltpm_pages_mem(pages)
 
 
@@ -245,7 +257,7 @@ def _bltpm_handler_gen(op):
             # offset even (pointers, stride, width: no word at FFFFh)
             r['ds'] = r['es'] = SCRATCH
             r['esi'] &= ~1; r['edi'] &= ~1; dst &= ~1; w &= ~1
-        return r, [_bltpm_scratch(rng), (DGROUP * 16 + 0x5429, struct.pack('<H', dst)),
+        return r, [_bltpm_scratch(rng), _bltpm_stackseg(rng), (DGROUP * 16 + 0x5429, struct.pack('<H', dst)),
                    (DGROUP * 16 + 0x5431, struct.pack('<HH', w, h)), _bltpm_patch_byte(rng)]
     return g
 

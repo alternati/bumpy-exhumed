@@ -265,7 +265,7 @@ def g_unpack_move(rng, k):
         # 64 KB or more: the count's high word is not 0, and the copy comes out short (16 bytes for
         # each 64 KB, kept as the original), so the limit can lie in the next segment (the stack
         # segment's first bytes, far below SP) and the writes stay there
-        off = rng.randrange(0, 0x100) & ~1     # even: no word read across F0000h (two host arrays there)
+        off = rng.randrange(0, 0x100)          # Odd too (a word read across F0000h; the fuzz host's two segments are one block)
         size = 0x10000 + rng.choice((1, 16, 17, rng.randrange(1, 0x400)))
         n = (size + 15) & ~15
         lim = SCRATCH * 16 + off + n + rng.choice((0, 0x10, rng.randrange(0, 0x400)))

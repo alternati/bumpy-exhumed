@@ -2,14 +2,13 @@
 # Run in fuzz_targets.py's namespace (T, base_regs, setw, SCRATCH, STACK, DGROUP, GFX, LOAD, _GFXSEG,
 # VIDEO_MODE, _SCREEN_PAGES, struct ...).
 #
-# Memory: the whole scratch segment random bytes (the images, the request block at SCRATCH:0100h). An
-# image is four planes one after the other, each stride x rows bytes. Every address a case can reach
-# is kept inside the scratch segment, E000:0000-FFFFh (_bltmm_fits runs the blit's address walk): the
-# port's fuzz host has a segment above E000h as a pointer into its scratch array, so a segment E001h+
-# whose offsets run past the array's end would land elsewhere there and in the stack segment in DOS.
-# So a walk that wraps its 64 KB segment (the planes of ops 3-6, which are not normalised, a row past
-# FFFFh) is fuzzed with the segment E000h only, and no word is read or written at offset FFFFh (an odd
-# pointer that wraps faults on the CPU).
+# Memory: the whole scratch segment random bytes (the images, the request block at SCRATCH:0100h), and
+# the stack segment's below F000:F000h. An image is four planes one after the other, each stride x
+# rows bytes. Every address a case can reach is kept in E000:0000 to F000:EFFFh (_bltmm_walk_ok runs
+# the blit's address walk); before, inside E000:0000-FFFFh only, and a walk that wraps its
+# 64 KB segment (the planes of ops 3-6, which are not normalised, a row past FFFFh) with segment E000h
+# only, as the fuzz host's two segments were two arrays (an earlier pass made them one block). No word is
+# read or written at a segment's offset FFFFh (an odd pointer that wraps faults on the CPU).
 # _video_mode: the far entry runs as farmodeN (the port's C object) with N in DGROUP:541Dh on the DOS
 # side too; modes 0, 3, 4, 5 go to a bare retn. The near targets get DS = DGROUP and the request (the
 # planar routine) or the pointers, plane sizes and _blt_* variables as _blt_mm_planar leaves them.
@@ -44,6 +43,17 @@ def _bltmm_scratch(rng):
     return (SCRATCH * 16, rng.randbytes(0x10000))
 
 
+# The fuzz host's scratch and stack segments are one block, as linear memory is, so a
+# walk may run on from the scratch segment into the stack segment, and wrap its 64 KB from any segment
+# in E000h-EF00h; it stays below F000:F000h (_BLTMM_TOP), clear of the case's own stack (SP F000:FE00h)
+_BLTMM_TOP = STACK * 16 + 0xF000
+
+
+def _bltmm_stackseg(rng):
+    """the stack segment's bytes below _BLTMM_TOP, random, which a walk past E000:FFFFh reads"""
+    return (STACK * 16, rng.randbytes(0xF000))
+
+
 def _bltmm_patch_byte(rng):
     """the patched opcode byte as an earlier blit left it (21h as linked)"""
     return ((GFX + LOAD) * 16 + _BLTMM_PATCH, bytes((rng.choice((0x21, 0x09, 0x31)),)))
@@ -53,8 +63,8 @@ def _bltmm_walk_ok(seg, off, plane, stride, w, h, norm, loop):
     """the addresses one image's walk reaches, as the handlers step: four planes (each `plane` on,
     normalised again if `norm`: op 0), _blt_h & 0FFh rows, a first row of _blt_w / 2 words, the later
     ones of (_blt_w & 0FFh) / 2 (0 words: none for `rep movsw`, 65536 for `loop`), each row's start
-    moving by its bytes - (_blt_w & 0FFh) + stride. True if all lie in E000:0000-FFFFh with no word
-    at FFFFh."""
+    moving by its bytes - (_blt_w & 0FFh) + stride. True if all lie in E000:0000 to F000:EFFFh (_BLTMM_TOP) with no word
+    at a segment's FFFFh."""
     rows = h & 0xFF
     if loop and w == 0:
         return True                                  # jcxz: nothing
@@ -70,10 +80,10 @@ def _bltmm_walk_ok(seg, off, plane, stride, w, h, norm, loop):
             n = (cx >> 1) * 2
             if n == 0 and loop: n = 0x20000
             if n:
-                if s + n > 0x10000:
-                    if seg != SCRATCH or s & 1:
+                if s + n > 0x10000:                  # wraps in its segment: all 64 KB of it in reach
+                    if s & 1 or not (SCRATCH <= seg and seg * 16 + 0x10000 <= _BLTMM_TOP):
                         return False
-                elif not (SCRATCH <= seg and seg * 16 + s + n <= (SCRATCH + 0x1000) * 16):
+                elif not (SCRATCH <= seg and seg * 16 + s + n <= _BLTMM_TOP):
                     return False
             s = (s + n - dh + stride) & 0xFFFF
             cx = dh
@@ -173,7 +183,7 @@ def _bltmm_far_gen(mode):
     def g(rng, k):
         r = base_regs(rng)
         setw(r, 'dx', SCRATCH); setw(r, 'ax', _BLTMM_REQ)
-        return r, [_bltmm_scratch(rng), (SCRATCH * 16 + _BLTMM_REQ, _bltmm_request(rng, k)),
+        return r, [_bltmm_scratch(rng), _bltmm_stackseg(rng), (SCRATCH * 16 + _BLTMM_REQ, _bltmm_request(rng, k)),
                    (DGROUP * 16 + VIDEO_MODE, struct.pack('<H', mode)), _bltmm_patch_byte(rng)]
     return g
 
@@ -187,7 +197,7 @@ def g_bltmm_planar(rng, k):
     req = _bltmm_request(rng, k, kinds)
     r['ds'] = DGROUP; r['es'] = SCRATCH; setw(r, 'di', _BLTMM_REQ)
     pages = struct.pack('<HHHH', 0, _BLTMM_PAGE_SEGS[0], 0, _BLTMM_PAGE_SEGS[1])
-    return r, [_bltmm_scratch(rng), (SCRATCH * 16 + _BLTMM_REQ, req), (DGROUP * 16 + _BLTMM_VARS, bytes(kinds)),
+    return r, [_bltmm_scratch(rng), _bltmm_stackseg(rng), (SCRATCH * 16 + _BLTMM_REQ, req), (DGROUP * 16 + _BLTMM_VARS, bytes(kinds)),
                (DGROUP * 16 + _SCREEN_PAGES, pages), _bltmm_patch_byte(rng)]
 
 
@@ -230,7 +240,7 @@ def _bltmm_handler_gen(op):
                 ds = es = SCRATCH; si &= ~1; di &= ~1; sst &= ~1; dst &= ~1; w &= ~1
         r['ds'], r['es'] = ds, es
         setw(r, 'si', si); setw(r, 'di', di); setw(r, 'bp', bp); setw(r, 'bx', bx)
-        return r, [_bltmm_scratch(rng), (DGROUP * 16 + 0x5429, struct.pack('<HH', dst, sst)),
+        return r, [_bltmm_scratch(rng), _bltmm_stackseg(rng), (DGROUP * 16 + 0x5429, struct.pack('<HH', dst, sst)),
                    (DGROUP * 16 + 0x5431, struct.pack('<HH', w, h)), _bltmm_patch_byte(rng),
                    ((GFX + LOAD) * 16 + _BLTMM_MSK_STRIDE, rng.randbytes(2))]
     return g
