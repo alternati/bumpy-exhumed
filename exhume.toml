@@ -202,4 +202,7 @@ full = [
     ["fuzzing, deep", "{python} {exhume}/tools/fuzzasm.py --config {config} --deep", "port build"],
     ["host hazard audits", "sh tests/hostaudit.sh"],
     ["the black box", "sh tests/blackbox.sh", "port build"],
+    # M7's per-routine check: the coverage build, the sessions and the quick
+    # fuzzing (Exhume's coverage.py, about 25 minutes), each glue routine reached or listed
+    ["each routine reached, one implementation (M7)", "sh tests/routinecov.sh"],
 ]
