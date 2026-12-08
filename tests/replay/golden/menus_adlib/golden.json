@@ -1,0 +1,26 @@
+{
+ "format": 1,
+ "session": "menus_adlib",
+ "recording": {
+  "path": "tests/replay/menus_adlib.rec",
+  "sha256": "13272469913594e623b0a331e9ec50253e1f8676a581015c62928a261a15e7a5"
+ },
+ "cfg": null,
+ "stage": null,
+ "replay_build": {
+  "exe_sha256": "ee747832e40bb773f897c3af88349b4f0c863ad8fdb1d2845d7ddaeaa9ecec69"
+ },
+ "dos": {
+  "backend": "dosbox-x",
+  "runs": 2,
+  "identical": true
+ },
+ "digest": "BLAKE2b-64 of each section as DOS and the port are compared (tools/golden.py, canon)",
+ "saves": {},
+ "checkpoints": [
+  {"i":0,"ck":[1,5,2,0],"secs":{"STAT":"be0dd1b8b386cb1e","SCOR":"3346a0d3f9b3a626","BORD":"5b1ed539599147bb","RAND":"4e842f2f50cc089e","CNTS":"a66cc615a0d14dbb","TEXT":"58f2af326fa39046"}},
+  {"i":1,"ck":[1,6,4,0],"secs":{"STAT":"131f6f789e7b1195","SCOR":"3346a0d3f9b3a626","BORD":"5b1ed539599147bb","RAND":"4e842f2f50cc089e","CNTS":"c9048709e776ce1f","TEXT":"74f28e80f5d11c44"}},
+  {"i":2,"ck":[1,1,6,0],"secs":{"STAT":"4bd2644d7d0d73dc","SCOR":"3346a0d3f9b3a626","BORD":"5b1ed539599147bb","RAND":"4e842f2f50cc089e","CNTS":"b02efea88ef76a8d","PAL":"7ff2c52f384eeffe","CRTC":"bc4f5e49efaf1796","VGA":"d981f2b25e767de5"},"png":"ck0002.png"},
+  {"i":3,"ck":[4,0,701300,0],"secs":{"STAT":"4bd2644d7d0d73dc","SCOR":"3346a0d3f9b3a626","BORD":"5b1ed539599147bb","RAND":"4e842f2f50cc089e","CNTS":"a95a7a914a737958","PAL":"7ff2c52f384eeffe","CRTC":"bc4f5e49efaf1796","VGA":"d981f2b25e767de5"},"png":"ck0003.png"}
+ ]
+}

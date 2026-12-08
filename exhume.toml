@@ -175,11 +175,22 @@ ega = ["@_menus_ega", "@_sndplay"]
 # menus with the recorded choice's key down, and both builds dump the text screen after each
 # (checkpoints 5 and 6, section TEXT; src/replay/RPMENU.C)
 menus = ["@_menus", "w:15000", "s:title", "h:F12,2000", "w:2000"]
+# Sessions 13-15, session 12's steps with the menus' other choices, each run in the replays
+# and compared with DOS: EGA (F2) with the PC speaker (F6), VGA (F3) with the AdLib (F7), EGA with the
+# MPU-401 (F8); the title in the chosen mode, with its music on the chosen device
+_menus_ega_spk = ["w:10000", "k:F2", "w:5000", "k:F6"]
+_menus_ega_mpu = ["w:10000", "k:F2", "w:5000", "k:F8"]
+menus_ega_spk = ["@_menus_ega_spk", "w:15000", "s:title", "h:F12,2000", "w:2000"]
+menus_adlib = ["@_menus_adlib", "w:15000", "s:title", "h:F12,2000", "w:2000"]
+menus_ega_mpu = ["@_menus_ega_mpu", "w:15000", "s:title", "h:F12,2000", "w:2000"]
 
 [replay.session_env]
 # The variables a session is recorded and replayed
 # with, in DOS and in the port
 menus = { BUMPY_MENUS = "1" }
+menus_ega_spk = { BUMPY_MENUS = "1" }
+menus_adlib = { BUMPY_MENUS = "1" }
+menus_ega_mpu = { BUMPY_MENUS = "1" }
 
 [asm2c]
 # tools/asm2c.py (docs/PORT.md, M4): the spec and outputs live in src/port, never in Exhume

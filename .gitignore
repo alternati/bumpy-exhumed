@@ -13,6 +13,10 @@ __pycache__/
 # Unpacked from sessions/s7/RECORD.OUT.xz by tools/unpack-sessions.sh
 /sessions/s[789]/RECORD.OUT
 /sessions/s10/RECORD.OUT
+# Sessions 13-15 (the menus' other choices), unpacked from their .xz
+/sessions/s13/RECORD.OUT
+/sessions/s14/RECORD.OUT
+/sessions/s15/RECORD.OUT
 
 # Nuked OPL3, fetched by Exhume tools/setup-sound.sh (LGPL-2.1; never committed)
 /tools/nuked-opl3/
