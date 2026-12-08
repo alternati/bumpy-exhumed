@@ -5,7 +5,14 @@
 #include "asmgame.h"
 #include "x86/dgwin.h"
 
-static unsigned char scratch[0x10010], stack[0x10010];
+/* The scratch and stack segments are one block, E000:0000 to F000:FFFF, as linear memory is in
+   DOS: a write past E000:FFFF lands at F000:0000 on both sides. They were two arrays of 10010h bytes,
+   and a blit_mem_to_mem case (seed 6, case 99) that ran past E000:FFFF wrote into scratch's 16 spare
+   bytes, which no region holds and nothing put back: 600 cases later a MUSIC song case read them
+   where DOS read F000:0000 (9 cases of the quick fuzz differed). */
+static unsigned char scratch_stack[0x20010];
+#define scratch (scratch_stack)
+#define stack (scratch_stack + 0x10000)
 static unsigned char colour_video[0x8000];   /* B800h, where SPRITES's CGA and Tandy rect_show copy */
 struct fuzz_region fuzz_regions[] = {
     /* SPRITES's code block (0CECh), which holds its cs: variables and the jumps its blitters
