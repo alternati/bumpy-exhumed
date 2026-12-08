@@ -27,6 +27,9 @@ struct fuzz_region fuzz_regions[] = {
     /* _TEXT's code block, which SPEAKER's routines write their state into (cs: words): reset
        before each case as the DOS side's memory is, and compared */
     { "_TEXT", CODE_TEXT, PORT_LOAD_SEG * 16u, 0x10000, 0 },
+    /* The interrupt vectors (x86/dgwin.c's SEG0), which int 21h's set and get vector use in
+       the port as in fuzzasm's DOS (its DOS_INTS), and TIMER's int 0Fh restore writes */
+    { "IVT", SEG0, 0, 0x400, 0 },
 };
 int fuzz_nregions = (int)(sizeof fuzz_regions / sizeof fuzz_regions[0]);
 

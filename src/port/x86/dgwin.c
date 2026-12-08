@@ -17,11 +17,17 @@ int dosmem_far(const void *p, uint16_t *seg, uint16_t *off);   /* sys/dosmem.c *
 #define DGROUP_SEG ((uint16_t)(PORT_DGROUP_PARA + PORT_LOAD_SEG))
 
 uint8_t CODE_TEXT[0x10000], CODE_GFX[0x10000], CODE_UNPACK[0x10000], CODE_SPRITES[0x10000];
+/* Segment 0, whose first 400h bytes are the interrupt vectors: int 21h's set and get
+   vector (asm_int) keep them there, as DOS does, and TIMER's int 0Fh restore writes them itself.
+   Nothing raises an interrupt through them in the port (its clock and keyboard are the platform's):
+   they are what the assembly leaves, which the fuzz compares with DOS's (a region at linear 0). */
+uint8_t SEG0[0x10000];
 uint8_t *asm_dg_base;
 static unsigned char *owner[0x10000];  /* the host byte of each DGROUP offset that is a C object */
 
 uint8_t *bumpy_code_base(uint16_t seg)
 {
+    if (seg == 0) return SEG0;
     if (seg == (uint16_t)(0x0000 + PORT_LOAD_SEG)) return CODE_TEXT;
     if (seg == (uint16_t)(0x0AB9 + PORT_LOAD_SEG)) return CODE_GFX;
     if (seg == (uint16_t)(0x0C28 + PORT_LOAD_SEG)) return CODE_UNPACK;
@@ -197,6 +203,12 @@ uint32_t asm_int(uint8_t n)
         for (i = 0; i < 127 && rb(pDS, (uint16_t)(DX + i)) != '$'; i++) { line[i] = (char)rb(pDS, (uint16_t)(DX + i)); textmode_putc((uint8_t)line[i]); }
         line[i] = 0;
         fprintf(stderr, PORT_NAME ": text %u,%u: %s\n", cur_row, cur_col, line);
+        return 0;
+    }
+    if (n == 0x21 && (AH == 0x25 || AH == 0x35)) {   /* Set vector AL to DS:DX; get it in ES:BX */
+        uint16_t v = (uint16_t)(AL * 4);
+        if (AH == 0x25) { ww(SEG0, v, DX); ww(SEG0, (uint16_t)(v + 2), asm_ds); }
+        else { BX = rw(SEG0, v); SET_ES(rw(SEG0, (uint16_t)(v + 2))); }
         return 0;
     }
     if (!said[n]++) port_log("asm: int %02Xh AX=%04X not modelled; skipped\n", n, AX);

@@ -43,6 +43,11 @@ _PACKED = sorted(glob.glob(os.path.join(_DATA, '*.VEC')))
 REGIONS = [(SCRATCH * 16, SCRATCH * 16 + 0x10000), (STACK * 16, STACK * 16 + 0x10000),
            (DGROUP * 16, DGROUP * 16 + 0x10000)]
 _DG = [(DGROUP * 16, DGROUP * 16 + 0x10000)]
+# The interrupt vectors (fuzzhost-bumpy.c's IVT region), and DOS's set and get vector modelled
+# on them on the DOS side as the port's asm_int does (fuzzasm's DOS_INTS): TIMER's install, remove and
+# int 8 replace run to their end on both sides
+REGIONS += [(0, 0x400)]
+DOS_INTS = {(0x21, 0x25), (0x21, 0x35)}
 
 
 def g_unpack(rng, k):

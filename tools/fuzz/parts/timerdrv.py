@@ -5,17 +5,11 @@
 # order, DGROUP (the channel table, the counters, the timeout slots, the driver's variables) and _TEXT's
 # code block (the int 8 handler's cs: save area).
 #
-# What the fuzz host cannot run to the end, on either side, and why (an earlier pass proved sys/timerdrv.c
-# there against the translation, port against port: two fuzz hosts, one built without the glue rows,
-# on the same cases, the stop, registers, flags, regions and port writes compared; and, where the
-# DOS side does end (the int 8 handler with no channel due, tick_handler_back, int0f_handler), against
-# DOS too):
-# - every int 21h (timer_install's path when not installed, timer_remove's when installed,
-#   tick_int8_replace's when installed): Unicorn stops at the interrupt, the port's asm_int skips it;
-# - the int 8 handler, tick_trampoline, tick_handler_back and int0f_handler: they leave by a retf or
-#   an iret whose frame is not the caller's (the interrupt frame, the queued trampolines), which the
-#   runtime does not follow (it stops: "a return with SP ...");
-# - tick_chain_old_int8: pushf + call far, an interrupt call the runtime cannot return from.
+# An earlier pass proved the int 21h paths and the interrupt frames against the translation only (port against
+# port), as neither side could run them to the end. Now they run against DOS (the targets after
+# "the int 21h paths" below): int 21h's set and get vector are modelled on the vector table on both sides
+# (fuzz_targets.py's DOS_INTS, x86/dgwin.c's asm_int), the kind 'int' enters a handler as an interrupt,
+# the runtime counts an iret's flags, and timerdrv.c follows the int 8 chain into its trampolines.
 # Not seen here: the flags a timeout handler is entered with (the cmp's: tick_counters_tick's
 # handlers below set their own before anything reads them).
 _TD_CHANNELS = 0x549C           # 6 channels x 8 bytes: rate, accumulator, handler seg, handler off
@@ -212,6 +206,144 @@ def g_timerdrv_pit_measure(rng, k):
     r['ins'] = {0x40: seq}
     return r, mem
 
+
+
+# ---- the int 21h paths and the interrupt frames, against DOS ----------------------------
+# fuzz_targets.py's DOS_INTS has fuzzasm's DOS side do int 21h's set and get vector on the vector table
+# at linear 0 as DOS does, and the port's asm_int does the same on its SEG0 (both compared: the IVT
+# region); the kind 'int' enters a routine as an interrupt (the flags, then RET_CS:RET_IP), and it ends
+# at RET_CS:RET_IP by its iret or its retf. The flags of these cases are a pushf's own form (bits 12-14,
+# IF; no PF, AF, TF), as the port's asm_flags() gives them, so the words pushf leaves on the stack
+# match; int8_depth is 0 (as between ticks), so the trampoline's inc leaves PF and AF clear, and the
+# installed flag is 1 (the and al,al before tick_int8_replace's pushf: odd parity).
+_TD_INT8 = 0x7C02
+_TD_CHAIN_OLD_INT8 = 0x7E7A
+_TD_COUNTERS_TICK = 0x7E80
+_TD_INT0F = 0x8086
+_TD_DEPTH = 0x54D5
+
+
+def _timerdrv_flags(rng):
+    return 0x7202 | rng.choice((0, 1)) | rng.choice((0, 0x40)) | rng.choice((0, 0x80)) | rng.choice((0, 0x800)) \
+        | (0x400 if rng.random() < 0.1 else 0)
+
+
+def _timerdrv_ivt(rng):
+    """the vectors of int 8 and int 0Fh, and a few others, random"""
+    v = lambda: struct.pack('<HH', _td_w(rng), rng.choice((_TD_TEXT, _td_w(rng))))
+    return [(0x20, v()), (0x3C, v())] + [(rng.randrange(0, 256) * 4, v()) for _ in range(rng.randrange(0, 4))]
+
+
+def _timerdrv_pit_answers(rng):
+    """port 40h's answers for _pit_measure (as g_timerdrv_pit_measure scripts them)"""
+    seq, hi = [], rng.getrandbits(8)
+    for _ in range(rng.choice((0, 1, 25, 26, rng.randrange(0, 60)))):
+        hi = rng.choice(((hi - rng.randrange(0, 3)) & 0xFF, hi, rng.getrandbits(8)))
+        seq += [rng.choice((rng.getrandbits(8), 0, 0xFF)), hi]
+    return seq + [0xFF]                                  # the last answer, repeated, ends the measure
+
+
+def _timerdrv_old_int8(handler):
+    return _td_dg(_TD_OLD_INT8, struct.pack('<HH', handler, _TD_TEXT))
+
+
+def g_timerdrv_install(rng, k):
+    """timer_install, not installed: the divisor measured (port 40h scripted), the channels, counters
+    and slots reset, int 8 and int 0Fh read (35h) and int 8 set (25h) in the vector table"""
+    r, mem = _td_args(rng, *(_td_w(rng) for _ in range(4)))
+    r['flags'] = _timerdrv_flags(rng)
+    r['ins'] = {0x40: _timerdrv_pit_answers(rng)}
+    return r, mem + [_td_installed(rng, False)] + _timerdrv_ivt(rng)
+
+
+def g_timerdrv_remove(rng, k):
+    """timer_remove, installed: the measured divisor back in the PIT, int 8 set back (25h)"""
+    r, mem = _td_args(rng)
+    r['flags'] = _timerdrv_flags(rng)
+    return r, mem + [_td_dg(_TD_INSTALLED, bytes([rng.randrange(1, 256)]))] + _timerdrv_ivt(rng)
+
+
+def g_timerdrv_int8_replace_on(rng, k):
+    """_timer_int8_replace(rate index, far handler) / _tick_int8_replace (AX, DX:CX), installed: int 8
+    set (25h), int 0Fh read (35h) and set to int0f_handler (25h), the PIT at pit_div_by_rate[AX]; the
+    index 0..11 and past the table (TIMER's own DGROUP bytes up to 18)"""
+    idx = rng.choice((0, 1, 5, 11, rng.randrange(0, 12), rng.randrange(0, 12), rng.randrange(12, 19)))
+    r, mem = _td_args(rng, idx, _td_w(rng), rng.choice((_TD_TEXT, _td_w(rng))))
+    _td_reg(r, 'ax', idx); _td_reg(r, 'cx', _td_w(rng)); _td_reg(r, 'dx', rng.choice((_TD_TEXT, _td_w(rng))))
+    r['ds'] = rng.choice((DGROUP, DGROUP, SCRATCH))
+    r['flags'] = _timerdrv_flags(rng)
+    return r, mem + [_td_dg(_TD_INSTALLED, b'\x01')] + _timerdrv_ivt(rng)
+
+
+def g_timerdrv_int8(rng, k):
+    """the int 8 handler as an interrupt: each channel's rate added to its accumulator; the channels
+    that reach 500 queued (0 to 6 of them), each run through the trampoline and tick_handler_back:
+    channel handlers TIMER's own, tick_chain_old_int8 (the old int 8: int0f_handler, an EOI and an
+    iret, as the BIOS's) and tick_counters_tick (the counters, the timeout slots firing their far
+    handlers); then the retf into the interrupted code"""
+    r = base_regs(rng)
+    r['ds'] = rng.choice((DGROUP, SCRATCH, _td_w(rng)))
+    r['es'] = rng.choice((DGROUP, SCRATCH))
+    r['flags'] = _timerdrv_flags(rng)
+    due = rng.choice((0, 1, 2, 6, rng.randrange(0, 7)))
+    chans = []
+    for i in range(6):
+        h = rng.choice((_TD_CHAIN_OLD_INT8, _TD_COUNTERS_TICK))
+        if rng.random() < due / 6:
+            rate = rng.choice((500, rng.randrange(1, 500), 0x7FFF))
+            acc = rng.choice((0, 500 - rate if rate < 500 else 0, rng.randrange(max(0, 500 - rate), 500)))
+        else:
+            rate = rng.choice((0, rng.randrange(0, 500)))
+            acc = rng.randrange(0, max(1, 500 - rate))
+            if rng.random() < 0.2: rate, acc = 0x8000 | rng.getrandbits(14), rng.getrandbits(15)   # a negative sum: not due
+        chans.append(struct.pack('<4H', rate & 0xFFFF, acc & 0xFFFF, _TD_TEXT, h))
+    mem = _td_tables(rng) + _td_vars(rng)
+    mem.append(_td_dg(_TD_CHANNELS, b''.join(chans)))
+    mem.append(_td_dg(0x54CC, struct.pack('<HH', _TD_CHANNELS, DGROUP)))       # _tick_channels_ptr
+    mem.append(_timerdrv_old_int8(_TD_INT0F))
+    mem.append(_td_dg(_TD_DEPTH, b'\x00'))
+    slots = []
+    for _ in range(4):
+        lim = _td_w(rng)
+        cnt = rng.choice((0xFFFF, 0xFFFF, lim, (lim + 1) & 0xFFFF, _td_w(rng)))
+        slots.append(struct.pack('<4H', cnt, lim, rng.choice(_TD_HANDLERS), _TD_TEXT))
+    mem.append(_td_dg(_TD_TIMEOUTS, b''.join(slots)))
+    mem.append(_td_dg(0x683E, struct.pack('<H', rng.choice((0, 0, 1)))))   # _snd_disabled, for noise_isr
+    r['ins'] = {0x61: [rng.getrandbits(8)]}
+    return r, mem
+
+
+def g_timerdrv_int0f(rng, k):
+    """int0f_handler as an interrupt: the EOI and the iret"""
+    r, mem = _td_args(rng)
+    r['flags'] = _timerdrv_flags(rng)
+    return r, mem
+
+
+def g_timerdrv_chain_old_int8(rng, k):
+    """tick_chain_old_int8 (far, as the trampoline calls it): pushf and a far call of the old int 8
+    (int0f_handler: the EOI, the iret takes the flags back), then the retf"""
+    r, mem = _td_args(rng)
+    r['flags'] = _timerdrv_flags(rng)
+    return r, mem + [_timerdrv_old_int8(_TD_INT0F)]
+
+
+TARGETS += [
+    T('timerdrv_install', 0x0000, 0x7CDE, 'near', g_timerdrv_install, regs=_SREGS, ports=True, stack=True,
+      what='timer_install, not installed: the int 21h get and set vector, the vector table, the PIT'),
+    T('timerdrv_remove', 0x0000, 0x7DB9, 'near', g_timerdrv_remove, regs=_SREGS, ports=True, stack=True,
+      what='timer_remove, installed: int 8 set back by int 21h, the PIT, the int 0Fh set-up with no int'),
+    T('timerdrv_int8_replace_on_c', 0x0000, 0x7FDE, 'near', g_timerdrv_int8_replace_on, regs=_SREGS, ports=True, stack=True,
+      what='_timer_int8_replace, installed: int 8 and int 0Fh set, int 0Fh read, the PIT by rate index'),
+    T('timerdrv_int8_replace_on', 0x0000, 0x7FEF, 'near', g_timerdrv_int8_replace_on, regs=_SREGS, ports=True, stack=True,
+      what='_tick_int8_replace, installed (AX, DX:CX)'),
+    T('timerdrv_int8', 0x0000, _TD_INT8, 'int', g_timerdrv_int8, regs=_SREGS, ports=True, stack=True,
+      what='the int 8 handler as an interrupt: 0-6 channels due, each through the trampoline, its handler and tick_handler_back'),
+    T('timerdrv_int0f', 0x0000, _TD_INT0F, 'int', g_timerdrv_int0f, regs=_SREGS, ports=True, stack=True,
+      what='int0f_handler as an interrupt: EOI, iret'),
+    T('timerdrv_chain_old_int8', 0x0000, _TD_CHAIN_OLD_INT8, 'far', g_timerdrv_chain_old_int8, regs=_SREGS, ports=True, stack=True,
+      what='tick_chain_old_int8: pushf, the old int 8 (int0f_handler) called as an interrupt, retf'),
+]
 
 TARGETS += [
     T('timerdrv_install_again', 0x0000, 0x7CDE, 'near', g_timerdrv_installed, regs=_SREGS, ports=True, stack=True,

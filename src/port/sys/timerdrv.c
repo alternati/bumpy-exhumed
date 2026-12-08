@@ -31,12 +31,17 @@
    the call) and of each far call (_TEXT and the IP after it).
 
    The int 21h get/set vector calls are asm_int(0x21) with AH/AL set as the original sets them; the
-   port's asm_int skips them (logged once), so a get leaves ES:BX as they were, as the translation
-   did. cli and sti are nothing: the port's tick runs only between routines (sys/timer.c).
+   port's asm_int keeps the vectors in segment 0 as DOS does (x86/dgwin.c's SEG0, before,
+   it skipped them). cli and sti are nothing: the port's tick runs only between routines
+   (sys/timer.c).
 
-   Control: a retf or iret whose frame is not the caller's (the int 8 handler with channels queued,
-   the trampoline into a handler, tick_handler_back into the next trampoline) is returned as the
-   original's (SP moved, ASM_RETF / ASM_IRET); the runtime, like the translation, does not follow it.
+   Control: the int 8 handler's retf, and tick_handler_back's, into a trampoline it queued
+   are followed (far_return_follow: the trampoline's body called), and the trampoline's retf into the
+   handler is a far call of the handler with tick_handler_back's address as its return, the same
+   words on the stack, then tick_handler_back's body; the last retf, into the interrupted code, is a
+   plain one. So an int 8 with channels due runs to its end in the port, as in DOS (the fuzz's "int"
+   kind, tools/fuzz/parts/timerdrv.py). Before an earlier pass each was returned as the original's retf and
+   the runtime, which ends a call at any return at its depth, stopped there.
    TIMER patches no code: there is no self-patching to keep.
 
    Quirks of the original kept as they are:
@@ -183,6 +188,21 @@ static uint32_t far_return(void)
     return ASM_RETF;
 }
 
+#define FLAG_IF 0x0200u                     /* the interrupt flag in a pushed flags word */
+
+/* The retf of the int 8 handler and of tick_handler_back, followed: into a trampoline the
+   handler queued (a C call of its body: the runtime ends a call at any return at the call's depth,
+   and these return into frames that are not the caller's), or else a plain retf (the interrupted
+   code: the int 8's caller sees its frame gone, flags and all, as fuzzhost's "int" kind takes it) */
+static uint32_t far_return_follow(void)
+{
+    if (rw(pSS, SP) == TICK_TRAMPOLINE && rw(pSS, (uint16_t)(SP + 2)) == TEXT_SEG) {
+        SP = (uint16_t)(SP + 4);
+        return timerdrv_tick_trampoline();
+    }
+    return far_return();
+}
+
 /* a near call to a routine of this file that calls nothing outside it (it always comes back), the
    original's return address on the stack */
 static void near_call(uint32_t (*routine)(void), uint16_t ret)
@@ -269,7 +289,7 @@ uint32_t timerdrv_timer_int8(void)
     push16(AX);                                     /* push ax; popf */
     asm_set_flags(pop16());
     AX = cs_rw(CS_INT8_SAVE_AX);
-    return far_return();
+    return far_return_follow();
 }
 
 /* tick_trampoline (7C87h): takes the handler's far address off the stack, saves the flags and
@@ -277,10 +297,12 @@ uint32_t timerdrv_timer_int8(void)
    handler's address, and retfs into the handler with DS = DGROUP and int8_depth one up. */
 uint32_t timerdrv_tick_trampoline(void)
 {
+    uint32_t c;
+    uint16_t hoff, hseg;
     /* cli */
     cs_ww(CS_INT8_RET_OFF, pop16());
     cs_ww(CS_INT8_RET_SEG, pop16());
-    push16(asm_flags());
+    push16((uint16_t)(asm_flags() & ~FLAG_IF));     /* pushf after the cli: IF clear (the int 8 fuzz) */
     push16(DI);
     push16(SI);
     push16(BP);
@@ -300,7 +322,14 @@ uint32_t timerdrv_tick_trampoline(void)
     SET_DS(AX);
     /* sti */
     wb(pDS, DG_INT8_DEPTH, inc8(rb(pDS, DG_INT8_DEPTH)));
-    return far_return();
+    /* retf into the handler, which returns into tick_handler_back: run here as a far call of the
+       handler with that return address (the same two words, at the same place on the stack), and
+       tick_handler_back's body after it */
+    hoff = pop16();
+    hseg = pop16();
+    SP = (uint16_t)(SP + 4);
+    if ((c = asm_callf(ASM_JMP((uint16_t)(hseg - PORT_LOAD_SEG), hoff), TEXT_SEG, TICK_HANDLER_BACK)) != 0) return c;
+    return timerdrv_tick_handler_back();
 }
 
 /* tick_handler_back (7CB9h): a handler's return; int8_depth one down, what the trampoline saved
@@ -321,7 +350,7 @@ uint32_t timerdrv_tick_handler_back(void)
     DI = pop16();
     asm_set_flags(pop16());
     /* sti */
-    return far_return();
+    return far_return_follow();
 }
 
 /* ---- install, remove ---- */
