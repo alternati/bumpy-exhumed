@@ -19,18 +19,19 @@ $PY $EX/tools/portbuild.py > $T/build.log 2>&1 || { echo "FAIL  portasan: the po
 $PY $EX/tools/portbuild.py --debug --sanitize address,undefined > $T/build-debug.log 2>&1 \
     || { echo "FAIL  portasan: the sanitizer build: $(grep -v warning $T/build-debug.log | tail -1)"; exit 1; }
 R=$(pwd)
-run() {  # run EXE DIR REC (with the session's own environment, tools/session_env.py)
-    mkdir -p $2; cp $3 $2/REPLAY.IN; E=$(python3 tools/session_env.py $(basename $(dirname $3)))
-    (cd $2 && env $E LD_LIBRARY_PATH=$R/build/libs/lib BUMPY_DATA=${BUMPY_DATA:-$HOME/game/data} ASAN_OPTIONS=detect_leaks=0 \
-        UBSAN_OPTIONS=print_stacktrace=1 timeout 550 $1 --hidden --replay --exit-on-halt --exit-after 500000 > run.log 2>&1)
+run() {  # run DIR REC [--debug]: Through Exhume's replay.py (the session's environment, the
+         # game's folder and the port's arguments from exhume.toml; --debug: build/port-debug, the sanitizers')
+    LD_LIBRARY_PATH=$R/build/libs/lib ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=print_stacktrace=1 \
+        $PY $EX/tools/replay.py port $2 $1 $3 --timeout 550 > $1.log 2>&1
 }
 n=0
 sh tools/unpack-sessions.sh || exit 1
 for REC in sessions/*/RECORD.OUT; do
     s=$(basename $(dirname $REC))
-    run $R/build/port/bumpyport $T/$s/plain $REC & run $R/build/port-debug/bumpyport $T/$s/asan $REC; wait
-    k=$(grep -c 'ERROR: AddressSanitizer\|runtime error' $T/$s/asan/run.log)
-    [ "$k" = 0 ] || { echo "FAIL  portasan: $s: $(grep -m1 'ERROR: AddressSanitizer\|runtime error' $T/$s/asan/run.log | cut -c1-200)"; exit 1; }
+    mkdir -p $T/$s; run $T/$s/plain $REC & run $T/$s/asan $REC --debug; wait
+    [ -f $T/$s/asan/STATE.OUT ] || { echo "FAIL  portasan: $s: the sanitizer build's replay left no dump: $(tail -1 $T/$s/asan/port.log)"; exit 1; }
+    k=$(grep -c 'ERROR: AddressSanitizer\|runtime error' $T/$s/asan/port.log)
+    [ "$k" = 0 ] || { echo "FAIL  portasan: $s: $(grep -m1 'ERROR: AddressSanitizer\|runtime error' $T/$s/asan/port.log | cut -c1-200)"; exit 1; }
     o=$($PY $EX/tools/replay.py compare $T/$s/plain $T/$s/asan --same-build 2>&1 | tail -1)
     [ "$o" = identical ] && echo "ok    portasan: $s: no AddressSanitizer or UBSan report, dumps identical with the normal build" \
         || { echo "FAIL  portasan: $s: $o"; exit 1; }
