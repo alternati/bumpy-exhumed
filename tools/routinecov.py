@@ -32,13 +32,6 @@ DOC = os.path.join(ROOT, 'docs', 'ROUTINES.md')
 # Rows that neither the sessions nor the fuzzing reach, each with the reason it is accepted. A row
 # leaves this list when a session or a fuzz target reaches it (the tool then says the entry is stale).
 UNREACHED = {
-    'gfxmode_video_menu_far': 'the start-up video menu (int 10h text mode, BIOS keys): the sessions replay the recorded '
-                              'choice; tests/textmenu.sh checks its screen in the port (Linux and Windows) cell by '
-                              'cell against the text the game prints; the fuzz\'s DOS side stops at BIOS calls',
-    'gfxs_video_menu': 'the stub of _video_menu_far (a far call and retn): reached only through the menu, as above',
-    'sndmenu_sound_menu_far': 'the start-up sound menu (BIOS text and keys): controls/sndmenu.sh checks its screen and '
-                              'each choice (F5-F8) against SNDMENU.ASM\'s code and data; the sessions replay the choice',
-    'fars_sound_menu': 'the stub of _sound_menu_far: reached only through the menu, as above',
     'joykey_kbhit_dos': 'dead in the original: nothing calls it (JOYKEY.ASM, kbhit_dos; no caller in the game or the '
                         'assembly); int 21h 0Bh, which the fuzz\'s DOS side does not model',
     'joykey_dos_getch': 'called only by kbhit_dos (dead, above); int 21h 08h, not modelled by the fuzz\'s DOS side',
