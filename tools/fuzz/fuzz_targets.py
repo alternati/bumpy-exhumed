@@ -74,7 +74,10 @@ TARGETS += [
 # 100h (the source skip word after the record). The blitter patches its own and/or/xor, so its
 # code segment is not compared, nor DGROUP (the _blt_* variables).
 GFX = 0x0AB9
-_GFXSEG = [((GFX + LOAD) * 16, (GFX + LOAD) * 16 + 0x10000)]
+# The segment's code block only (fuzzhost-bumpy.c's CODE_GFX region, up to UNPACK at 0C28h);
+# it was 64 KB, which took in UNPACK, SPRITES and DGROUP from offset 27E0h, so the targets that ignore
+# it did not compare most of DGROUP
+_GFXSEG = [((GFX + LOAD) * 16, (0x0C28 + LOAD) * 16)]
 REGIONS += _GFXSEG
 VIDEO_MODE = 0x541D
 

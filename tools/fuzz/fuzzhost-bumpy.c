@@ -12,6 +12,11 @@ struct fuzz_region fuzz_regions[] = {
        Its 34F0h bytes up to DGROUP only, and before _TEXT, whose 64 KB run over it: a case's memory
        goes to the first region that holds its address */
     { "CODE_SPRITES", CODE_SPRITES, (0x0CECu + PORT_LOAD_SEG) * 16u, (0x103Bu - 0x0CECu) * 16u, 0 },   /* DGROUP at 103Bh */
+    /* Segment 0AB9h's code block (GFXRECT, GFXMODE, GFXTEXT, the four blitters: the opcodes
+       the blitters patch, GFXRECT's and the masked blitter's cs: words), up to UNPACK's paragraph
+       0C28h; before, these addresses fell in the _TEXT region and were compared against CODE_TEXT,
+       so the targets ignored them */
+    { "CODE_GFX", CODE_GFX, (0x0AB9u + PORT_LOAD_SEG) * 16u, (0x0C28u - 0x0AB9u) * 16u, 0 },
     { "scratch E000", scratch, 0xE000u * 16u, 0x10000, 0 },
     { "stack F000", stack, 0xF000u * 16u, 0x10000, 0 },
     { "B800 colour video", colour_video, 0xB800u * 16u, 0x8000, 0 },
