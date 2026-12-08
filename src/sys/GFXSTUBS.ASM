@@ -1,7 +1,7 @@
 ; /* target: GFXSTUBS */
 ; /* opts: /ml */
 ; Boundary: start PROVED (the pad byte at 7B49h); its end at the int 8 handler is CHOSEN by us.
-; Neighbours: uses GFXMODE (10), JOYKEY (2), GFXRECT (1), UNPACK (1); used by STARTUP (7), GAME (5), HISCORE (5), GFXMODE (2), STEPS (1).
+; Neighbours: uses GFXMODE (10), JOYKEY (2), GFXRECT (1), UNPACK (1); used by STARTUP (6), GAME (5), HISCORE (5), GFXMODE (2), RPMENU (1), STEPS (1).
 ; Assembly in the original too (no compiler emits this code); this text is rebuilt from the bytes, the original text is lost.
 ; GFXSTUBS.ASM: C-callable near stubs, in _TEXT, for the far entries of the graphics driver (segment 0AB9h)
 ; and of the unpacker (0C28h): stack arguments loaded into registers, then a far call; and the far

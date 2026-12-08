@@ -20,7 +20,7 @@
    Without BUMPY_MENUS everything is as without it, so the other sessions and their goldens do
    not change. */
 /* Boundary: none: not in the original; the replay builds' own file. */
-/* Neighbours: uses GFXMODE (1), SNDMENU (1), JOYKEY (1); used by STARTUP.C (2, through hookgame.h). */
+/* Neighbours: uses FARSTUBS (1), GFXMODE (1), GFXSTUBS (1), JOYKEY (1), SNDMENU (1); used by STARTUP (2). */
 #include <stdlib.h>
 #include <dos.h>
 #include "bumpy.h"

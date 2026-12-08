@@ -11,7 +11,7 @@
    and the assembly drivers through their C stubs (sys.h, blit.h, input.h, music.h).
    File A of the original: its own _DATA (DS:0090-0639) and _BSS block (74 variables). */
 /* Boundary: PROVED by the bytes: its own _DATA block (DS:0090-0639) and _BSS block (DS:6BBA), after C0C.OBJ. */
-/* Neighbours: uses FARSTUBS (9), GFXSTUBS (7), GLOBALS (7), DISKIO (6), BLITSTUB (5), JOYKEY (4), GAME (3), MEMSTUBS (2), TIMER (2), ANIMSLOT (1), GFXMODE (1), GFXSETUP (1), MOUSE (1), MUSIC (1), SFX (1); used by GAME (26), BALLMOVE (3), HISCORE (2), STEPS (2), BOARDFX (1), GFXSETUP (1). */
+/* Neighbours: uses FARSTUBS (8), GLOBALS (7), DISKIO (6), GFXSTUBS (6), BLITSTUB (5), JOYKEY (4), GAME (3), MEMSTUBS (2), RPMENU (2), TIMER (2), ANIMSLOT (1), GFXMODE (1), GFXSETUP (1), MOUSE (1), MUSIC (1), SFX (1); used by GAME (26), BALLMOVE (3), HISCORE (2), STEPS (2), BOARDFX (1), GFXSETUP (1). */
 #include "bumpy.h"
 #include <stdlib.h>
 #include "anim.h"

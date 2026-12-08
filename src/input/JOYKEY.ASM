@@ -1,7 +1,7 @@
 ; /* target: JOYKEY */
 ; /* opts: /ml */
 ; Boundary: PROVED by the bytes: pad bytes before it (7531h) and after it (7B49h).
-; Neighbours: uses nothing; used by STARTUP (4), BALLMOVE (2), FARSTUBS (2), GAME (2), GFXSTUBS (2), HISCORE (1), STEPS (1).
+; Neighbours: uses nothing; used by STARTUP (4), BALLMOVE (2), FARSTUBS (2), GAME (2), GFXSTUBS (2), HISCORE (1), RPMENU (1), STEPS (1).
 ; Assembly in the original too (no compiler emits this code); this text is rebuilt from the bytes, the original text is lost.
 ; Joystick and keyboard driver: logical joystick tables (DefJoy/TstJoy, French
 ; error messages), game-port reading timed with PIT channel 0, and an int 9
