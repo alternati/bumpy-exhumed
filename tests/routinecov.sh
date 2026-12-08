@@ -18,8 +18,10 @@ if [ "$1" != "--no-cov" ]; then
 fi
 python3 tools/routinecov.py > $T/check.log 2>&1 || { cat $T/check.log; fail "the check"; }
 head -1 $T/check.log
-# the plant: spr_mode_abort taken out of UNREACHED must be refused (kbhit_dos, the plant until
-# then, is fuzzed now and no longer listed)
-python3 tools/routinecov.py --plant sprites_spr_mode_abort > $T/plant.log 2>&1 && fail "the plant (spr_mode_abort out of UNREACHED) passed"
-grep -q "FAIL sprites_spr_mode_abort" $T/plant.log || fail "the plant failed, but not on spr_mode_abort: $(tail -2 $T/plant.log)"
-echo "ok    routinecov: the check passes; the plant is refused"
+# the plant: the list's first entry taken out of UNREACHED must be refused (whichever it is, so
+# that a routine leaving the list does not break the plant, as kbhit_dos's did)
+P=$(python3 -c "import sys; sys.path.insert(0, 'tools'); import routinecov; print(next(iter(routinecov.UNREACHED), ''))")
+[ -n "$P" ] || { head -1 $T/check.log; echo "ok    routinecov: the check passes; nothing is listed, so there is no plant"; exit 0; }
+python3 tools/routinecov.py --plant $P > $T/plant.log 2>&1 && fail "the plant ($P out of UNREACHED) passed"
+grep -q "FAIL $P" $T/plant.log || fail "the plant failed, but not on $P: $(tail -2 $T/plant.log)"
+echo "ok    routinecov: the check passes; the plant ($P out of the list) is refused"
