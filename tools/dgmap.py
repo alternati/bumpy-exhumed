@@ -18,6 +18,10 @@ OUT = os.path.join(root, 'src', 'port', 'x86', 'dgmap.c')
 # they must not start with the EXE's bytes (ANIMSLOT's two tables are far pointers there and host
 # pointers in sys/animslot.c: 16 DOS bytes over them made board_draw write through a wild pointer).
 PORT_C = {'ANIMSLOT.ASM', 'RANDOM.ASM'}
+# The other assembly modules' variables are C objects of x86/asmdata.c (tools/asmdata.py),
+# which has its own table (asm_dg_map); their publics are left out of this one.
+sys.path.insert(0, here)
+from asmdata import MODULES as ASMDATA
 
 
 def main(a):
@@ -44,7 +48,7 @@ def main(a):
         n = pubs[o]
         if n not in have: continue
         own = next((s for s in segs if s[0] <= o < s[1]), None)
-        if not own: continue
+        if not own or own[2].upper() in ASMDATA: continue
         end = min(offs[i + 1] if i + 1 < len(offs) else 0x10000, own[1])
         span = end - o
         size = min(span, have[n])

@@ -3,8 +3,9 @@
    translated modules read as data and patch) and DGROUP as a window (asmrt.h's
    ASM_DGROUP_WINDOW). DGROUP's paragraph maps to asm_dg_base, a 64 KB block that holds nothing;
    each byte the assembly reads or writes there goes to the game's C object at that offset
-   (x86/dgmap.c) or, for the rest, to DGROUP's own bytes (port_dgroup_image, from the EXE). The
-   glue table (no hand-written routines yet) and the divide fault are here too. */
+   (x86/dgmap.c), to the assembly modules' own (x86/asmdata.c) or, for the rest, to
+   DGROUP's own bytes (port_dgroup_image, from the EXE). The glue table and the divide fault are
+   here too. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -106,8 +107,20 @@ int bumpy_asm_init(const char *exe)
         SET_SS(port_fp_seg(stk));
         SP = (uint16_t)((port_fp_off(stk) + 0x2000 - 16) & ~1u);
     }
-    for (i = 0; i < dg_nmap; i++) {
-        const struct dg_entry *e = &dg_map[i];
+    /* The assembly's variables start with asmdata.c's initial values, written from the
+       .ASM sources; each must be the EXE's relocated bytes, as DOS loads them (a generator or a
+       source that has drifted stops here, before the game runs) */
+    for (i = 0; i < asm_dg_nmap; i++) {
+        const struct dg_entry *e = &asm_dg_map[i];
+        for (k = 0; k < e->size; k++)
+            if (e->p[k] != port_dgroup_image[e->off + k]) {
+                fprintf(stderr, "bumpy: x86/asmdata.c's variable at DGROUP:%04Xh differs from the EXE at byte %d "
+                        "(%02X, the EXE %02X): run tools/asmdata.py\n", e->off, k, e->p[k], port_dgroup_image[e->off + k]);
+                return -1;
+            }
+    }
+    for (i = 0; i < dg_nmap + asm_dg_nmap; i++) {
+        const struct dg_entry *e = i < dg_nmap ? &dg_map[i] : &asm_dg_map[i - dg_nmap];
         if (e->asm_owned) memcpy(e->p, port_dgroup_image + e->off, e->size);
         for (k = 0; k < e->size && e->off + k < 0x10000; k++) owner[e->off + k] = e->p + k;
     }
@@ -120,10 +133,12 @@ void bumpy_far(const void *p, uint16_t *seg, uint16_t *off)
 {
     const unsigned char *q = p;
     int i;
-    for (i = 0; i < dg_nmap; i++)
-        if (q >= dg_map[i].p && q < dg_map[i].p + dg_map[i].size) {
-            *seg = DGROUP_SEG; *off = (uint16_t)(dg_map[i].off + (q - dg_map[i].p)); return;
+    for (i = 0; i < dg_nmap + asm_dg_nmap; i++) {
+        const struct dg_entry *e = i < dg_nmap ? &dg_map[i] : &asm_dg_map[i - dg_nmap];
+        if (q >= e->p && q < e->p + e->size) {
+            *seg = DGROUP_SEG; *off = (uint16_t)(e->off + (q - e->p)); return;
         }
+    }
     if (q >= port_dgroup_image && q < port_dgroup_image + 0x10000) {
         *seg = DGROUP_SEG; *off = (uint16_t)(q - port_dgroup_image); return;
     }

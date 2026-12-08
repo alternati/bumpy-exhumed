@@ -502,11 +502,9 @@ extern unsigned char wanim_slots[];
 extern unsigned char joy0_def[];
 extern unsigned char disk_err_installed[];
 extern unsigned char cur_disk_letter[];
-extern unsigned char video_mode[];
 extern unsigned char rnd_value[];
 extern unsigned char rnd_mix_b[];
 extern unsigned char rnd_mix_c[];
-extern unsigned char sound_dev[];
 extern unsigned char f_never_read90[];
 extern unsigned char k_never_read90[];
 extern unsigned char s_never_read90[];
@@ -1224,11 +1222,9 @@ const struct dg_entry dg_map[] = {
     { 0x4CD0, 22, 0, joy0_def },
     { 0x4CE6, 1, 0, disk_err_installed },
     { 0x4CE7, 1, 0, cur_disk_letter },
-    { 0x541D, 2, 1, video_mode },
     { 0x5676, 2, 0, rnd_value },
     { 0x5678, 2, 0, rnd_mix_b },
     { 0x567A, 2, 0, rnd_mix_c },
-    { 0x689C, 2, 1, sound_dev },
     { 0x6BBB, 1, 0, f_never_read90 },
     { 0x6BBC, 2, 0, k_never_read90 },
     { 0x6BBE, 2, 0, s_never_read90 },
@@ -1447,7 +1443,7 @@ const struct dg_entry dg_map[] = {
     { 0xA1B8, 2, 0, disk_swap_cb },
     { 0xA1BA, 4, 0, disk_id_buf },
 };
-const int dg_nmap = 720;
+const int dg_nmap = 718;
 
 /* where each assembly module's own DGROUP data starts (its unnamed variables are at fixed
    distances from it, as its .ASM file lays them out) */

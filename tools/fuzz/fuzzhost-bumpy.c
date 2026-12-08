@@ -3,6 +3,7 @@
    what the port's sys/main.c gives the rest of the port, which fuzzhost replaces. */
 #include <string.h>
 #include "asmgame.h"
+#include "x86/dgwin.h"
 
 static unsigned char scratch[0x10010], stack[0x10010];
 static unsigned char colour_video[0x8000];   /* B800h, where SPRITES's CGA and Tandy rect_show copy */
@@ -28,6 +29,23 @@ struct fuzz_region fuzz_regions[] = {
     { "_TEXT", CODE_TEXT, PORT_LOAD_SEG * 16u, 0x10000, 0 },
 };
 int fuzz_nregions = (int)(sizeof fuzz_regions / sizeof fuzz_regions[0]);
+
+/* The assembly modules' DGROUP variables are C objects (x86/asmdata.c) behind the window,
+   not the DGROUP region's bytes: before each call they take the region's bytes (as the case set
+   them), after it they are copied back, so the region is what the routine left in them and is
+   compared with DOS's memory (fuzzhost.c's FUZZ_BEFORE_CALL and FUZZ_AFTER_CALL) */
+static void asmdata_in(void)
+{
+    int i;
+    for (i = 0; i < asm_dg_nmap; i++) memcpy(asm_dg_map[i].p, port_dgroup_image + asm_dg_map[i].off, asm_dg_map[i].size);
+}
+static void asmdata_out(void)
+{
+    int i;
+    for (i = 0; i < asm_dg_nmap; i++) memcpy(port_dgroup_image + asm_dg_map[i].off, asm_dg_map[i].p, asm_dg_map[i].size);
+}
+#define FUZZ_BEFORE_CALL asmdata_in
+#define FUZZ_AFTER_CALL asmdata_out
 
 /* sys/main.c's */
 int port_load_exe(const char *path) { (void)path; return 0; }
