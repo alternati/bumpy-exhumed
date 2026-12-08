@@ -20,6 +20,7 @@
 #ifdef __TURBOC__
 #include <dos.h>
 #include <stdio.h>
+#include <io.h>
 #include <stdlib.h>
 #include "bumpy.h"
 #include "music.h"
@@ -41,7 +42,8 @@
 
 static int on = -1, installed;
 static unsigned acc;
-static FILE *lf;
+static int lf = -1;            /* a DOS handle, not a FILE: see active() */
+static char line[24];
 #define NLOG 4096
 static unsigned logport[NLOG];
 static unsigned char logval[NLOG];
@@ -72,22 +74,25 @@ static void flush(void)
     int i;
     for (i = 0; i < nlog; i++) {
         unsigned p = logport[i];
-        fprintf(lf, "%s %X %02X\n", p == 0x388 || p == 0x389 ? "adlib" : p == 0x330 || p == 0x331 ? "mpu" : "spk", p, logval[i]);
+        _write(lf, line, sprintf(line, "%s %X %02X\r\n", p == 0x388 || p == 0x389 ? "adlib" : p == 0x330 || p == 0x331 ? "mpu" : "spk", p, logval[i]));
     }
     nlog = 0;
-    if (lost) { fprintf(lf, "lost %X 00\n", lost); lost = 0; }
-    fflush(lf);     /* the replay may end without atexit's functions running */
+    if (lost) { _write(lf, line, sprintf(line, "lost %X 00\r\n", lost)); lost = 0; }
+    /* written through at once: the replay may end without atexit's functions running */
 }
 
-static void endlog(void) { flush(); fclose(lf); }
+static void endlog(void) { flush(); _close(lf); }
 
 static int active(void)
 {
     if (on < 0) {
         on = getenv("RPSOUND") != NULL;
         if (on) {
-            lf = fopen("PORTS.LOG", "w");
-            if (!lf) on = 0;
+            /* A DOS handle and sprintf into a static line, not stdio: fopen's FILE takes a
+               buffer from the heap, and the game leaves none (since RPMENU.C made the
+               image larger, fopen failed with ENOMEM and the log stayed empty) */
+            lf = _creat("PORTS.LOG", 0);
+            if (lf < 0) on = 0;
             else { setvect(1, trap); atexit(endlog); }
         }
     }
