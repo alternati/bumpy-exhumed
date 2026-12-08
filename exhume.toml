@@ -124,7 +124,9 @@ s_pal = "the 0x63-byte header of every .VEC picture, laid over the bytes read"
 # Recordings and dumps stay in build/replay (git-ignored).
 magic = "BUMR"
 exe_name = "BUMPY.EXE"
-data = "~/game/data"
+# BUMPY_DATA as in [run], so that every replay (verify, golden, and the controls that replay
+# through replay.py: portreplay.sh, portasan.sh) finds the game where the user put it
+data = "${BUMPY_DATA:-~/game/data}"
 link = "{python} tools/link.py --mod --config {config}"
 shared_opts = "-mc -G -O"
 hooks = ["KEY_DOWN", "JOY_TEST", "MUSIC_PLAYING", "MUSIC_DETECT", "SND_READ", "CHECKPOINT", "VIDEO_MENU", "SOUND_MENU"]
