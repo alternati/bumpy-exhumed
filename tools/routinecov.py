@@ -34,9 +34,13 @@ DOC = os.path.join(ROOT, 'docs', 'ROUTINES.md')
 UNREACHED = {
     # kbhit_dos and _dos_getch left the list: int 21h 0Bh and 08h are modelled on both sides
     # (standard input, a fuzz case's characters), targets joykey_kbhit_dos and joykey_dos_getch
+    # Both ways in checked: _video_mode is written only by GFXMODE's menu (VMODE_EGA, VMODE_VGA) and,
+    # in a replay, from the recording of that menu; _ega_blit's step is eblt_step_modes[blit mode].step (4 or 2),
+    # and the blit mode is 0 in every live writer (_ega_spr_draw, tdy_spr_draw; their mode-1 entries are dead code;
+    # _page_blit_req's mode byte is never written), so the step is always 4
     'sprites_spr_mode_abort': 'the end of the program (text mode, int 21h 02h, int 20h) on a sprite step the EGA '
                               'blitter does not know, or in video mode 4 (every table\'s fifth entry), which the game never sets: its menu '
-                              'sets 1 (F2) or 2 (F3)',
+                              'sets 1 (F2) or 2 (F3); and every live writer of the blit mode writes 0, whose step is 4',
 }
 
 ROW = re.compile(r'\{\s*(0x[0-9A-Fa-f]+),\s*(0x[0-9A-Fa-f]+),\s*(\w+),\s*"([^"]*)"\s*\}')
