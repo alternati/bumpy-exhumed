@@ -20,4 +20,8 @@
 #define PORT_BLACKBOX 1
 #define BLACKBOX_STAGE "BUMPY-STAGES-NOTHING"
 
+/* The port's side of the replay builds' start-up menus (src/replay/RPMENU.C). */
+void port_key(unsigned char scancode);  /* sys/input.c: a key event, as port 60h gave it */
+unsigned char *textmode_screen(void);   /* sys/textmode.c: B800h's 80 by 25 cells */
+
 #endif

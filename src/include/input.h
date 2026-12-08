@@ -9,6 +9,7 @@ char joy_test(unsigned char);
 void kb_install(void);
 void kb_remove(void);
 char key_down(unsigned char);
+extern char keytab[];  /* JOYKEY.ASM: nonzero while the key is down */
 
 /* MOUSE.ASM */
 void mouse_init(void);

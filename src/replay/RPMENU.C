@@ -22,18 +22,16 @@
 /* Boundary: none: not in the original; the replay builds' own file. */
 /* Neighbours: uses GFXMODE (1), SNDMENU (1), JOYKEY (1); used by STARTUP.C (2, through hookgame.h). */
 #include <stdlib.h>
+#include <dos.h>
 #include "bumpy.h"
 #include "blit.h"
+#include "input.h"
 #include "sys.h"
 
 #ifdef __TURBOC__
-#include <dos.h>
-extern char keytab[];                   /* JOYKEY.ASM: nonzero while the key is down */
 static void menu_key(unsigned char scan, int down) { keytab[scan] = (char)(down ? 1 : 0); }
 unsigned char far *rp_text_screen(void) { return (unsigned char far *)MK_FP(0xB800, 0); }
 #else
-void port_key(unsigned char scancode); /* sys/input.c: a key event, as port 60h gave it */
-unsigned char *textmode_screen(void);   /* sys/textmode.c: B800h's 80 by 25 cells */
 static void menu_key(unsigned char scan, int down) { port_key((unsigned char)(down ? scan : scan | 0x80)); }
 unsigned char *rp_text_screen(void) { return textmode_screen(); }
 #endif
