@@ -381,10 +381,10 @@ def g_timerdrv_int8_game(rng, k):
 
 
 TARGETS += [
-    # stack=False: song_tick and adlib_write push the flags after a dec or a cmp, PF set in DOS's word and
-    # not in the port's (asm_flags has no PF; no module tests it): 4 of 200 cases differed in that byte
-    # only. The trampolines' stack words are compared by timerdrv_int8.
-    T('timerdrv_int8_game', 0x0000, _TD_INT8, 'int', g_timerdrv_int8_game, regs=_SREGS, ports=True,
+    # The stack compared too. song_tick and adlib_write push the flags after a dec or a cmp;
+    # until the runtime kept PF (Exhume asmrt.h) DOS's word had it and the port's did not (4
+    # of 200 cases differed in that byte only), so an earlier pass left the stack out.
+    T('timerdrv_int8_game', 0x0000, _TD_INT8, 'int', g_timerdrv_int8_game, regs=_SREGS, ports=True, stack=True,
       what='the int 8 handler as an interrupt with the game\'s handlers due: song_tick, spk_tick, SPEAKER\'s isrs'),
 ]
 
