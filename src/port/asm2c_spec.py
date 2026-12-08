@@ -3,7 +3,7 @@ the port translates, in segment order. An earlier pass starts with the computati
 
 MODULES = [
     # VSYNC is hand-written C, src/port/sys/vsync.c (glue in sys/glue.c)
-    ('src/gfx/GFXBLTMM.ASM', 'src/port/x86/gfxbltmm.c', 'GFXBLTMM'),
+    # GFXBLTMM is hand-written C, src/port/sys/bltmm.c (glue in sys/bltmm.glue)
     ('src/gfx/GFXBLTMP.ASM', 'src/port/x86/gfxbltmp.c', 'GFXBLTMP'),
     ('src/gfx/GFXBLTPM.ASM', 'src/port/x86/gfxbltpm.c', 'GFXBLTPM'),
     ('src/gfx/GFXBLTPP.ASM', 'src/port/x86/gfxbltpp.c', 'GFXBLTPP'),
@@ -21,7 +21,7 @@ MODULES = [
 ]
 MODTAB = 'src/port/x86/modtab.c'
 # target prefix: (EXE paragraph of the segment, C name of its code block or None)
-CODESEGS = {'GFXBLTMM': (0x0AB9, 'CODE_GFX'), 'GFXBLTMP': (0x0AB9, 'CODE_GFX'), 'GFXBLTPM': (0x0AB9, 'CODE_GFX'), 'GFXBLTPP': (0x0AB9, 'CODE_GFX'), 'HUGEPTR': (0x0CDA, None)}
+CODESEGS = {'GFXBLTMP': (0x0AB9, 'CODE_GFX'), 'GFXBLTPM': (0x0AB9, 'CODE_GFX'), 'GFXBLTPP': (0x0AB9, 'CODE_GFX'), 'HUGEPTR': (0x0CDA, None)}
 # DGROUP is a 64 KB window of the emulated machine in the port (src/port/x86/dgroup.c): the
 # assembly reaches it at its own offsets, and each offset that is a C object of the game goes to
 # that object (docs/PORT.md, M4). So DGROUP needs no override.

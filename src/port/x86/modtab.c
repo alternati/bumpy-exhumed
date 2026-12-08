@@ -2,18 +2,16 @@
    them): the code segment, the range of offsets and the function of each. */
 #include "x86/asmrt.h"
 
-uint32_t asm_mod_GFXBLTMM(uint16_t entry);
 uint32_t asm_mod_GFXBLTMP(uint16_t entry);
 uint32_t asm_mod_GFXBLTPM(uint16_t entry);
 uint32_t asm_mod_GFXBLTPP(uint16_t entry);
 
 const struct asm_module asm_modules[] = {
-    { 0x0AB9, 0x07F0, 0x0A9C, asm_mod_GFXBLTMM, "GFXBLTMM.ASM" },
     { 0x0AB9, 0x0AA0, 0x0DA8, asm_mod_GFXBLTMP, "GFXBLTMP.ASM" },
     { 0x0AB9, 0x0DB0, 0x1058, asm_mod_GFXBLTPM, "GFXBLTPM.ASM" },
     { 0x0AB9, 0x1060, 0x12A7, asm_mod_GFXBLTPP, "GFXBLTPP.ASM" },
 };
-const int asm_nmodules = 4;
+const int asm_nmodules = 3;
 
 /* the ranges of the modules that are hand-written C (asm2c.py's HANDWRITTEN) */
 const struct asm_hand asm_hand_ranges[] = {
