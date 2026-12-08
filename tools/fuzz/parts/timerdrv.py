@@ -338,10 +338,26 @@ def g_timerdrv_chain_old_int8(rng, k):
 _TD_GAME_HANDLERS = (0x864C, 0x9136, 0x95B5, 0x9631, 0x96C4)   # song_tick, spk_tick, noise, sweep, nsweep isr
 
 
+# _TEXT's bytes a handler's state may set in an int 8 case: MUSIC's cs: data (the tracks, the
+# speaker's notes, programs and divisor table, the song's words, music_device) and SPEAKER's state. The
+# rest of _TEXT is code the case runs: g_spk_tick sets a divisor word at any offset its note and
+# transposition reach past the table (its own target runs nothing there), and in an int 8 case with
+# song_tick due too that word could land in song_tick's code (seed 4, case 16: cs:86A6h), which DOS
+# ran damaged and the port's C does not read; Unicorn mostly ran the code it had translated before
+# the write, so the case passed until another target's divide fault left the DOS side starting each
+# case afresh (music_timer_start, then 2 of 200 int 8 cases differed on seeds 4 and 6).
+_TD_HANDLER_DATA = ((_TEXT0 + 0x81CC, _TEXT0 + 0x85B5), (_TEXT0 + 0x9788, _TEXT0 + 0x97C5))
+
+
+def _td_handler_write_ok(a, b):
+    if not (_TEXT0 <= a < _TEXT0 + 0x10000): return not (STACK * 16 <= a < STACK * 16 + 0x10000)
+    return any(lo <= a and a + len(b) <= hi for lo, hi in _TD_HANDLER_DATA)
+
+
 def _timerdrv_handler_state(rng, h, r, mem):
     gen = {0x864C: g_song_tick, 0x9136: g_spk_tick}.get(h, g_spk_isr)
     hr, hm = gen(rng, 0)
-    mem += [(a, b) for a, b in hm if not (STACK * 16 <= a < STACK * 16 + 0x10000)]
+    mem += [(a, b) for a, b in hm if _td_handler_write_ok(a, bytes(b))]
     for pt, seq in hr.get('ins', {}).items(): r.setdefault('ins', {}).setdefault(pt, seq)
 
 
