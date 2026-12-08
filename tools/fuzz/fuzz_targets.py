@@ -493,6 +493,9 @@ TARGETS += [
 # _sprite_list_prep, _sprite_draw, _rect_fill, _unpack_chunks, _gfx_mode_set, _page_flip, _rect_queue_add,
 # _key_test_retf, _kbd_flush_retf, _key_test_far, _kbd_flush_far, _font_set, _text_print, _text_str_w;
 # _sound_menu and _video_menu make BIOS calls, which stop fuzzasm's DOS side.
+# _blit_desc_draw, _rect_show, _sprite_list_draw, _sprite_list_prep, _rect_queue_add, _key_test_retf,
+# _kbd_flush_retf, _key_test_far, _kbd_flush_far and _text_str_w have targets, on their callees' generators
+# (tools/fuzz/parts/stubs.py).
 TARGETS += [
     T('blitstub_clip_rect_set', 0x0000, 0x9406, 'near', g_gfxstub, regs=_VREGS, flags=(), ports=True, stack=True,
       what='_clip_rect_set: the stub (arguments from the stack, the far call and its return address) and what it calls'),
@@ -525,7 +528,7 @@ TARGETS += [
 # marked present and the read fails; any other mode fails); a stick in mode 0 is read at most once
 # per case (the probe leaves it in mode 1). _joy_init and _joy_calibrate set mode 1 and read: not
 # fuzzed (the sessions run them, every IN 201h reading FFh in the port). The DOS calls (_dos_getch,
-# kbhit_dos, _key_wait_down) neither. Compared: the registers, the flags, DGROUP, _TEXT (kb_hook),
+# kbhit_dos, _key_wait_down) neither (_key_wait_down has a target, parts/stubs.py). Compared: the registers, the flags, DGROUP, _TEXT (kb_hook),
 # the stack below SP, the port reads and writes.
 from fuzzasm import setw
 _JK_KEYTAB, _JK_DEFS, _JK_MODES, _JK_LIM = 0x4D44, 0x4CF2, 0x4DCA, 0x4D34
@@ -658,7 +661,7 @@ TARGETS += [
 # flip, the page set-up, the queue add and _palette_store_far; the queue clear and the table set
 # need no mode. Not fuzzed: the int 10h/21h ones (_gfx_mode_set_far, _palette_apply_far's EGA path,
 # _video_menu_far: the sessions and tests/textmenu.sh) and _palette_store_vga (reads _video_mode
-# near). Compared: the registers, the flags, the stack below SP, DGROUP's own bytes, the scratch.
+# near; a target, parts/stubs.py). Compared: the registers, the flags, the stack below SP, DGROUP's own bytes, the scratch.
 from fuzzasm import setw
 _GM = ('eax', 'ebx', 'ecx', 'edx', 'esp', 'ds', 'es', 'esi', 'edi', 'ebp')
 _BLT_VARS = 0x541F          # _blt_src_kind .. _blt_h: 22 bytes
