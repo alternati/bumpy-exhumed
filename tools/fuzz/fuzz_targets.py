@@ -18,11 +18,12 @@ def g_ptr(rng, k):
     return r, []
 
 
+# Flags and the stack below SP compared too (sys/hugeptr.c leaves both as the original)
 OUT = ('eax', 'edx', 'ebx', 'ecx', 'esi', 'edi', 'ebp', 'esp', 'ds', 'es')
 TARGETS = [
-    T('farptr_add', HUGEPTR, 0x0000, 'far', g_ptr, regs=OUT, flags=(), what='DX:AX = ES:DI + BX:AX, normalised'),
-    T('farptr_sub', HUGEPTR, 0x0045, 'far', g_ptr, regs=OUT, flags=(), what='DX:AX = ES:DI - BX:AX, normalised'),
-    T('farptr_norm', HUGEPTR, 0x0089, 'far', g_ptr, regs=OUT, flags=(), what='DX:AX = ES:DI normalised'),
+    T('farptr_add', HUGEPTR, 0x0000, 'far', g_ptr, regs=OUT, stack=True, what='DX:AX = ES:DI + BX:AX, normalised'),
+    T('farptr_sub', HUGEPTR, 0x0045, 'far', g_ptr, regs=OUT, stack=True, what='DX:AX = ES:DI - BX:AX, normalised'),
+    T('farptr_norm', HUGEPTR, 0x0089, 'far', g_ptr, regs=OUT, stack=True, what='DX:AX = ES:DI normalised'),
 ]
 
 

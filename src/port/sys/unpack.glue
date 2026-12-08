@@ -1,1 +1,7 @@
 /* sys/unpack.c: UNPACK: GLUE(segment, offset, function, "name"), one line per entry point (sys/glue.c reads it) */
+GLUE(0x0C28, 0x0000, unpack_chunks_far, "_unpack_chunks_far")
+GLUE(0x0C28, 0x007E, unpack_move_to_top, "_upk_move_to_top")
+GLUE(0x0C28, 0x0193, unpack_type_nop, "_upk_type_nop")
+GLUE(0x0C28, 0x0194, unpack_type4_rle, "_upk_type4_rle")
+GLUE(0x0C28, 0x04B0, unpack_type12_bitmask, "_upk_type12_bitmask")
+GLUE(0x0C28, 0x0A09, unpack_check_header, "_upk_check_header")
