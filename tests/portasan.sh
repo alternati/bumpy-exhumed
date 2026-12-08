@@ -19,9 +19,9 @@ $PY $EX/tools/portbuild.py > $T/build.log 2>&1 || { echo "FAIL  portasan: the po
 $PY $EX/tools/portbuild.py --debug --sanitize address,undefined > $T/build-debug.log 2>&1 \
     || { echo "FAIL  portasan: the sanitizer build: $(grep -v warning $T/build-debug.log | tail -1)"; exit 1; }
 R=$(pwd)
-run() {  # run EXE DIR REC
-    mkdir -p $2; cp $3 $2/REPLAY.IN
-    (cd $2 && LD_LIBRARY_PATH=$R/build/libs/lib BUMPY_DATA=${BUMPY_DATA:-$HOME/game/data} ASAN_OPTIONS=detect_leaks=0 \
+run() {  # run EXE DIR REC (with the session's own environment, tools/session_env.py)
+    mkdir -p $2; cp $3 $2/REPLAY.IN; E=$(python3 tools/session_env.py $(basename $(dirname $3)))
+    (cd $2 && env $E LD_LIBRARY_PATH=$R/build/libs/lib BUMPY_DATA=${BUMPY_DATA:-$HOME/game/data} ASAN_OPTIONS=detect_leaks=0 \
         UBSAN_OPTIONS=print_stacktrace=1 timeout 550 $1 --hidden --replay --exit-on-halt --exit-after 500000 > run.log 2>&1)
 }
 n=0

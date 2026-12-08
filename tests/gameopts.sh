@@ -17,8 +17,8 @@ $PY $EX/tools/portbuild.py --config exhume.toml > $T/build.log 2>&1 || { echo "F
 python3 tools/datafiles.py --check || exit 1
 sh tools/unpack-sessions.sh || exit 1
 for S in sessions/*/RECORD.OUT; do
-    n=$(basename $(dirname $S)); mkdir -p $T/s/$n
-    (cd $T/s/$n && BUMPY_DISKTRACE=1 BUMPY_DATA=$DATA timeout 300 $P --hidden --no-audio --no-recording --replay $R/$S > log 2>&1) &
+    n=$(basename $(dirname $S)); mkdir -p $T/s/$n; E=$(python3 tools/session_env.py $n)   # The session's environment
+    (cd $T/s/$n && env $E BUMPY_DISKTRACE=1 BUMPY_DATA=$DATA timeout 300 $P --hidden --no-audio --no-recording --replay $R/$S > log 2>&1) &
 done
 wait
 python3 tools/datafiles.py --log $T/s/*/log || exit 1
