@@ -563,6 +563,7 @@ _key_test_far	0000:97AA	provisional
 _key_test_retf	0000:7BFA	provisional
 _key_wait	0000:328F	provisional
 _key_wait_down	0000:7AD5	provisional
+_keytab	DS:4D44	provisional
 _last_sel	DS:8E8A	provisional
 _letter_entry_draw	0000:5FDB	provisional
 _levdone	DS:75CF	provisional

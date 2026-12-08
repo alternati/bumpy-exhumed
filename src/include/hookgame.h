@@ -27,16 +27,19 @@
    or F3; SNDMENU's sound menu, F5 to F8), where no hook reaches; all they leave behind is the
    choice, video_mode or sound_dev (and the never-read g_530E). So the menu is the read: under
    REPLAY and in the port the choice is recorded after the menu ran, and a replay does not run the
-   menu (no text screen, no keys needed) and takes the choice from the recording. Under Turbo C
-   the original call. */
+   menu (no text screen, no keys needed) and takes the choice from the recording (unless
+   the session sets BUMPY_MENUS, src/replay/RPMENU.C). Under Turbo C the original call. */
 #if defined(__TURBOC__) && !defined(REPLAY)
 #define VIDEO_MENU()      video_menu()
 #define SOUND_MENU()      sound_menu()
 #else
-#define VIDEO_MENU()      (rp_replaying() ? (void)0 : video_menu(), \
-                           video_mode = SND_READ(RPSRC_MENU, video_mode))
-#define SOUND_MENU()      (rp_replaying() ? (void)0 : sound_menu(), \
-                           sound_dev = SND_READ(RPSRC_MENU, sound_dev))
+/* src/replay/RPMENU.C, the same as before unless the session sets BUMPY_MENUS (then a
+   replay runs both menus with the recorded choice's key down, and both builds dump the text
+   screen after each) */
+void rp_video_menu(void);
+void rp_sound_menu(void);
+#define VIDEO_MENU()      rp_video_menu()
+#define SOUND_MENU()      rp_sound_menu()
 #endif
 
 /* In the replay DOS build only, the frame wait, the timer's install and

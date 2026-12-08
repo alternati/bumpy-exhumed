@@ -33,6 +33,10 @@ extern unsigned char buf_board[194];
 extern uint16 rnd_value, rnd_mix_b, rnd_mix_c;   /* RANDOM.ASM (the port: sys/random.c) */
 
 void video_mode_set OLDSTYLE((unsigned char));   /* STARTUP.C */
+/* src/replay/RPMENU.C: set at the start-up menus' two checkpoints (BUMPY_MENUS), whose dumps
+   hold the 80 by 25 text screen (TEXT: character and attribute a cell, B800h's layout) */
+extern int rp_menu_text;
+unsigned char far *rp_text_screen(void);
 
 static uint32 rp_bumpy_clock;           /* never written: the C has no clock */
 static unsigned char rp_bumpy_keys[1];
@@ -77,7 +81,8 @@ static int16 rp_bumpy_w[2];
     section("SCOR", 6); dump_dword(s_game_score_cur); dump_word(gameend); \
     section("BORD", 194); dump_bytes(buf_board, 194); \
     dump_rand(); dump_null(); dump_counts(); \
+    if (rp_menu_text) { section("TEXT", 4000); dump_far(rp_text_screen(), 4000); } \
     if (full) dump_screen(); }
-#define RP_NSECTIONS(full, level, fb)   (6 + ((full) ? 3 : 0))
+#define RP_NSECTIONS(full, level, fb)   (6 + (rp_menu_text ? 1 : 0) + ((full) ? 3 : 0))
 
 #endif

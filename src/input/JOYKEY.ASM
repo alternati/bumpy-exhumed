@@ -64,8 +64,9 @@ joy0_lim	db	4 dup(0)	; joystick 0 limits: Y low, X low, Y high, X high (see _joy
 joy1_lim	db	4 dup(0)	; joystick 1 limits: Y low, X low, Y high, X high
 old_int9_off	dw	0		; previous int 9 vector
 old_int9_seg	dw	0
-keytab_ptr	dw	offset DGROUP:keytab
-keytab		db	128 dup(0)	; nonzero while the key (scan code) is down
+keytab_ptr	dw	offset DGROUP:_keytab
+		public	_keytab		; for the replay builds' start-up menus (src/replay/RPMENU.C)
+_keytab		db	128 dup(0)	; nonzero while the key (scan code) is down
 kb_installed	dw	0		; nonzero while our int 9 handler is installed
 joy_tx		dw	0		; port timing of the X axis (BH: port bit 0, or 2 for stick B)
 joy_ty		dw	0		; port timing of the Y axis (BL: port bit 1, or 3 for stick B)

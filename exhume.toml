@@ -165,6 +165,17 @@ titlemusic = ["@_menus_adlib", "w:15000", "s:title", "w:45000", "s:title2", "k:S
 _menus_ega = ["w:10000", "k:F2", "w:5000", "k:F5"]
 ega = ["@_menus_ega", "@_sndplay"]
 
+# Session 12, the two start-up menus run in every replay and compared with DOS (VGA, F3; the
+# no sound, F5; then the title): with BUMPY_MENUS (below) the replays, in DOS and in the port, run both
+# menus with the recorded choice's key down, and both builds dump the text screen after each
+# (checkpoints 5 and 6, section TEXT; src/replay/RPMENU.C)
+menus = ["@_menus", "w:15000", "s:title", "h:F12,2000", "w:2000"]
+
+[replay.session_env]
+# The variables a session is recorded and replayed
+# with, in DOS and in the port
+menus = { BUMPY_MENUS = "1" }
+
 [asm2c]
 # tools/asm2c.py (docs/PORT.md, M4): the spec and outputs live in src/port, never in Exhume
 spec = "src/port/asm2c_spec.py"

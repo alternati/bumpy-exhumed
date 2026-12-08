@@ -29,9 +29,9 @@ static uint16_t old_int9_off;
 /* JOYKEY +4Eh, DGROUP:4D40h */
 static uint16_t old_int9_seg;
 /* JOYKEY +50h, DGROUP:4D42h */
-static uint16_t keytab_ptr = 0x4D44 /* offset DGROUP:keytab */;
+static uint16_t keytab_ptr = 0x4D44 /* offset DGROUP:_keytab */;
 /* JOYKEY +52h, DGROUP:4D44h: nonzero while the key (scan code) is down */
-static uint8_t keytab[128];
+uint8_t keytab[128];
 /* JOYKEY +D2h, DGROUP:4DC4h: nonzero while our int 9 handler is installed */
 static uint16_t kb_installed;
 /* JOYKEY +D4h, DGROUP:4DC6h: port timing of the X axis (BH: port bit 0, or 2 for stick B) */

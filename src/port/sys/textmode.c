@@ -7,7 +7,8 @@
    The font is the runtime's (ui/font.c: Spleen 8x16, BSD 2-Clause, ASCII 32..126), not IBM's, so the
    letters differ in shape from DOS's; the layout, the cells and the colours are the BIOS's.
    The game's thread writes the screen; the platform's thread reads it in textmode_scanout. A replay
-   never shows the menus (their choices come from the recording), so the sessions do not see this. */
+   never shows the menus (their choices come from the recording), so the sessions do not see this;
+   but the session that runs them (BUMPY_MENUS, src/replay/RPMENU.C) dumps this screen. */
 #include <stdint.h>
 #include <string.h>
 #include "port.h"
@@ -41,6 +42,10 @@ void textmode_mode(int mode)
         for (c = 0; c < COLS; c++) { screen[r][c][0] = ' '; screen[r][c][1] = ATTR_DEFAULT; }
     cur_row = cur_col = 0;
 }
+
+/* The screen as B800h holds it (80 by 25 cells, character then attribute), for the replay's
+   dump at the start-up menus (src/replay/RPMENU.C, section TEXT) */
+unsigned char *textmode_screen(void) { return (unsigned char *)screen; }
 
 /* int 10h AH=2 */
 void textmode_cursor(int row, int col)
