@@ -32,9 +32,8 @@ DOC = os.path.join(ROOT, 'docs', 'ROUTINES.md')
 # Rows that neither the sessions nor the fuzzing reach, each with the reason it is accepted. A row
 # leaves this list when a session or a fuzz target reaches it (the tool then says the entry is stale).
 UNREACHED = {
-    'joykey_kbhit_dos': 'dead in the original: nothing calls it (JOYKEY.ASM, kbhit_dos; no caller in the game or the '
-                        'assembly); int 21h 0Bh, which the fuzz\'s DOS side does not model',
-    'joykey_dos_getch': 'called only by kbhit_dos (dead, above); int 21h 08h, not modelled by the fuzz\'s DOS side',
+    # kbhit_dos and _dos_getch left the list: int 21h 0Bh and 08h are modelled on both sides
+    # (standard input, a fuzz case's characters), targets joykey_kbhit_dos and joykey_dos_getch
     'sprites_spr_mode_abort': 'the end of the program (text mode, int 21h 02h, int 20h) on a sprite step the EGA '
                               'blitter does not know, or in video mode 4 (every table\'s fifth entry), which the game never sets: its menu '
                               'sets 1 (F2) or 2 (F3)',

@@ -48,6 +48,9 @@ _DG = [(DGROUP * 16, DGROUP * 16 + 0x10000)]
 # int 8 replace run to their end on both sides
 REGIONS += [(0, 0x400)]
 DOS_INTS = {(0x21, 0x25), (0x21, 0x35)}
+# And standard input (int 21h 0Bh, 07h, 08h) on the case's characters (regs['stdin']), which the
+# port's asm_int reads from the runtime's asm_stdin (Exhume fuzzasm, fuzzhost; src/port/x86/dgwin.c)
+DOS_INTS |= {(0x21, 0x0B), (0x21, 0x07), (0x21, 0x08)}
 
 
 def g_unpack(rng, k):
@@ -555,6 +558,15 @@ def g_key_down(rng, k):
     return r, mem + _jk_state(rng)[0]
 
 
+def g_stdin(rng, k, least=0):
+    """DOS's standard input for kbhit_dos and _dos_getch: none (kbhit_dos's case only), one
+    character or a few, any byte (0 too: an extended key's first byte)"""
+    r = base_regs(rng)
+    n = rng.choice((least, 1, 1, 2, rng.randrange(max(least, 1), 9)))
+    r['stdin'] = bytes(rng.choice((0, rng.getrandbits(8), rng.randrange(0x20, 0x7F))) for _ in range(n))
+    return r, []
+
+
 def g_def_set(rng, k):
     r = base_regs(rng)
     setw(r, 'ax', rng.randrange(16))   # AH 0, as _joy_define gives it (a high AH writes anywhere in DGROUP)
@@ -629,6 +641,10 @@ TARGETS += [
       what='_key_test: AX = keytab[AL & 7Fh], and ax,ax'),
     T('joykey_key_down', 0x0000, 0x7AB4, 'near', g_key_down, regs=_JREGS, stack=True,
       what='_key_down(scan): the frame, then _key_test'),
+    T('joykey_kbhit_dos', 0x0000, 0x7AE4, 'near', g_stdin, regs=_JREGS, stack=True,
+      what='kbhit_dos (dead in the game): AX = the character DOS has waiting (int 21h 0Bh, then 08h), else 0; flags of and ax,ax'),
+    T('joykey_dos_getch', 0x0000, 0x7AF8, 'near', lambda rng, k: g_stdin(rng, k, 1), regs=_JREGS, stack=True,
+      what='_dos_getch: AL = the next character of standard input (int 21h 08h), the rest kept'),
     T('joykey_kbd_flush', 0x0000, 0x7B01, 'near', lambda rng, k: (base_regs(rng), []), regs=_JREGS, stack=True,
       what='_kbd_flush: the registers kept (the BIOS data area is in neither side\'s compared memory)'),
     T('joykey_joy_def_set', 0x0000, 0x757B, 'near', g_def_set, regs=_JREGS, stack=True,

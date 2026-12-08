@@ -205,6 +205,15 @@ uint32_t asm_int(uint8_t n)
         fprintf(stderr, PORT_NAME ": text %u,%u: %s\n", cur_row, cur_col, line);
         return 0;
     }
+    if (n == 0x21 && AH == 0x0B) {         /* Standard input's status (kbhit_dos, dead in the game) */
+        AL = asm_stdin_ready() ? 0xFF : 0;  /* the runtime's asm_stdin: a fuzz case's characters; empty in play */
+        return 0;
+    }
+    if (n == 0x21 && (AH == 0x07 || AH == 0x08)) {   /* A character read (_dos_getch) */
+        int c = asm_stdin_getc();
+        if (c >= 0) { AL = (uint8_t)c; return 0; }
+        /* none: DOS would wait for a key; nothing in the game calls it (kbhit_dos reads only after 0Bh says one waits) */
+    }
     if (n == 0x21 && (AH == 0x25 || AH == 0x35)) {   /* Set vector AL to DS:DX; get it in ES:BX */
         uint16_t v = (uint16_t)(AL * 4);
         if (AH == 0x25) { ww(SEG0, v, DX); ww(SEG0, (uint16_t)(v + 2), asm_ds); }
