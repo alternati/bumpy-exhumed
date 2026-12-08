@@ -535,6 +535,18 @@ TARGETS += [
 # the stack below SP, the port reads and writes.
 from fuzzasm import setw
 _JK_KEYTAB, _JK_DEFS, _JK_MODES, _JK_LIM = 0x4D44, 0x4CF2, 0x4DCA, 0x4D34
+def _pushf_form(gen):
+    """The generator with the flags word a pushf gives in the port: bits 1 and 12-14 and IF
+    set, as the runtime's asm_flags() has them, the status flags (PF and AF too) random; the targets
+    whose routines push the flags compare those words with DOS's"""
+    def g(rng, k):
+        r, mem = gen(rng, k)
+        r['flags'] = 0x7202 | rng.choice((0, 1)) | rng.choice((0, 4)) | rng.choice((0, 0x10)) | rng.choice((0, 0x40)) \
+            | rng.choice((0, 0x80)) | rng.choice((0, 0x800))
+        return r, mem
+    return g
+
+
 _JREGS = ('eax', 'ebx', 'ecx', 'edx', 'esp', 'ds', 'es', 'esi', 'edi', 'ebp')
 
 
@@ -630,10 +642,9 @@ def g_hook_set(rng, k):
     return _near_args(rng, rng.getrandbits(16), rng.getrandbits(16))
 
 
-# _joy_port_read's pushf: the runtime's flags word (asm_flags: IF and bits 12-14 set, no AF/PF) is not
-# the CPU's, so the two bytes it leaves below SP are not compared (the flags themselves are, after popf)
-def _jk_pushf(sp):
-    return [(STACK * 16 + sp, STACK * 16 + sp + 2)]
+# _joy_port_read's pushf compared too (the ignore of an earlier pass gone): the port's runtime keeps PF
+# and AF (Exhume), and the cases start with the flags word in the form a pushf
+# gives in the port (_pushf_form), so the two words agree
 
 
 TARGETS += [
@@ -653,13 +664,13 @@ TARGETS += [
       what='_joy_define(n, far def): the frame and the call to _joy_def_set'),
     T('joykey_joy_status', 0x0000, 0x7717, 'near', g_status, regs=_JREGS, stack=True,
       what='_joy_status(n): the mode byte of stick n & 1'),
-    T('joykey_joy_port_read', 0x0000, 0x7861, 'near', g_port_read, regs=_JREGS, stack=True, ports=True, ignore=_jk_pushf(0xFEFC),
+    T('joykey_joy_port_read', 0x0000, 0x7861, 'near', _pushf_form(g_port_read), regs=_JREGS, stack=True, ports=True,
       what='_joy_port_read: the probe (mode 0) and the failures (other modes), flags kept'),
-    T('joykey_joy_read_pos', 0x0000, 0x785A, 'near', g_read_pos, regs=_JREGS, stack=True, ports=True, ignore=_jk_pushf(0xFDFC),
+    T('joykey_joy_read_pos', 0x0000, 0x785A, 'near', _pushf_form(g_read_pos), regs=_JREGS, stack=True, ports=True,
       what='_joy_read_pos(n): the frame, then _joy_port_read'),
-    T('joykey_joy_stick_bits', 0x0000, 0x773C, 'near', g_stick_bits, regs=_JREGS, stack=True, ports=True, ignore=_jk_pushf(0xFEF6),
+    T('joykey_joy_stick_bits', 0x0000, 0x773C, 'near', _pushf_form(g_stick_bits), regs=_JREGS, stack=True, ports=True,
       what='_joy_stick_bits: a failed read, CH = 0'),
-    T('joykey_joy_test', 0x0000, 0x75A2, 'near', g_joy_test, regs=_JREGS, stack=True, ports=True, ignore=_jk_pushf(0xFDE8),
+    T('joykey_joy_test', 0x0000, 0x75A2, 'near', _pushf_form(g_joy_test), regs=_JREGS, stack=True, ports=True,
       what='_joy_test(n): a random definition: sticks probed, key groups against the random key table'),
     T('joykey_kb_hook_set', 0x0000, 0x7B1A, 'near', g_hook_set, regs=_JREGS, stack=True,
       what='_kb_hook_set(far hook): kb_hook in _TEXT'),

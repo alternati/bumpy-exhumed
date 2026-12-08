@@ -41,25 +41,16 @@ def _w(v):
     return struct.pack('<H', v & 0xFFFF)
 
 
-_NO_ADLIB = [False]   # set while a target with stack=True draws its case: the AdLib's adlib_write
-                      # pushes the flags (pushf), whose PF and upper bits the port does not model
-
-
 def _dev(rng):
-    if _NO_ADLIB[0]:
-        return rng.choice((0, 4, 0, 4, rng.choice((2, 8, 0x8000, 0x8004))))
     return rng.choice((0, 1, 4, 0, 1, 4, rng.choice((2, 8, 0x8000, rng.getrandbits(16)))))
 
 
 def _stk(gen):
-    """the generator with the AdLib left out, for the targets that compare the stack"""
-    def g(rng, k):
-        _NO_ADLIB[0] = True
-        try:
-            return gen(rng, k)
-        finally:
-            _NO_ADLIB[0] = False
-    return g
+    """the generator for the targets that compare the stack: every device, the AdLib too since run
+    111 (its adlib_write pushes the flags; the runtime keeps PF and AF and the cases start with the
+    flags in a pushf's form in the port, fuzz_targets.py's _pushf_form; until then the AdLib was left
+    out of these cases)"""
+    return _pushf_form(gen)
 
 
 def _common(rng):
@@ -290,10 +281,10 @@ def g_blit_wrap(rng, k):
 
 # The dispatchers' flags are the handler's last (song_track_step and song_tick never test them;
 # the translation drops some): not compared.
-# Each target that can reach the AdLib comes twice: with the AdLib left out and the stack compared
-# (the return addresses and saved registers of every internal call), and with the AdLib, without.
+# Each target that can reach the AdLib comes twice: with the stack compared (the return addresses, saved
+# registers and pushed flags of every internal call; the AdLib too) and without.
 def _both(name, off, kind, gen, what, **kw):
-    return [T(name, 0x0000, off, kind, _stk(gen), regs=_SREGS, ports=True, stack=True, what=what + ' (no AdLib; the stack compared)', **kw),
+    return [T(name, 0x0000, off, kind, _stk(gen), regs=_SREGS, ports=True, stack=True, what=what + ' (the stack compared)', **kw),
             T(name + '_al', 0x0000, off, kind, gen, regs=_SREGS, ports=True, what=what + ' (every device)', **kw)]
 
 

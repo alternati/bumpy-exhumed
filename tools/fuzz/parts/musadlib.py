@@ -14,21 +14,15 @@ _AD_STATUS = 0x388
 _AD_SFX_BUF = 0x9272
 
 
-# The flags: every target compares CF, ZF, SF, OF, DF at the end (the C computes the flags of each
+# The flags: every target compares the project's flags at the end (exhume.toml [fuzz] flags; PF and AF
+# too), (the C computes the flags of each
 # instruction; the translation, which skips the flags nothing tests, passed these targets with only ZF
 # of detect and probe, the flags of adlib_write and the two skips compared).
-# The flags adlib_write's pushf leaves on the stack are not compared: the port's asm_flags() gives the
-# reserved bits and IF as 7202h (the CPU in Unicorn: 0002h, IF clear), and the translation does not
-# compute the flags of an instruction whose flags nothing tests (`and al,0C0h` before a write). Each
-# target ignores the words where the last pushf of adlib_write to stay there lands, as offsets below the
-# entry SP (FDFEh, the return address the harness pushes): a call to adlib_write at stack depth d puts
-# its flags at d + 4; later pushes overwrite some (found by running the translation without the ignores:
-# exactly these words differ, in every case, as the high byte is always 72h against 00h or 08h).
-_AD_SP = 0xFDFE
-
-
-def _flag_slots(*below):
-    return [(STACK * 16 + _AD_SP - b, STACK * 16 + _AD_SP - b + 2) for b in below]
+# The flags adlib_write's pushf leaves on the stack are compared too: before that the port's
+# asm_flags() gave the reserved bits and IF as 7202h against the CPU's 0002h in Unicorn, and neither PF
+# nor AF, so each target ignored the words where adlib_write's last pushf stays. Now the runtime keeps
+# PF and AF (Exhume) and the cases start with the flags in a pushf's form in the
+# port (fuzz_targets.py's _pushf_form: 7202h and random status flags), so the words agree.
 
 
 def _ad_bytes(rng, n):
@@ -218,36 +212,36 @@ def g_ad_sfx(rng, k):
 
 
 TARGETS += [
-    T('adlib_detect', 0x0000, 0x8B2A, 'near', g_ad_detect, regs=_SREGS, flags=ALLFLAGS, ports=True, stack=True, ignore=_flag_slots(8, 16),
+    T('adlib_detect', 0x0000, 0x8B2A, 'near', _pushf_form(g_ad_detect), regs=_SREGS, flags=ALLFLAGS, ports=True, stack=True,
       what='the probe passing (then the reset) or failing each way: adlib_present, AX, ZF'),
-    T('adlib_probe', 0x0000, 0x8FB6, 'near', g_ad_probe, regs=_SREGS, flags=ALLFLAGS, ports=True, stack=True, ignore=_flag_slots(14),
+    T('adlib_probe', 0x0000, 0x8FB6, 'near', _pushf_form(g_ad_probe), regs=_SREGS, flags=ALLFLAGS, ports=True, stack=True,
       what='the timer test, its status answers scripted: passes, fails by the first status, the second, both'),
-    T('adlib_reset', 0x0000, 0x8EEB, 'near', g_ad_plain, regs=_SREGS, flags=ALLFLAGS, ports=True, stack=True, ignore=_flag_slots(6),
+    T('adlib_reset', 0x0000, 0x8EEB, 'near', _pushf_form(g_ad_plain), regs=_SREGS, flags=ALLFLAGS, ports=True, stack=True,
       what='the OPL2 reset: 18 levels, 01h-3Fh, 60h-F5h, 04h, BDh: the shadow and the port writes'),
     T('adlib_status', 0x0000, 0x9056, 'near', g_ad_plain, regs=_SREGS, flags=ALLFLAGS, ports=True, stack=True,
       what='one status read into AL'),
-    T('adlib_write_st', 0x0000, 0x9007, 'near', g_ad_write, regs=_SREGS, ports=True, stack=True, ignore=_flag_slots(2),
+    T('adlib_write_st', 0x0000, 0x9007, 'near', _pushf_form(g_ad_write), regs=_SREGS, ports=True, stack=True,
       what='an OPL2 register write with scripted status reads: registers, flags, the stack (pushf) kept'),
-    T('adlib_program', 0x0000, 0x8B6B, 'near', g_ad_program, regs=_SREGS, flags=ALLFLAGS, ports=True, stack=True, ignore=_flag_slots(40),
+    T('adlib_program', 0x0000, 0x8B6B, 'near', _pushf_form(g_ad_program), regs=_SREGS, flags=ALLFLAGS, ports=True, stack=True,
       what='program al on voice ah from a random bank: all registers kept'),
-    T('adlib_bank_patch', 0x0000, 0x8B81, 'near', g_ad_bank_patch, regs=_SREGS, flags=ALLFLAGS, ports=True, stack=True, ignore=_flag_slots(24),
+    T('adlib_bank_patch', 0x0000, 0x8B81, 'near', _pushf_form(g_ad_bank_patch), regs=_SREGS, flags=ALLFLAGS, ports=True, stack=True,
       what='program bx (any word) on voice ah from a random bank: AX, BX, CX lost as the original leaves them'),
-    T('adlib_load_patch', 0x0000, 0x8BC8, 'near', g_ad_load_patch, regs=_SREGS, flags=ALLFLAGS, ports=True, stack=True, ignore=_flag_slots(14),
+    T('adlib_load_patch', 0x0000, 0x8BC8, 'near', _pushf_form(g_ad_load_patch), regs=_SREGS, flags=ALLFLAGS, ports=True, stack=True,
       what='a 30-byte patch at ds:[bx+di] on voice al: melodic and percussion, flag bytes zero and not'),
-    T('adlib_note', 0x0000, 0x905D, 'near', g_ad_note, regs=_SREGS, flags=ALLFLAGS, ports=True, stack=True, ignore=_flag_slots(14),
+    T('adlib_note', 0x0000, 0x905D, 'near', _pushf_form(g_ad_note), regs=_SREGS, flags=ALLFLAGS, ports=True, stack=True,
       what='a voice\'s level, pitch and key: voices 0-9 and any, notes in and past the tables, key on/off'),
-    T('adlib_notes_off', 0x0000, 0x8E2F, 'near', g_ad_plain, regs=_SREGS, flags=ALLFLAGS, ports=True, stack=True, ignore=_flag_slots(26),
+    T('adlib_notes_off', 0x0000, 0x8E2F, 'near', _pushf_form(g_ad_plain), regs=_SREGS, flags=ALLFLAGS, ports=True, stack=True,
       what='voices 1-9 keyed off (voice 9 past adlib_op_ofs)'),
     T('adlib_ev_escape', 0x0000, 0x8E48, 'near', g_ad_skip, regs=_SREGS, ports=True, stack=True,
       what='an F7 event skipped: SI past it, the flags of the add'),
     T('adlib_ev_sysex', 0x0000, 0x8E50, 'near', g_ad_skip, regs=_SREGS, ports=True, stack=True,
       what='an F0 event skipped: SI past it, the flags of the add'),
-    T('adlib_ev_note_on', 0x0000, 0x8EA3, 'near', g_ad_ev_note_on, regs=_SREGS, flags=ALLFLAGS, ports=True, stack=True, ignore=_flag_slots(36),
+    T('adlib_ev_note_on', 0x0000, 0x8EA3, 'near', _pushf_form(g_ad_ev_note_on), regs=_SREGS, flags=ALLFLAGS, ports=True, stack=True,
       what='a 9x event: voice from al, note and velocity at ds:si (velocity 0: key off)'),
-    T('adlib_ev_program', 0x0000, 0x8E93, 'near', g_ad_ev_program, regs=_SREGS, flags=ALLFLAGS, ports=True, stack=True, ignore=_flag_slots(42),
+    T('adlib_ev_program', 0x0000, 0x8E93, 'near', _pushf_form(g_ad_ev_program), regs=_SREGS, flags=ALLFLAGS, ports=True, stack=True,
       what='a Cx event: the program byte at ds:si on voice al & 0Fh from a random bank'),
-    T('adlib_ev_channel_bank', 0x0000, 0x8E58, 'near', g_ad_ev_channel, regs=_SREGS, flags=ALLFLAGS, ports=True, stack=True, ignore=_flag_slots(10, 42, 48),
+    T('adlib_ev_channel_bank', 0x0000, 0x8E58, 'near', _pushf_form(g_ad_ev_channel), regs=_SREGS, flags=ALLFLAGS, ports=True, stack=True,
       what='a channel event with a bank: Cx, 9x, 8x and the rest; channels 0-15, channel 0 with the track prefix'),
-    T('adlib_sfx', 0x0000, 0x9241, 'near', g_ad_sfx, regs=_SREGS, flags=ALLFLAGS, ports=True, stack=True, ignore=_flag_slots(44),
+    T('adlib_sfx', 0x0000, 0x9241, 'near', _pushf_form(g_ad_sfx), regs=_SREGS, flags=ALLFLAGS, ports=True, stack=True,
       what='adlib_sfx(patch, note, velocity): the bank patch on voice 1, the note through cs:sfx_note_buf'),
 ]

@@ -213,8 +213,8 @@ def g_timerdrv_pit_measure(rng, k):
 # at linear 0 as DOS does, and the port's asm_int does the same on its SEG0 (both compared: the IVT
 # region); the kind 'int' enters a routine as an interrupt (the flags, then RET_CS:RET_IP), and it ends
 # at RET_CS:RET_IP by its iret or its retf. The flags of these cases are a pushf's own form (bits 12-14,
-# IF; no PF, AF, TF), as the port's asm_flags() gives them, so the words pushf leaves on the stack
-# match; int8_depth is 0 (as between ticks), so the trampoline's inc leaves PF and AF clear, and the
+# IF; no TF), as the port's asm_flags() gives them, so the words pushf leaves on the stack match; PF and
+# AF random since an earlier pass (the runtime keeps both: Exhume); int8_depth is 0 (as between ticks), so the trampoline's inc leaves PF and AF clear, and the
 # installed flag is 1 (the and al,al before tick_int8_replace's pushf: odd parity).
 _TD_INT8 = 0x7C02
 _TD_CHAIN_OLD_INT8 = 0x7E7A
@@ -225,7 +225,7 @@ _TD_DEPTH = 0x54D5
 
 def _timerdrv_flags(rng):
     return 0x7202 | rng.choice((0, 1)) | rng.choice((0, 0x40)) | rng.choice((0, 0x80)) | rng.choice((0, 0x800)) \
-        | (0x400 if rng.random() < 0.1 else 0)
+        | (0x400 if rng.random() < 0.1 else 0) | rng.choice((0, 4)) | rng.choice((0, 0x10))
 
 
 def _timerdrv_ivt(rng):

@@ -202,8 +202,8 @@ targets = "tools/fuzz/fuzz_targets.py"
 host_glue = "tools/fuzz/fuzzhost-bumpy.c"
 main = "sys/main.c"
 # The flags every target compares unless it names its own (Exhume fuzzasm's default: CF, ZF, SF,
-# OF, DF); PF since the runtime sets it (Exhume 44faf56)
-flags = ["cf", "pf", "zf", "sf", "of", "df"]
+# OF, DF); PF and AF since the runtime sets them
+flags = ["cf", "pf", "af", "zf", "sf", "of", "df"]
 
 [test]
 # `make test`, what the pre-push hook runs (make hooks HOOK="make test";
