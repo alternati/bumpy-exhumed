@@ -27,6 +27,8 @@ tools/dgmap.py leaves these modules' publics to this file.
 """
 import os, re, sys
 here = os.path.dirname(os.path.abspath(__file__)); root = os.path.dirname(here)
+sys.path.insert(0, here)
+import names    # the symbol names a tool reads, from tools/names.py ([rename] also), not literals
 MAP = os.path.join(root, 'build', 'LINK', 'out', 'BUMPY.MAP')
 EXE = os.path.join(root, 'build', 'LINK', 'out', 'BUMPY.EXE')
 OUT = os.path.join(root, 'src', 'port', 'x86', 'asmdata.c')
@@ -47,7 +49,7 @@ MODULES = {
     'GFXTEXT.ASM': 'src/gfx/GFXTEXT.ASM', 'VSYNC.ASM': 'src/gfx/VSYNC.ASM',
 }
 # The type the game's C declares, where it is not the directive's (rpgame.h: int16 video_mode)
-CTYPE = {'video_mode': 'int16_t'}
+CTYPE = {names.VIDEO_MODE: 'int16_t'}
 WIDTH = {'db': 1, 'dw': 2, 'dd': 4}
 CT = {1: 'uint8_t', 2: 'uint16_t', 4: 'uint32_t'}
 SEGNAMES = {0x0000: '_TEXT', 0x0AB9: 'segment 0AB9h (GFX)', 0x0C28: 'segment 0C28h (UNPACK)',
