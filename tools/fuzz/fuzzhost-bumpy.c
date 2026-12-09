@@ -1,6 +1,7 @@
 /* fuzzhost-bumpy.c: BUMPY's side of Exhume's tools/fuzzhost.c ([fuzz] host_glue; docs/PORT.md,
    M4): the scratch and stack segments, the EXE's code blocks and DGROUP (x86/dgwin.c), and
    what the port's sys/main.c gives the rest of the port, which fuzzhost replaces. */
+#include <stdlib.h>
 #include <string.h>
 #include "asmgame.h"
 #include "x86/dgwin.h"
@@ -57,6 +58,34 @@ static void asmdata_out(void)
 #define FUZZ_BEFORE_CALL asmdata_in
 #define FUZZ_AFTER_CALL asmdata_out
 
+/* The rest of the host state that stands for DOS's memory, put back before each case as
+   fuzzasm's DOS side starts each from the image (fuzzhost.c's FUZZ_BEFORE_CASE): the code segments'
+   and segment 0's whole arrays (the regions hold only their real bytes: CODE_UNPACK none, and a
+   pointer into a code segment past its block lands in the array's tail) and the game C's own objects
+   behind the DGROUP window (dg_map; the assembly's, asm_dg_map, are set from the region before each
+   call). An unpack_chunks case of the deep fuzzing (seed 501842929, case 1121) wrote over both, and 3
+   of 800 adlib_ev_channel cases after it read what it left. Saved at the end of fuzz_init. */
+static uint8_t *const host_arrays[] = { CODE_TEXT, CODE_GFX, CODE_UNPACK, CODE_SPRITES, SEG0 };
+#define N_HOST_ARRAYS ((int)(sizeof host_arrays / sizeof host_arrays[0]))
+static uint8_t *host_saved[N_HOST_ARRAYS], *dg_saved;
+
+static void host_state_save(void)
+{
+    int i; size_t n = 0;
+    for (i = 0; i < N_HOST_ARRAYS; i++) { host_saved[i] = malloc(0x10000); memcpy(host_saved[i], host_arrays[i], 0x10000); }
+    for (i = 0; i < dg_nmap; i++) n += dg_map[i].size;
+    dg_saved = malloc(n ? n : 1);
+    for (i = 0, n = 0; i < dg_nmap; i++) { memcpy(dg_saved + n, dg_map[i].p, dg_map[i].size); n += dg_map[i].size; }
+}
+
+static void host_state_restore(void)
+{
+    int i; size_t n = 0;
+    for (i = 0; i < N_HOST_ARRAYS; i++) memcpy(host_arrays[i], host_saved[i], 0x10000);
+    for (i = 0; i < dg_nmap; i++) { memcpy(dg_map[i].p, dg_saved + n, dg_map[i].size); n += dg_map[i].size; }
+}
+#define FUZZ_BEFORE_CASE host_state_restore
+
 /* sys/main.c's */
 int port_load_exe(const char *path) { (void)path; return 0; }
 int port_check_exe(const char *path) { (void)path; return 0; }
@@ -68,6 +97,7 @@ int fuzz_init(const char *exe)
     pm_add("fuzz scratch", scratch, 0x10000, 0xE000);
     pm_add("fuzz stack", stack, 0x10000, 0xF000);
     pm_add("fuzz B800", colour_video, 0x8000, 0xB800);
+    host_state_save();
     return 0;
 }
 
