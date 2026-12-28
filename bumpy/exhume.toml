@@ -27,8 +27,8 @@ listing = "${BUMPY_ASM:-~/game/BUMPY.asm}"
 [toolchain]
 profile = "borland-tc101"
 # Turbo C++ 1.01 and TASM 2.0, unpacked by profiles/borland-tc101/setup-tc.sh and setup-tasm.sh
-home = "${EXHUME_TC:-~/Exhume/toolchain/borland-tc101/TC}"
-stage = ["${EXHUME_TC:-~/Exhume/toolchain/borland-tc101/TC}", "${EXHUME_TASM:-~/Exhume/toolchain/borland-tc101/TASM}/TASM.EXE"]
+home = "${EXHUME_TC:-../exhume/toolchain/borland-tc101/TC}"
+stage = ["${EXHUME_TC:-../exhume/toolchain/borland-tc101/TC}", "${EXHUME_TASM:-../exhume/toolchain/borland-tc101/TASM}/TASM.EXE"]
 dos = "emu2"
 # Proven (docs/MATCHING.md, stage 1): Turbo C++ 1.01, compact model, stack checking, no -1, on three
 # functions from different parts of _TEXT (-mc and -N with negative cases; -G and -O matched
@@ -107,7 +107,7 @@ dir = "tools/nuked-opl3"
 sources = ["opl3.c"]
 define = "AUDIO_HAVE_OPL"
 for = "sound/audio.c"
-missing = "no OPL emulator (sh ~/Exhume/tools/setup-sound.sh tools/nuked-opl3): the AdLib is silent"
+missing = "no OPL emulator (sh ../exhume/tools/setup-sound.sh tools/nuked-opl3): the AdLib is silent"
 
 [port.layout]
 # tools/layoutcheck.py: the records BUMPY reads from its files (it writes none: docs/PORT.md, section 7)

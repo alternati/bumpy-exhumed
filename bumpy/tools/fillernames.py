@@ -13,7 +13,7 @@ meaning: they only make the key. Output: a make rename list (5 fields).
 """
 import os, sys, string, itertools
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(os.environ.get('EXHUME', os.path.expanduser('~/Exhume')), 'profiles', 'borland-tc101'))
+sys.path.insert(0, os.path.join((os.environ.get('EXHUME') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'exhume')), 'profiles', 'borland-tc101'))
 import bssorder
 UNREAD = ['unread', 'set_once', 'wr_only', 'never_read', 'set_only', 'write_only', 'not_read', 'no_reader']
 UNUSED = ['unused', 'pad', 'spare', 'filler', 'unref', 'no_use', 'never_used', 'fill', 'padding']

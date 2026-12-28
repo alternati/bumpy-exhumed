@@ -6,19 +6,17 @@
 #   sh tests/bltvga.sh          the port against the reference, then a planted bug refused
 #   sh tests/bltvga.sh --dos    the DOS side again (DOSBox-X, about a minute), recorded as the
 #                                  reference, and the port against it
-# Needs the EXE (build/LINK/out/BUMPY.EXE or [binary] exe), the port's objects (built when
-# missing) and, for --dos, DOSBox-X, node and the toolchain (exhume.toml).
-PY=${PY:-${EXHUME:-$HOME/Exhume}/.venv/bin/python}
+# Needs the EXE (build/LINK/out/BUMPY.EXE or [binary] exe), the port's objects (built here when
+# any is missing: hostaudit.sh leaves some out) and, for --dos, DOSBox-X, node and the toolchain (exhume.toml).
+PY=${PY:-${EXHUME:-$(cd ../exhume && pwd)}/.venv/bin/python}
 T=build/bltvga; mkdir -p $T
-if [ ! -f build/port/bumpyport ]; then
-    if [ ! -f build/libs/lib/pkgconfig/sdl3.pc ]; then
-        L=${BUMPY_LIBS:-$PWD/build/libs}
-        [ -f "$L/lib/pkgconfig/sdl3.pc" ] || { echo "FAIL  bltvga: no SDL3 for the port's build: none in build/libs nor in $L (build it with Exhume's tools/setup-libs.sh, or set BUMPY_LIBS)"; exit 1; }
-        mkdir -p build; ln -s "$L" build/libs
-    fi
-    $PY ${EXHUME:-$HOME/Exhume}/tools/portbuild.py --config exhume.toml > $T/build.log 2>&1 \
-        || { echo "FAIL  bltvga: the port does not build: $(grep -v warning $T/build.log | tail -1)"; exit 1; }
+if [ ! -f build/libs/lib/pkgconfig/sdl3.pc ]; then
+    L=${BUMPY_LIBS:-$PWD/build/libs}
+    [ -f "$L/lib/pkgconfig/sdl3.pc" ] || { echo "FAIL  bltvga: no SDL3 for the port's build: none in build/libs nor in $L (build it with Exhume's tools/setup-libs.sh, or set BUMPY_LIBS)"; exit 1; }
+    mkdir -p build; ln -s "$L" build/libs
 fi
+$PY ${EXHUME:-$(cd ../exhume && pwd)}/tools/portbuild.py --config exhume.toml > $T/build.log 2>&1 \
+    || { echo "FAIL  bltvga: the port does not build: $(grep -v warning $T/build.log | tail -1)"; exit 1; }
 A=""; [ "$1" = "--dos" ] && A="--dos --write-ref"
 $PY tools/bltvga.py --config exhume.toml $A > $T/control.log 2>&1; rc=$?
 s=$(grep '^all:' $T/control.log)

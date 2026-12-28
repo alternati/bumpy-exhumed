@@ -3,14 +3,14 @@ string literal reaches a `char *` in the game's C, compiled for the host with cl
 -Wwrite-strings and portcheck.py's flags. A literal is writable in DOS and read-only on the host,
 so each place is one to read: does anything write through that pointer?
 
-    ~/Exhume/.venv/bin/python tools/literalaudit.py            the places, by file
+    ../exhume/.venv/bin/python tools/literalaudit.py            the places, by file
     ... --check                                               exit 1 if a place is not in tools/literalaudit.txt
 
 tools/literalaudit.txt is the list as read (file, line's text, verdict); a new place fails --check
 until it is read and added."""
 import os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-EXH = os.environ.get('EXHUME', os.path.expanduser('~/Exhume'))
+EXH = (os.environ.get('EXHUME') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'exhume'))
 sys.path.insert(0, os.path.join(EXH, 'tools'))
 os.chdir(ROOT)
 import portcheck                                              # noqa: E402

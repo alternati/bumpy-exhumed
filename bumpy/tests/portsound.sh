@@ -4,8 +4,8 @@
 # RPSOUND.C) and in the port with BUMPY_PORTLOG; every device's writes identical, write for write
 # (tools/portlog.py), and DOS's dumps with this tick identical with the port's.
 # Starts the emulator (the play set). Needs ~/game, node with js-dos, clang and SDL3.
-PY=${PY:-${EXHUME:-$HOME/Exhume}/.venv/bin/python}
-EX=${EXHUME:-$HOME/Exhume}
+PY=${PY:-${EXHUME:-$(cd ../exhume && pwd)}/.venv/bin/python}
+EX=${EXHUME:-$(cd ../exhume && pwd)}
 export CC=${CC:-clang}
 T=build/portsound; rm -rf $T; mkdir -p $T
 sh tools/unpack-sessions.sh || exit 1

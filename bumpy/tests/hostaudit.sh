@@ -6,7 +6,7 @@
 #   null: clang's static analyzer over the game's C must report no null dereference and no
 #     uninitialised value (one found, HISCORE.C's blink, set by STACK_JUNK_SET).
 # No emulator: the fast set.
-PY=${PY:-${EXHUME:-$HOME/Exhume}/.venv/bin/python}
+PY=${PY:-${EXHUME:-$(cd ../exhume && pwd)}/.venv/bin/python}
 export CC=${CC:-clang}
 T=build/hostaudit; rm -rf $T; mkdir -p $T
 timeout 400 $PY tools/hostaudit.py all > $T/audit.txt 2>&1 || { echo "FAIL  hostaudit: $(tail -1 $T/audit.txt)"; exit 1; }

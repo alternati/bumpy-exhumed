@@ -12,7 +12,7 @@ compiles it (Exhume's portcheck flags):
 Prints one line a finding, "KIND file:line: message", sorted, then a count for each kind. Exit status 0
 always: tests/hostaudit.sh compares the list with the places tools/literalaudit.py has decided."""
 import os, re, sys
-EX = os.path.expanduser(os.environ.get('EXHUME', '~/Exhume'))
+EX = (os.environ.get('EXHUME') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'exhume'))
 sys.path.insert(0, os.path.join(EX, 'tools'))
 argv = sys.argv[1:]; sys.argv = sys.argv[:1]
 import portcheck, sources

@@ -3,7 +3,7 @@
 # commands, where they write the EXE, boot steps) are in exhume.toml's [gate] section.
 #
 #   make / make game   modding build, prints the EXE's path
-#   make game SRC=DIR  the same from a copy of src/ (DIR from this folder), with src/ left alone
+#   make game SRC=DIR  the same from a copy of src/ (DIR from where make is run), with src/ left alone
 #   make exact         exact link, which must be byte-identical to your original EXE
 #   make check         the full gate; recompiles only sources changed since they last passed
 #   make check-all     the full gate, recompiling every source

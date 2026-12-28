@@ -6,8 +6,8 @@
 # Then a deliberately wrong index (PATHSTEP's flat index taken out) is reported.
 # The sanitizers are address and undefined (all of UBSan: null, bounds, shifts, alignment,
 # signed overflow; array-bounds is part of it), so this control is the UBSan run too.
-PY=${PY:-${EXHUME:-$HOME/Exhume}/.venv/bin/python}
-EX=${EXHUME:-$HOME/Exhume}
+PY=${PY:-${EXHUME:-$(cd ../exhume && pwd)}/.venv/bin/python}
+EX=${EXHUME:-$(cd ../exhume && pwd)}
 export CC=${CC:-clang}
 T=build/portasan; rm -rf $T; mkdir -p $T
 if [ ! -f build/libs/lib/pkgconfig/sdl3.pc ]; then

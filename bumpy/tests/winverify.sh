@@ -3,8 +3,8 @@
 # x86_64-w64-mingw32, mingw-w64, SDL3's MinGW package), then every session replayed in it under
 # Wine (tools/wine-port.sh as Exhume's EXHUME_PORT) and compared with its golden. And a missing
 # program is caught (the wrapper is the one replay.py ran). No DOS emulator: the fast set.
-PY=${PY:-${EXHUME:-$HOME/Exhume}/.venv/bin/python}
-EX=${EXHUME:-$HOME/Exhume}
+PY=${PY:-${EXHUME:-$(cd ../exhume && pwd)}/.venv/bin/python}
+EX=${EXHUME:-$(cd ../exhume && pwd)}
 T=build/winverify; rm -rf $T; mkdir -p $T
 sh tools/setup-win.sh > $T/setup.log 2>&1 || { echo "FAIL  winverify: $(tail -1 $T/setup.log)"; exit 1; }
 CC=$PWD/build/win/cc $PY $EX/tools/portbuild.py --config exhume-win.toml > $T/build.log 2>&1 \

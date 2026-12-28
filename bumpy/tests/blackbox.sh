@@ -12,8 +12,8 @@
 #     (call count FFFFFFFFh, the MISC stream) that replays to its end;
 #   5 the fault event is refused without EXHUME_TEST_FAULT=1.
 # No emulator: the fast set.
-PY=${PY:-${EXHUME:-$HOME/Exhume}/.venv/bin/python}
-EX=${EXHUME:-$HOME/Exhume}
+PY=${PY:-${EXHUME:-$(cd ../exhume && pwd)}/.venv/bin/python}
+EX=${EXHUME:-$(cd ../exhume && pwd)}
 DATA=${BUMPY_DATA:-$HOME/game/data}
 export CC=${CC:-clang}
 T=$PWD/build/blackbox; rm -rf $T; mkdir -p $T/home $T/fault $T/rpa $T/rpb $T/rpf

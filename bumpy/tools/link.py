@@ -18,7 +18,7 @@ TLINK's output is kept as <build>/LINK/out/BUMPY.TLINK.EXE; BUMPY.EXE is it with
 """
 import os, re, subprocess, sys
 
-EXHUME = os.path.expanduser(os.environ.get('EXHUME', '~/Exhume'))
+EXHUME = (os.environ.get('EXHUME') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'exhume'))
 sys.path.insert(0, os.path.join(EXHUME, 'tools'))
 import config
 

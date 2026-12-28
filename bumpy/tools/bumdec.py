@@ -102,7 +102,7 @@ def show(f, n, shot, out):
     cell framed green, the exit red; the grids are printed too. Reads and writes PNGs without a
     library (Exhume's tools/pngdiff.py loads)."""
     import struct, zlib
-    sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get('EXHUME', '~/Exhume')), 'tools'))
+    sys.path.insert(0, os.path.join((os.environ.get('EXHUME') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'exhume')), 'tools'))
     import pngdiff
     L = levels(unpack(open(f, 'rb').read()))[n - 1]
     w, h, bpp, rows = pngdiff.load(shot)

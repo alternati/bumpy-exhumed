@@ -3,8 +3,8 @@
 # replayed in the port only and compared with its golden reference (tests/replay/golden/NAME/
 # golden.json: digests of DOS's dumps, made by `make golden`, DOS twice identical): Exhume's
 # replay.py verify. And a golden with one digest changed is refused. No emulator: the fast set.
-PY=${PY:-${EXHUME:-$HOME/Exhume}/.venv/bin/python}
-EX=${EXHUME:-$HOME/Exhume}
+PY=${PY:-${EXHUME:-$(cd ../exhume && pwd)}/.venv/bin/python}
+EX=${EXHUME:-$(cd ../exhume && pwd)}
 export CC=${CC:-clang}
 T=build/portverify; rm -rf $T; mkdir -p $T
 sh tools/unpack-sessions.sh || exit 1

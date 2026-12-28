@@ -16,10 +16,10 @@ poked to 0x1234 it asks for 7 (k = 4). The answer is a stack byte,
 found at DS:B1DE, and when that does not count up with Right it is found again by comparing dumps.
 Space is held, not tapped (a tap was lost once). Then the PRETTY map: Space until bfb0 (DS:856E) is 40.
 With --fifo PATH the session then serves steps from a named pipe, as rungame_session.py --fifo does.
-Needs the game data (BUMPY_DATA, default ~/game/data) and Exhume (EXHUME, default ~/Exhume).
+Needs the game data (BUMPY_DATA, default ~/game/data) and Exhume (EXHUME, default ../exhume).
 """
 import os, sys, time
-EXHUME = os.path.expanduser(os.environ.get('EXHUME', '~/Exhume'))
+EXHUME = (os.environ.get('EXHUME') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'exhume'))
 sys.path.insert(0, os.path.join(EXHUME, 'tools'))
 from rungame_session import Session as _Session
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

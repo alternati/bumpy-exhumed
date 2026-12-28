@@ -9,15 +9,19 @@ Tested on Ubuntu 24.04, also under WSL.
 
   ```sh
   sudo apt install git make gcc curl python3-venv nodejs npm mtools p7zip-full dosbox-x   # the DOS build
+  # the native port: its compiler, and what SDL3 is built with
+  sudo apt install clang pkg-config cmake ninja-build libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev \
+      libxss-dev libxtst-dev libxkbcommon-dev libwayland-dev wayland-protocols libdecor-0-dev libegl-dev libgl-dev \
+      libasound2-dev libpulse-dev libpipewire-0.3-dev libdbus-1-dev libudev-dev
   sudo apt install llvm mingw-w64 wine64                                                  # make test: coverage, and the Windows build under Wine
-  # make test-full only: what the headless Chrome that runs js-dos needs on a bare system
+  # make boot and make test-full only: what the headless Chrome that runs js-dos needs on a bare system
   sudo apt install libnspr4 libnss3 libatk1.0-0t64 libatk-bridge2.0-0t64 libcups2t64 libxcomposite1 libxdamage1 \
       libxfixes3 libxrandr2 libgbm1 libpango-1.0-0 libcairo2 libasound2t64
   ```
 
   Exhume asks for Node 20 or later. Everything tried with Ubuntu 24.04's own 18.19 worked, with warnings from npm.
 
-  `make setup` names the ones the native port needs, if any is missing.
+  `make setup` stops and names the port's, if any is missing.
 - **Borland's compiler and assembler**, for the DOS build only. They are not here. WinWorld keeps both:
 
   | Product | Page | Download to pick |
@@ -53,7 +57,7 @@ sha1sum ~/game/BUMPY.EXE     # e874cb1a1355b53d2aa4e4d704fb35777b5a3407
 - `make port`: the port compiles and links. It runs as `bumpy/build/port/bumpyport`, with `BUMPY_DATA` naming the game's files.
 - `make test`: the gate, the port, the quick fuzzing of its routines against the original's, and the recorded sessions replayed in the port against the results DOS gave, which are stored here as digests. It takes about 20 minutes; the fuzzing and the player options are the longest steps, over five minutes each, and can print nothing for minutes.
 - `make golden-check`: replays every session in DOS again, twice, and compares it with those stored results.
-- `make game`: the modding build, an EXE from sources you have changed ([LINKING.md](../bumpy/docs/LINKING.md)). `make check` fails while a change in `bumpy/src` alters the program, deliberate or not; with the change in a copy of `src/`, built with `make game SRC=DIR`, it still passes.
+- `make game`: the modding build, an EXE from sources you have changed ([LINKING.md](../bumpy/docs/LINKING.md)). `make check` fails while a change in `bumpy/src` alters the program, deliberate or not; with the change in a copy of `src/`, built with `make game SRC=DIR`, it still passes. The checks say whether the program is the original, not whether a change is right: a wrong number that compiles is accepted by `make game`.
 
 ## Exhume
 

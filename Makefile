@@ -8,15 +8,17 @@
 #   make test          the gate, the port, quick fuzzing and every session against DOS's stored results;
 #                      about 20 minutes
 #   make golden-check  those results made again in DOS, and compared
-#   make game          the modding build: the EXE from sources you have changed (bumpy/docs/LINKING.md)
+#   make game          the modding build: the EXE from sources you have changed (bumpy/docs/LINKING.md);
+#                      with SRC=DIR, from a copy of bumpy/src
+#   make boot          that EXE started in DOS, with screenshots
 #   make repocheck     the whole repository: no game data or Borland software, every script compiles,
 #                      every Markdown link resolves
-TARGETS := game exact check test test-full golden-check port port-debug port-release verify fuzz setup-port setup-libs setup-sound
+TARGETS := game boot exact check test test-full golden-check port port-debug port-release verify fuzz setup-port setup-libs setup-sound
 TOOLCHAIN := $(CURDIR)/exhume/toolchain/borland-tc101
 
 .PHONY: $(TARGETS) setup setup-exhume setup-toolchain repocheck help
 $(TARGETS):
-	@$(MAKE) -C bumpy $@
+	@$(MAKE) -C bumpy $@ $(if $(SRC),SRC="$(abspath $(SRC))")
 
 setup-exhume:
 	@[ -f exhume/tools/gate.py ] || git submodule update --init exhume

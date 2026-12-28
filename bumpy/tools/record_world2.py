@@ -1,6 +1,6 @@
 """Record a session that reaches world 2 with the game's inputs only.
 
-    ~/Exhume/.venv/bin/python tools/record_world2.py OUTDIR
+    ../exhume/.venv/bin/python tools/record_world2.py OUTDIR
 
 The replay DOS build (build/replay/BUMPY.EXE, `replay.py build`) records when it finds no REPLAY.IN.
 It is driven here in one js-dos session (Exhume's rungame_session) whose next keys depend on what the

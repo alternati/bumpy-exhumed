@@ -192,7 +192,7 @@ def frame(dump, func, base=4, exe=EXE, stopped=False):
 
 
 # The -v locals reader is Exhume's (profiles/borland-tc101/tclocals.py)
-sys.path.insert(0, os.path.join(os.path.expanduser(os.environ.get('EXHUME', '~/Exhume')), 'profiles', 'borland-tc101'))
+sys.path.insert(0, os.path.join((os.environ.get('EXHUME') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'exhume')), 'profiles', 'borland-tc101'))
 from tclocals import obj_locals
 
 
@@ -319,7 +319,7 @@ def _iced():
     try: import iced_x86
     except ImportError:               # the play tools run under the system python; the decoder is in Exhume's venv
         import glob
-        sys.path += glob.glob(os.path.join(os.path.expanduser(os.environ.get('EXHUME', '~/Exhume')), '.venv', 'lib', 'python*', 'site-packages'))
+        sys.path += glob.glob(os.path.join((os.environ.get('EXHUME') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'exhume')), '.venv', 'lib', 'python*', 'site-packages'))
         import iced_x86
     return iced_x86
 

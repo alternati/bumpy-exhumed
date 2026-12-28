@@ -76,7 +76,10 @@ table no longer records the order of the modules.
 - **Then edit and link.** Sources whose text differs are compiled with their own `opts:` line into
   `build/MODLINK/src`, and the EXE goes to `build/MODLINK/out/BUMPY.EXE`. It is not compared with yours. The
   matched objects are left alone. `make game SRC=DIR` (`tools/link.py --mod --src DIR`)
-  takes the sources from a copy of `src/`.
+  takes the sources from a copy of `src/`; `DIR` is taken from the folder where you type it.
+- **To see the change**: `make boot` starts that EXE in DOS and leaves screenshots (it needs the libraries of
+  js-dos's Chrome, [BUILDING.md](../../docs/BUILDING.md)). For the port, change `src/` itself, `make port` and play:
+  the port has no `SRC=`.
 - **With nothing changed it equals the exact link**, and the gate checks it.
 - **What moves safely:** everything the linker places. A scan of the objects for numbers that could be
   addresses, read line by line, found no DGROUP address written as a number. Jump tables use labels.

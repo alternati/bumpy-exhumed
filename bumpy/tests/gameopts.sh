@@ -8,8 +8,8 @@
 #    (copy_protect reads D1.DEC for its palette just before world 2's D2.PAV); with it, world 2 is
 #    entered (D2.PAV, D2.DEC, D2.BUM, MONDE2.VEC) with no question.
 # The fast set (no DOS emulator).
-PY=${PY:-${EXHUME:-$HOME/Exhume}/.venv/bin/python}
-EX=${EXHUME:-$HOME/Exhume}
+PY=${PY:-${EXHUME:-$(cd ../exhume && pwd)}/.venv/bin/python}
+EX=${EXHUME:-$(cd ../exhume && pwd)}
 DATA=${BUMPY_DATA:-$HOME/game/data}
 R=$PWD; T=$R/build/gameopts; rm -rf $T; mkdir -p $T
 P=$R/build/port/bumpyport

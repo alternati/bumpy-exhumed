@@ -9,8 +9,8 @@
 #   sh tests/routinecov.sh --no-cov  the check on the profiles already in build/coverage
 # Needs what portverify.sh and the quick fuzzing need (the goldens, ~/game), and llvm-profdata and
 # llvm-cov beside the clang. Heavy: not in the fast set.
-PY=${PY:-${EXHUME:-$HOME/Exhume}/.venv/bin/python}
-EX=${EXHUME:-$HOME/Exhume}
+PY=${PY:-${EXHUME:-$(cd ../exhume && pwd)}/.venv/bin/python}
+EX=${EXHUME:-$(cd ../exhume && pwd)}
 T=build/routinecov; rm -rf $T; mkdir -p $T
 fail() { echo "FAIL  routinecov: $*"; exit 1; }
 if [ "$1" != "--no-cov" ]; then

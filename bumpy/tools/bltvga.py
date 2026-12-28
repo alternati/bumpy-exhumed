@@ -41,7 +41,7 @@ place of the port source SOURCE (a planted bug, the tree untouched). Exit 1 when
 import os, sys, json, lzma, random, struct, hashlib, shutil, argparse, subprocess, time, zlib
 
 here = os.path.dirname(os.path.abspath(__file__))
-EXHUME = os.environ.get('EXHUME_HOME', os.path.expanduser('~/Exhume'))
+EXHUME = os.path.abspath(os.environ.get('EXHUME') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'exhume'))
 sys.path.insert(0, os.path.join(EXHUME, 'tools'))
 import portcfg                                    # noqa: E402
 CFG, ARGV = portcfg.cli()

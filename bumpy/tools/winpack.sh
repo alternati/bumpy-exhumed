@@ -12,7 +12,7 @@ cp build/win/sdl/SDL3-3.4.16/x86_64-w64-mingw32/bin/SDL3.dll /usr/x86_64-w64-min
 cp build/win/sdl/SDL3-3.4.16/LICENSE.txt $P/licences/SDL3.txt
 cp tools/nuked-opl3/LICENSE $P/licences/Nuked-OPL3.txt
 zcat -f /usr/share/doc/mingw-w64-common/copyright > $P/licences/mingw-w64.txt
-cp ~/Exhume/runtime/port/ui/third_party/LICENSE $P/licences/Spleen-font.txt 2>/dev/null || true
+cp "${EXHUME:-../exhume}"/runtime/port/ui/third_party/LICENSE $P/licences/Spleen-font.txt 2>/dev/null || true
 cat > $P/README.txt <<'TXT'
 Bumpy for Windows: a native port of the 1992 DOS game (BUMPY.EXE, Loriciel)
 

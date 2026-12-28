@@ -48,7 +48,8 @@ def font(path):
 
 def main(a):
     if len(a) < 2: sys.exit(__doc__)
-    fpath = a[2] if len(a) > 2 else os.path.expanduser('~/Exhume/runtime/port/ui/font.c')
+    fpath = a[2] if len(a) > 2 else os.path.join(os.environ.get('EXHUME') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'exhume'),
+                                                    'runtime/port/ui/font.c')
     F = font(fpath)
     lines = [m.groups() for m in re.finditer(r'text (\d+),(\d+): (.*?)\r?$', open(a[1], errors='replace').read(), re.M)]
     starts = [i for i, (r, c, _) in enumerate(lines) if (r, c) == ('1', '1')]

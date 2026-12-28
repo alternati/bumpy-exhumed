@@ -6,7 +6,7 @@ register, `word ptr` when it is a 16-bit one. It repeats until the file assemble
 The bytes do not change (the gate proves it): the override only says what the code did already.
     python3 tools/typefix.py src/gfx/GFXMODE.ASM"""
 import os, re, subprocess, sys
-EX = os.environ.get('EXHUME', os.path.expanduser('~/Exhume'))
+EX = (os.environ.get('EXHUME') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'exhume'))
 R8 = 'al ah bl bh cl ch dl dh'.split(); R16 = 'ax bx cx dx si di bp sp es ds cs ss'.split()
 def errors(src):
     r = subprocess.run([EX + '/.venv/bin/python', EX + '/tools/match.py', src], capture_output=True, text=True,

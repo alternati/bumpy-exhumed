@@ -5,8 +5,8 @@
 # checked by tools/textshot.py cell by cell against the text the game printed (the log), in the
 # runtime's font; and a screenshot checked against the other menu's text is refused. No DOS
 # emulator: the fast set. Needs ~/game (BUMPY_DATA), and for Windows what tools/setup-win.sh checks.
-PY=${PY:-${EXHUME:-$HOME/Exhume}/.venv/bin/python}
-EX=${EXHUME:-$HOME/Exhume}
+PY=${PY:-${EXHUME:-$(cd ../exhume && pwd)}/.venv/bin/python}
+EX=${EXHUME:-$(cd ../exhume && pwd)}
 DATA=${BUMPY_DATA:-$HOME/game/data}
 R=$(pwd); T=$R/build/textmenu; rm -rf $T; mkdir -p $T/linux $T/windows
 fail() { echo "FAIL  textmenu: $*"; exit 1; }

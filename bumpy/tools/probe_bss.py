@@ -1,8 +1,9 @@
 """Compile small C files with Turbo C 1.01 (emu2, Exhume dosrun.mjs) and print each file's _BSS publics
 in offset order. Usage: probe.py NAME=SOURCE ... (SOURCE: C text, ';' joins lines)"""
 import os, sys, subprocess, tempfile
-E = os.path.expanduser('~/Exhume/tools'); sys.path.insert(0, E); import omf
-TC = os.path.expanduser(os.environ.get('EXHUME_TC', '~/Exhume/toolchain/borland-tc101/TC'))
+X = os.environ.get('EXHUME') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'exhume')
+E = os.path.join(X, 'tools'); sys.path.insert(0, E); import omf
+TC = os.path.abspath(os.environ.get('EXHUME_TC') or os.path.join(X, 'toolchain/borland-tc101/TC'))
 tmp = tempfile.mkdtemp(prefix='probe-'); cmd = ['node', os.path.join(E, 'dosrun.mjs'), tmp, '-t', '120', '--stage', TC]
 cases = [a.split('=', 1) for a in sys.argv[1:]]
 for i, (n, src) in enumerate(cases):

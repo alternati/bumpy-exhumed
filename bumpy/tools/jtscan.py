@@ -8,7 +8,7 @@ are 10h or more (small numbers are instruction offsets by chance). A report is a
 read the code that indexes the table.
     python3 tools/jtscan.py [src/gfx/SPRITES.ASM ...]"""
 import glob, os, re, shutil, subprocess, sys
-EX = os.environ.get('EXHUME', os.path.expanduser('~/Exhume')); sys.path.insert(0, EX + '/tools'); import omf
+EX = (os.environ.get('EXHUME') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'exhume')); sys.path.insert(0, EX + '/tools'); import omf
 T = 'build/jtscan'
 units = {f[0]: int(f[3], 16) for f in (l.rstrip('\n').split('\t') for l in open('map/units.tsv')) if len(f) > 3 and f[1] == 'asm'}
 total = 0
