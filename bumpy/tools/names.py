@@ -28,8 +28,8 @@ LOOP_B = 'mon_check_catch'    # called right after it: step_loop's second point
 COPY_PROTECT = 'copy_protect'
 HOP_LEFT = 'ball_hop_left'
 MAIN = 'main'                          # the call stack's outermost C function (frames.chain)
-# Quoted words in tools/*.py that are symbols.tsv names but not lookups (controls/rename.sh skips
-# them): a level record's field (bumdec) and a file mode
+# Quoted words in tools/*.py that are symbols.tsv names but not lookups:
+# a level record's field (bumdec) and a file mode
 NOT_LOOKUPS = ('exit', 'wb')
 
 # _DATA words that hold page-flip and timer state, not game state: they differ between two

@@ -163,7 +163,7 @@ int32 file_size(int idx)
 
 /* Opens file table entry idx, checking the disk (disk_check) and calling the swap callback, up to 10 tries.
    Returns the handle. After ten failed disk checks the open is skipped and disk_check's nonzero answer is
-   returned as if it were a handle (FINDINGS.md). Drive 'z' skips the disk check. */
+   returned as if it were a handle (docs/FINDINGS.md). Drive 'z' skips the disk check. */
 int file_open(int idx, int mode)
 {
     unsigned char tries = 0;

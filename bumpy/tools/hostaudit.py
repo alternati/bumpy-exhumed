@@ -10,8 +10,7 @@ compiles it (Exhume's portcheck flags):
                   or undefined pointer is dereferenced. In DOS a near null reads DS:0; the host faults.
 
 Prints one line a finding, "KIND file:line: message", sorted, then a count for each kind. Exit status 0
-always: tests/hostaudit.sh compares the list with controls/hostaudit-accepted.txt, where each
-accepted finding has its decision."""
+always: tests/hostaudit.sh compares the list with the places tools/literalaudit.py has decided."""
 import os, re, sys
 EX = os.path.expanduser(os.environ.get('EXHUME', '~/Exhume'))
 sys.path.insert(0, os.path.join(EX, 'tools'))

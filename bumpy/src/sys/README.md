@@ -13,4 +13,4 @@
   names (`a_*` equates before each routine).
 
 The far segments save the registers and take register arguments: that is why C needs the stubs. Which
-stubs shared a file in the original is not known (an earlier pass cut them by subject where the link allows).
+stubs shared a file in the original is not known (they are cut by subject where the link allows).

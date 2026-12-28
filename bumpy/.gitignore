@@ -26,3 +26,8 @@ __pycache__/
 /exhume-win.toml
 # tools/rebuild-symbols.py (Exhume) keeps the file it replaces here
 /symbols.tsv.bak
+# working papers of a session with Exhume's skills: local only
+HANDOVER*
+NOTES.md
+/scratch/
+/wip/

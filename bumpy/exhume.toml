@@ -31,7 +31,7 @@ home = "${EXHUME_TC:-~/Exhume/toolchain/borland-tc101/TC}"
 stage = ["${EXHUME_TC:-~/Exhume/toolchain/borland-tc101/TC}", "${EXHUME_TASM:-~/Exhume/toolchain/borland-tc101/TASM}/TASM.EXE"]
 dos = "emu2"
 # Proven (docs/MATCHING.md, stage 1): Turbo C++ 1.01, compact model, stack checking, no -1, on three
-# functions from different parts of _TEXT (-mc and -N with negative controls; -G and -O matched
+# functions from different parts of _TEXT (-mc and -N with negative cases; -G and -O matched
 # but are not proven either way); each source still names its own switches.
 c_opts = "-mc -G -O -N"
 # Proven on seg 0C28h's last routine: TASM 2.0, single pass, 8086 mode, case-sensitive names; the
@@ -78,8 +78,9 @@ rows = "map/row_names.tsv"
 tables = "python3 tools/tables.py"
 headers_plan = "map/headers.toml"
 headers_keep = ["bumpy.h", "hookgame.h", "rpgame.h"]   # The port's bindings (portable.h and replay.c include them) are not subsystem headers
-# Frozen control sources and the verify messages controls/run.sh expects follow a rename too
-also = ["controls/verify/*", "tests/portasan.sh", "tests/blackbox.sh", "controls/portfuzz.sh", "tools/record_world2.py", "controls/modboot.sh", "tools/tilesheet.py", "controls/jtscan.sh", "controls/run.sh", "controls/fitall-words.tsv", "controls/watch.sh", "controls/liftwatch.sh", "controls/steps.sh", "tools/names.py", "controls/trace.sh", "controls/bss.sh", "controls/run18.sh", "controls/rename-escape.txt", "controls/frames.sh", "controls/structrec.sh", "controls/seen.txt", "controls/ties.sh", "controls/lift.sh", "controls/pretty.sh", "controls/session.sh", "controls/world2.sh", "controls/alsocheck.sh", "tools/play_pretty.py", "tools/play_lift.py", "controls/packed.sh", "map/structs/*", "tests/gameopts.sh", "tools/datafiles.py", "controls/unreached.sh", "controls/sndmenu.sh"]   # bss.sh's --fit-all list; The play controls' expected text
+# Files that quote names follow a rename too
+also = ["tests/portasan.sh", "tests/blackbox.sh", "tests/gameopts.sh", "tools/record_world2.py", "tools/tilesheet.py", "tools/names.py",
+        "tools/play_pretty.py", "tools/play_lift.py", "tools/datafiles.py", "map/structs/*"]
 
 [cparse]
 # portable.h (Exhume's runtime, not src/include) wraps parameter lists: OLDSTYLE((unsigned char))
@@ -124,8 +125,8 @@ s_pal = "the 0x63-byte header of every .VEC picture, laid over the bytes read"
 # Recordings and dumps stay in build/replay (git-ignored).
 magic = "BUMR"
 exe_name = "BUMPY.EXE"
-# BUMPY_DATA as in [run], so that every replay (verify, golden, and the controls that replay
-# through replay.py: portreplay.sh, portasan.sh) finds the game where the user put it
+# BUMPY_DATA as in [run], so that every replay (verify, golden, and tests/portasan.sh, which
+# replays through replay.py) finds the game where the user put it
 data = "${BUMPY_DATA:-~/game/data}"
 link = "{python} tools/link.py --mod --config {config}"
 shared_opts = "-mc -G -O"
@@ -209,8 +210,7 @@ main = "sys/main.c"
 flags = ["cf", "pf", "af", "zf", "sf", "of", "df"]
 
 [test]
-# `make test`, what the pre-push hook runs (make hooks HOOK="make test";
-# local only: this repository has no remote and none is added). No emulator in the fast tier.
+# `make test`, what the pre-push hook runs (make hooks HOOK="make test"). No emulator in the fast tier.
 fast = [
     ["the gate", "make check"],
     ["port build", "{python} {exhume}/tools/portbuild.py --config {config}"],
@@ -224,7 +224,7 @@ fast = [
     # The four blitters on DOSBox-X's VGA (the recorded reference) and on the port's card;
     # the int 8 targets are in "fuzzing, quick" with every other target
     ["the blitters on the VGA, against DOS", "sh tests/bltvga.sh", "port build"],
-    # Make check from a fresh clone of HEAD, no build/ (an earlier pass's failure)
+    # make check from a fresh clone of HEAD, no build/
     ["make check from a fresh clone", "sh tests/freshclone.sh"],
 ]
 full = [

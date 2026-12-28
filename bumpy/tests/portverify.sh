@@ -9,7 +9,7 @@ export CC=${CC:-clang}
 T=build/portverify; rm -rf $T; mkdir -p $T
 sh tools/unpack-sessions.sh || exit 1
 if [ ! -f build/port/bumpyport ] || [ -n "$(find src/port src/game src/include -newer build/port/bumpyport -type f | head -1)" ]; then
-    [ -f build/libs/lib/pkgconfig/sdl3.pc ] || ln -s "${BUMPY_LIBS:-$HOME/bumpy/build/libs}" build/libs 2>/dev/null
+    [ -f build/libs/lib/pkgconfig/sdl3.pc ] || ln -s "${BUMPY_LIBS:-$PWD/build/libs}" build/libs 2>/dev/null
     $PY $EX/tools/portbuild.py > $T/portbuild.log 2>&1 || { echo "FAIL  portverify: the port does not build: $(grep -v warning $T/portbuild.log | tail -1)"; exit 1; }
 fi
 $PY $EX/tools/replay.py verify all -j ${PJOBS:-6} > $T/verify.log 2>&1

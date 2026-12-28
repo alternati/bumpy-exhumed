@@ -11,7 +11,7 @@ T=build/portsound; rm -rf $T; mkdir -p $T
 sh tools/unpack-sessions.sh || exit 1
 $PY $EX/tools/replay.py build > $T/build.log 2>&1 || { echo "FAIL  portsound: the replay DOS build: $(tail -1 $T/build.log)"; exit 1; }
 if [ ! -f build/port/bumpyport ] || [ -n "$(find src/port src/game src/include -newer build/port/bumpyport -type f | head -1)" ]; then
-    [ -f build/libs/lib/pkgconfig/sdl3.pc ] || ln -s "${BUMPY_LIBS:-$HOME/bumpy/build/libs}" build/libs 2>/dev/null
+    [ -f build/libs/lib/pkgconfig/sdl3.pc ] || ln -s "${BUMPY_LIBS:-$PWD/build/libs}" build/libs 2>/dev/null
     $PY $EX/tools/portbuild.py > $T/portbuild.log 2>&1 || { echo "FAIL  portsound: the port does not build: $(grep -v warning $T/portbuild.log | tail -1)"; exit 1; }
 fi
 R=$(pwd)

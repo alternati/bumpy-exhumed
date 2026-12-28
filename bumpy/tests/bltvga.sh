@@ -6,13 +6,13 @@
 #   sh tests/bltvga.sh          the port against the reference, then a planted bug refused
 #   sh tests/bltvga.sh --dos    the DOS side again (DOSBox-X, about a minute), recorded as the
 #                                  reference, and the port against it
-# Needs the EXE (build/LINK/out/BUMPY.EXE or [binary] exe), the port's objects (built when missing,
-# as controls/portfuzz.sh does) and, for --dos, DOSBox-X, node and the toolchain (exhume.toml).
+# Needs the EXE (build/LINK/out/BUMPY.EXE or [binary] exe), the port's objects (built when
+# missing) and, for --dos, DOSBox-X, node and the toolchain (exhume.toml).
 PY=${PY:-${EXHUME:-$HOME/Exhume}/.venv/bin/python}
 T=build/bltvga; mkdir -p $T
 if [ ! -f build/port/bumpyport ]; then
     if [ ! -f build/libs/lib/pkgconfig/sdl3.pc ]; then
-        L=${BUMPY_LIBS:-$HOME/bumpy/build/libs}
+        L=${BUMPY_LIBS:-$PWD/build/libs}
         [ -f "$L/lib/pkgconfig/sdl3.pc" ] || { echo "FAIL  bltvga: no SDL3 for the port's build: none in build/libs nor in $L (build it with Exhume's tools/setup-libs.sh, or set BUMPY_LIBS)"; exit 1; }
         mkdir -p build; ln -s "$L" build/libs
     fi

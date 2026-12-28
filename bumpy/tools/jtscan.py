@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Look for tables of code offsets written as numbers in the assembly sources (report only).
-For each source: a copy with a public probe label before every instruction is assembled (as
-tools/once/run78_jumptables.py does), the object's PUBDEF records give every instruction's offset, and
+For each source: a copy with a public probe label before every instruction is assembled, and
+the object's PUBDEF records give every instruction's offset, and
 map/units.tsv the module's start in its segment. A `dw` line is reported when it has at least two numeric
 words, every nonzero word is the offset of an instruction of the module, and at least two different words
 are 10h or more (small numbers are instruction offsets by chance). A report is a candidate, not a proof:

@@ -89,7 +89,7 @@ def gap_module(cfg, lo, hi):
 
 
 def main(a):
-    path, a = config.pop_config(a)   # --config PATH (the gate's controls link a copy of src/)
+    path, a = config.pop_config(a)   # --config PATH (to link a copy of src/)
     cfg = config.load(path)
     out = a[a.index('--out') + 1] if '--out' in a else os.path.join(cfg.build, 'LINK', 'out')
     # --obj STEM=PATH links another build of one object (a changed copy of a source, built

@@ -6,8 +6,8 @@
 
 A spec is `KIND = 'struct'; TAG = ...; HEADER = 'bumpy.h'` and TEXT = the comment block right above the
 definition (if any) and the definition line with its trailing comment. The header is the truth: a struct
-renamed or changed there (s_A0D8 -> s_level) is followed by --write; --check is the control
-(controls/structspecs.sh). map/structs/* is in [rename] also: the comments name symbols.
+renamed or changed there (s_A0D8 -> s_level) is followed by --write; --check is the
+check. map/structs/* is in [rename] also: the comments name symbols.
 """
 import os, re, sys, glob
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

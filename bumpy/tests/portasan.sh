@@ -11,7 +11,7 @@ EX=${EXHUME:-$HOME/Exhume}
 export CC=${CC:-clang}
 T=build/portasan; rm -rf $T; mkdir -p $T
 if [ ! -f build/libs/lib/pkgconfig/sdl3.pc ]; then
-    L=${BUMPY_LIBS:-$HOME/bumpy/build/libs}
+    L=${BUMPY_LIBS:-$PWD/build/libs}
     [ -f "$L/lib/pkgconfig/sdl3.pc" ] || { echo "FAIL  portasan: no SDL3 (Exhume's tools/setup-libs.sh, or set BUMPY_LIBS)"; exit 1; }
     mkdir -p build; ln -s "$L" build/libs
 fi

@@ -5,7 +5,7 @@ Every file here is compiled or assembled and linked into a BUMPY.EXE that is byt
 `map/filenames.tsv` lists the address names used before). The link order is in `map/units.tsv`, not in
 the directories. A file's first comment says what it does, what it offers and what it needs. Its `Neighbours:` line (tools/neighbours.py) lists the files
 it uses and the files that use it. Each directory has a README.md with how its subsystem works, and
-`FINDINGS.md` at the root collects the likely bugs, rules and dead code.
+`docs/FINDINGS.md` collects the likely bugs, rules and dead code.
 
 | directory | what is in it |
 | --- | --- |
@@ -21,7 +21,7 @@ it uses and the files that use it. Each directory has a README.md with how its s
 Things that are as they are because of the bytes:
 
 - Code that owns no data can be cut into a module of its own without changing the link (C anywhere
-  between functions, assembly at an even address). An earlier pass used this to separate subjects: `GLOBALS`,
+  between functions, assembly at an even address). That was used to separate subjects: `GLOBALS`,
   `BALLMOVE`, `MONSTER`, `GFXSETUP`, `HISCORE` from `GAME.C`; `PATHSTEP`, `BOARDFX`, `SFX` from
   `STEPS.C`; `PTRSTUBS`, `BLITSTUB`, `TIMER` from `MOUSE`, `SPEAKER`, `GFXSTUBS`. These boundaries are
   by subject; the bytes do not say whether the original had them.

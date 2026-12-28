@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """The environment a recorded session replays with: exhume.toml's [replay.session_env] for
 the session whose recording sessions/sN/RECORD.OUT is (tests/replay/NAME.rec links to it), for the
-controls that replay sessions/*/RECORD.OUT themselves rather than through Exhume's replay.py, which
-applies it (portreplay.sh, portasan.sh, gameopts.sh). Session 12 (menus) desyncs without it.
+tests that replay sessions/*/RECORD.OUT themselves rather than through Exhume's replay.py, which
+applies it (tests/gameopts.sh). Session 12 (menus) desyncs without it.
 
     python3 tools/session_env.py sN           NAME=value ... (nothing for most sessions), for env(1)
     python3 tools/session_env.py sN --names   NAME ..., for replaydos.mjs --env NAME"""

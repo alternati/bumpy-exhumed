@@ -27,7 +27,7 @@ void snd_noise_sweep(int a, int b, int c, int d, int e, int f)
 
 /* MUSIC.ASM */
 int music_detect(void) { return call(0x88E5, 0); }
-/* BUMPY_SNDTRACE=1 logs the device the game passes (the sound menu's choice): controls/sndmenu.sh */
+/* BUMPY_SNDTRACE=1 logs the device the game passes (the sound menu's choice) */
 void music_set_device(int dev) { if (getenv("BUMPY_SNDTRACE")) fprintf(stderr, "bumpy: music_set_device %04X\n", (unsigned)(uint16_t)dev); w(dev); call(0x891E, 1); }
 void music_play(void *song, void *bank, int n) { w(n); p(bank); p(song); call(0x8977, 5); }
 void timer_music_poll(void);   /* sys/timer.c: plain play's ticks, by the clock; a session's, by the polls */

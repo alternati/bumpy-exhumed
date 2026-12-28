@@ -20,7 +20,7 @@ PLACEHOLDER = re.compile(r'(sub|loc|byte|word|dword|unk|off|seg|nullsub)_[0-9A-F
 FILLER = re.compile(r'(unused|spare|pad|padding|fill|filler)_?\d*$')
 SHORT = re.compile(r'[a-z]{1,6}\d+[a-z]?\d*$')
 # Short names without a digit that say nothing: one per line in map/opaque-cryptic.txt (a tool must
-# not quote a symbol's name: controls/rename.sh). Not in [rename] also: a renamed one is no longer cryptic.
+# not quote a symbol's name). Not in [rename] also: a renamed one is no longer cryptic.
 CRYPTIC = set(open(os.path.join(ROOT, 'map', 'opaque-cryptic.txt')).read().split())
 
 

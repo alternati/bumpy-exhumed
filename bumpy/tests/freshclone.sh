@@ -1,11 +1,12 @@
 #!/bin/sh
 # `make check` from a fresh clone of the committed tree (HEAD; what is not committed is not
-# tested), with no build/: what someone who clones the tree sees. An earlier pass's failure was a gate step
-# that needed build/libs (SDL3); a dependency on build/ shows here. Then the plant: the clone's port
-# step without --check (an earlier pass's step) must fail, because nothing built SDL3 there.
+# tested), with no build/: what someone who clones the tree sees. A gate step
+# once needed build/libs (SDL3); a dependency on build/ shows here. Then the plant: the clone's port
+# step without --check must fail, because nothing built SDL3 there.
 set -u
 T=build/controls/freshclone; rm -rf $T && mkdir -p $T
-git clone -q . $T/tree || { echo "FAIL  freshclone: git clone"; exit 1; }
+E=$(cd "${EXHUME:-../exhume}" && pwd); export EXHUME=$E      # the clone's own submodule is empty
+git clone -q "$(git rev-parse --show-toplevel)" $T/repo && mv $T/repo/bumpy $T/tree || { echo "FAIL  freshclone: git clone"; exit 1; }
 [ ! -e $T/tree/build ] || { echo "FAIL  freshclone: the clone has a build/"; exit 1; }
 ( cd $T/tree && make check ) > $T/check.log 2>&1 || { grep '^FAIL\|^fail' $T/check.log | head -3; echo "FAIL  freshclone: make check fails in a fresh clone of $(git rev-parse --short HEAD)"; exit 1; }
 grep -q 'CHECK PASSED' $T/check.log || { echo "FAIL  freshclone: no 'CHECK PASSED' in the clone's make check"; exit 1; }

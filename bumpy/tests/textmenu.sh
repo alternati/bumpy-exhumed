@@ -10,7 +10,7 @@ EX=${EXHUME:-$HOME/Exhume}
 DATA=${BUMPY_DATA:-$HOME/game/data}
 R=$(pwd); T=$R/build/textmenu; rm -rf $T; mkdir -p $T/linux $T/windows
 fail() { echo "FAIL  textmenu: $*"; exit 1; }
-[ -f build/libs/lib/pkgconfig/sdl3.pc ] || ln -s "${BUMPY_LIBS:-$HOME/bumpy/build/libs}" build/libs 2>/dev/null
+[ -f build/libs/lib/pkgconfig/sdl3.pc ] || ln -s "${BUMPY_LIBS:-$PWD/build/libs}" build/libs 2>/dev/null
 $PY $EX/tools/portbuild.py > $T/build.log 2>&1 || fail "the port does not build"
 sh tools/setup-win.sh > $T/setup-win.log 2>&1 || fail "$(tail -1 $T/setup-win.log)"
 CC=$R/build/win/cc $PY $EX/tools/portbuild.py --config exhume-win.toml > $T/build-win.log 2>&1 || fail "the Windows build"

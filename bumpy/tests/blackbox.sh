@@ -2,7 +2,7 @@
 # The port's black box (Exhume's runtime/port/sys/blackbox.c, wired in
 # src/port/sys/main.c). A player's run (no --record, no --replay, no --no-recording) records what
 # the game reads into HOME/recordings/YYYYMMDD-HHMMSS/RECORD.OUT. Checked here, hidden (a hidden
-# run records only with BUMPY_BLACKBOX=1, so that the other controls leave nothing behind):
+# run records only with BUMPY_BLACKBOX=1, so that the other tests leave nothing behind):
 #   1 a session with keys leaves one folder with a whole RECORD.OUT, and the recording replayed
 #     twice in the port gives the same state at every dump;
 #   2 --no-recording leaves no folder;
@@ -18,7 +18,7 @@ DATA=${BUMPY_DATA:-$HOME/game/data}
 export CC=${CC:-clang}
 T=$PWD/build/blackbox; rm -rf $T; mkdir -p $T/home $T/fault $T/rpa $T/rpb $T/rpf
 if [ ! -f build/port/bumpyport ] || [ -n "$(find src/port src/game src/include -newer build/port/bumpyport -type f | head -1)" ]; then
-    [ -f build/libs/lib/pkgconfig/sdl3.pc ] || ln -s "${BUMPY_LIBS:-$HOME/bumpy/build/libs}" build/libs 2>/dev/null
+    [ -f build/libs/lib/pkgconfig/sdl3.pc ] || ln -s "${BUMPY_LIBS:-$PWD/build/libs}" build/libs 2>/dev/null
     $PY $EX/tools/portbuild.py > $T/portbuild.log 2>&1 || { echo "FAIL  blackbox: the port does not build"; exit 1; }
 fi
 export LD_LIBRARY_PATH=$PWD/build/libs/lib

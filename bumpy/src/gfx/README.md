@@ -16,7 +16,7 @@ How it works, as the code shows:
 
 - Everything dispatches on `_video_mode` through per-mode jump tables. Only modes 1 and 2 (EGA, VGA) can
   be chosen in the menu, and they share every handler: 320x200, 16 colours, four planes, 40 bytes per row.
-  The CGA, Tandy, MCGA and VGA256 entries exist and are dead in this game (FINDINGS.md).
+  The CGA, Tandy, MCGA and VGA256 entries exist and are dead in this game (docs/FINDINGS.md).
 - A blit takes a request block (`BLTREQ.INC`, the C's `struct s_obj`): source page or image, rectangle,
   destination, and a draw op (0 copy, 3 or, 4 and, 5 xor, 6 masked, colour 0 transparent). The ops
   `and`/`or`/`xor` are done by storing the opcode byte into the blit loop (`OPC_*`): self-modifying code.

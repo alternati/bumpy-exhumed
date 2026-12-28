@@ -7,7 +7,7 @@
 
    As DOS: file_read asks for the table's size and gets the file's (the sizes are capacities,
    docs/PORT.md section 7), and disk_check reads QUELDISK as DISKIO.C does. Not as DOS: after ten
-   failed opens file_open returns -1 instead of disk_check's answer (FINDINGS.md: a fix, as no disk
+   failed opens file_open returns -1 instead of disk_check's answer (docs/FINDINGS.md: a fix, as no disk
    swap can happen on a host), and the critical-error handler is only recorded. */
 #include <ctype.h>
 #include <fcntl.h>

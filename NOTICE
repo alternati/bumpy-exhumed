@@ -1,0 +1,21 @@
+Bumpy Exhumed
+
+This project is a fan research project. It is not affiliated with, endorsed by or sponsored by Loriciel or by whoever holds its rights today.
+
+THE GAME
+
+Bumpy's Arcade Fantasy was published by Loriciel in 1992. Its copyright belongs to its owners. The decompiled game code in bumpy/ is derived from the game's program, BUMPY.EXE: the C and assembly under bumpy/src (every directory but src/port), and the C under bumpy/src/port that reimplements the game's own assembly modules. The tables in bumpy/map, bumpy/targets and bumpy/symbols.tsv describe BUMPY.EXE. This project claims no ownership of the game, and the MIT licence in LICENSE does not grant any right in it.
+
+No executable, picture, level, music or other file of the game is included. The sources hold the tables and texts that are inside BUMPY.EXE itself, as they must to rebuild it. To build or play anything you need your own copy of the game.
+
+THIS PROJECT'S OWN WORK
+
+The MIT licence covers only this project's original work: the tools, the port's own code that is not derived from the game, the documentation, the tests, and the comments, names and structure added to the decompiled code. Where a file holds both, the licence applies to this project's contribution only.
+
+EXHUME
+
+exhume/ is a git submodule: a fork of Exhume (https://github.com/abedegno/Exhume), copyright (c) 2026 abedegno, under the MIT licence. Its runtime is compiled into the port. bumpy/Makefile is made from its template.
+
+OTHER SOFTWARE
+
+Borland's Turbo C++ and Turbo Assembler are not included. The port is built with SDL3 (zlib licence) and, when fetched, Nuked OPL3 (LGPL 2.1 or later); neither is in the repository.

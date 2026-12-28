@@ -35,7 +35,7 @@ def in_build(path, what):
     return path
 
 
-SWEEP = os.path.join(ROOT, 'build', 'allcontrols', 'sweep.pid')     # controls/all.sh writes its pid here
+SWEEP = os.path.join(ROOT, 'build', 'allcontrols', 'sweep.pid')     # a run of all the play tests leaves its pid here
 PLAYING = os.path.join(ROOT, 'build', 'playing')                    # one file per live session: its pid
 
 
@@ -45,8 +45,8 @@ def alive(pid):
 
 
 def sweep_running():
-    """The pid of a live control sweep (controls/all.sh), or None. Two play experiments beside
-    the sweep cost three controls their copy-protection question (the emulators share the processor)."""
+    """The pid of a live run of all the play tests, or None. Two play experiments beside
+    it cost three of them their copy-protection question (the emulators share the processor)."""
     try: pid = open(SWEEP).read().strip()
     except OSError: return None
     return pid if alive(pid) else None

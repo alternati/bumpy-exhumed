@@ -2,8 +2,8 @@
    translation x86/sndmenu.c is gone. The start-up sound menu: 80x25 text mode, the title on row 1,
    the device lines the detection left shown (one flag each) on consecutive rows from row 10, column
    33, then F5..F8 polled through FARSTUBS's _key_test_far until one is down; the choice goes to
-   _sound_dev. Replays never run it (the choice is recorded); controls/sndmenu.sh does, against the
-   original's text and choices.
+   _sound_dev. Replays never run it (the choice is recorded), but the menus session does
+   (src/replay/RPMENU.C), against the original's text and choices.
 
    As the original, instruction for instruction: the BIOS and DOS calls through asm_int (x86/dgwin.c
    models int 10h AH=0 and 2 and int 21h AH=9, and sys/textmode.c draws the screen), the far calls

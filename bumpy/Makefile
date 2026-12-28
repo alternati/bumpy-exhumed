@@ -18,7 +18,7 @@
 #                      the commit tools/exhume-ref names, when there is one)
 #   make setup-port    what the port needs to build, per OS, and nothing else: no DOS
 #                      toolchain, DOS or game data (Exhume's tools/setup-port.sh)
-#   make setup-libs    build SDL3 and libmt32emu from source into tools/libs, where no package
+#   make setup-libs    build SDL3 and libmt32emu from source into build/libs, where no package
 #                      has them (Linux; tools/setup-libs.sh)
 #   make setup-sound   fetch the OPL emulator, Nuked OPL3, into tools/nuked-opl3
 #   make port-check    compile the game's C for the host, compile only
@@ -65,7 +65,7 @@ GATE := $(PY) $(EXHUME)/tools/gate.py --config exhume.toml
 HOOK ?= make check
 PORT := $(PY) $(EXHUME)/tools
 
-.PHONY: controls controls-fast controls-play game exact check check-all fast boot ties hooks repocheck help \
+.PHONY: unpack-sessions game exact check check-all fast boot ties hooks repocheck help \
         setup-exhume setup-port setup-libs setup-sound port-check port port-debug port-release package icons \
         test test-full verify blackbox golden golden-check fuzz vectors coverage
 .DEFAULT_GOAL := game
@@ -91,19 +91,6 @@ boot:
 ties:
 	@$(GATE) ties --write
 
-# Every control; the rule at the end of a run that renamed anything (after make check)
-controls:
-	@sh controls/all.sh
-
-# The two sets of controls/all.sh. controls-fast (about 4 minutes, no emulator session): after every
-# source change, also beside a play experiment. controls-play (about 33 minutes): once, after the last
-# source change, with no play session beside it.
-controls-fast:
-	@SET=fast sh controls/all.sh
-
-controls-play:
-	@SET=play sh controls/all.sh
-
 rename:
 	@test -n "$(R)" || { echo 'make rename R=RENAMES.tsv (old<TAB>new[<TAB>evidence])'; exit 2; }
 	@$(PY) $(EXHUME)/tools/rename.py --config exhume.toml $(R)
@@ -121,10 +108,10 @@ setup-exhume:
 	  else echo "Exhume: cloned into .exhume at its default branch (no tools/exhume-ref)"; fi; fi
 
 setup-port: setup-exhume
-	@sh $(EXHUME)/tools/setup-port.sh tools/libs tools/nuked-opl3
+	@sh $(EXHUME)/tools/setup-port.sh build/libs tools/nuked-opl3
 
 setup-libs:
-	@sh $(EXHUME)/tools/setup-libs.sh tools/libs
+	@sh $(EXHUME)/tools/setup-libs.sh build/libs
 
 setup-sound:
 	@sh $(EXHUME)/tools/setup-sound.sh tools/nuked-opl3
@@ -147,22 +134,22 @@ package:
 icons:
 	@$(PORT)/icons.py --config exhume.toml
 
-test:
+test: unpack-sessions
 	@$(PORT)/test.py --config exhume.toml fast
 
-test-full:
+test-full: unpack-sessions
 	@$(PORT)/test.py --config exhume.toml full
 
-verify:
+verify: unpack-sessions
 	@$(PORT)/replay.py --config exhume.toml verify all
 
 blackbox:
 	@sh tests/blackbox.sh
 
-golden:
+golden: unpack-sessions
 	@$(PORT)/replay.py --config exhume.toml golden all
 
-golden-check:
+golden-check: unpack-sessions
 	@$(PORT)/replay.py --config exhume.toml golden all --check
 
 fuzz:
@@ -172,8 +159,12 @@ vectors:
 	@$(PORT)/portbuild.py --config exhume.toml
 	@$(PORT)/vectors.py --config exhume.toml $(VECTORS)
 
-coverage:
+coverage: unpack-sessions
 	@$(PORT)/coverage.py --config exhume.toml
+
+# the large recordings are committed compressed
+unpack-sessions:
+	@sh tools/unpack-sessions.sh
 
 repocheck:
 	@$(PY) $(EXHUME)/tools/repocheck.py
