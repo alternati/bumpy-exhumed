@@ -57,7 +57,29 @@ sha1sum ~/game/BUMPY.EXE     # e874cb1a1355b53d2aa4e4d704fb35777b5a3407
 - `make port`: the port compiles and links. It runs as `bumpy/build/port/bumpyport`, with `BUMPY_DATA` naming the game's files.
 - `make test`: the gate, the port, the quick fuzzing of its routines against the original's, and the recorded sessions replayed in the port against the results DOS gave, which are stored here as digests. It takes about 20 minutes; the fuzzing and the player options are the longest steps, over five minutes each, and can print nothing for minutes.
 - `make golden-check`: replays every session in DOS again, twice, and compares it with those stored results.
-- `make game`: the modding build, an EXE from sources you have changed ([LINKING.md](../bumpy/docs/LINKING.md)). `make check` fails while a change in `bumpy/src` alters the program, deliberate or not; with the change in a copy of `src/`, built with `make game SRC=DIR`, it still passes. The checks say whether the program is the original, not whether a change is right: a wrong number that compiles is accepted by `make game`.
+- `make game`: the modding build, an EXE from sources you have changed ([LINKING.md](../bumpy/docs/LINKING.md)). `make check` fails while a change in `bumpy/src` alters the program, deliberate or not; with the change in a copy of `src/`, built with `make game SRC=DIR`, it still passes. The checks say whether the program is the original, not whether a change is right: a wrong number that compiles is accepted by `make game`. [Trying a change](#trying-a-change) has what to do instead.
+
+## Trying a change
+
+No check can say that a deliberate change is right, but two of them say what else it changed. As an example, a new game with three lives in place of five:
+
+1. **Make it in a copy**, so that `make check` keeps proving the original, and build the DOS program:
+
+   ```sh
+   cp -r bumpy/src bumpy/build/mysrc
+   sed -i 's/cur_life_ball = 5/cur_life_ball = 3/' bumpy/build/mysrc/game/GAME.C
+   make game SRC=bumpy/build/mysrc
+   ```
+
+2. **Compare the EXE with yours.** Here one byte differs, `05` against `03`. A change that adds or removes code moves what comes after it, and then this list says little:
+
+   ```sh
+   (cd bumpy && ../exhume/.venv/bin/python ../exhume/tools/exediff.py build/MODLINK/out/BUMPY.EXE --config exhume.toml)
+   ```
+
+3. **See it.** `make boot` starts that EXE in DOS and leaves screenshots. In the port, which has no `SRC=`, make the change in `bumpy/src` itself, `make port`, and play, or [script the keys](../bumpy/docs/PORT.md#scripted-keys).
+4. **Replay the sessions**, with the change in `bumpy/src`: `make verify`. A session that never meets the change must still pass. One that does fails, and names the first checkpoint that differs and what differs in it: with three lives, 11 of the 15 fail, by `STAT` (the game's state, where the lives are) from the world map on, and at one checkpoint by `VGA`, the screen, too. Ask of each difference whether the change explains it. A recording is only the keys and the answers the game read, so once a change alters the course of play the rest of that session means nothing.
+5. **Put it back** with `git checkout bumpy/src` and `make port`. Do not run `make golden` with a change in place: it writes the changed game's results over DOS's.
 
 ## Exhume
 
