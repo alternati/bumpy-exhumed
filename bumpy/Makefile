@@ -3,6 +3,7 @@
 # commands, where they write the EXE, boot steps) are in exhume.toml's [gate] section.
 #
 #   make / make game   modding build, prints the EXE's path
+#   make game SRC=DIR  the same from a copy of src/ (DIR from this folder), with src/ left alone
 #   make exact         exact link, which must be byte-identical to your original EXE
 #   make check         the full gate; recompiles only sources changed since they last passed
 #   make check-all     the full gate, recompiling every source
@@ -62,27 +63,40 @@ endif
 PY ?= $(if $(wildcard $(EXHUME)/.venv/bin/python),$(EXHUME)/.venv/bin/python,python3)
 GATE := $(PY) $(EXHUME)/tools/gate.py --config exhume.toml
 
+# the compiler and the assembler: $EXHUME_TC and $EXHUME_TASM, else where make setup-toolchain put them
+TOOLCHAIN := $(abspath $(EXHUME))/toolchain/borland-tc101
+ifneq ($(wildcard $(TOOLCHAIN)/TC/TCC.EXE),)
+export EXHUME_TC ?= $(TOOLCHAIN)/TC
+endif
+ifneq ($(wildcard $(TOOLCHAIN)/TASM/TASM.EXE),)
+export EXHUME_TASM ?= $(TOOLCHAIN)/TASM
+endif
+
 HOOK ?= make check
 PORT := $(PY) $(EXHUME)/tools
 
-.PHONY: unpack-sessions game exact check check-all fast boot ties hooks repocheck help \
+.PHONY: which-exe unpack-sessions game exact check check-all fast boot ties hooks repocheck help \
         setup-exhume setup-port setup-libs setup-sound port-check port port-debug port-release package icons \
         test test-full verify blackbox golden golden-check fuzz vectors coverage
 .DEFAULT_GOAL := game
 
-game:
-	@$(GATE) game
+# the copy of BUMPY.EXE that circulates is two bytes away from the one the sources rebuild
+which-exe:
+	@sh tools/which-exe.sh
 
-exact:
+game: which-exe
+	@$(if $(SRC),EXHUME=$(abspath $(EXHUME)) $(PY) tools/link.py --mod --config exhume.toml --src $(SRC),$(GATE) game)
+
+exact: which-exe
 	@$(GATE) exact
 
-check:
+check: which-exe
 	@$(GATE) check
 
-check-all:
+check-all: which-exe
 	@$(GATE) check --all
 
-fast:
+fast: which-exe
 	@$(GATE) check --fast
 
 boot:
@@ -134,10 +148,10 @@ package:
 icons:
 	@$(PORT)/icons.py --config exhume.toml
 
-test: unpack-sessions
+test: which-exe unpack-sessions
 	@$(PORT)/test.py --config exhume.toml fast
 
-test-full: unpack-sessions
+test-full: which-exe unpack-sessions
 	@$(PORT)/test.py --config exhume.toml full
 
 verify: unpack-sessions

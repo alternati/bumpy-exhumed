@@ -75,7 +75,8 @@ table no longer records the order of the modules.
   objects and a hash of each source.
 - **Then edit and link.** Sources whose text differs are compiled with their own `opts:` line into
   `build/MODLINK/src`, and the EXE goes to `build/MODLINK/out/BUMPY.EXE`. It is not compared with yours. The
-  matched objects are left alone. `--src DIR` takes the sources from a copy of `src/`.
+  matched objects are left alone. `make game SRC=DIR` (`tools/link.py --mod --src DIR`)
+  takes the sources from a copy of `src/`.
 - **With nothing changed it equals the exact link**, and the gate checks it.
 - **What moves safely:** everything the linker places. A scan of the objects for numbers that could be
   addresses, read line by line, found no DGROUP address written as a number. Jump tables use labels.

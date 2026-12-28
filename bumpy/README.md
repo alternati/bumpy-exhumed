@@ -1,6 +1,6 @@
 # bumpy: Bumpy's Arcade Fantasy
 
-The game's folder of [Bumpy Exhumed](../README.md). `make help` lists what it can do; [docs/BUILDING.md](../docs/BUILDING.md) has what it needs.
+The game's folder of [Bumpy Exhumed](../README.md). `make help`, here, lists all it can do, and the Makefile of the folder above runs the usual targets; [docs/BUILDING.md](../docs/BUILDING.md) has what it needs.
 
 - `src/`: the game's C and assembly by subsystem, which rebuild `BUMPY.EXE` (40 sources; only Borland's C library has none here), and `src/port/`, the native port's own C.
 - `targets/`, `map/`, `symbols.tsv`, `matched.txt`: what each source must match, and the names, units and link order.

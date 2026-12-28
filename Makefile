@@ -5,17 +5,14 @@
 #   make setup-toolchain TC_DISKS=DIR TASM_DISKS=DIR   Turbo C++ 1.01 and TASM 2.0 from your disk images
 #   make check         the gate: every source matches, the exact link is the EXE
 #   make port          the native port
-#   make test          the gate, the port, quick fuzzing and every session against DOS
+#   make test          the gate, the port, quick fuzzing and every session against DOS's stored results;
+#                      about 20 minutes
+#   make golden-check  those results made again in DOS, and compared
+#   make game          the modding build: the EXE from sources you have changed (bumpy/docs/LINKING.md)
 #   make repocheck     the whole repository: no game data or Borland software, every script compiles,
 #                      every Markdown link resolves
-TARGETS := check test test-full port port-debug port-release verify fuzz setup-port setup-libs setup-sound
+TARGETS := game exact check test test-full golden-check port port-debug port-release verify fuzz setup-port setup-libs setup-sound
 TOOLCHAIN := $(CURDIR)/exhume/toolchain/borland-tc101
-ifneq ($(wildcard $(TOOLCHAIN)/TC/TCC.EXE),)
-export EXHUME_TC ?= $(TOOLCHAIN)/TC
-endif
-ifneq ($(wildcard $(TOOLCHAIN)/TASM/TASM.EXE),)
-export EXHUME_TASM ?= $(TOOLCHAIN)/TASM
-endif
 
 .PHONY: $(TARGETS) setup setup-exhume setup-toolchain repocheck help
 $(TARGETS):

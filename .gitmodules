@@ -1,4 +1,4 @@
 [submodule "exhume"]
 	path = exhume
 	url = https://github.com/alternati/Exhume.git
-	branch = bumpy-decompilation
+	branch = agentless-decompilation

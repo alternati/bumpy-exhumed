@@ -27,10 +27,10 @@ make setup        # Exhume's Python and Node tools, the DOS the compiler runs in
 make setup-toolchain TC_DISKS=DIR TASM_DISKS=DIR
 make check        # the gate: every source rebuilds its part of the EXE, and the link is the EXE
 make port         # the native port
-make test         # the gate, the port, routine fuzzing and every recorded session against DOS
+make test         # the gate, the port, routine fuzzing and every recorded session against DOS's stored results (about 20 minutes)
 ```
 
-[docs/BUILDING.md](docs/BUILDING.md) has the requirements, and which `BUMPY.EXE` this is.
+[docs/BUILDING.md](docs/BUILDING.md) has the requirements, and which `BUMPY.EXE` this is: the copy that circulates needs two bytes put back first.
 
 ## Licence and legal notice
 

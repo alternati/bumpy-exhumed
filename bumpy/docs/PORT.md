@@ -340,7 +340,9 @@ both, and they agree. The recordings hold inputs and driver answers, nothing wri
 It proves that the shared C and the replacements the session reaches leave the same state and the same screen
 as DOS at those moments. It does not compare the timer's own state (tick counters, channel accumulators, the
 speaker effects' variables), since DOS's timer ticks elsewhere, nor what the sound devices are sent, which has
-a test of its own. A difference that is gone by the next checkpoint passes.
+a test of its own. A difference that is gone by the next checkpoint passes,
+and so does one drawn after the last: with the text `GAME OVER` changed, every session still passes, and it is
+`make check` that sees it.
 
 ### The black box
 
@@ -380,6 +382,9 @@ ports on both sides, and compares them device by device, write for write. All ar
 | `adlib` | AdLib | 6,342 |
 | `mpu` | MPU-401 | 9,045 |
 | `titlemusic` | AdLib | 18,798 |
+
+DOS here is js-dos, in a headless Chrome. On a bare Ubuntu that Chrome lacks libraries, and the test says only
+"DOS left no port-write log"; [BUILDING.md](../../docs/BUILDING.md) has the packages.
 
 For this DOS has to tick as the port does. With `RPSOUND` set, the replay DOS build masks the timer interrupt,
 calls the original's int 8 handler from the frame wait by the port's rule, and single-steps the sound calls
